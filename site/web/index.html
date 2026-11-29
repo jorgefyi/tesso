@@ -10,7 +10,7 @@
     <meta name="theme-color" content="oklch(99% 0.005 260)" />
     <meta
       name="description"
-      content="A collection of composable, accessible components and tokens, yours to edit from day one."
+      content="A composable, accessible and open source component collection with a token design system, yours to edit from day one."
     />
     <script>
       (function () {
@@ -78,7 +78,7 @@
     />
     <link
       rel="preload"
-      href="/fonts/JetBrainsMono-Regular.woff2"
+      href="/fonts/GeistMono-Variable.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -94,60 +94,42 @@
       <p id="boot-error" class="boot-error" hidden role="alert">
         This page failed to load. Refresh and try again.
       </p>
-      <header class="top">
-        <div class="frame top-bar">
-          <a class="mark" href="/">Tesso</a>
-          <nav class="nav" aria-label="Site">
-            <a href="/docs/install" aria-current="{{ state.current_docs() }}">Docs</a>
-            <a href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">GitHub</a>
-          </nav>
+      <header class="site-header">
+        <a class="logo" href="/" aria-label="Tesso home"></a>
+        <div class="site-header-actions">
           <ThemeToggle></ThemeToggle>
+          <nav class="site-nav" aria-label="Site">
+            <a class="tesso-button tesso-button-secondary tesso-button-md" href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">
+              <span class="github-icon" aria-hidden="true"></span>
+              <span class="github-label">GitHub</span>
+            </a>
+            <a class="tesso-button tesso-button-primary tesso-button-md" href="/docs/install" aria-current="{{ state.current_docs() }}">
+              <span class="docs-label-long">Documentation</span>
+              <span class="docs-label-short">Docs</span>
+            </a>
+          </nav>
         </div>
       </header>
-      <div class="frame page">
+      <div class="frame">
         <main id="main" tabindex="-1">
           <section data-page="home" hidden="{{ state.hide_home() }}">
-            <div class="home">
-              <div class="hero min-h-(--hero-height)">
-                <h1>Tesso</h1>
-                <p class="hero-line">Design system starter for Fusor</p>
-                <p class="sub">A collection of composable, accessible components and tokens, yours to edit from day&nbsp;one.</p>
-                <div class="hero-actions">
-                  <a class="tesso-button tesso-button-primary tesso-button-md" href="/docs/install">Read the docs</a>
-                  <div class="command">
-                    <code>npx tesso-ui init</code>
-                    <button
-                      type="button"
-                      class="tesso-button tesso-button-quiet tesso-button-sm"
-                      aria-label="Copy install command"
-                      on:click="state.copy_init()"
-                    >
-                      <span class="copy-icon copy-icon-copy" aria-hidden="true" hidden="{{ state.hide_copy_icon() }}"></span>
-                      <span class="copy-icon copy-icon-check" aria-hidden="true" hidden="{{ state.hide_check_icon() }}"></span>
-                    </button>
-                    <span class="sr-only" aria-live="polite">{{ state.copy_status() }}</span>
-                  </div>
-                </div>
+            <div class="hero">
+              <div class="hero-copy">
+                <h1>Design system starter for Fusor.</h1>
+                <p>A composable, accessible and open source component collection with a token design system, yours to edit from day&nbsp;one.</p>
               </div>
-              <div class="why">
-                <h2>Why Tesso</h2>
-                <div class="why-grid">
-                  <div class="why-card">
-                    <span class="why-icon why-icon-copied" aria-hidden="true"></span>
-                    <h3>Copied into your project</h3>
-                    <p>Button, Card, and Dialog are files in your app. Change them there.</p>
-                  </div>
-                  <div class="why-card">
-                    <span class="why-icon why-icon-tokens" aria-hidden="true"></span>
-                    <h3>A CSS file for tokens</h3>
-                    <p>Light and dark values live in public/tokens.css, as raw oklch(). You own that file.</p>
-                  </div>
-                  <div class="why-card">
-                    <span class="why-icon why-icon-fusor" aria-hidden="true"></span>
-                    <h3>Made for Fusor</h3>
-                    <p>Add a component with tesso add. It lands in your project as source you can edit.</p>
-                  </div>
-                </div>
+              <div class="command">
+                <code>npx tesso-ui init</code>
+                <button
+                  type="button"
+                  class="tesso-button tesso-button-secondary tesso-button-sm"
+                  aria-label="Copy install command"
+                  on:click="state.copy_init()"
+                >
+                  <span class="copy-icon copy-icon-copy" aria-hidden="true" hidden="{{ state.hide_copy_icon() }}"></span>
+                  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden="{{ state.hide_check_icon() }}"></span>
+                </button>
+                <span class="sr-only" aria-live="polite">{{ state.copy_status() }}</span>
               </div>
             </div>
           </section>
@@ -362,10 +344,6 @@ fusor dev</pre>
             </div>
           </section>
         </main>
-        <footer class="foot">
-          <span>Tesso</span>
-          <a href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">GitHub</a>
-        </footer>
         <Dialog
           open="{{ state.dialog_open.clone() }}"
           title="Dialog"
