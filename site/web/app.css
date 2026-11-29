@@ -261,6 +261,11 @@ pre code {
   inset: calc(var(--hit-outset) * -1);
 }
 
+/* Keep the hit area inside the card so overflow-y:auto does not grow a horizontal scroller. */
+.docs-side .theme-toggle::before {
+  inset-inline: 0;
+}
+
 /* The hero slides up under the floating header so it centers in the full first viewport. */
 .hero {
   display: flex;
@@ -408,7 +413,8 @@ pre code {
   width: --spacing(60);
   height: calc(100dvh - --spacing(12) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding: --spacing(2);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--card);
   border: theme(spacing.px) solid var(--border);
   border-radius: --spacing(5);
