@@ -5,6 +5,7 @@
 ### Changed
 
 - Button has the new design. Primary, secondary, and danger draw their token color under a white top sheen, with a soft drop shadow and an inset edge. Quiet stays flat. md is 36px tall (`8px 12px` padding, 12px radius, 16/20 type at weight 500), sm is 28px (`4px 8px`, 8px radius), and lg is 48px. A button whose only child is an `svg` gets equal padding on every side, so an icon-only sm button is 28×28 with a 20px icon. Radii follow `--radius`. Hover mixes the variant color toward `--foreground`, and active drops the shadow and moves down 0.5px. The transition only runs under `prefers-reduced-motion: no-preference`. The base button has no border, and under `forced-colors` it draws one. The focus ring is still the `--ring` outline, so the new shadows cannot hide it. Run `tesso add button --force` to pick it up.
+- The starter theme is a neutral palette. `tesso init` writes Tailwind v4's neutral scale as raw `oklch()`, with no hue: light is a neutral-50 background, neutral-900 foreground and `--primary`, neutral-100 surfaces, and neutral-200 borders. Dark mirrors it on neutral-950, neutral-900, and neutral-800. `--destructive` is red-600 in light and red-400 in dark. Every pair still meets WCAG AA 4.5:1 in both themes. An existing `tokens.css` is untouched. Run `tesso init --force` to replace it with the new starter.
 
 ## 0.4.1
 

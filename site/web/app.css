@@ -256,7 +256,7 @@ pre code {
   padding: 0;
   border: theme(spacing.px) solid var(--border);
   border-radius: calc(infinity * 1px);
-  background: var(--muted);
+  background: var(--input);
   cursor: pointer;
   transition-property: background-color, border-color, transform;
   transition-duration: var(--duration);
@@ -273,7 +273,7 @@ pre code {
 
 @media (hover: hover) and (pointer: fine) {
   .theme-toggle:hover {
-    background: var(--accent);
+    background: color-mix(in oklch, var(--input) 85%, var(--foreground));
   }
 }
 
