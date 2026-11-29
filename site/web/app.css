@@ -49,7 +49,6 @@
   --duration: 150ms;
   --easing: ease-out;
   --hit-outset: --spacing(3);
-  --press-scale: 0.96;
   --scrollbar-mix: 20%;
   --soft-border: color-mix(in oklch, var(--foreground) 12%, transparent);
   --z-sticky: 40;
@@ -247,68 +246,16 @@ pre code {
   outline-offset: --spacing(0.5);
 }
 
-.theme-toggle {
+.theme-toggle,
+.command .tesso-button {
   position: relative;
-  isolation: isolate;
-  width: --spacing(9);
-  height: --spacing(5);
-  margin: 0;
-  padding: 0;
-  border: theme(spacing.px) solid var(--border);
-  border-radius: calc(infinity * 1px);
-  background: var(--input);
-  cursor: pointer;
-  transition-property: background-color, border-color, transform;
-  transition-duration: var(--duration);
-  transition-timing-function: var(--easing);
+  padding: --spacing(1);
 }
 
 .theme-toggle::before {
   content: "";
   position: absolute;
-  /* Half .site-header-actions gap on each side so neighbors never overlap. */
-  inset-block: calc(var(--hit-outset) * -1);
-  inset-inline: calc(--spacing(1) * -1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .theme-toggle:hover {
-    background: color-mix(in oklch, var(--input) 85%, var(--foreground));
-  }
-}
-
-.theme-toggle:active {
-  transform: scale(var(--press-scale));
-}
-
-.theme-toggle:focus-visible {
-  outline: --spacing(0.5) solid var(--foreground);
-  outline-offset: --spacing(0.5);
-}
-
-.theme-knob {
-  position: absolute;
-  top: --spacing(0.5);
-  left: --spacing(0.5);
-  width: --spacing(3.5);
-  height: --spacing(3.5);
-  border-radius: calc(infinity * 1px);
-  background: var(--foreground);
-  /* Travel = toggle width − knob − both insets = --spacing(9 − 3.5 − 0.5 − 0.5). */
-  transform: translateX(0);
-  transition-property: transform;
-  transition-duration: var(--duration);
-  transition-timing-function: var(--easing);
-  pointer-events: none;
-}
-
-.theme-toggle.is-dark .theme-knob {
-  transform: translateX(--spacing(4.5));
-}
-
-.command .tesso-button {
-  position: relative;
-  padding: --spacing(1);
+  inset: calc(var(--hit-outset) * -1);
 }
 
 .command .tesso-button::before {
@@ -378,7 +325,8 @@ pre code {
 }
 
 .copy-icon,
-.github-icon {
+.github-icon,
+.theme-icon {
   display: block;
   width: --spacing(4);
   height: --spacing(4);
@@ -394,8 +342,25 @@ pre code {
   user-select: none;
 }
 
-.copy-icon[hidden] {
+.copy-icon[hidden],
+.theme-icon[hidden] {
   display: none;
+}
+
+.theme-icon {
+  flex: none;
+  width: --spacing(5);
+  height: --spacing(5);
+}
+
+.theme-icon-moon {
+  mask-image: url("/icons/moon.svg");
+  -webkit-mask-image: url("/icons/moon.svg");
+}
+
+.theme-icon-sun {
+  mask-image: url("/icons/sun.svg");
+  -webkit-mask-image: url("/icons/sun.svg");
 }
 
 .copy-icon-copy {
@@ -694,14 +659,8 @@ pre::-webkit-scrollbar-thumb {
   .skip-link,
   .logo,
   a.docs-nav-link,
-  a.docs-md-link,
-  .theme-toggle,
-  .theme-knob {
+  a.docs-md-link {
     transition-duration: 0ms;
-  }
-
-  .theme-toggle:active {
-    transform: none;
   }
 }
 

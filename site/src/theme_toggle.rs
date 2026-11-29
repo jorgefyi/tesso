@@ -25,6 +25,14 @@ impl ThemeToggle {
             "Switch to dark theme"
         }
     }
+
+    fn hide_moon(&self) -> bool {
+        self.theme.get() == "dark"
+    }
+
+    fn hide_sun(&self) -> bool {
+        self.theme.get() != "dark"
+    }
 }
 
 fusor::template!("web/components/theme_toggle.html");
