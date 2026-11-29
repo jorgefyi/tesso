@@ -39,7 +39,7 @@ test("init writes tokens.css once, config, and Cargo assets", async () => {
   assert.equal(pkg.devDependencies["tesso-ui"], "^0.4.1");
   assert.equal(pkg.devDependencies["@terrazzo/cli"], undefined);
 
-  const edited = fs.readFileSync(cssPath, "utf8").replace("oklch(99% 0.005 260)", "oklch(98% 0.005 260)");
+  const edited = fs.readFileSync(cssPath, "utf8").replace("oklch(98.5% 0 0)", "oklch(98% 0 0)");
   fs.writeFileSync(cssPath, edited);
   const again = capture();
   assert.equal(await run(["init", "--no-install", "--cwd", cwd], again), 0);
@@ -67,10 +67,10 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
   assert.doesNotMatch(css, /--tesso-/);
   assert.doesNotMatch(css, /--color-/);
   assert.doesNotMatch(css, /--destructive-foreground/);
-  assert.match(css, /--background: oklch\(99% 0\.005 260\);/);
+  assert.match(css, /--background: oklch\(98\.5% 0 0\);/);
   assert.match(css, /--radius: 0\.625rem;/);
   const dark = css.split("\n.dark {")[1];
-  assert.match(dark, /--background: oklch\(18% 0\.02 260\);/);
+  assert.match(dark, /--background: oklch\(14\.5% 0 0\);/);
   assert.doesNotMatch(dark, /--radius:/);
 
   const checkIo = capture();
@@ -79,20 +79,20 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
   assert.match(checkIo.text(), new RegExp(String(TOKEN_IDS.length)));
   assert.equal(fs.readFileSync(cssPath, "utf8"), css);
 
-  const missing = css.replace("  --ring: oklch(70% 0.16 264);\n", "");
+  const missing = css.replace("  --ring: oklch(70.8% 0 0);\n", "");
   fs.writeFileSync(cssPath, missing);
   const missingIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], missingIo), 1);
   assert.match(missingIo.error(), /missing --ring on :root/);
 
-  const bad = css.replace("--primary: oklch(55% 0.18 264);", "--primary: red;");
+  const bad = css.replace("--primary: oklch(20.5% 0 0);", "--primary: red;");
   fs.writeFileSync(cssPath, bad);
   const badIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], badIo), 1);
   assert.match(badIo.error(), /--primary on :root is "red"/);
   assert.match(badIo.error(), /oklch\(\)/);
 
-  const low = css.replace("--foreground: oklch(18% 0.02 260);", "--foreground: oklch(99% 0.005 260);");
+  const low = css.replace("--foreground: oklch(20.5% 0 0);", "--foreground: oklch(98.5% 0 0);");
   fs.writeFileSync(cssPath, low);
   const lowIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], lowIo), 1);
