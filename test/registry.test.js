@@ -51,6 +51,7 @@ test("button focus keeps a ring for keyboard and clears it only for pointer", ()
   assert.match(css, /\.tesso-button:focus \{\s*outline: 2px solid var\(--ring\);\s*outline-offset: 2px;\s*\}/);
   assert.match(css, /\.tesso-button:focus:not\(:focus-visible\) \{\s*outline: none;\s*\}/);
   assert.doesNotMatch(css, /\.tesso-button:focus \{\s*outline: none;/);
+  assert.doesNotMatch(css, /:focus[^{]*\{[^}]*box-shadow/, "the focus ring is an outline so variant shadows cannot hide it");
   const built = fs.readFileSync(path.join(repo, "site", "public", "tesso.css"), "utf8");
   assert.match(built, /\.tesso-button:focus:not\(:focus-visible\)/);
   assert.doesNotMatch(built, /\.tesso-button:focus \{\s*outline: none;/);

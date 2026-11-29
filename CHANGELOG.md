@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Button has the new design. Primary, secondary, and danger draw their token color under a white top sheen, with a soft drop shadow and an inset edge. Quiet stays flat. md is 36px tall (`8px 12px` padding, 12px radius, 16/20 type at weight 500), sm is 28px (`4px 8px`, 8px radius), and lg is 48px. A button whose only child is an `svg` gets equal padding on every side, so an icon-only sm button is 28×28 with a 20px icon. Radii follow `--radius`. Hover mixes the variant color toward `--foreground`, and active drops the shadow and moves down 0.5px. The transition only runs under `prefers-reduced-motion: no-preference`. The base button has no border, and under `forced-colors` it draws one. The focus ring is still the `--ring` outline, so the new shadows cannot hide it. Run `tesso add button --force` to pick it up.
+
 ## 0.4.1
 
 Components are fetched from a registry. The docs site is a Fusor app.

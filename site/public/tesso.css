@@ -7,15 +7,30 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.5rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: calc(var(--radius) - 2px);
-    background: var(--background);
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: calc(var(--radius) + 2px);
+    background-color: var(--background);
     color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--border);
     font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    letter-spacing: -0.005em;
     cursor: pointer;
+  }
+
+  .tesso-button > svg {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* A lone svg child is an icon-only button: equal padding on every side. */
+  .tesso-button:has(> svg:only-child) {
+    padding: 0.5rem;
   }
 
   .tesso-button:focus {
@@ -27,46 +42,112 @@
     outline: none;
   }
 
+  .tesso-button:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
   .tesso-button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
 
+  .tesso-button-primary,
+  .tesso-button-secondary,
+  .tesso-button-danger {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%);
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.08),
+      0 4px 2px rgba(0, 0, 0, 0.06),
+      inset 0 1px 1px rgba(255, 255, 255, 0.12),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+  }
+
+  .tesso-button-primary:active:not(:disabled),
+  .tesso-button-secondary:active:not(:disabled),
+  .tesso-button-danger:active:not(:disabled) {
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.12),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+  }
+
   .tesso-button-primary {
-    background: var(--primary);
+    background-color: var(--primary);
     color: var(--primary-foreground);
-    border-color: transparent;
+  }
+
+  .tesso-button-primary:hover:not(:disabled) {
+    background-color: color-mix(in oklch, var(--primary) 90%, var(--foreground));
   }
 
   .tesso-button-secondary {
-    background: var(--secondary);
+    background-color: var(--secondary);
     color: var(--secondary-foreground);
-    border-color: var(--border);
+  }
+
+  .tesso-button-secondary:hover:not(:disabled) {
+    background-color: color-mix(in oklch, var(--secondary) 94%, var(--foreground));
   }
 
   .tesso-button-quiet {
-    background: var(--muted);
+    background-color: var(--muted);
     color: var(--foreground);
-    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .tesso-button-quiet:hover:not(:disabled) {
+    background-color: color-mix(in oklch, var(--muted) 94%, var(--foreground));
   }
 
   /* There's no --destructive-foreground; the danger button uses --primary-foreground for its text. */
   .tesso-button-danger {
-    background: var(--destructive);
+    background-color: var(--destructive);
     color: var(--primary-foreground);
-    border-color: transparent;
+  }
+
+  .tesso-button-danger:hover:not(:disabled) {
+    background-color: color-mix(in oklch, var(--destructive) 90%, var(--foreground));
   }
 
   .tesso-button-sm {
-    min-height: 2rem;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 0.875rem;
+  }
+
+  .tesso-button-sm:has(> svg:only-child) {
+    padding: 0.25rem;
   }
 
   .tesso-button-lg {
-    min-height: 3rem;
-    padding: 0.75rem 1.25rem;
-    font-size: 1rem;
+    gap: 0.375rem;
+    padding: 0.75rem 1rem;
+    border-radius: calc(var(--radius) + 6px);
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  .tesso-button-lg > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .tesso-button-lg:has(> svg:only-child) {
+    padding: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-button {
+      transition:
+        background-color 120ms ease-out,
+        box-shadow 120ms ease-out,
+        transform 120ms ease-out;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-button {
+      border: 1px solid ButtonText;
+    }
   }
 }
 /* /tesso:button */
