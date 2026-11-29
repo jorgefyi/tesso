@@ -3,7 +3,7 @@ use fusor::prelude::*;
 
 #[derive(FromInputs)]
 pub struct ThemeToggle {
-    #[local(init = signal(theme::current_theme().to_owned()))]
+    #[input]
     theme: Signal<String>,
 }
 

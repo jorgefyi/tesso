@@ -50,7 +50,6 @@
   --easing: ease-out;
   --hit-outset: --spacing(3);
   --scrollbar-mix: 20%;
-  --soft-border: color-mix(in oklch, var(--foreground) 12%, transparent);
   --z-sticky: 40;
   --header-top: calc(--spacing(6) + env(safe-area-inset-top));
   /* 8px padding + 40px md button + 8px padding + 2px border. */
@@ -240,8 +239,7 @@ pre code {
 
 .logo:focus-visible,
 .docs-nav-link:focus-visible,
-.docs-md-link:focus-visible,
-.docs-article a:focus-visible {
+.docs-article a:not(.tesso-button):focus-visible {
   outline: --spacing(0.5) solid var(--foreground);
   outline-offset: --spacing(0.5);
 }
@@ -380,21 +378,40 @@ pre code {
   -webkit-mask-image: url("/icons/github.svg");
 }
 
+/* Docs break out of .frame so the card sidebar can sit in a full-bleed 24px pad. */
+.frame:has(.docs:not([hidden])) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
 .docs {
-  display: grid;
-  grid-template-columns: --spacing(56) minmax(0, 1fr);
-  gap: 0;
-  min-height: calc(100dvh - var(--header-offset));
+  display: flex;
+  gap: --spacing(6);
+  align-items: stretch;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: --spacing(6);
+  padding-top: calc(--spacing(6) + env(safe-area-inset-top));
+  padding-bottom: calc(--spacing(6) + env(safe-area-inset-bottom));
 }
 
 .docs-side {
   position: sticky;
-  top: var(--header-offset);
+  top: --spacing(6);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: --spacing(6);
   align-self: start;
-  height: calc(100dvh - var(--header-offset));
-  padding: --spacing(6) --spacing(4) --spacing(8) 0;
+  width: --spacing(60);
+  height: calc(100dvh - --spacing(12) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: --spacing(2);
   overflow: auto;
-  border-right: theme(spacing.px) solid var(--soft-border);
+  background: var(--card);
+  border: theme(spacing.px) solid var(--border);
+  border-radius: --spacing(5);
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklch, var(--foreground) var(--scrollbar-mix), transparent) transparent;
 }
@@ -409,38 +426,53 @@ pre code {
   border-radius: var(--radius-sm);
 }
 
-.dark .docs-side {
-  border-right-color: var(--border);
+.docs-side-top {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(6);
+  width: 100%;
+}
+
+.docs-side-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: --spacing(2);
+  padding-left: --spacing(2);
+}
+
+.docs-side-section {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(2);
+  width: 100%;
 }
 
 .docs-side-label {
-  margin: 0 0 --spacing(3);
+  margin: 0;
+  padding: --spacing(2) --spacing(3);
   color: var(--muted-foreground);
   font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: var(--tracking-widest);
+  font-weight: 400;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-
-.docs-side-label + .docs-side-nav + .docs-side-label {
-  margin-top: --spacing(6);
 }
 
 .docs-side-nav {
   display: grid;
-  gap: --spacing(1);
+  gap: --spacing(2);
 }
 
 a.docs-nav-link {
-  position: relative;
   display: flex;
   align-items: center;
-  min-height: --spacing(10);
-  padding: --spacing(2) --spacing(2.5);
-  border-radius: calc(var(--radius) - --spacing(0.5));
+  padding: --spacing(2) --spacing(3);
+  border-radius: --spacing(3);
   color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  line-height: var(--leading-tight);
+  font-size: var(--text-base);
+  line-height: 1.25rem;
+  letter-spacing: -0.005em;
   text-decoration: none;
   transition-property: color, background-color;
   transition-duration: var(--duration);
@@ -450,89 +482,95 @@ a.docs-nav-link {
 @media (hover: hover) and (pointer: fine) {
   a.docs-nav-link:hover {
     color: var(--foreground);
-    background: var(--muted);
+    background: color-mix(in oklch, var(--input) 70%, transparent);
   }
 }
 
 a.docs-nav-link[aria-current="page"] {
   color: var(--foreground);
-  background: var(--accent);
+  background: var(--input);
+}
+
+.docs-side-footer {
+  width: 100%;
+}
+
+.docs-github {
+  width: 100%;
 }
 
 .docs-main {
-  display: grid;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: --spacing(4);
-  align-content: start;
-  padding: --spacing(6) 0 --spacing(16) --spacing(8);
+  align-items: flex-start;
+  max-width: --spacing(170);
+  min-width: 0;
+  padding-top: --spacing(1);
 }
 
 .docs-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: --spacing(3);
+  gap: --spacing(2);
 }
 
 .docs-md-copy {
   position: relative;
-  min-width: --spacing(10);
-  min-height: --spacing(10);
 }
 
 .docs-md-copy::before {
   content: "";
   position: absolute;
-  /* Half .docs-tools gap toward the md link; keep full vertical outset. */
-  inset-block: calc(var(--hit-outset) * -1);
-  inset-inline: calc(--spacing(1.5) * -1);
-}
-
-a.docs-md-link {
-  position: relative;
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  text-decoration: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: --spacing(0.5);
-  transition-property: color;
-  transition-duration: var(--duration);
-  transition-timing-function: var(--easing);
-}
-
-a.docs-md-link::before {
-  content: "";
-  position: absolute;
-  /* Half .docs-tools gap so the hit area does not collide with the copy button. */
-  inset-block: calc(var(--hit-outset) * -1);
-  inset-inline: calc(--spacing(1.5) * -1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a.docs-md-link:hover {
-    color: var(--foreground);
-  }
+  inset: calc(var(--hit-outset) * -1);
 }
 
 .docs-article.content {
-  max-width: --spacing(168);
+  display: contents;
+  max-width: none;
   padding-top: 0;
 }
 
 .docs-article section[data-page] {
-  display: grid;
-  gap: --spacing(6);
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(4);
+  width: 100%;
 }
 
-.docs-article h1,
+.docs-article h1 {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 2.5rem;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
 .docs-article h2 {
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 
 .docs-article p,
 .docs-article ul {
-  max-width: 65ch;
-  line-height: var(--leading-normal);
+  max-width: none;
+  font-size: var(--text-base);
+  line-height: 1.25rem;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
+}
+
+.docs-article .code-wrap pre,
+.docs-article pre {
+  background: var(--card);
+  border-radius: --spacing(2.5);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
 }
 
 .docs-article ul {
@@ -566,14 +604,12 @@ a.docs-md-link::before {
   position: absolute;
   top: --spacing(2);
   right: --spacing(2);
-  min-width: --spacing(10);
-  min-height: --spacing(10);
-  padding: 0;
+  padding: --spacing(1);
 }
 
 .snippet-copy .copy-icon {
-  width: --spacing(4);
-  height: --spacing(4);
+  width: --spacing(5);
+  height: --spacing(5);
 }
 
 .content {
@@ -657,8 +693,7 @@ pre::-webkit-scrollbar-thumb {
 @media (prefers-reduced-motion: reduce) {
   .skip-link,
   .logo,
-  a.docs-nav-link,
-  a.docs-md-link {
+  a.docs-nav-link {
     transition-duration: 0ms;
   }
 }
@@ -677,16 +712,17 @@ pre::-webkit-scrollbar-thumb {
   }
 
   .docs {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    gap: --spacing(4);
     min-height: 0;
+    padding: --spacing(4);
+    padding-top: calc(--spacing(4) + env(safe-area-inset-top));
   }
 
   .docs-side {
     position: static;
+    width: 100%;
     height: auto;
-    padding: --spacing(4) 0;
-    border-right: 0;
-    border-bottom: theme(spacing.px) solid var(--border);
   }
 
   .docs-side-nav {
@@ -695,12 +731,13 @@ pre::-webkit-scrollbar-thumb {
     gap: --spacing(1);
   }
 
-  .docs-side-label + .docs-side-nav + .docs-side-label {
-    margin-top: --spacing(4);
+  .docs-side-section {
+    gap: --spacing(1);
   }
 
   .docs-main {
-    padding: --spacing(5) 0 --spacing(12);
+    max-width: none;
+    padding-top: 0;
   }
 }
 

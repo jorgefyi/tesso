@@ -94,10 +94,10 @@
       <p id="boot-error" class="boot-error" hidden role="alert">
         This page failed to load. Refresh and try again.
       </p>
-      <header class="site-header">
+      <header class="site-header" hidden="{{ state.hide_site_header() }}">
         <a class="logo" href="/" aria-label="Tesso home"></a>
         <div class="site-header-actions">
-          <ThemeToggle></ThemeToggle>
+          <ThemeToggle theme="{{ state.theme.clone() }}"></ThemeToggle>
           <nav class="site-nav" aria-label="Site">
             <a class="tesso-button tesso-button-secondary tesso-button-md" href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">
               <span class="github-icon" aria-hidden="true"></span>
@@ -135,31 +135,47 @@
           </section>
           <div class="docs" hidden="{{ state.hide_docs() }}">
             <aside class="docs-side" aria-label="Docs">
-              <p class="docs-side-label">Guide</p>
-              <nav class="docs-side-nav">
-                <a class="docs-nav-link" href="/docs/install" aria-current="{{ state.nav_install() }}">Install</a>
-                <a class="docs-nav-link" href="/docs/init" aria-current="{{ state.nav_init() }}">Init</a>
-                <a class="docs-nav-link" href="/docs/check" aria-current="{{ state.nav_check() }}">Check</a>
-                <a class="docs-nav-link" href="/docs/add" aria-current="{{ state.nav_add() }}">Add</a>
-              </nav>
-              <p class="docs-side-label">Components</p>
-              <nav class="docs-side-nav">
-                <a class="docs-nav-link" href="/docs/button" aria-current="{{ state.nav_button() }}">Button</a>
-                <a class="docs-nav-link" href="/docs/card" aria-current="{{ state.nav_card() }}">Card</a>
-                <a class="docs-nav-link" href="/docs/dialog" aria-current="{{ state.nav_dialog() }}">Dialog</a>
-              </nav>
+              <div class="docs-side-top">
+                <div class="docs-side-header">
+                  <a class="logo" href="/" aria-label="Tesso home"></a>
+                  <ThemeToggle theme="{{ state.theme.clone() }}"></ThemeToggle>
+                </div>
+                <div class="docs-side-section">
+                  <p class="docs-side-label">Guide</p>
+                  <nav class="docs-side-nav">
+                    <a class="docs-nav-link" href="/docs/install" aria-current="{{ state.nav_install() }}">Install</a>
+                    <a class="docs-nav-link" href="/docs/init" aria-current="{{ state.nav_init() }}">Init</a>
+                    <a class="docs-nav-link" href="/docs/check" aria-current="{{ state.nav_check() }}">Check</a>
+                    <a class="docs-nav-link" href="/docs/add" aria-current="{{ state.nav_add() }}">Add</a>
+                  </nav>
+                </div>
+                <div class="docs-side-section">
+                  <p class="docs-side-label">Components</p>
+                  <nav class="docs-side-nav">
+                    <a class="docs-nav-link" href="/docs/button" aria-current="{{ state.nav_button() }}">Button</a>
+                    <a class="docs-nav-link" href="/docs/card" aria-current="{{ state.nav_card() }}">Card</a>
+                    <a class="docs-nav-link" href="/docs/dialog" aria-current="{{ state.nav_dialog() }}">Dialog</a>
+                  </nav>
+                </div>
+              </div>
+              <div class="docs-side-footer">
+                <a class="tesso-button tesso-button-secondary tesso-button-md docs-github" href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">
+                  <span class="github-icon" aria-hidden="true"></span>
+                  GitHub
+                </a>
+              </div>
             </aside>
             <div class="docs-main">
               <div class="docs-tools">
                 <button
                   type="button"
-                  class="docs-md-copy tesso-button tesso-button-quiet tesso-button-sm"
+                  class="docs-md-copy tesso-button tesso-button-secondary tesso-button-md"
                   aria-label="Copy page as Markdown"
                   on:click="state.copy_markdown()"
                 >
                   Copy as Markdown
                 </button>
-                <a class="docs-md-link" href="{{ state.docs_md_href() }}">View as Markdown</a>
+                <a class="tesso-button tesso-button-secondary tesso-button-md" href="{{ state.docs_md_href() }}">View as Markdown</a>
                 <span class="sr-only" aria-live="polite">{{ state.markdown_status() }}</span>
                 <span class="sr-only" id="snippet-copy-status" aria-live="polite"></span>
               </div>
@@ -173,7 +189,7 @@
 npx tesso-ui init
 npx tesso-ui add button
 fusor dev</pre>
-              <button type="button" class="snippet-copy tesso-button tesso-button-quiet tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
@@ -189,7 +205,7 @@ fusor dev</pre>
             <div class="code-wrap">
               <pre>&lt;link rel="stylesheet" href="/tokens.css" /&gt;
 &lt;link rel="stylesheet" href="/tesso.css" /&gt;</pre>
-              <button type="button" class="snippet-copy tesso-button tesso-button-quiet tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
@@ -207,7 +223,7 @@ fusor dev</pre>
             </ul>
             <div class="code-wrap">
               <pre>npx tesso-ui check</pre>
-              <button type="button" class="snippet-copy tesso-button tesso-button-quiet tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
@@ -225,7 +241,7 @@ fusor dev</pre>
             <p><code>--registry</code> takes that base URL or a local folder. CI, tests, and offline use pass a checkout, for example <code>--registry ../registry</code>. <code>tesso.config.json</code> can set the same <code>registry</code> value. The flag wins.</p>
             <div class="code-wrap">
               <pre>{{ state.add_snippet() }}</pre>
-              <button type="button" class="snippet-copy tesso-button tesso-button-quiet tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
@@ -252,7 +268,7 @@ fusor dev</pre>
             </div>
             <div class="code-wrap">
               <pre>{{ state.button_snippet() }}</pre>
-              <button type="button" class="snippet-copy tesso-button tesso-button-quiet tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
@@ -273,7 +289,7 @@ fusor dev</pre>
             </div>
             <div class="code-wrap">
               <pre>{{ state.card_snippet() }}</pre>
-              <button type="button" class="snippet-copy tesso-button tesso-button-quiet tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
@@ -290,7 +306,7 @@ fusor dev</pre>
             </div>
             <div class="code-wrap">
               <pre>{{ state.dialog_snippet() }}</pre>
-              <button type="button" class="snippet-copy tesso-button tesso-button-quiet tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
