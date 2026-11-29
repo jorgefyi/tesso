@@ -63,7 +63,6 @@
   }
 
   .tesso-button-primary:active:not(:disabled),
-  .tesso-button-secondary:active:not(:disabled),
   .tesso-button-danger:active:not(:disabled) {
     box-shadow:
       inset 0 1px 1px rgba(255, 255, 255, 0.12),
@@ -82,10 +81,23 @@
   .tesso-button-secondary {
     background-color: var(--secondary);
     color: var(--secondary-foreground);
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.08),
+      0 4px 2px rgba(0, 0, 0, 0.06),
+      inset 0 0 0 1px var(--border),
+      inset 0 1px 1px rgba(255, 255, 255, 0.12),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.12);
   }
 
   .tesso-button-secondary:hover:not(:disabled) {
     background-color: color-mix(in oklch, var(--secondary) 94%, var(--foreground));
+  }
+
+  .tesso-button-secondary:active:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      inset 0 1px 1px rgba(255, 255, 255, 0.12),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.12);
   }
 
   .tesso-button-quiet {

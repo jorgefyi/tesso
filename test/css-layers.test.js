@@ -203,6 +203,10 @@ test("variant and size classes survive Tailwind preflight", () => {
   assert.equal(winning(css, secondary, "background-image"), sheen);
   assert.equal(winning(css, secondary, "color"), "var(--secondary-foreground)");
   assert.equal(winning(css, secondary, "font-size"), "1rem");
+  assert.match(
+    winning(css, secondary, "box-shadow"),
+    /inset 0 0 0 1px var\(--border\)/,
+  );
 
   const quiet = { tag: "button", classes: new Set(["tesso-button", "tesso-button-quiet", "tesso-button-sm"]) };
   assert.equal(winning(css, quiet, "padding"), "0.25rem 0.5rem");
