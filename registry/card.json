@@ -4,11 +4,19 @@
   "description": "Surface with a title, description, a body slot, and a named footer slot.",
   "dependencies": [],
   "cssVariables": [
+    "--border",
     "--card",
     "--card-foreground",
+    "--elevation",
+    "--lead-normal",
+    "--lead-tight",
     "--muted-foreground",
-    "--border",
-    "--radius"
+    "--radius",
+    "--space-2",
+    "--space-4",
+    "--space-6",
+    "--type-sm",
+    "--type-xl"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -25,7 +33,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "card",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-card {\n    background: var(--card);\n    color: var(--card-foreground);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    box-shadow: 0 0.25rem 0.75rem oklch(0% 0 0 / 0.12);\n    padding: 1.5rem;\n  }\n\n  .tesso-card-header {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n    margin-bottom: 1rem;\n  }\n\n  .tesso-card-title {\n    margin: 0;\n    color: var(--card-foreground);\n    font-size: 1.25rem;\n    font-weight: 600;\n    line-height: 1.25;\n  }\n\n  .tesso-card-description {\n    margin: 0;\n    color: var(--muted-foreground);\n    font-size: 0.875rem;\n    line-height: 1.5;\n  }\n\n  .tesso-card-body {\n    display: flex;\n    flex-direction: column;\n    gap: 1rem;\n  }\n\n  .tesso-card-footer {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5rem;\n    margin-top: 1rem;\n  }\n\n  .tesso-card-title[hidden],\n  .tesso-card-description[hidden],\n  .tesso-card-footer:empty {\n    display: none;\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-card {\n    background: var(--card);\n    color: var(--card-foreground);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    box-shadow: var(--elevation);\n    padding: var(--space-6);\n  }\n\n  .tesso-card-header {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n    margin-bottom: var(--space-4);\n  }\n\n  .tesso-card-title {\n    margin: 0;\n    color: var(--card-foreground);\n    font-size: var(--type-xl);\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-card-description {\n    margin: 0;\n    color: var(--muted-foreground);\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-card-body {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-4);\n  }\n\n  .tesso-card-footer {\n    display: flex;\n    flex-wrap: wrap;\n    gap: var(--space-2);\n    margin-top: var(--space-4);\n  }\n\n  .tesso-card-title[hidden],\n  .tesso-card-description[hidden],\n  .tesso-card-footer:empty {\n    display: none;\n  }\n}\n"
   },
   "rustModules": [
     {

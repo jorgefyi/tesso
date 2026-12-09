@@ -4,19 +4,19 @@
   .tesso-checkbox {
     display: inline-flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--space-2);
     color: var(--foreground);
-    font: 400 0.875rem/1.5 inherit;
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
     cursor: pointer;
   }
 
   .tesso-checkbox-input {
     flex: none;
-    width: 1rem;
-    height: 1rem;
+    width: var(--space-4);
+    height: var(--space-4);
     margin: 0.2rem 0 0;
     accent-color: var(--primary);
-    border-radius: calc(var(--radius) - 4px);
+    border-radius: calc(var(--corner-tight) - 2px);
     cursor: pointer;
   }
 
@@ -30,12 +30,12 @@
   }
 
   .tesso-checkbox-input:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
   .tesso-checkbox:has(.tesso-checkbox-input:disabled) {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 

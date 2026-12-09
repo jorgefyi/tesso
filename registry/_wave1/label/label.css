@@ -4,9 +4,9 @@
   .tesso-label {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.25rem;
+    gap: var(--space-1);
     color: var(--foreground);
-    font: 500 0.875rem/1.5 inherit;
+    font: 500 var(--type-sm)/var(--lead-normal) inherit;
   }
 
   .tesso-label-required {

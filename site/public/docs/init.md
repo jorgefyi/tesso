@@ -1,6 +1,6 @@
 # Init
 
-`tesso init` writes `tesso.config.json` and `public/tokens.css` once, with the 19 starter tokens. If that CSS file already exists, init leaves it alone. `--force` replaces it.
+`tesso init` writes `tesso.config.json` and `public/tokens.css` once, with the 41 starter tokens (colors, radius, and the structural ladder). If that CSS file already exists, init leaves it alone. `--force` replaces it.
 
 It records an npm devDependency on tesso-ui, and when `assets` is missing it sets `assets = { "/" = "public" }`. When Fusor sets `tailwind`, init writes an `@theme inline` bridge so utilities such as `bg-primary` follow `.dark`.
 

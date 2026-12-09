@@ -7,30 +7,30 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
-    padding: 0.5rem 0.75rem;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: calc(var(--radius) + 2px);
+    border-radius: var(--corner-wide);
     background-color: var(--background);
     color: var(--foreground);
     box-shadow: inset 0 0 0 1px var(--border);
     font: inherit;
-    font-size: 1rem;
+    font-size: var(--type-base);
     font-weight: 500;
-    line-height: 1.25rem;
-    letter-spacing: -0.005em;
+    line-height: calc(var(--type-base) * var(--lead-tight));
+    letter-spacing: var(--track-tight);
     cursor: pointer;
   }
 
   .tesso-button > svg {
     flex-shrink: 0;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--space-5);
+    height: var(--space-5);
   }
 
   /* A lone svg child is an icon-only button: equal padding on every side. */
   .tesso-button:has(> svg:only-child) {
-    padding: 0.5rem;
+    padding: var(--space-2);
   }
 
   .tesso-button:focus {
@@ -47,26 +47,25 @@
   }
 
   .tesso-button:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
   .tesso-button-primary,
   .tesso-button-secondary,
   .tesso-button-danger {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%);
+    background-image: linear-gradient(180deg, oklch(100% 0 0 / 0.25) 0%, oklch(100% 0 0 / 0) 100%);
     box-shadow:
-      0 1px 1px rgba(0, 0, 0, 0.08),
-      0 4px 2px rgba(0, 0, 0, 0.06),
-      inset 0 1px 1px rgba(255, 255, 255, 0.12),
-      inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+      var(--elevation),
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
   }
 
   .tesso-button-primary:active:not(:disabled),
   .tesso-button-danger:active:not(:disabled) {
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.12),
-      inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
   }
 
   .tesso-button-primary {
@@ -82,11 +81,10 @@
     background-color: var(--secondary);
     color: var(--secondary-foreground);
     box-shadow:
-      0 1px 1px rgba(0, 0, 0, 0.08),
-      0 4px 2px rgba(0, 0, 0, 0.06),
+      var(--elevation),
       inset 0 0 0 1px var(--border),
-      inset 0 1px 1px rgba(255, 255, 255, 0.12),
-      inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
   }
 
   .tesso-button-secondary:hover:not(:disabled) {
@@ -96,8 +94,8 @@
   .tesso-button-secondary:active:not(:disabled) {
     box-shadow:
       inset 0 0 0 1px var(--border),
-      inset 0 1px 1px rgba(255, 255, 255, 0.12),
-      inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
   }
 
   .tesso-button-quiet {
@@ -121,38 +119,38 @@
   }
 
   .tesso-button-sm {
-    padding: 0.25rem 0.5rem;
-    border-radius: calc(var(--radius) - 2px);
-    font-size: 0.875rem;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--corner-tight);
+    font-size: var(--type-sm);
   }
 
   .tesso-button-sm:has(> svg:only-child) {
-    padding: 0.25rem;
+    padding: var(--space-1);
   }
 
   .tesso-button-lg {
-    gap: 0.375rem;
-    padding: 0.75rem 1rem;
-    border-radius: calc(var(--radius) + 6px);
-    font-size: 1.125rem;
-    line-height: 1.5rem;
+    gap: calc(var(--space-1) * 1.5);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--corner-wider);
+    font-size: var(--type-lg);
+    line-height: calc(var(--type-lg) * var(--lead-tight));
   }
 
   .tesso-button-lg > svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: var(--space-6);
+    height: var(--space-6);
   }
 
   .tesso-button-lg:has(> svg:only-child) {
-    padding: 0.75rem;
+    padding: var(--space-3);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .tesso-button {
       transition:
-        background-color 120ms ease-out,
-        box-shadow 120ms ease-out,
-        transform 120ms ease-out;
+        background-color var(--duration) var(--ease),
+        box-shadow var(--duration) var(--ease),
+        transform var(--duration) var(--ease);
     }
   }
 
@@ -173,43 +171,43 @@
     color: var(--card-foreground);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: 0 0.25rem 0.75rem oklch(0% 0 0 / 0.12);
-    padding: 1.5rem;
+    box-shadow: var(--elevation);
+    padding: var(--space-6);
   }
 
   .tesso-card-header {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
   }
 
   .tesso-card-title {
     margin: 0;
     color: var(--card-foreground);
-    font-size: 1.25rem;
+    font-size: var(--type-xl);
     font-weight: 600;
-    line-height: 1.25;
+    line-height: var(--lead-tight);
   }
 
   .tesso-card-description {
     margin: 0;
     color: var(--muted-foreground);
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
   }
 
   .tesso-card-body {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-4);
   }
 
   .tesso-card-footer {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
   }
 
   .tesso-card-title[hidden],
@@ -242,7 +240,7 @@
     max-width: none;
     max-height: none;
     margin: 0;
-    padding: 1rem;
+    padding: var(--space-4);
   }
 
   .tesso-dialog::backdrop {
@@ -251,49 +249,49 @@
 
   .tesso-dialog-panel {
     position: relative;
-    width: min(100%, 30rem);
-    max-height: calc(100vh - 2rem);
+    width: min(100%, calc(var(--space-6) * 20));
+    max-height: calc(100vh - calc(var(--space-4) * 2));
     overflow: auto;
-    padding: 1.5rem;
+    padding: var(--space-6);
     background: var(--popover);
     color: var(--popover-foreground);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: 0 0.75rem 2rem oklch(0% 0 0 / 0.18);
+    box-shadow: var(--elevation-lg);
   }
 
   .tesso-dialog-title {
     margin: 0;
-    padding-right: 3rem;
-    font-size: 1.25rem;
+    padding-right: calc(var(--space-6) * 2);
+    font-size: var(--type-xl);
     font-weight: 600;
-    line-height: 1.25;
+    line-height: var(--lead-tight);
   }
 
   .tesso-dialog-description {
-    margin: 0.5rem 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--muted-foreground);
-    font: 400 0.875rem/1.5 system-ui, sans-serif;
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
   }
 
   .tesso-dialog-body {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
   }
 
   .tesso-dialog-footer {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
   }
 
   .tesso-dialog-close {
     position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
+    top: var(--space-3);
+    right: var(--space-3);
   }
 
   .tesso-dialog-title[hidden],
@@ -318,10 +316,10 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: 2.5rem;
-    padding: 0.5rem 0.75rem;
+    min-height: calc(var(--space-5) * 2);
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--input);
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--corner-tight);
     background: var(--background);
     color: var(--foreground);
     font: inherit;
@@ -341,7 +339,7 @@
   }
 
   .tesso-input:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -350,15 +348,15 @@
   }
 
   .tesso-input-sm {
-    min-height: 2rem;
-    padding: 0.25rem 0.625rem;
-    font-size: 0.75rem;
+    min-height: calc(var(--space-4) * 2);
+    padding: var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    font-size: var(--type-xs);
   }
 
   .tesso-input-lg {
-    min-height: 3rem;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
+    min-height: calc(var(--space-6) * 2);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--type-base);
   }
 }
 /* /tesso:input */
@@ -370,9 +368,9 @@
   .tesso-label {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.25rem;
+    gap: var(--space-1);
     color: var(--foreground);
-    font: 500 0.875rem/1.5 inherit;
+    font: 500 var(--type-sm)/var(--lead-normal) inherit;
   }
 
   .tesso-label-required {
@@ -406,10 +404,10 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: 6rem;
-    padding: 0.5rem 0.75rem;
+    min-height: calc(var(--space-6) * 4);
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--input);
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--corner-tight);
     background: var(--background);
     color: var(--foreground);
     font: inherit;
@@ -430,7 +428,7 @@
   }
 
   .tesso-textarea:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -447,19 +445,19 @@
   .tesso-checkbox {
     display: inline-flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--space-2);
     color: var(--foreground);
-    font: 400 0.875rem/1.5 inherit;
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
     cursor: pointer;
   }
 
   .tesso-checkbox-input {
     flex: none;
-    width: 1rem;
-    height: 1rem;
+    width: var(--space-4);
+    height: var(--space-4);
     margin: 0.2rem 0 0;
     accent-color: var(--primary);
-    border-radius: calc(var(--radius) - 4px);
+    border-radius: calc(var(--corner-tight) - 2px);
     cursor: pointer;
   }
 
@@ -473,12 +471,12 @@
   }
 
   .tesso-checkbox-input:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
   .tesso-checkbox:has(.tesso-checkbox-input:disabled) {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -495,9 +493,9 @@
   .tesso-switch {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-3);
     color: var(--foreground);
-    font: 400 0.875rem/1.5 inherit;
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
     cursor: pointer;
   }
 
@@ -505,8 +503,8 @@
     appearance: none;
     position: relative;
     flex: none;
-    width: 2.75rem;
-    height: 1.5rem;
+    width: calc(var(--space-5) + var(--space-6));
+    height: var(--space-6);
     padding: 0;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -521,18 +519,18 @@
 
   .tesso-switch-thumb {
     position: absolute;
-    top: 0.125rem;
-    left: 0.125rem;
-    width: 1.125rem;
-    height: 1.125rem;
+    top: calc(var(--space-1) / 2);
+    left: calc(var(--space-1) / 2);
+    width: calc(var(--space-4) + var(--space-1) / 2);
+    height: calc(var(--space-4) + var(--space-1) / 2);
     border-radius: 999px;
     background: var(--background);
-    box-shadow: 0 0.0625rem 0.25rem oklch(0% 0 0 / 0.2);
-    transition: transform 120ms ease;
+    box-shadow: var(--elevation);
+    transition: transform var(--duration) var(--ease);
   }
 
   .tesso-switch-checked .tesso-switch-thumb {
-    transform: translateX(1.25rem);
+    transform: translateX(var(--space-5));
     background: var(--primary-foreground);
   }
 
@@ -546,12 +544,12 @@
   }
 
   .tesso-switch-control:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
   .tesso-switch:has(.tesso-switch-control:disabled) {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -570,12 +568,12 @@
   .tesso-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    min-height: 1.25rem;
-    padding: 0.125rem 0.5rem;
+    gap: var(--space-1);
+    min-height: var(--space-5);
+    padding: calc(var(--space-1) / 2) var(--space-2);
     border: 1px solid transparent;
-    border-radius: calc(var(--radius) - 2px);
-    font: 500 0.75rem/1.25 inherit;
+    border-radius: var(--corner-tight);
+    font: 500 var(--type-xs)/var(--lead-tight) inherit;
     white-space: nowrap;
   }
 
@@ -609,19 +607,19 @@
   .tesso-alert {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.875rem 1rem;
+    gap: var(--space-1);
+    padding: calc(var(--space-3) + var(--space-1) / 2) var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--muted);
     color: var(--foreground);
-    font: 400 0.875rem/1.5 inherit;
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
   }
 
   .tesso-alert-title {
     margin: 0;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: var(--lead-tight);
   }
 
   .tesso-alert-title[hidden] {
@@ -631,7 +629,7 @@
   .tesso-alert-body {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
 
   .tesso-alert-body:empty {
@@ -678,7 +676,7 @@
   .tesso-separator-vertical {
     width: 1px;
     align-self: stretch;
-    min-height: 1.25rem;
+    min-height: var(--space-5);
   }
 }
 /* /tesso:separator */
@@ -696,8 +694,8 @@
 
   .tesso-spinner-disc {
     box-sizing: border-box;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--space-5);
+    height: var(--space-5);
     border: 2px solid var(--border);
     border-top-color: currentColor;
     border-radius: 999px;
@@ -705,13 +703,13 @@
   }
 
   .tesso-spinner-sm .tesso-spinner-disc {
-    width: 1rem;
-    height: 1rem;
+    width: var(--space-4);
+    height: var(--space-4);
   }
 
   .tesso-spinner-lg .tesso-spinner-disc {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: calc(var(--space-6) + var(--space-1));
+    height: calc(var(--space-6) + var(--space-1));
     border-width: 3px;
   }
 

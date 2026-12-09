@@ -4,7 +4,8 @@
   "description": "Horizontal or vertical rule for grouping content.",
   "dependencies": [],
   "cssVariables": [
-    "--border"
+    "--border",
+    "--space-5"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -21,7 +22,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "separator",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-separator {\r\n    flex: none;\r\n    border: 0;\r\n    background: var(--border);\r\n  }\r\n\r\n  .tesso-separator-horizontal {\r\n    width: 100%;\r\n    height: 1px;\r\n  }\r\n\r\n  .tesso-separator-vertical {\r\n    width: 1px;\r\n    align-self: stretch;\r\n    min-height: 1.25rem;\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-separator {\r\n    flex: none;\r\n    border: 0;\r\n    background: var(--border);\r\n  }\r\n\r\n  .tesso-separator-horizontal {\r\n    width: 100%;\r\n    height: 1px;\r\n  }\r\n\r\n  .tesso-separator-vertical {\r\n    width: 1px;\r\n    align-self: stretch;\r\n    min-height: var(--space-5);\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {

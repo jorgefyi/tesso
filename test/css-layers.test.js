@@ -181,46 +181,46 @@ test("variant and size classes survive Tailwind preflight", () => {
   assert.match(built, /\.tesso-button \{[^}]*font: inherit;/);
 
   const danger = { tag: "button", classes: new Set(["tesso-button", "tesso-button-danger", "tesso-button-lg"]) };
-  assert.equal(winning(css, danger, "padding"), "0.75rem 1rem");
+  assert.equal(winning(css, danger, "padding"), "var(--space-3) var(--space-4)");
   assert.equal(winning(css, danger, "background-color"), "var(--destructive)");
-  assert.equal(winning(css, danger, "font-size"), "1.125rem");
-  assert.equal(winning(css, danger, "border-radius"), "calc(var(--radius) + 6px)");
+  assert.equal(winning(css, danger, "font-size"), "var(--type-lg)");
+  assert.equal(winning(css, danger, "border-radius"), "var(--corner-wider)");
 
-  const sheen = "linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%)";
+  const sheen = "linear-gradient(180deg, oklch(100% 0 0 / 0.25) 0%, oklch(100% 0 0 / 0) 100%)";
   const primary = { tag: "button", classes: new Set(["tesso-button", "tesso-button-primary"]) };
-  assert.equal(winning(css, primary, "padding"), "0.5rem 0.75rem");
-  assert.equal(winning(css, primary, "border-radius"), "calc(var(--radius) + 2px)");
+  assert.equal(winning(css, primary, "padding"), "var(--space-2) var(--space-3)");
+  assert.equal(winning(css, primary, "border-radius"), "var(--corner-wide)");
   assert.equal(winning(css, primary, "background-color"), "var(--primary)");
   assert.equal(winning(css, primary, "background-image"), sheen);
   assert.equal(winning(css, primary, "color"), "var(--primary-foreground)");
-  assert.equal(winning(css, primary, "font-size"), "1rem");
-  assert.equal(winning(css, primary, "line-height"), "1.25rem");
-  assert.match(winning(css, primary, "box-shadow"), /0 1px 1px rgba\(0, 0, 0, 0\.08\),\s*0 4px 2px rgba\(0, 0, 0, 0\.06\),\s*inset/);
+  assert.equal(winning(css, primary, "font-size"), "var(--type-base)");
+  assert.equal(winning(css, primary, "line-height"), "calc(var(--type-base) * var(--lead-tight))");
+  assert.match(winning(css, primary, "box-shadow"), /var\(--elevation\)/);
 
   const secondary = { tag: "button", classes: new Set(["tesso-button", "tesso-button-secondary", "tesso-button-md"]) };
-  assert.equal(winning(css, secondary, "padding"), "0.5rem 0.75rem");
+  assert.equal(winning(css, secondary, "padding"), "var(--space-2) var(--space-3)");
   assert.equal(winning(css, secondary, "background-color"), "var(--secondary)");
   assert.equal(winning(css, secondary, "background-image"), sheen);
   assert.equal(winning(css, secondary, "color"), "var(--secondary-foreground)");
-  assert.equal(winning(css, secondary, "font-size"), "1rem");
+  assert.equal(winning(css, secondary, "font-size"), "var(--type-base)");
   assert.match(
     winning(css, secondary, "box-shadow"),
     /inset 0 0 0 1px var\(--border\)/,
   );
 
   const quiet = { tag: "button", classes: new Set(["tesso-button", "tesso-button-quiet", "tesso-button-sm"]) };
-  assert.equal(winning(css, quiet, "padding"), "0.25rem 0.5rem");
-  assert.equal(winning(css, quiet, "border-radius"), "calc(var(--radius) - 2px)");
+  assert.equal(winning(css, quiet, "padding"), "var(--space-1) var(--space-2)");
+  assert.equal(winning(css, quiet, "border-radius"), "var(--corner-tight)");
   assert.equal(winning(css, quiet, "background-color"), "var(--muted)");
   assert.equal(winning(css, quiet, "background-image"), null);
   assert.equal(winning(css, quiet, "box-shadow"), "none");
-  assert.equal(winning(css, quiet, "font-size"), "0.875rem");
-  assert.match(css, /\.tesso-button-sm:has\(> svg:only-child\) \{\s*padding: 0\.25rem;\s*\}/);
+  assert.equal(winning(css, quiet, "font-size"), "var(--type-sm)");
+  assert.match(css, /\.tesso-button-sm:has\(> svg:only-child\) \{\s*padding: var\(--space-1\);\s*\}/);
 
   const card = { tag: "article", classes: new Set(["tesso-card"]) };
-  assert.equal(winning(css, card, "padding"), "1.5rem");
+  assert.equal(winning(css, card, "padding"), "var(--space-6)");
   assert.equal(winning(css, card, "background-color"), "var(--card)");
-  assert.equal(winning(built, card, "padding"), "1.5rem");
+  assert.equal(winning(built, card, "padding"), "var(--space-6)");
 });
 
 test("compiled tesso.css copies carry the registry button css", () => {

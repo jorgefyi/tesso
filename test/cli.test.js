@@ -69,9 +69,15 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
   assert.doesNotMatch(css, /--destructive-foreground/);
   assert.match(css, /--background: oklch\(98\.5% 0 0\);/);
   assert.match(css, /--radius: 0\.625rem;/);
+  assert.match(css, /--space-1: 0\.25rem;/);
+  assert.match(css, /--type-sm: 0\.875rem;/);
+  assert.match(css, /--elevation:/);
+  assert.match(css, /--duration: 150ms;/);
   const dark = css.split("\n.dark {")[1];
   assert.match(dark, /--background: oklch\(14\.5% 0 0\);/);
+  assert.match(dark, /--elevation:/);
   assert.doesNotMatch(dark, /--radius:/);
+  assert.doesNotMatch(dark, /--space-1:/);
 
   const checkIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], checkIo), 0, checkIo.error());
@@ -157,10 +163,14 @@ test("init writes the Tailwind bridge when Fusor sets tailwind", async () => {
   assert.match(css, /@theme inline \{/);
   assert.match(css, /--color-primary: var\(--primary\);/);
   assert.match(css, /--color-background: var\(--background\);/);
-  assert.match(css, /--radius-sm: calc\(var\(--radius\) - 4px\);/);
-  assert.match(css, /--radius-md: calc\(var\(--radius\) - 2px\);/);
+  assert.match(css, /--spacing-1: var\(--space-1\);/);
+  assert.match(css, /--text-sm: var\(--type-sm\);/);
+  assert.match(css, /--radius-sm: var\(--corner-tight\);/);
+  assert.match(css, /--radius-md: var\(--radius\);/);
   assert.match(css, /--radius-lg: var\(--radius\);/);
-  assert.match(css, /--radius-xl: calc\(var\(--radius\) \+ 4px\);/);
+  assert.match(css, /--radius-xl: var\(--corner-wide\);/);
+  assert.match(css, /--shadow-sm: var\(--elevation\);/);
+  assert.match(css, /--shadow-md: var\(--elevation-lg\);/);
   assert.match(css, /body \{ margin: 0; \}/);
   assert.equal(css.match(/@theme inline/g).length, 1);
   const again = capture();
@@ -174,7 +184,7 @@ test("init writes the Tailwind bridge when Fusor sets tailwind", async () => {
   assert.equal(fs.existsSync(path.join(plain, "web/app.css")), false);
 });
 
-test("starter set is the 19 plain tokens", async () => {
+test("starter set is the 41 plain tokens", async () => {
   const cwd = fs.mkdtempSync(path.join(repo, ".tmp", "count-"));
   fs.mkdirSync(cwd, { recursive: true });
   assert.equal(await run(["init", "--no-install", "--cwd", cwd], capture()), 0);
@@ -182,5 +192,5 @@ test("starter set is the 19 plain tokens", async () => {
   const root = css.split(".dark")[0];
   const names = [...root.matchAll(/--([a-z0-9-]+):/g)].map((match) => match[1]);
   assert.deepEqual(names.sort(), [...TOKEN_IDS].sort());
-  assert.equal(names.length, 19);
+  assert.equal(names.length, 41);
 });

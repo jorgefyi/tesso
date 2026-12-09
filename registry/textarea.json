@@ -5,13 +5,16 @@
   "dependencies": [],
   "cssVariables": [
     "--background",
-    "--foreground",
-    "--muted-foreground",
-    "--border",
-    "--input",
-    "--ring",
+    "--corner-tight",
     "--destructive",
-    "--radius"
+    "--disabled-opacity",
+    "--foreground",
+    "--input",
+    "--muted-foreground",
+    "--ring",
+    "--space-2",
+    "--space-3",
+    "--space-6"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -28,7 +31,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "textarea",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-textarea {\r\n    box-sizing: border-box;\r\n    display: block;\r\n    width: 100%;\r\n    min-height: 6rem;\r\n    padding: 0.5rem 0.75rem;\r\n    border: 1px solid var(--input);\r\n    border-radius: calc(var(--radius) - 2px);\r\n    background: var(--background);\r\n    color: var(--foreground);\r\n    font: inherit;\r\n    resize: vertical;\r\n  }\r\n\r\n  .tesso-textarea::placeholder {\r\n    color: var(--muted-foreground);\r\n  }\r\n\r\n  .tesso-textarea:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-textarea:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-textarea:disabled {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-textarea-invalid {\r\n    border-color: var(--destructive);\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-textarea {\r\n    box-sizing: border-box;\r\n    display: block;\r\n    width: 100%;\r\n    min-height: calc(var(--space-6) * 4);\r\n    padding: var(--space-2) var(--space-3);\r\n    border: 1px solid var(--input);\r\n    border-radius: var(--corner-tight);\r\n    background: var(--background);\r\n    color: var(--foreground);\r\n    font: inherit;\r\n    resize: vertical;\r\n  }\r\n\r\n  .tesso-textarea::placeholder {\r\n    color: var(--muted-foreground);\r\n  }\r\n\r\n  .tesso-textarea:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-textarea:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-textarea:disabled {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-textarea-invalid {\r\n    border-color: var(--destructive);\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {

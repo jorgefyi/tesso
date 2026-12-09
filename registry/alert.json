@@ -4,13 +4,19 @@
   "description": "Inline status banner with title, body slot, and info/success/warning/danger variants.",
   "dependencies": [],
   "cssVariables": [
-    "--foreground",
     "--background",
     "--border",
-    "--muted",
     "--destructive",
+    "--foreground",
+    "--lead-normal",
+    "--lead-tight",
+    "--muted",
     "--primary",
-    "--radius"
+    "--radius",
+    "--space-1",
+    "--space-3",
+    "--space-4",
+    "--type-sm"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -27,7 +33,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "alert",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-alert {\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 0.25rem;\r\n    padding: 0.875rem 1rem;\r\n    border: 1px solid var(--border);\r\n    border-radius: var(--radius);\r\n    background: var(--muted);\r\n    color: var(--foreground);\r\n    font: 400 0.875rem/1.5 inherit;\r\n  }\r\n\r\n  .tesso-alert-title {\r\n    margin: 0;\r\n    font-weight: 600;\r\n    line-height: 1.25;\r\n  }\r\n\r\n  .tesso-alert-title[hidden] {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-alert-body {\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 0.25rem;\r\n  }\r\n\r\n  .tesso-alert-body:empty {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-alert-info {\r\n    border-color: color-mix(in oklch, var(--primary) 35%, var(--border));\r\n    background: color-mix(in oklch, var(--primary) 8%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-success {\r\n    border-color: color-mix(in oklch, var(--primary) 40%, var(--border));\r\n    background: color-mix(in oklch, var(--muted) 70%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-warning {\r\n    border-color: color-mix(in oklch, var(--destructive) 25%, var(--border));\r\n    background: color-mix(in oklch, var(--destructive) 6%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-danger {\r\n    border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));\r\n    background: color-mix(in oklch, var(--destructive) 10%, var(--background));\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-alert {\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: var(--space-1);\r\n    padding: calc(var(--space-3) + var(--space-1) / 2) var(--space-4);\r\n    border: 1px solid var(--border);\r\n    border-radius: var(--radius);\r\n    background: var(--muted);\r\n    color: var(--foreground);\r\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\r\n  }\r\n\r\n  .tesso-alert-title {\r\n    margin: 0;\r\n    font-weight: 600;\r\n    line-height: var(--lead-tight);\r\n  }\r\n\r\n  .tesso-alert-title[hidden] {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-alert-body {\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: var(--space-1);\r\n  }\r\n\r\n  .tesso-alert-body:empty {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-alert-info {\r\n    border-color: color-mix(in oklch, var(--primary) 35%, var(--border));\r\n    background: color-mix(in oklch, var(--primary) 8%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-success {\r\n    border-color: color-mix(in oklch, var(--primary) 40%, var(--border));\r\n    background: color-mix(in oklch, var(--muted) 70%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-warning {\r\n    border-color: color-mix(in oklch, var(--destructive) 25%, var(--border));\r\n    background: color-mix(in oklch, var(--destructive) 6%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-danger {\r\n    border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));\r\n    background: color-mix(in oklch, var(--destructive) 10%, var(--background));\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {
