@@ -7,7 +7,7 @@
     "deploymentEnabled": false
   },
   "rewrites": [
-    { "source": "/docs/:page(install|init|check|add|button|card|dialog|theme-toggle|input|label|textarea|checkbox|switch|badge|alert|separator|spinner|select|radio-group|tabs|toast|progress|link|skeleton)", "destination": "/index.html" },
-    { "source": "/docs/:page(install|init|check|add|button|card|dialog|theme-toggle|input|label|textarea|checkbox|switch|badge|alert|separator|spinner|select|radio-group|tabs|toast|progress|link|skeleton)/", "destination": "/index.html" }
+    { "source": "/docs/:page(install|init|tokens|wiring|check|add|list|button|card|dialog|theme-toggle|input|label|textarea|checkbox|switch|badge|alert|separator|spinner|select|radio-group|tabs|toast|progress|link|skeleton)", "destination": "/index.html" },
+    { "source": "/docs/:page(install|init|tokens|wiring|check|add|list|button|card|dialog|theme-toggle|input|label|textarea|checkbox|switch|badge|alert|separator|spinner|select|radio-group|tabs|toast|progress|link|skeleton)/", "destination": "/index.html" }
   ]
 }

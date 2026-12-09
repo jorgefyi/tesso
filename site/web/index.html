@@ -41,8 +41,11 @@
           "/": "home",
           "/docs/install": "install",
           "/docs/init": "init",
+          "/docs/tokens": "tokens",
+          "/docs/wiring": "wiring",
           "/docs/check": "check",
           "/docs/add": "add",
+          "/docs/list": "list",
           "/docs/button": "button",
           "/docs/card": "card",
           "/docs/dialog": "dialog",
@@ -68,8 +71,11 @@
           "/": "Tesso",
           "/docs/install": "Install — Tesso",
           "/docs/init": "Init — Tesso",
+          "/docs/tokens": "Tokens — Tesso",
+          "/docs/wiring": "Wiring — Tesso",
           "/docs/check": "Check — Tesso",
           "/docs/add": "Add — Tesso",
+          "/docs/list": "List — Tesso",
           "/docs/button": "Button — Tesso",
           "/docs/card": "Card — Tesso",
           "/docs/dialog": "Dialog — Tesso",
@@ -131,7 +137,7 @@
       <header class="site-header" hidden="{{ state.hide_site_header() }}">
         <a class="logo" href="/" aria-label="Tesso home"></a>
         <div class="site-header-actions">
-          <ThemeToggle theme="{{ state.theme.clone() }}"></ThemeToggle>
+          <ThemeToggle></ThemeToggle>
           <nav class="site-nav" aria-label="Site">
             <a class="tesso-button tesso-button-secondary tesso-button-md" href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">
               <span class="github-icon" aria-hidden="true"></span>
@@ -172,15 +178,18 @@
               <div class="docs-side-top">
                 <div class="docs-side-header">
                   <a class="logo" href="/" aria-label="Tesso home"></a>
-                  <ThemeToggle theme="{{ state.theme.clone() }}"></ThemeToggle>
+                  <ThemeToggle></ThemeToggle>
                 </div>
                 <div class="docs-side-section">
                   <p class="docs-side-label">Guide</p>
                   <nav class="docs-side-nav">
                     <a class="docs-nav-link" href="/docs/install" aria-current="{{ state.nav_install() }}">Install</a>
                     <a class="docs-nav-link" href="/docs/init" aria-current="{{ state.nav_init() }}">Init</a>
+                    <a class="docs-nav-link" href="/docs/tokens" aria-current="{{ state.nav_tokens() }}">Tokens</a>
+                    <a class="docs-nav-link" href="/docs/wiring" aria-current="{{ state.nav_wiring() }}">Wiring</a>
                     <a class="docs-nav-link" href="/docs/check" aria-current="{{ state.nav_check() }}">Check</a>
                     <a class="docs-nav-link" href="/docs/add" aria-current="{{ state.nav_add() }}">Add</a>
+                    <a class="docs-nav-link" href="/docs/list" aria-current="{{ state.nav_list() }}">List</a>
                   </nav>
                 </div>
                 <div class="docs-side-section">
@@ -217,24 +226,37 @@
               </div>
             </aside>
             <div class="docs-main">
-              <div class="docs-tools">
-                <button
-                  type="button"
-                  class="docs-md-copy tesso-button tesso-button-secondary tesso-button-md"
-                  aria-label="Copy page as Markdown"
-                  on:click="state.copy_markdown()"
-                >
-                  Copy as Markdown
-                </button>
-                <a class="tesso-button tesso-button-secondary tesso-button-md" href="{{ state.docs_md_href() }}">View as Markdown</a>
-                <span class="sr-only" aria-live="polite">{{ state.markdown_status() }}</span>
-                <span class="sr-only" id="snippet-copy-status" aria-live="polite"></span>
+              <div class="docs-header">
+                <h1 class="docs-title">{{ state.docs_heading() }}</h1>
+                <div class="docs-tools">
+                  <button
+                    type="button"
+                    class="docs-md-copy tesso-button tesso-button-secondary tesso-button-sm"
+                    aria-label="Copy page as Markdown"
+                    on:click="state.copy_markdown()"
+                  >
+                    <span class="docs-tool-icon docs-tool-icon-copy" aria-hidden="true" hidden="{{ state.hide_copy_markdown_icon() }}"></span>
+                    <span class="docs-tool-icon docs-tool-icon-check" aria-hidden="true" hidden="{{ state.hide_copied_markdown_icon() }}"></span>
+                    {{ state.copy_markdown_label() }}
+                  </button>
+                  <a
+                    class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm"
+                    href="{{ state.docs_md_href() }}"
+                    aria-label="View page as Markdown"
+                  >
+                    <span class="docs-tool-icon docs-tool-icon-markdown" aria-hidden="true"></span>
+                    View Markdown
+                  </a>
+                  <span class="sr-only" aria-live="polite">{{ state.markdown_status() }}</span>
+                  <span class="sr-only" id="snippet-copy-status" aria-live="polite"></span>
+                </div>
               </div>
               <div class="docs-article content">
 
           <section data-page="install" hidden="{{ state.hide_install() }}">
             <h1>Install</h1>
-            <p>Node 20 or newer. The Fusor app stays Node-free until you opt in. Tesso requires Fusor 0.1.7 or newer.</p>
+            <p>Tesso copies accessible Fusor components and a plain CSS token file into your app. You own and edit that code. There is no <code>tesso build</code> step.</p>
+            <p>Node 20 or newer. Fusor 0.1.7 or newer. The app stays Node-free until you opt in. Registry components need <code>tesso-ui</code> 0.5.0.</p>
             <div class="code-wrap">
               <pre>npm install --save-dev tesso-ui
 npx tesso-ui init
@@ -245,31 +267,88 @@ fusor dev</pre>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
             </div>
-            <p><code>npx tesso-ui</code> and <code>tesso</code> run the same binary. Then link the stylesheets from the init page.</p>
+            <p><code>npx tesso-ui</code> and <code>tesso</code> run the same binary. After init, link the stylesheets from <a href="/docs/wiring">Wiring</a>.</p>
           </section>
 
           <section data-page="init" hidden="{{ state.hide_init() }}">
             <h1>Init</h1>
-            <p><code>tesso init</code> writes <code>tesso.config.json</code> and <code>public/tokens.css</code> once, with the 41 starter tokens (colors, radius, and the structural ladder). If that CSS file already exists, init leaves it alone. <code>--force</code> replaces it.</p>
-            <p>It records an npm devDependency on tesso-ui, and when <code>assets</code> is missing it sets <code>assets = { "/" = "public" }</code>. When Fusor sets <code>tailwind</code>, init writes an <code>@theme inline</code> bridge so utilities such as <code>bg-primary</code> follow <code>.dark</code>.</p>
-            <p><code>tesso init --migrate</code> only renames <code>--ft-*</code> variables that have a matching token, and lists the names it left alone.</p>
+            <p><code>tesso init</code> writes <code>tesso.config.json</code> and the CSS file named by <code>outFile</code> (default <code>public/tokens.css</code>) once, with the 41 starter tokens (colors, radius, and the structural ladder). If that CSS file already exists, init leaves it alone. <code>--force</code> replaces it.</p>
+            <p>It records an npm devDependency on <code>tesso-ui</code> as <code>^0.5.0</code>, and when <code>assets</code> is missing it sets <code>assets = { "/" = "public" }</code>. An existing <code>assets = "public"</code> string is left as it is; Fusor 0.1.7 wants the map. When Fusor sets <code>tailwind</code>, init writes an <code>@theme inline</code> bridge so utilities such as <code>bg-primary</code> follow <code>.dark</code>. A later init replaces the block marked <code>/* tesso:theme */</code> and leaves the rest of the file alone. No <code>tailwind</code> key means the stylesheet is left alone.</p>
+            <p><code>tesso init --migrate</code> only renames <code>--ft-*</code> variables that have a matching token, and lists the names it left alone. Details are in the README migrate table.</p>
+            <p>Init does not call <code>fusor add</code> and does not add stylesheet links. See <a href="/docs/tokens">Tokens</a> and <a href="/docs/wiring">Wiring</a>.</p>
+          </section>
+
+          <section data-page="tokens" hidden="{{ state.hide_tokens() }}">
+            <h1>Tokens</h1>
+            <p>The starter is 41 plain CSS variables with no <code>--tesso-</code> prefix: 18 semantic colors, <code>--radius</code>, and a structural ladder. Values live in the file named by <code>outFile</code> (default <code>public/tokens.css</code>). Light is <code>:root</code>. Dark is <code>.dark</code>. There is no <code>--destructive-foreground</code>. There is no token build step — edit the file and commit it.</p>
+            <p><strong>Colors (on <code>:root</code> and <code>.dark</code>):</strong> <code>--background</code>, <code>--foreground</code>, <code>--card</code>, <code>--card-foreground</code>, <code>--popover</code>, <code>--popover-foreground</code>, <code>--primary</code>, <code>--primary-foreground</code>, <code>--secondary</code>, <code>--secondary-foreground</code>, <code>--muted</code>, <code>--muted-foreground</code>, <code>--accent</code>, <code>--accent-foreground</code>, <code>--destructive</code>, <code>--border</code>, <code>--input</code>, <code>--ring</code>.</p>
+            <p><strong>Structure (on <code>:root</code>):</strong> <code>--radius</code>; <code>--space-1</code>…<code>--space-6</code>; <code>--type-xs</code>…<code>--type-xl</code>; <code>--lead-tight</code>, <code>--lead-normal</code>; <code>--track-tight</code>; <code>--corner-tight</code>, <code>--corner-wide</code>, <code>--corner-wider</code>; <code>--elevation</code>, <code>--elevation-lg</code>; <code>--duration</code>, <code>--ease</code>; <code>--disabled-opacity</code>. Elevation also has <code>.dark</code> values so depth stays visible on dark surfaces.</p>
+            <p><code>--accent</code> is the subtle hover surface. <code>--primary</code> is the brand fill. <code>--ring</code> is a different color from <code>--primary</code>, so focus is not the same as the primary fill. Body copy uses <code>--foreground</code>; captions use <code>--muted-foreground</code>. The danger button uses <code>--primary-foreground</code> on <code>--destructive</code>.</p>
+            <p>These names stay outside Tailwind theme namespaces. Components read <code>var(--space-*)</code>, <code>var(--type-*)</code>, <code>var(--corner-*)</code>, and <code>var(--elevation*)</code> so they work without Tailwind. When the app has Tailwind, the <code>@theme</code> bridge maps them onto utilities such as <code>bg-primary</code> — see <a href="/docs/wiring">Wiring</a>.</p>
+            <p>Edit a value, then validate:</p>
             <div class="code-wrap">
-              <pre>&lt;link rel="stylesheet" href="/tokens.css" /&gt;
-&lt;link rel="stylesheet" href="/tesso.css" /&gt;</pre>
+              <pre>npx tesso-ui check</pre>
               <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
             </div>
-            <p>Put <code>.dark</code> on <code>&lt;html&gt;</code> in the app. tokens.css does not read <code>prefers-color-scheme</code>.</p>
+            <p><code>check</code> requires every token on <code>:root</code>, every color and elevation on <code>.dark</code>, <code>oklch()</code> (or a resolving <code>var()</code>) for colors, and WCAG AA 4.5:1 for these pairs in both themes:</p>
+            <div class="code-wrap">
+              <pre>foreground                 background
+--foreground               --background
+--card-foreground          --card
+--popover-foreground       --popover
+--primary-foreground       --primary
+--secondary-foreground     --secondary
+--muted-foreground         --muted
+--accent-foreground        --accent
+--primary-foreground       --destructive</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+          </section>
+
+          <section data-page="wiring" hidden="{{ state.hide_wiring() }}">
+            <h1>Wiring</h1>
+            <p>After <code>tesso init</code>, point Fusor at <code>public/</code> and link the stylesheets. <code>init</code> writes the assets map when it is missing; it does not add the <code>&lt;link&gt;</code> tags.</p>
+            <div class="code-wrap">
+              <pre>{{ state.wiring_cargo_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+            <p>Fusor 0.1.7 wants <code>assets</code> as a map and accepts <code>tailwind</code>. Link tokens before component CSS, and component CSS before Tailwind, so <code>@layer</code> and preflight stay in the right order:</p>
+            <div class="code-wrap">
+              <pre>{{ state.wiring_links_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+            <p>Put <code>.dark</code> on <code>&lt;html&gt;</code> in the app. <code>tokens.css</code> does not read <code>prefers-color-scheme</code>. Apply a stored choice, or the OS setting, before first paint so the first frame matches:</p>
+            <div class="code-wrap">
+              <pre>{{ state.wiring_fouc_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+            <p>An explicit <code>light</code> choice stays light even when the OS is dark. Use Fusor <code>class:name</code> for component state, not for the theme switch. <a href="/docs/theme-toggle">Theme Toggle</a> persists <code>theme</code> in <code>localStorage</code> and toggles <code>.dark</code>.</p>
+            <p>When <code>tailwind</code> is set, <code>tesso init</code> writes a <code>/* tesso:theme */</code> <code>@theme inline</code> bridge into that stylesheet (creating the file with <code>@import "tailwindcss"</code> when it is missing). Later init replaces only that marked block. <code>--color-primary</code> points at <code>--primary</code>, which changes under <code>.dark</code>, so <code>bg-primary</code> follows the class. No <code>tailwind</code> key means the project is left alone: tokens do not depend on Tailwind.</p>
+            <p><code>tesso.config.json</code> keeps <code>outFile</code> (default <code>public/tokens.css</code>) and <code>prefix</code> (must be <code>""</code>). An optional <code>registry</code> key is a base URL or local folder; omit it for <code>https://tesso.fyi/r/</code>.</p>
+            <p>See <code>examples/counter-themed</code> for Cargo metadata, HTML links, a FOUC script, and a Rust ThemeToggle.</p>
           </section>
 
           <section data-page="check" hidden="{{ state.hide_check() }}">
             <h1>Check</h1>
-            <p><code>tesso check</code> reads <code>public/tokens.css</code>. It does not write the file. A failure names the token and the theme and exits non-zero.</p>
+            <p><code>tesso check</code> reads the CSS file named by <code>outFile</code> (default <code>public/tokens.css</code>). It does not write the file. A failure names the token and the theme and exits non-zero.</p>
             <ul>
               <li>Every required token is set on <code>:root</code>, and every color on <code>.dark</code>.</li>
-              <li>Colors are <code>oklch()</code> or a <code>var()</code> that resolves to one. <code>--radius</code> and the structural ladder (<code>--space-*</code>, <code>--type-*</code>, <code>--corner-*</code>, and the rest) are lengths, numbers, times, or elevation shadows as documented.</li>
+              <li>Colors are <code>oklch()</code> or a <code>var()</code> that resolves to one. <code>--radius</code> and the structural ladder (<code>--space-*</code>, <code>--type-*</code>, <code>--corner-*</code>, and the rest) are lengths, numbers, times, easings, or elevation shadows — see <a href="/docs/tokens">Tokens</a>.</li>
               <li>Elevation is set on <code>:root</code> and <code>.dark</code>. Other structural tokens stay on <code>:root</code>.</li>
               <li>Foreground and background pairs meet WCAG AA 4.5:1 in both themes, including <code>--primary-foreground</code> on <code>--destructive</code>.</li>
             </ul>
@@ -298,14 +377,32 @@ fusor dev</pre>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
               </button>
             </div>
+            <p>For each component, <code>add</code> copies HTML and Rust into the app, appends CSS to <code>public/tesso.css</code>, declares the module in <code>src/lib.rs</code>, and adds a <code>use</code> in <code>src/app.rs</code> when those files exist. It links <code>/tesso.css</code> after <code>/tokens.css</code> when that link is missing. Dependencies are fetched first (dialog and theme-toggle pull in button). Dialog also enables the <code>web-sys</code> features <code>showModal()</code> needs. An unknown name writes nothing.</p>
             <ul>
               <li>A missing file is written. An identical file is kept.</li>
               <li>A file that already exists and differs is skipped. add says so and exits 0.</li>
               <li><code>--diff</code> prints the diff and does not write. <code>--force</code> overwrites. <code>--overwrite</code> is the same flag.</li>
               <li>If this CLI is older than the file&rsquo;s minimum tesso-ui version, add writes nothing and names the version it needs.</li>
+              <li>If <code>Cargo.toml</code> depends on an older <code>fusor-core</code> than the file&rsquo;s minimum Fusor version, it refuses the same way.</li>
+              <li>If <code>outFile</code> is missing a token the component needs, add refuses and names it.</li>
               <li>If the registry cannot be reached, add fails and names the URL.</li>
             </ul>
-            <p><code>tesso list</code> prints the same registry. Components require an empty prefix, because they read variables such as <code>--primary</code>.</p>
+            <p>Component CSS is wrapped in <code>@layer components</code>, and each file first declares <code>@layer properties, theme, base, components, utilities</code>, so Tailwind preflight cannot wipe padding and fills when <code>tesso.css</code> is linked before Tailwind. Components require an empty <code>prefix</code>, because they read variables such as <code>--primary</code>.</p>
+            <p>See <a href="/docs/list">List</a> for the same registry.</p>
+          </section>
+
+          <section data-page="list" hidden="{{ state.hide_list() }}">
+            <h1>List</h1>
+            <p><code>tesso list</code> prints the components available from the same registry <code>add</code> uses. The default is <code>https://tesso.fyi/r/</code>. Against the hosted registry it reads <code>/r/index.json</code>, which names the components and does not repeat their file contents. A local folder is scanned for <code>*.json</code> instead.</p>
+            <div class="code-wrap">
+              <pre>{{ state.list_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+            <p><code>--registry</code> takes a base URL or a local folder. <code>tesso.config.json</code> can set the same <code>registry</code> value. The flag wins. If the registry cannot be reached, list fails and names the URL.</p>
+            <p>Wave 2 components (<code>select</code>, <code>radio-group</code>, <code>tabs</code>, <code>toast</code>, <code>progress</code>, <code>link</code>, <code>skeleton</code>) require <code>tesso-ui</code> 0.5.0 and Fusor 0.1.7. See <a href="/docs/add">Add</a> to copy one into the app.</p>
           </section>
 
           <section data-page="button" hidden="{{ state.hide_button() }}">
@@ -377,11 +474,11 @@ fusor dev</pre>
           <div class="docs-intro">
             <h1>Theme Toggle</h1>
             <p>Segmented Light/Dark control. It toggles <code>.dark</code> on <code>&lt;html&gt;</code> and writes <code>theme</code> to <code>localStorage</code>. Adding it also adds button.</p>
-            <p>Put the FOUC theme script in <code>web/index.html</code> so the first paint matches the stored or OS preference.</p>
+            <p>Put the FOUC theme script from <a href="/docs/wiring">Wiring</a> in <code>web/index.html</code> so the first paint matches the stored or OS preference.</p>
           </div>
           <div class="docs-demo">
             <div class="docs-demo-stage">
-              <ThemeToggle theme="{{ state.theme.clone() }}"></ThemeToggle>
+              <ThemeToggle></ThemeToggle>
             </div>
             <div class="code-wrap">
               <pre>{{ state.theme_toggle_snippet() }}</pre>
