@@ -18,7 +18,7 @@
   "files": [
     {
       "target": "web/components/textarea.html",
-      "content": "<template rust:component=\"Textarea\">\r\n  <textarea\r\n    class=\"tesso-textarea\"\r\n    class:tesso-textarea-invalid=\"state.invalid\"\r\n    id=\"{{ state.id_attr() }}\"\r\n    name=\"{{ state.name_attr() }}\"\r\n    placeholder=\"{{ state.placeholder_attr() }}\"\r\n    rows=\"{{ state.rows }}\"\r\n    disabled=\"{{ state.disabled }}\"\r\n    aria-invalid=\"{{ state.aria_invalid() }}\"\r\n    on:input=\"state.on_input(&event)\"\r\n  >{{ state.value.get() }}</textarea>\r\n</template>\r\n"
+      "content": "<template rust:component=\"Textarea\">\r\n  <textarea\r\n    class=\"tesso-textarea\"\r\n    class:tesso-textarea-invalid=\"state.invalid\"\r\n    id=\"{{ state.id_attr() }}\"\r\n    name=\"{{ state.name_attr() }}\"\r\n    placeholder=\"{{ state.placeholder_attr() }}\"\r\n    rows=\"{{ state.rows }}\"\r\n    value=\"{{ state.value.get() }}\"\r\n    disabled=\"{{ state.disabled }}\"\r\n    aria-invalid=\"{{ state.aria_invalid() }}\"\r\n    on:input=\"state.on_input(&event)\"\r\n  ></textarea>\r\n</template>\r\n"
     },
     {
       "target": "src/textarea.rs",
