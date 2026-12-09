@@ -252,7 +252,7 @@ for (const spec of components) {
     description: spec.description,
     dependencies: spec.dependencies,
     cssVariables: cssVariablesFrom(cssContent),
-    tessoUi: "0.4.1",
+    tessoUi: "0.5.0",
     fusor: "0.1.7",
     files: spec.files.map(([target, file]) => ({
       target,

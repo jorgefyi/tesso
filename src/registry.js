@@ -183,7 +183,7 @@ export function validateComponent(json) {
   } else if (json.cssVariables.some((variable) => typeof variable !== "string" || !/^--[a-z0-9-]+$/.test(variable))) {
     errors.push(`${name} cssVariables must look like --primary`);
   }
-  if (!VERSION.test(json.tessoUi ?? "")) errors.push(`${name} tessoUi must be a version like 0.4.1`);
+  if (!VERSION.test(json.tessoUi ?? "")) errors.push(`${name} tessoUi must be a version like 0.5.0`);
   if (!VERSION.test(json.fusor ?? "")) errors.push(`${name} fusor must be a version like 0.1.6`);
   if (!Array.isArray(json.files) || json.files.length === 0) errors.push(`${name} files must be a non-empty array`);
   else {

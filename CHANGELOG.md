@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+Wave 1 components, a 41-token starter with a structural ladder, and the redesigned Button and site.
 
 ### Added
 
@@ -14,6 +16,8 @@
 - Button has the new design. Primary, secondary, and danger draw their token color under a white top sheen, with a soft drop shadow and an inset edge. Secondary also keeps a `1px` `--border` ring (as an inset shadow, so the size stays the same). Quiet stays flat. md is 36px tall (`8px 12px` padding, 12px radius, 16/20 type at weight 500), sm is 28px (`4px 8px`, 8px radius), and lg is 48px. A button whose only child is an `svg` gets equal padding on every side, so an icon-only sm button is 28×28 with a 20px icon. Radii follow `--radius`. Hover mixes the variant color toward `--foreground`, and active drops the shadow and moves down 0.5px. The transition only runs under `prefers-reduced-motion: no-preference`. The base button has no border, and under `forced-colors` it draws one. The focus ring is still the `--ring` outline, so the new shadows cannot hide it. Run `tesso add button --force` to pick it up.
 - Component CSS (and the site chrome where it overlapped) reads the structural tokens for spacing, type, corners, elevation, and motion instead of rem/rgba one-offs. Button sheen uses opaque-white `oklch` overlays; outer depth uses `var(--elevation)`.
 - The starter theme is a neutral palette. `tesso init` writes Tailwind v4's neutral scale as raw `oklch()`, with no hue: light is a neutral-50 background, neutral-900 foreground and `--primary`, neutral-100 surfaces, and neutral-200 borders. Dark mirrors it on neutral-950, neutral-900, and neutral-800. `--destructive` is red-600 in light and red-400 in dark. Every pair still meets WCAG AA 4.5:1 in both themes. An existing `tokens.css` is untouched. Run `tesso init --force` to replace it with the new starter.
+- The landing page and docs chrome match the Figma redesign: pill header, new hero, Geist Mono, and a card sidebar on docs.
+- Registry components require `tesso-ui` 0.5.0. `tesso init` records the devDependency as `^0.5.0`.
 
 ## 0.4.1
 
