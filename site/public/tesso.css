@@ -1260,3 +1260,16 @@
   }
 }
 /* /tesso:skeleton */
+
+/* tesso:theme-toggle */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--foreground);
+  }
+}
+/* /tesso:theme-toggle */

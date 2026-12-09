@@ -260,26 +260,15 @@ pre code {
   outline-offset: --spacing(0.5);
 }
 
-.theme-toggle {
-  position: relative;
-  padding: --spacing(2);
-}
-
 .command .tesso-button {
   position: relative;
   padding: --spacing(1);
 }
 
-.theme-toggle::before,
 .command .tesso-button::before {
   content: "";
   position: absolute;
   inset: calc(var(--hit-outset) * -1);
-}
-
-/* Keep the hit area inside the card so overflow-y:auto does not grow a horizontal scroller. */
-.docs-side .theme-toggle::before {
-  inset-inline: 0;
 }
 
 /* The hero slides up under the floating header so it centers in the full first viewport. */
@@ -343,8 +332,7 @@ pre code {
 }
 
 .copy-icon,
-.github-icon,
-.theme-icon {
+.github-icon {
   display: block;
   width: --spacing(4);
   height: --spacing(4);
@@ -360,25 +348,8 @@ pre code {
   user-select: none;
 }
 
-.copy-icon[hidden],
-.theme-icon[hidden] {
+.copy-icon[hidden] {
   display: none;
-}
-
-.theme-icon {
-  flex: none;
-  width: --spacing(5);
-  height: --spacing(5);
-}
-
-.theme-icon-moon {
-  mask-image: url("/icons/moon.svg");
-  -webkit-mask-image: url("/icons/moon.svg");
-}
-
-.theme-icon-sun {
-  mask-image: url("/icons/sun.svg");
-  -webkit-mask-image: url("/icons/sun.svg");
 }
 
 .copy-icon-copy {

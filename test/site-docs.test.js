@@ -10,8 +10,11 @@ const pages = [
   "home",
   "install",
   "init",
+  "tokens",
+  "wiring",
   "check",
   "add",
+  "list",
   "button",
   "card",
   "dialog",
@@ -75,7 +78,10 @@ test("every docs page escapes tag names written as text", () => {
   }
   assert.match(html, /Put <code>\.dark<\/code> on <code>&lt;html&gt;<\/code>/);
   assert.match(html, /native <code>&lt;dialog&gt;<\/code>/);
-  assert.match(html, /<pre>&lt;link rel="stylesheet" href="\/tokens\.css" \/&gt;\r?\n&lt;link rel="stylesheet" href="\/tesso\.css" \/&gt;<\/pre>/);
+  assert.match(html, /<pre>\{\{ state\.wiring_links_snippet\(\) \}\}<\/pre>/);
+  assert.match(html, /<pre>\{\{ state\.wiring_fouc_snippet\(\) \}\}<\/pre>/);
+  assert.match(html, /<pre>\{\{ state\.wiring_cargo_snippet\(\) \}\}<\/pre>/);
+  assert.match(html, /<pre>\{\{ state\.list_snippet\(\) \}\}<\/pre>/);
 });
 
 test("the not-found sentence is only in the missing section", () => {

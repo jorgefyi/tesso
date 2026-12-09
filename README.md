@@ -403,7 +403,7 @@ No multi-brand themes, no Figma sync, no Rust token runtime, and no crates.io Fu
 
 ## Site
 
-[`site/`](site) is a Fusor app that uses Tesso: `public/tokens.css`, Button, Card, and Dialog, and `.dark` on `<html>`. The landing page and the docs for install, init, check, add, and each component are one HTML file. Rust reads `window.location.pathname` and hides the other sections. A full page load is the router. After `fusor build`, `node split-not-found.mjs` copies `dist/index.html` to `dist/404.html` and removes the not-found section from `index.html`, so that copy is not in the other pages. Tag names in the docs, such as `<html>` and `<dialog>`, are HTML-escaped so they stay text.
+[`site/`](site) is a Fusor app that uses Tesso: `public/tokens.css`, Button, Card, and Dialog, and `.dark` on `<html>`. The landing page and the docs for install, init, tokens, wiring, check, add, list, and each component are one HTML file. Rust reads `window.location.pathname` and hides the other sections. A full page load is the router. After `fusor build`, `node split-not-found.mjs` copies `dist/index.html` to `dist/404.html` and removes the not-found section from `index.html`, so that copy is not in the other pages. Tag names in the docs, such as `<html>` and `<dialog>`, are HTML-escaped so they stay text.
 
 `[package.metadata.fusor]` sets `assets = { "/" = "public" }` and `assets-build = ["node", "build-registry.mjs"]`. That hook copies `registry/*.json` to `site/public/r/` and writes `index.json`, so the built site serves `https://tesso.fyi/r/button.json`. The generated `public/r/` directory is not committed.
 

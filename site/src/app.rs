@@ -27,12 +27,10 @@ use web_sys::Element;
 use crate::button::Button;
 use crate::card::Card;
 use crate::dialog::Dialog;
-use crate::theme;
 use crate::theme_toggle::ThemeToggle;
 
 struct App {
     route: String,
-    theme: Signal<String>,
     dialog_open: Signal<bool>,
     open_dialog: Rc<dyn Fn()>,
     close_dialog: Rc<dyn Fn()>,
@@ -103,7 +101,6 @@ impl App {
         };
         Self {
             route,
-            theme: signal(theme::current_theme().to_owned()),
             dialog_open,
             open_dialog,
             close_dialog,
@@ -167,11 +164,20 @@ impl App {
     fn nav_init(&self) -> Option<&'static str> {
         self.nav_current("/docs/init")
     }
+    fn nav_tokens(&self) -> Option<&'static str> {
+        self.nav_current("/docs/tokens")
+    }
+    fn nav_wiring(&self) -> Option<&'static str> {
+        self.nav_current("/docs/wiring")
+    }
     fn nav_check(&self) -> Option<&'static str> {
         self.nav_current("/docs/check")
     }
     fn nav_add(&self) -> Option<&'static str> {
         self.nav_current("/docs/add")
+    }
+    fn nav_list(&self) -> Option<&'static str> {
+        self.nav_current("/docs/list")
     }
     fn nav_button(&self) -> Option<&'static str> {
         self.nav_current("/docs/button")
@@ -242,8 +248,11 @@ impl App {
         match self.route.as_str() {
             "/docs/install" => include_str!("../public/docs/install.md"),
             "/docs/init" => include_str!("../public/docs/init.md"),
+            "/docs/tokens" => include_str!("../public/docs/tokens.md"),
+            "/docs/wiring" => include_str!("../public/docs/wiring.md"),
             "/docs/check" => include_str!("../public/docs/check.md"),
             "/docs/add" => include_str!("../public/docs/add.md"),
+            "/docs/list" => include_str!("../public/docs/list.md"),
             "/docs/button" => include_str!("../public/docs/button.md"),
             "/docs/card" => include_str!("../public/docs/card.md"),
             "/docs/dialog" => include_str!("../public/docs/dialog.md"),
@@ -299,11 +308,20 @@ impl App {
     fn hide_init(&self) -> bool {
         self.route != "/docs/init"
     }
+    fn hide_tokens(&self) -> bool {
+        self.route != "/docs/tokens"
+    }
+    fn hide_wiring(&self) -> bool {
+        self.route != "/docs/wiring"
+    }
     fn hide_check(&self) -> bool {
         self.route != "/docs/check"
     }
     fn hide_add(&self) -> bool {
         self.route != "/docs/add"
+    }
+    fn hide_list(&self) -> bool {
+        self.route != "/docs/list"
     }
     fn hide_button(&self) -> bool {
         self.route != "/docs/button"
@@ -433,6 +451,18 @@ impl App {
     fn add_snippet(&self) -> &'static str {
         "npx tesso-ui add button card dialog\nnpx tesso-ui add input label checkbox\nnpx tesso-ui add select tabs toast\nnpx tesso-ui add button --diff\nnpx tesso-ui add button --force\nnpx tesso-ui add button --registry ../registry"
     }
+    fn list_snippet(&self) -> &'static str {
+        "npx tesso-ui list\nnpx tesso-ui list --registry ../registry"
+    }
+    fn wiring_links_snippet(&self) -> &'static str {
+        "<link rel=\"stylesheet\" href=\"/tokens.css\" />\n<link rel=\"stylesheet\" href=\"/tesso.css\" />\n<link rel=\"stylesheet\" href=\"/app.css\" />"
+    }
+    fn wiring_fouc_snippet(&self) -> &'static str {
+        "<script>\n  (function () {\n    try {\n      var stored = localStorage.getItem(\"theme\");\n      var dark =\n        stored === \"dark\" ||\n        (stored !== \"light\" &&\n          window.matchMedia(\"(prefers-color-scheme: dark)\").matches);\n      if (dark) document.documentElement.classList.add(\"dark\");\n    } catch (e) {}\n  })();\n</script>"
+    }
+    fn wiring_cargo_snippet(&self) -> &'static str {
+        "[package.metadata.fusor]\nassets = { \"/\" = \"public\" }\ntailwind = \"web/app.css\"\noutput = \"dist\"\nbase-path = \"/\""
+    }
 }
 
 fn install_snippet_copy() {
@@ -513,8 +543,11 @@ fn title_for(route: &str) -> &'static str {
         "/" => "Tesso",
         "/docs/install" => "Install — Tesso",
         "/docs/init" => "Init — Tesso",
+        "/docs/tokens" => "Tokens — Tesso",
+        "/docs/wiring" => "Wiring — Tesso",
         "/docs/check" => "Check — Tesso",
         "/docs/add" => "Add — Tesso",
+        "/docs/list" => "List — Tesso",
         "/docs/button" => "Button — Tesso",
         "/docs/card" => "Card — Tesso",
         "/docs/dialog" => "Dialog — Tesso",

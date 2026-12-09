@@ -11,10 +11,16 @@ npx tesso-ui add button --force
 npx tesso-ui add button --registry ../registry
 ```
 
+For each component, `add` copies HTML and Rust into the app, appends CSS to `public/tesso.css`, declares the module in `src/lib.rs`, and adds a `use` in `src/app.rs` when those files exist. It links `/tesso.css` after `/tokens.css` when that link is missing. Dependencies are fetched first (dialog and theme-toggle pull in button). Dialog also enables the `web-sys` features `showModal()` needs. An unknown name writes nothing.
+
 - A missing file is written. An identical file is kept.
 - A file that already exists and differs is skipped. add says so and exits 0.
 - `--diff` prints the diff and does not write. `--force` overwrites. `--overwrite` is the same flag.
 - If this CLI is older than the file’s minimum tesso-ui version, add writes nothing and names the version it needs.
+- If `Cargo.toml` depends on an older `fusor-core` than the file’s minimum Fusor version, it refuses the same way.
+- If `outFile` is missing a token the component needs, add refuses and names it.
 - If the registry cannot be reached, add fails and names the URL.
 
-`tesso list` prints the same registry. Components require an empty prefix, because they read variables such as `--primary`.
+Component CSS is wrapped in `@layer components`, and each file first declares `@layer properties, theme, base, components, utilities`, so Tailwind preflight cannot wipe padding and fills when `tesso.css` is linked before Tailwind. Components require an empty `prefix`, because they read variables such as `--primary`.
+
+See [List](/docs/list) for the same registry.

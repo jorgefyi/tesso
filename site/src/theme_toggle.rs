@@ -1,37 +1,36 @@
+//! ThemeToggle — same API as `tesso add theme-toggle`.
+//!
+//! Segmented Light/Dark control. Toggles `.dark` on `<html>` and persists the
+//! choice in `localStorage`. Depends on Button styles. Put the FOUC theme
+//! script in `web/index.html` so the first paint matches the stored or OS
+//! preference.
+
 use crate::theme;
 use fusor::prelude::*;
 
 #[derive(FromInputs)]
 pub struct ThemeToggle {
-    #[input]
+    #[local(init = signal(theme::current_theme().to_owned()))]
     theme: Signal<String>,
 }
 
 impl ThemeToggle {
-    fn toggle(&self) {
-        let next = if self.theme.get() == "dark" {
-            "light"
-        } else {
-            "dark"
-        };
-        theme::set_theme(next);
-        self.theme.set(next.to_owned());
+    fn set_light(&self) {
+        theme::set_theme("light");
+        self.theme.set("light".to_owned());
     }
 
-    fn label(&self) -> &'static str {
-        if self.theme.get() == "dark" {
-            "Switch to light theme"
-        } else {
-            "Switch to dark theme"
-        }
+    fn set_dark(&self) {
+        theme::set_theme("dark");
+        self.theme.set("dark".to_owned());
     }
 
-    fn hide_moon(&self) -> bool {
+    fn light_pressed(&self) -> bool {
+        self.theme.get() == "light"
+    }
+
+    fn dark_pressed(&self) -> bool {
         self.theme.get() == "dark"
-    }
-
-    fn hide_sun(&self) -> bool {
-        self.theme.get() != "dark"
     }
 }
 
