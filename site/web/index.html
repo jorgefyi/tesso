@@ -348,7 +348,7 @@ fusor dev</pre>
             <p>Put the FOUC theme script in <code>web/index.html</code> so the first paint matches the stored or OS preference.</p>
             <p class="example-label">Example</p>
             <div class="example-row">
-              <ThemeToggle></ThemeToggle>
+              <ThemeToggle theme="{{ state.theme.clone() }}"></ThemeToggle>
             </div>
             <div class="code-wrap">
               <pre>{{ state.theme_toggle_snippet() }}</pre>
