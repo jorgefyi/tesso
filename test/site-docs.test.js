@@ -6,7 +6,28 @@ import { splitNotFound } from "../site/split-not-found.mjs";
 
 const html = fs.readFileSync(path.join(import.meta.dirname, "../site/web/index.html"), "utf8");
 
-const pages = ["home", "install", "init", "check", "add", "button", "card", "dialog", "test", "missing"];
+const pages = [
+  "home",
+  "install",
+  "init",
+  "check",
+  "add",
+  "button",
+  "card",
+  "dialog",
+  "theme-toggle",
+  "input",
+  "label",
+  "textarea",
+  "checkbox",
+  "switch",
+  "badge",
+  "alert",
+  "separator",
+  "spinner",
+  "test",
+  "missing",
+];
 
 test("every docs page escapes tag names written as text", () => {
   const sections = [...html.matchAll(/<section\b[^>]*\bdata-page="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];

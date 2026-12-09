@@ -1,0 +1,13 @@
+<template rust:component="Spinner">
+  <span
+    class="tesso-spinner"
+    class:tesso-spinner-sm='state.size == "sm"'
+    class:tesso-spinner-md='state.size == "md"'
+    class:tesso-spinner-lg='state.size == "lg"'
+    role="status"
+    aria-label="{{ state.label }}"
+  >
+    <span class="tesso-spinner-disc" aria-hidden="true"></span>
+    <span class="tesso-sr-only">{{ state.label }}</span>
+  </span>
+</template>

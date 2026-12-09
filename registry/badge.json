@@ -1,0 +1,40 @@
+{
+  "name": "badge",
+  "title": "Badge",
+  "description": "Compact status label with default, secondary, outline, and danger variants.",
+  "dependencies": [],
+  "cssVariables": [
+    "--primary",
+    "--primary-foreground",
+    "--secondary",
+    "--secondary-foreground",
+    "--foreground",
+    "--background",
+    "--border",
+    "--destructive",
+    "--radius"
+  ],
+  "tessoUi": "0.4.1",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/badge.html",
+      "content": "<template rust:component=\"Badge\">\r\n  <span\r\n    class=\"tesso-badge\"\r\n    class:tesso-badge-default='state.variant == \"default\"'\r\n    class:tesso-badge-secondary='state.variant == \"secondary\"'\r\n    class:tesso-badge-outline='state.variant == \"outline\"'\r\n    class:tesso-badge-danger='state.variant == \"danger\"'\r\n  >\r\n    <Children></Children>\r\n  </span>\r\n</template>\r\n"
+    },
+    {
+      "target": "src/badge.rs",
+      "content": "//! Badge copied by `tesso add badge`.\r\n//!\r\n//! Compact status label. Variants: `default`, `secondary`, `outline`, `danger`.\r\n//! Not interactive — use Button or a link for actions.\r\n\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct Badge {\r\n    #[input(default = \"default\")]\r\n    variant: &'static str,\r\n}\r\n\r\nfusor::template!(\"web/components/badge.html\");\r\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "badge",
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-badge {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: 0.25rem;\r\n    min-height: 1.25rem;\r\n    padding: 0.125rem 0.5rem;\r\n    border: 1px solid transparent;\r\n    border-radius: calc(var(--radius) - 2px);\r\n    font: 500 0.75rem/1.25 inherit;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .tesso-badge-default {\r\n    background: var(--primary);\r\n    color: var(--primary-foreground);\r\n  }\r\n\r\n  .tesso-badge-secondary {\r\n    background: var(--secondary);\r\n    color: var(--secondary-foreground);\r\n  }\r\n\r\n  .tesso-badge-outline {\r\n    background: var(--background);\r\n    color: var(--foreground);\r\n    border-color: var(--border);\r\n  }\r\n\r\n  .tesso-badge-danger {\r\n    background: var(--destructive);\r\n    color: var(--primary-foreground);\r\n  }\r\n}\r\n"
+  },
+  "rustModules": [
+    {
+      "module": "badge",
+      "use": "use crate::badge::Badge;"
+    }
+  ]
+}

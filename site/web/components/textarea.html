@@ -1,0 +1,14 @@
+<template rust:component="Textarea">
+  <textarea
+    class="tesso-textarea"
+    class:tesso-textarea-invalid="state.invalid"
+    id="{{ state.id_attr() }}"
+    name="{{ state.name_attr() }}"
+    placeholder="{{ state.placeholder_attr() }}"
+    rows="{{ state.rows }}"
+    value="{{ state.value.get() }}"
+    disabled="{{ state.disabled }}"
+    aria-invalid="{{ state.aria_invalid() }}"
+    on:input="state.on_input(&event)"
+  ></textarea>
+</template>

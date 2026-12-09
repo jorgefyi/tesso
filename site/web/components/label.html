@@ -1,0 +1,7 @@
+<template rust:component="Label">
+  <label class="tesso-label" for="{{ state.for_id }}">
+    <Children></Children>
+    <span class="tesso-label-required" aria-hidden="true" hidden="{{ state.hide_required() }}">*</span>
+    <span class="tesso-sr-only" hidden="{{ state.hide_required() }}"> (required)</span>
+  </label>
+</template>

@@ -1,0 +1,19 @@
+<template rust:component="Switch">
+  <label class="tesso-switch">
+    <button
+      type="button"
+      class="tesso-switch-control"
+      class:tesso-switch-checked="state.checked.get()"
+      id="{{ state.id_attr() }}"
+      role="switch"
+      aria-checked="{{ state.checked.get() }}"
+      disabled="{{ state.disabled }}"
+      on:click="state.toggle()"
+    >
+      <span class="tesso-switch-thumb" aria-hidden="true"></span>
+    </button>
+    <span class="tesso-switch-label">
+      <Children></Children>
+    </span>
+  </label>
+</template>

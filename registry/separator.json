@@ -1,0 +1,32 @@
+{
+  "name": "separator",
+  "title": "Separator",
+  "description": "Horizontal or vertical rule for grouping content.",
+  "dependencies": [],
+  "cssVariables": [
+    "--border"
+  ],
+  "tessoUi": "0.4.1",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/separator.html",
+      "content": "<template rust:component=\"Separator\">\r\n  <div\r\n    class=\"tesso-separator\"\r\n    class:tesso-separator-horizontal='state.orientation != \"vertical\"'\r\n    class:tesso-separator-vertical='state.orientation == \"vertical\"'\r\n    role=\"separator\"\r\n    aria-orientation=\"{{ state.aria_orientation() }}\"\r\n  ></div>\r\n</template>\r\n"
+    },
+    {
+      "target": "src/separator.rs",
+      "content": "//! Separator copied by `tesso add separator`.\r\n//!\r\n//! Horizontal or vertical rule for grouping content. `orientation` is\r\n//! `horizontal` (default) or `vertical`.\r\n\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct Separator {\r\n    #[input(default = \"horizontal\")]\r\n    orientation: &'static str,\r\n}\r\n\r\nimpl Separator {\r\n    fn aria_orientation(&self) -> &'static str {\r\n        if self.orientation == \"vertical\" {\r\n            \"vertical\"\r\n        } else {\r\n            \"horizontal\"\r\n        }\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/separator.html\");\r\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "separator",
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-separator {\r\n    flex: none;\r\n    border: 0;\r\n    background: var(--border);\r\n  }\r\n\r\n  .tesso-separator-horizontal {\r\n    width: 100%;\r\n    height: 1px;\r\n  }\r\n\r\n  .tesso-separator-vertical {\r\n    width: 1px;\r\n    align-self: stretch;\r\n    min-height: 1.25rem;\r\n  }\r\n}\r\n"
+  },
+  "rustModules": [
+    {
+      "module": "separator",
+      "use": "use crate::separator::Separator;"
+    }
+  ]
+}

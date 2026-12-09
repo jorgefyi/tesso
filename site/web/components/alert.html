@@ -1,0 +1,15 @@
+<template rust:component="Alert">
+  <div
+    class="tesso-alert"
+    class:tesso-alert-info='state.variant == "info"'
+    class:tesso-alert-success='state.variant == "success"'
+    class:tesso-alert-warning='state.variant == "warning"'
+    class:tesso-alert-danger='state.variant == "danger"'
+    role="{{ state.role() }}"
+  >
+    <div class="tesso-alert-title" hidden="{{ state.title.is_empty() }}">{{ state.title }}</div>
+    <div class="tesso-alert-body">
+      <Children></Children>
+    </div>
+  </div>
+</template>

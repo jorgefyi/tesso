@@ -1,3 +1,12 @@
+use crate::input::Input;
+use crate::label::Label;
+use crate::textarea::Textarea;
+use crate::checkbox::Checkbox;
+use crate::switch::Switch;
+use crate::badge::Badge;
+use crate::alert::Alert;
+use crate::separator::Separator;
+use crate::spinner::Spinner;
 use std::rc::Rc;
 
 use fusor::prelude::*;
@@ -21,6 +30,10 @@ struct App {
     copied: Signal<bool>,
     copy_cmd: Rc<dyn Fn()>,
     markdown_copied: Signal<bool>,
+    email: Signal<String>,
+    bio: Signal<String>,
+    tos: Signal<bool>,
+    alerts: Signal<bool>,
 }
 
 impl App {
@@ -68,6 +81,10 @@ impl App {
             copied,
             copy_cmd,
             markdown_copied: signal(false),
+            email: signal(String::new()),
+            bio: signal(String::new()),
+            tos: signal(false),
+            alerts: signal(true),
         }
     }
 
@@ -128,6 +145,36 @@ impl App {
     fn nav_dialog(&self) -> Option<&'static str> {
         self.nav_current("/docs/dialog")
     }
+    fn nav_theme_toggle(&self) -> Option<&'static str> {
+        self.nav_current("/docs/theme-toggle")
+    }
+    fn nav_input(&self) -> Option<&'static str> {
+        self.nav_current("/docs/input")
+    }
+    fn nav_label(&self) -> Option<&'static str> {
+        self.nav_current("/docs/label")
+    }
+    fn nav_textarea(&self) -> Option<&'static str> {
+        self.nav_current("/docs/textarea")
+    }
+    fn nav_checkbox(&self) -> Option<&'static str> {
+        self.nav_current("/docs/checkbox")
+    }
+    fn nav_switch(&self) -> Option<&'static str> {
+        self.nav_current("/docs/switch")
+    }
+    fn nav_badge(&self) -> Option<&'static str> {
+        self.nav_current("/docs/badge")
+    }
+    fn nav_alert(&self) -> Option<&'static str> {
+        self.nav_current("/docs/alert")
+    }
+    fn nav_separator(&self) -> Option<&'static str> {
+        self.nav_current("/docs/separator")
+    }
+    fn nav_spinner(&self) -> Option<&'static str> {
+        self.nav_current("/docs/spinner")
+    }
 
     fn docs_md_href(&self) -> String {
         format!("{}.md", self.route)
@@ -142,6 +189,16 @@ impl App {
             "/docs/button" => include_str!("../public/docs/button.md"),
             "/docs/card" => include_str!("../public/docs/card.md"),
             "/docs/dialog" => include_str!("../public/docs/dialog.md"),
+            "/docs/theme-toggle" => include_str!("../public/docs/theme-toggle.md"),
+            "/docs/input" => include_str!("../public/docs/input.md"),
+            "/docs/label" => include_str!("../public/docs/label.md"),
+            "/docs/textarea" => include_str!("../public/docs/textarea.md"),
+            "/docs/checkbox" => include_str!("../public/docs/checkbox.md"),
+            "/docs/switch" => include_str!("../public/docs/switch.md"),
+            "/docs/badge" => include_str!("../public/docs/badge.md"),
+            "/docs/alert" => include_str!("../public/docs/alert.md"),
+            "/docs/separator" => include_str!("../public/docs/separator.md"),
+            "/docs/spinner" => include_str!("../public/docs/spinner.md"),
             _ => "",
         }
     }
@@ -192,6 +249,36 @@ impl App {
     fn hide_dialog(&self) -> bool {
         self.route != "/docs/dialog"
     }
+    fn hide_theme_toggle(&self) -> bool {
+        self.route != "/docs/theme-toggle"
+    }
+    fn hide_input(&self) -> bool {
+        self.route != "/docs/input"
+    }
+    fn hide_label(&self) -> bool {
+        self.route != "/docs/label"
+    }
+    fn hide_textarea(&self) -> bool {
+        self.route != "/docs/textarea"
+    }
+    fn hide_checkbox(&self) -> bool {
+        self.route != "/docs/checkbox"
+    }
+    fn hide_switch(&self) -> bool {
+        self.route != "/docs/switch"
+    }
+    fn hide_badge(&self) -> bool {
+        self.route != "/docs/badge"
+    }
+    fn hide_alert(&self) -> bool {
+        self.route != "/docs/alert"
+    }
+    fn hide_separator(&self) -> bool {
+        self.route != "/docs/separator"
+    }
+    fn hide_spinner(&self) -> bool {
+        self.route != "/docs/spinner"
+    }
     fn hide_test(&self) -> bool {
         // Scaffolding route gated out of public surfaces (prep-for-prod H10).
         true
@@ -206,8 +293,38 @@ impl App {
     fn dialog_snippet(&self) -> &'static str {
         "<Dialog\n  open=\"{{ state.dialog_open.clone() }}\"\n  title=\"Reset the counter?\"\n  description=\"This sets the count back to zero.\"\n>\n  <template slot=\"footer\">Actions</template>\n</Dialog>"
     }
+    fn theme_toggle_snippet(&self) -> &'static str {
+        "<ThemeToggle></ThemeToggle>"
+    }
+    fn input_snippet(&self) -> &'static str {
+        "<Label for_id=\"email\">Email</Label>\n<Input id=\"email\" type_name=\"email\" value=\"{{ state.email.clone() }}\"></Input>"
+    }
+    fn label_snippet(&self) -> &'static str {
+        "<Label for_id=\"email\" required=\"{{ true }}\">Email</Label>"
+    }
+    fn textarea_snippet(&self) -> &'static str {
+        "<Label for_id=\"bio\">Bio</Label>\n<Textarea id=\"bio\" value=\"{{ state.bio.clone() }}\"></Textarea>"
+    }
+    fn checkbox_snippet(&self) -> &'static str {
+        "<Checkbox checked=\"{{ state.tos.clone() }}\">Accept the terms</Checkbox>"
+    }
+    fn switch_snippet(&self) -> &'static str {
+        "<Switch checked=\"{{ state.alerts.clone() }}\">Email alerts</Switch>"
+    }
+    fn badge_snippet(&self) -> &'static str {
+        "<Badge variant=\"default\">New</Badge>"
+    }
+    fn alert_snippet(&self) -> &'static str {
+        "<Alert variant=\"warning\" title=\"Heads up\">\n  <p>Check failed on a foreground/background pair.</p>\n</Alert>"
+    }
+    fn separator_snippet(&self) -> &'static str {
+        "<Separator></Separator>"
+    }
+    fn spinner_snippet(&self) -> &'static str {
+        "<Spinner size=\"md\" label=\"Loading\"></Spinner>"
+    }
     fn add_snippet(&self) -> &'static str {
-        "npx tesso-ui add button card dialog\nnpx tesso-ui add button --diff\nnpx tesso-ui add button --force\nnpx tesso-ui add button --registry ../registry"
+        "npx tesso-ui add button card dialog\nnpx tesso-ui add input label checkbox\nnpx tesso-ui add button --diff\nnpx tesso-ui add button --force\nnpx tesso-ui add button --registry ../registry"
     }
 }
 
@@ -294,6 +411,16 @@ fn title_for(route: &str) -> &'static str {
         "/docs/button" => "Button — Tesso",
         "/docs/card" => "Card — Tesso",
         "/docs/dialog" => "Dialog — Tesso",
+        "/docs/theme-toggle" => "Theme Toggle — Tesso",
+        "/docs/input" => "Input — Tesso",
+        "/docs/label" => "Label — Tesso",
+        "/docs/textarea" => "Textarea — Tesso",
+        "/docs/checkbox" => "Checkbox — Tesso",
+        "/docs/switch" => "Switch — Tesso",
+        "/docs/badge" => "Badge — Tesso",
+        "/docs/alert" => "Alert — Tesso",
+        "/docs/separator" => "Separator — Tesso",
+        "/docs/spinner" => "Spinner — Tesso",
         "/test" => "Test — Tesso",
         _ => "Not found — Tesso",
     }

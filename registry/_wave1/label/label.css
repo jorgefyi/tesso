@@ -1,0 +1,32 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    color: var(--foreground);
+    font: 500 0.875rem/1.5 inherit;
+  }
+
+  .tesso-label-required {
+    color: var(--destructive);
+  }
+
+  .tesso-label-required[hidden],
+  .tesso-sr-only[hidden] {
+    display: none;
+  }
+
+  .tesso-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

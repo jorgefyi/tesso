@@ -1,0 +1,44 @@
+{
+  "name": "checkbox",
+  "title": "Checkbox",
+  "description": "Native checkbox with a label slot. Controlled via a Signal<bool>.",
+  "dependencies": [],
+  "cssVariables": [
+    "--background",
+    "--foreground",
+    "--primary",
+    "--border",
+    "--ring",
+    "--radius"
+  ],
+  "tessoUi": "0.4.1",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/checkbox.html",
+      "content": "<template rust:component=\"Checkbox\">\r\n  <label class=\"tesso-checkbox\">\r\n    <input\r\n      type=\"checkbox\"\r\n      class=\"tesso-checkbox-input\"\r\n      id=\"{{ state.id_attr() }}\"\r\n      name=\"{{ state.name_attr() }}\"\r\n      checked=\"{{ state.checked.get() }}\"\r\n      disabled=\"{{ state.disabled }}\"\r\n      on:change=\"state.on_change(&event)\"\r\n    />\r\n    <span class=\"tesso-checkbox-label\">\r\n      <Children></Children>\r\n    </span>\r\n  </label>\r\n</template>\r\n"
+    },
+    {
+      "target": "src/checkbox.rs",
+      "content": "//! Checkbox copied by `tesso add checkbox`.\r\n//!\r\n//! Native checkbox with a label slot. The page owns a `Signal<bool>` as\r\n//! `checked`; change events write back into that signal. Indeterminate state\r\n//! is out of scope (needs an element ref).\r\n\r\nuse fusor::prelude::*;\r\nuse wasm_bindgen::JsCast;\r\n\r\n#[derive(FromInputs)]\r\npub struct Checkbox {\r\n    #[input(default = \"\")]\r\n    id: &'static str,\r\n    #[input(default = \"\")]\r\n    name: &'static str,\r\n    #[input]\r\n    checked: Signal<bool>,\r\n    #[input(default = false)]\r\n    disabled: bool,\r\n}\r\n\r\nimpl Checkbox {\r\n    fn id_attr(&self) -> Option<&str> {\r\n        if self.id.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.id)\r\n        }\r\n    }\r\n\r\n    fn name_attr(&self) -> Option<&str> {\r\n        if self.name.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.name)\r\n        }\r\n    }\r\n\r\n    fn on_change(&self, event: &web_sys::Event) {\r\n        let Some(target) = event.target() else {\r\n            return;\r\n        };\r\n        let Ok(input) = target.dyn_into::<web_sys::HtmlInputElement>() else {\r\n            return;\r\n        };\r\n        self.checked.set(input.checked());\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/checkbox.html\");\r\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "checkbox",
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-checkbox {\r\n    display: inline-flex;\r\n    align-items: flex-start;\r\n    gap: 0.5rem;\r\n    color: var(--foreground);\r\n    font: 400 0.875rem/1.5 inherit;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input {\r\n    flex: none;\r\n    width: 1rem;\r\n    height: 1rem;\r\n    margin: 0.2rem 0 0;\r\n    accent-color: var(--primary);\r\n    border-radius: calc(var(--radius) - 4px);\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-checkbox-input:disabled {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox:has(.tesso-checkbox-input:disabled) {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox-label {\r\n    min-width: 0;\r\n  }\r\n}\r\n"
+  },
+  "rustModules": [
+    {
+      "module": "checkbox",
+      "use": "use crate::checkbox::Checkbox;"
+    }
+  ],
+  "cargo": {
+    "webSysFeatures": [
+      "Event",
+      "EventTarget",
+      "HtmlInputElement"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 6rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--input);
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    resize: vertical;
+  }
+
+  .tesso-textarea::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .tesso-textarea:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-textarea:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .tesso-textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .tesso-textarea-invalid {
+    border-color: var(--destructive);
+  }
+}

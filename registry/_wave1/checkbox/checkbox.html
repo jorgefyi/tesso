@@ -1,0 +1,16 @@
+<template rust:component="Checkbox">
+  <label class="tesso-checkbox">
+    <input
+      type="checkbox"
+      class="tesso-checkbox-input"
+      id="{{ state.id_attr() }}"
+      name="{{ state.name_attr() }}"
+      checked="{{ state.checked.get() }}"
+      disabled="{{ state.disabled }}"
+      on:change="state.on_change(&event)"
+    />
+    <span class="tesso-checkbox-label">
+      <Children></Children>
+    </span>
+  </label>
+</template>
