@@ -1,0 +1,39 @@
+{
+  "name": "switch",
+  "title": "Switch",
+  "description": "On/off switch with role=switch and a label slot. Controlled via a Signal<bool>.",
+  "dependencies": [],
+  "cssVariables": [
+    "--background",
+    "--foreground",
+    "--primary",
+    "--primary-foreground",
+    "--muted",
+    "--border",
+    "--ring",
+    "--radius"
+  ],
+  "tessoUi": "0.4.1",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/switch.html",
+      "content": "<template rust:component=\"Switch\">\r\n  <label class=\"tesso-switch\">\r\n    <button\r\n      type=\"button\"\r\n      class=\"tesso-switch-control\"\r\n      class:tesso-switch-checked=\"state.checked.get()\"\r\n      id=\"{{ state.id_attr() }}\"\r\n      role=\"switch\"\r\n      aria-checked=\"{{ state.checked.get() }}\"\r\n      disabled=\"{{ state.disabled }}\"\r\n      on:click=\"state.toggle()\"\r\n    >\r\n      <span class=\"tesso-switch-thumb\" aria-hidden=\"true\"></span>\r\n    </button>\r\n    <span class=\"tesso-switch-label\">\r\n      <Children></Children>\r\n    </span>\r\n  </label>\r\n</template>\r\n"
+    },
+    {
+      "target": "src/switch.rs",
+      "content": "//! Switch copied by `tesso add switch`.\r\n//!\r\n//! On/off control with `role=\"switch\"`. The page owns a `Signal<bool>` as\r\n//! `checked`; pressing the control toggles that signal. Prefer Switch for\r\n//! immediate settings; use Checkbox for values submitted with a form.\r\n\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct Switch {\r\n    #[input(default = \"\")]\r\n    id: &'static str,\r\n    #[input]\r\n    checked: Signal<bool>,\r\n    #[input(default = false)]\r\n    disabled: bool,\r\n}\r\n\r\nimpl Switch {\r\n    fn id_attr(&self) -> Option<&str> {\r\n        if self.id.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.id)\r\n        }\r\n    }\r\n\r\n    fn toggle(&self) {\r\n        if self.disabled {\r\n            return;\r\n        }\r\n        self.checked.set(!self.checked.get());\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/switch.html\");\r\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "switch",
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-switch {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: 0.75rem;\r\n    color: var(--foreground);\r\n    font: 400 0.875rem/1.5 inherit;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-switch-control {\r\n    appearance: none;\r\n    position: relative;\r\n    flex: none;\r\n    width: 2.75rem;\r\n    height: 1.5rem;\r\n    padding: 0;\r\n    border: 1px solid var(--border);\r\n    border-radius: 999px;\r\n    background: var(--muted);\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-switch-checked {\r\n    background: var(--primary);\r\n    border-color: transparent;\r\n  }\r\n\r\n  .tesso-switch-thumb {\r\n    position: absolute;\r\n    top: 0.125rem;\r\n    left: 0.125rem;\r\n    width: 1.125rem;\r\n    height: 1.125rem;\r\n    border-radius: 999px;\r\n    background: var(--background);\r\n    box-shadow: 0 0.0625rem 0.25rem oklch(0% 0 0 / 0.2);\r\n    transition: transform 120ms ease;\r\n  }\r\n\r\n  .tesso-switch-checked .tesso-switch-thumb {\r\n    transform: translateX(1.25rem);\r\n    background: var(--primary-foreground);\r\n  }\r\n\r\n  .tesso-switch-control:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-switch-control:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-switch-control:disabled {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-switch:has(.tesso-switch-control:disabled) {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  @media (prefers-reduced-motion: reduce) {\r\n    .tesso-switch-thumb {\r\n      transition: none;\r\n    }\r\n  }\r\n}\r\n"
+  },
+  "rustModules": [
+    {
+      "module": "switch",
+      "use": "use crate::switch::Switch;"
+    }
+  ]
+}

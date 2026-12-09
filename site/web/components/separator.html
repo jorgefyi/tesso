@@ -1,0 +1,9 @@
+<template rust:component="Separator">
+  <div
+    class="tesso-separator"
+    class:tesso-separator-horizontal='state.orientation != "vertical"'
+    class:tesso-separator-vertical='state.orientation == "vertical"'
+    role="separator"
+    aria-orientation="{{ state.aria_orientation() }}"
+  ></div>
+</template>

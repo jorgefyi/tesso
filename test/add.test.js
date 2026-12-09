@@ -144,4 +144,33 @@ test("list prints the built-in components", async () => {
   assert.match(io.text(), /button/);
   assert.match(io.text(), /card/);
   assert.match(io.text(), /dialog/);
+  assert.match(io.text(), /theme-toggle/);
+  assert.match(io.text(), /input/);
+  assert.match(io.text(), /spinner/);
+});
+
+test("add theme-toggle also installs button and theme helpers", async () => {
+  const cwd = await app();
+  const io = capture();
+  assert.equal(await run(["add", "theme-toggle", "--registry", registry, "--cwd", cwd], io), 0, io.error());
+  assert.equal(fs.existsSync(path.join(cwd, "src/theme.rs")), true);
+  assert.equal(fs.existsSync(path.join(cwd, "src/theme_toggle.rs")), true);
+  assert.equal(fs.existsSync(path.join(cwd, "src/button.rs")), true);
+  assert.match(fs.readFileSync(path.join(cwd, "src/lib.rs"), "utf8"), /mod theme;/);
+  assert.match(fs.readFileSync(path.join(cwd, "src/lib.rs"), "utf8"), /mod theme_toggle;/);
+  assert.match(fs.readFileSync(path.join(cwd, "src/app.rs"), "utf8"), /use crate::theme_toggle::ThemeToggle;/);
+  assert.doesNotMatch(fs.readFileSync(path.join(cwd, "src/app.rs"), "utf8"), /use crate::theme::/);
+  const cargo = fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8");
+  for (const feature of ["Window", "Document", "Element", "DomTokenList", "Storage"]) {
+    assert.match(cargo, new RegExp(`"${feature}"`));
+  }
+});
+
+test("add input writes controlled signal field", async () => {
+  const cwd = await app();
+  const io = capture();
+  assert.equal(await run(["add", "input", "--registry", registry, "--cwd", cwd], io), 0, io.error());
+  assert.match(fs.readFileSync(path.join(cwd, "src/input.rs"), "utf8"), /value: Signal<String>/);
+  assert.match(fs.readFileSync(path.join(cwd, "web/components/input.html"), "utf8"), /type_name/);
+  assert.match(fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8"), /"HtmlInputElement"/);
 });

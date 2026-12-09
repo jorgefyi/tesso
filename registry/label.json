@@ -1,0 +1,33 @@
+{
+  "name": "label",
+  "title": "Label",
+  "description": "Accessible label for a form control, with an optional required marker.",
+  "dependencies": [],
+  "cssVariables": [
+    "--foreground",
+    "--destructive"
+  ],
+  "tessoUi": "0.4.1",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/label.html",
+      "content": "<template rust:component=\"Label\">\r\n  <label class=\"tesso-label\" for=\"{{ state.for_id }}\">\r\n    <Children></Children>\r\n    <span class=\"tesso-label-required\" aria-hidden=\"true\" hidden=\"{{ state.hide_required() }}\">*</span>\r\n    <span class=\"tesso-sr-only\" hidden=\"{{ state.hide_required() }}\"> (required)</span>\r\n  </label>\r\n</template>\r\n"
+    },
+    {
+      "target": "src/label.rs",
+      "content": "//! Label copied by `tesso add label`.\r\n//!\r\n//! Associates visible text with a control via `for_id` (native `for`). Set\r\n//! `required` to show a required marker; the control still owns the native\r\n//! `required` / `aria-required` attributes.\r\n\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct Label {\r\n    #[input]\r\n    for_id: &'static str,\r\n    #[input(default = false)]\r\n    required: bool,\r\n}\r\n\r\nimpl Label {\r\n    fn hide_required(&self) -> bool {\r\n        !self.required\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/label.html\");\r\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "label",
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-label {\r\n    display: inline-flex;\r\n    align-items: baseline;\r\n    gap: 0.25rem;\r\n    color: var(--foreground);\r\n    font: 500 0.875rem/1.5 inherit;\r\n  }\r\n\r\n  .tesso-label-required {\r\n    color: var(--destructive);\r\n  }\r\n\r\n  .tesso-label-required[hidden],\r\n  .tesso-sr-only[hidden] {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-sr-only {\r\n    position: absolute;\r\n    width: 1px;\r\n    height: 1px;\r\n    padding: 0;\r\n    margin: -1px;\r\n    overflow: hidden;\r\n    clip: rect(0, 0, 0, 0);\r\n    white-space: nowrap;\r\n    border: 0;\r\n  }\r\n}\r\n"
+  },
+  "rustModules": [
+    {
+      "module": "label",
+      "use": "use crate::label::Label;"
+    }
+  ]
+}

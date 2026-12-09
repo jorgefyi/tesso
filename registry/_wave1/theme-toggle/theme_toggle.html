@@ -1,0 +1,24 @@
+<template rust:component="ThemeToggle">
+  <div class="tesso-theme-toggle" role="group" aria-label="Color theme">
+    <button
+      type="button"
+      class="tesso-button tesso-button-sm"
+      class:tesso-button-primary="state.light_pressed()"
+      class:tesso-button-quiet="state.dark_pressed()"
+      aria-pressed="{{ state.light_pressed() }}"
+      on:click="state.set_light()"
+    >
+      Light
+    </button>
+    <button
+      type="button"
+      class="tesso-button tesso-button-sm"
+      class:tesso-button-primary="state.dark_pressed()"
+      class:tesso-button-quiet="state.light_pressed()"
+      aria-pressed="{{ state.dark_pressed() }}"
+      on:click="state.set_dark()"
+    >
+      Dark
+    </button>
+  </div>
+</template>

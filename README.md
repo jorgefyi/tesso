@@ -77,6 +77,7 @@ Commit `public/tokens.css`. Fusor copies `public/` as it is. There is no token b
 ```bash
 npx tesso-ui list
 npx tesso-ui add button card dialog
+npx tesso-ui add input label checkbox switch
 ```
 
 `add` copies each component's HTML and Rust into the app, appends its CSS to `public/tesso.css`, declares the module in `src/lib.rs`, and adds a `use` in `src/app.rs` when those files exist. It also links `/tesso.css` after `/tokens.css` when that link is missing. It prints the registry it used and what it wrote.
@@ -145,6 +146,44 @@ Focus returns to the control that opened the dialog. Safari and Firefox do not f
 The browser gives each modal dialog its own close watcher when a user gesture opens it. A button inside one dialog opening the next is that gesture, so Escape closes only the top dialog. Two dialogs opened with no new gesture between them share a watcher group, and one Escape closes the group.
 
 Fusor has no element ref. `dialog.rs` looks up `[data-tesso-dialog]` once when `open` becomes true. If that node is not mounted yet, it tries again on the next turn, not on a polling timer. Which dialog is on top, which element is the opener, and whether the page behind is inert live in `dialog_a11y.rs` and are covered by `cargo test`. `add dialog` adds the `web-sys` features this uses (`HtmlDialogElement`, `HtmlElement`, `Node`, and the listener types). fusor-core does not enable them.
+
+### Theme Toggle
+
+```html
+<ThemeToggle></ThemeToggle>
+```
+
+Segmented Light/Dark control. Depends on Button styles. Toggles `.dark` on `<html>` and persists `theme` in `localStorage`. Put the FOUC theme script in `web/index.html` so the first paint matches.
+
+### Input / Label / Textarea
+
+```html
+<Label for_id="email">Email</Label>
+<Input id="email" type_name="email" value="{{ state.email.clone() }}"></Input>
+<Textarea id="bio" value="{{ state.bio.clone() }}"></Textarea>
+```
+
+Controlled fields: the page owns a `Signal<String>` as `value`. `type_name` maps to native `type`. Pair Label’s `for_id` with the control’s `id`.
+
+### Checkbox / Switch
+
+```html
+<Checkbox checked="{{ state.tos.clone() }}">Accept the terms</Checkbox>
+<Switch checked="{{ state.alerts.clone() }}">Email alerts</Switch>
+```
+
+Controlled via `Signal<bool>`. Prefer Switch for immediate settings; Checkbox for form values. Indeterminate checkbox is out of scope.
+
+### Badge / Alert / Separator / Spinner
+
+```html
+<Badge variant="default">New</Badge>
+<Alert variant="warning" title="Heads up"><p>Body</p></Alert>
+<Separator></Separator>
+<Spinner size="md" label="Loading"></Spinner>
+```
+
+Presentational pieces on the starter token set. Alert danger uses `role="alert"`; other variants use `role="status"`. Spinner is CSS-only and respects `prefers-reduced-motion`.
 
 ## Fusor wiring
 
@@ -254,7 +293,7 @@ The `tailwind` key and Tailwind 4 (`fusor install` downloads it) shipped in Fuso
 
 ## Registry
 
-Each component is one JSON file in [`registry/`](registry): `button.json`, `card.json`, and `dialog.json`. That file is the source of truth. It names the component, its dependencies, the files copied into the app (path and contents), the CSS appended to `public/tesso.css`, the CSS variables it needs, and the minimum `tesso-ui` and Fusor versions. `dialog` depends on `button` and asks for the `web-sys` features `showModal()` uses, including `HtmlDialogElement`.
+Each component is one JSON file in [`registry/`](registry) (for example `button.json`, `input.json`, `theme-toggle.json`). That file is the source of truth. Editable sources for Wave 1 live under `registry/_wave1/` and pack with `node scripts/pack-wave1.mjs`. It names the component, its dependencies, the files copied into the app (path and contents), the CSS appended to `public/tesso.css`, the CSS variables it needs, and the minimum `tesso-ui` and Fusor versions. `dialog` depends on `button` and asks for the `web-sys` features `showModal()` uses, including `HtmlDialogElement`.
 
 `tesso list` against the hosted registry reads `https://tesso.fyi/r/index.json`, which names the components and does not repeat their file contents. A local folder is scanned for `*.json` instead.
 
@@ -309,7 +348,7 @@ Component templates do not contain inline SVG. [Fusor #38](https://github.com/fu
 
 `git.deploymentEnabled` is `false` in both [`vercel.json`](vercel.json) and [`site/vercel.json`](site/vercel.json). That turns off Vercel's automatic Git deployments, so a push to main does not deploy to production. Production is a `v*` tag. Pull requests get a preview. Both use `vercel build` and `vercel deploy --prebuilt` from [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
-The Vercel project root is `site`. `site/vercel.json` sets `outputDirectory` to `dist` and rewrites `/docs/install`, `/docs/init`, `/docs/check`, `/docs/add`, `/docs/button`, `/docs/card`, `/docs/dialog`, and `/test` to `/index.html`. A file that exists, including `/r/button.json`, is served as itself. Any other path is `404.html`. The root `vercel.json` is the same rule for an import that has not set the root directory yet, with output `site/dist`.
+The Vercel project root is `site`. `site/vercel.json` sets `outputDirectory` to `dist` and rewrites `/docs/*` component and guide pages, and `/test`, to `/index.html`. A file that exists, including `/r/button.json`, is served as itself. Any other path is `404.html`. The root `vercel.json` is the same rule for an import that has not set the root directory yet, with output `site/dist`.
 
 The deploy job checks `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. If any one is missing it prints a notice and exits 0, so CI stays green until those secrets exist. The site pins Fusor 0.1.9. Deploy and the site CI job install that CLI with `curl -fsSL https://fusor.build/install.sh | sh -s -- v0.1.9`. CI builds the example on Fusor 0.1.7 and the site on Fusor 0.1.9.
 

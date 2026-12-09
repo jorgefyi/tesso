@@ -1,0 +1,38 @@
+{
+  "name": "alert",
+  "title": "Alert",
+  "description": "Inline status banner with title, body slot, and info/success/warning/danger variants.",
+  "dependencies": [],
+  "cssVariables": [
+    "--foreground",
+    "--background",
+    "--border",
+    "--muted",
+    "--destructive",
+    "--primary",
+    "--radius"
+  ],
+  "tessoUi": "0.4.1",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/alert.html",
+      "content": "<template rust:component=\"Alert\">\r\n  <div\r\n    class=\"tesso-alert\"\r\n    class:tesso-alert-info='state.variant == \"info\"'\r\n    class:tesso-alert-success='state.variant == \"success\"'\r\n    class:tesso-alert-warning='state.variant == \"warning\"'\r\n    class:tesso-alert-danger='state.variant == \"danger\"'\r\n    role=\"{{ state.role() }}\"\r\n  >\r\n    <div class=\"tesso-alert-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.title }}</div>\r\n    <div class=\"tesso-alert-body\">\r\n      <Children></Children>\r\n    </div>\r\n  </div>\r\n</template>\r\n"
+    },
+    {
+      "target": "src/alert.rs",
+      "content": "//! Alert copied by `tesso add alert`.\r\n//!\r\n//! Inline status banner. Variants: `info`, `success`, `warning`, `danger`.\r\n//! `danger` uses `role=\"alert\"`; the others use `role=\"status\"`. An empty\r\n//! `title` hides the title line. Not dismissible and not a toast.\r\n\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct Alert {\r\n    #[input(default = \"info\")]\r\n    variant: &'static str,\r\n    #[input(default = \"\")]\r\n    title: &'static str,\r\n}\r\n\r\nimpl Alert {\r\n    fn role(&self) -> &'static str {\r\n        if self.variant == \"danger\" {\r\n            \"alert\"\r\n        } else {\r\n            \"status\"\r\n        }\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/alert.html\");\r\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "alert",
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-alert {\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 0.25rem;\r\n    padding: 0.875rem 1rem;\r\n    border: 1px solid var(--border);\r\n    border-radius: var(--radius);\r\n    background: var(--muted);\r\n    color: var(--foreground);\r\n    font: 400 0.875rem/1.5 inherit;\r\n  }\r\n\r\n  .tesso-alert-title {\r\n    margin: 0;\r\n    font-weight: 600;\r\n    line-height: 1.25;\r\n  }\r\n\r\n  .tesso-alert-title[hidden] {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-alert-body {\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 0.25rem;\r\n  }\r\n\r\n  .tesso-alert-body:empty {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-alert-info {\r\n    border-color: color-mix(in oklch, var(--primary) 35%, var(--border));\r\n    background: color-mix(in oklch, var(--primary) 8%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-success {\r\n    border-color: color-mix(in oklch, var(--primary) 40%, var(--border));\r\n    background: color-mix(in oklch, var(--muted) 70%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-warning {\r\n    border-color: color-mix(in oklch, var(--destructive) 25%, var(--border));\r\n    background: color-mix(in oklch, var(--destructive) 6%, var(--background));\r\n  }\r\n\r\n  .tesso-alert-danger {\r\n    border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));\r\n    background: color-mix(in oklch, var(--destructive) 10%, var(--background));\r\n  }\r\n}\r\n"
+  },
+  "rustModules": [
+    {
+      "module": "alert",
+      "use": "use crate::alert::Alert;"
+    }
+  ]
+}

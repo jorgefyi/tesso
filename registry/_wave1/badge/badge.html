@@ -1,0 +1,11 @@
+<template rust:component="Badge">
+  <span
+    class="tesso-badge"
+    class:tesso-badge-default='state.variant == "default"'
+    class:tesso-badge-secondary='state.variant == "secondary"'
+    class:tesso-badge-outline='state.variant == "outline"'
+    class:tesso-badge-danger='state.variant == "danger"'
+  >
+    <Children></Children>
+  </span>
+</template>

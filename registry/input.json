@@ -1,0 +1,46 @@
+{
+  "name": "input",
+  "title": "Input",
+  "description": "Single-line text field with sm/md/lg sizes, invalid state, and a visible focus ring. Controlled via a Signal<String>.",
+  "dependencies": [],
+  "cssVariables": [
+    "--background",
+    "--foreground",
+    "--muted-foreground",
+    "--border",
+    "--input",
+    "--ring",
+    "--destructive",
+    "--radius"
+  ],
+  "tessoUi": "0.4.1",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/input.html",
+      "content": "<template rust:component=\"Input\">\r\n  <input\r\n    class=\"tesso-input\"\r\n    class:tesso-input-sm='state.size == \"sm\"'\r\n    class:tesso-input-md='state.size == \"md\"'\r\n    class:tesso-input-lg='state.size == \"lg\"'\r\n    class:tesso-input-invalid=\"state.invalid\"\r\n    id=\"{{ state.id_attr() }}\"\r\n    name=\"{{ state.name_attr() }}\"\r\n    type=\"{{ state.type_name }}\"\r\n    placeholder=\"{{ state.placeholder_attr() }}\"\r\n    value=\"{{ state.value.get() }}\"\r\n    disabled=\"{{ state.disabled }}\"\r\n    aria-invalid=\"{{ state.aria_invalid() }}\"\r\n    on:input=\"state.on_input(&event)\"\r\n  />\r\n</template>\r\n"
+    },
+    {
+      "target": "src/input.rs",
+      "content": "//! Input copied by `tesso add input`.\r\n//!\r\n//! Controlled single-line field. The page owns a `Signal<String>` and passes it\r\n//! as `value`; typing writes back into that signal. `type_name` maps to the\r\n//! native `type` attribute (`type` is a Rust keyword). Pair with Label via\r\n//! matching `id` / `for_id`.\r\n\r\nuse fusor::prelude::*;\r\nuse wasm_bindgen::JsCast;\r\n\r\n#[derive(FromInputs)]\r\npub struct Input {\r\n    #[input(default = \"\")]\r\n    id: &'static str,\r\n    #[input(default = \"\")]\r\n    name: &'static str,\r\n    #[input(default = \"text\")]\r\n    type_name: &'static str,\r\n    #[input(default = \"\")]\r\n    placeholder: &'static str,\r\n    #[input(default = \"md\")]\r\n    size: &'static str,\r\n    #[input]\r\n    value: Signal<String>,\r\n    #[input(default = false)]\r\n    disabled: bool,\r\n    #[input(default = false)]\r\n    invalid: bool,\r\n}\r\n\r\nimpl Input {\r\n    fn id_attr(&self) -> Option<&str> {\r\n        if self.id.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.id)\r\n        }\r\n    }\r\n\r\n    fn name_attr(&self) -> Option<&str> {\r\n        if self.name.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.name)\r\n        }\r\n    }\r\n\r\n    fn placeholder_attr(&self) -> Option<&str> {\r\n        if self.placeholder.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.placeholder)\r\n        }\r\n    }\r\n\r\n    fn aria_invalid(&self) -> Option<&'static str> {\r\n        if self.invalid {\r\n            Some(\"true\")\r\n        } else {\r\n            None\r\n        }\r\n    }\r\n\r\n    fn on_input(&self, event: &web_sys::Event) {\r\n        let Some(target) = event.target() else {\r\n            return;\r\n        };\r\n        let Ok(input) = target.dyn_into::<web_sys::HtmlInputElement>() else {\r\n            return;\r\n        };\r\n        self.value.set(input.value());\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/input.html\");\r\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "input",
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-input {\r\n    box-sizing: border-box;\r\n    display: block;\r\n    width: 100%;\r\n    min-height: 2.5rem;\r\n    padding: 0.5rem 0.75rem;\r\n    border: 1px solid var(--input);\r\n    border-radius: calc(var(--radius) - 2px);\r\n    background: var(--background);\r\n    color: var(--foreground);\r\n    font: inherit;\r\n  }\r\n\r\n  .tesso-input::placeholder {\r\n    color: var(--muted-foreground);\r\n  }\r\n\r\n  .tesso-input:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-input:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-input:disabled {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-input-invalid {\r\n    border-color: var(--destructive);\r\n  }\r\n\r\n  .tesso-input-sm {\r\n    min-height: 2rem;\r\n    padding: 0.25rem 0.625rem;\r\n    font-size: 0.75rem;\r\n  }\r\n\r\n  .tesso-input-lg {\r\n    min-height: 3rem;\r\n    padding: 0.75rem 1rem;\r\n    font-size: 1rem;\r\n  }\r\n}\r\n"
+  },
+  "rustModules": [
+    {
+      "module": "input",
+      "use": "use crate::input::Input;"
+    }
+  ],
+  "cargo": {
+    "webSysFeatures": [
+      "Event",
+      "EventTarget",
+      "HtmlInputElement"
+    ]
+  }
+}
