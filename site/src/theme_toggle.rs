@@ -3,7 +3,7 @@ use fusor::prelude::*;
 
 #[derive(FromInputs)]
 pub struct ThemeToggle {
-    #[local(init = signal(theme::current_theme().to_owned()))]
+    #[input]
     theme: Signal<String>,
 }
 
@@ -24,6 +24,14 @@ impl ThemeToggle {
         } else {
             "Switch to dark theme"
         }
+    }
+
+    fn hide_moon(&self) -> bool {
+        self.theme.get() == "dark"
+    }
+
+    fn hide_sun(&self) -> bool {
+        self.theme.get() != "dark"
     }
 }
 

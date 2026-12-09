@@ -1,11 +1,11 @@
 <template rust:component="ThemeToggle">
   <button
     type="button"
-    class="theme-toggle"
-    class:is-dark='state.theme.get() == "dark"'
+    class="tesso-button tesso-button-secondary tesso-button-md theme-toggle"
     aria-label="{{ state.label() }}"
     on:click="state.toggle()"
   >
-    <span class="theme-knob"></span>
+    <span class="theme-icon theme-icon-moon" aria-hidden="true" hidden="{{ state.hide_moon() }}"></span>
+    <span class="theme-icon theme-icon-sun" aria-hidden="true" hidden="{{ state.hide_sun() }}"></span>
   </button>
 </template>

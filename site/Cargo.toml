@@ -27,6 +27,7 @@ assets-build = ["node", "build-registry.mjs"]
 tailwind = "web/app.css"
 output = "dist"
 base-path = "/"
+history-fallback = ["/docs"]
 
 [profile.release]
 opt-level = "s"

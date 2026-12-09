@@ -17,10 +17,12 @@ use web_sys::Element;
 use crate::button::Button;
 use crate::card::Card;
 use crate::dialog::Dialog;
+use crate::theme;
 use crate::theme_toggle::ThemeToggle;
 
 struct App {
     route: String,
+    theme: Signal<String>,
     dialog_open: Signal<bool>,
     open_dialog: Rc<dyn Fn()>,
     close_dialog: Rc<dyn Fn()>,
@@ -71,6 +73,7 @@ impl App {
         };
         Self {
             route,
+            theme: signal(theme::current_theme().to_owned()),
             dialog_open,
             open_dialog,
             close_dialog,
@@ -83,6 +86,10 @@ impl App {
             tos: signal(false),
             alerts: signal(true),
         }
+    }
+
+    fn hide_site_header(&self) -> bool {
+        self.on_docs()
     }
 
     fn copy_init(&self) {
