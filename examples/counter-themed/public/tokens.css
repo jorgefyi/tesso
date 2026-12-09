@@ -7,9 +7,19 @@
   --border: oklch(92.2% 0 0);
   --card: oklch(97% 0 0);
   --card-foreground: oklch(20.5% 0 0);
+  --corner-tight: calc(var(--radius) - 2px);
+  --corner-wide: calc(var(--radius) + 2px);
+  --corner-wider: calc(var(--radius) + 6px);
   --destructive: oklch(57.7% 0.245 27.325);
+  --disabled-opacity: 0.55;
+  --duration: 150ms;
+  --ease: ease-out;
+  --elevation: 0 1px 1px color-mix(in oklch, var(--foreground) 8%, transparent), 0 4px 2px color-mix(in oklch, var(--foreground) 6%, transparent);
+  --elevation-lg: 0 0.75rem 2rem color-mix(in oklch, var(--foreground) 18%, transparent);
   --foreground: oklch(20.5% 0 0);
   --input: oklch(92.2% 0 0);
+  --lead-normal: 1.5;
+  --lead-tight: 1.25;
   --muted: oklch(97% 0 0);
   --muted-foreground: oklch(43.9% 0 0);
   --popover: oklch(98.5% 0 0);
@@ -20,6 +30,18 @@
   --ring: oklch(70.8% 0 0);
   --secondary: oklch(97% 0 0);
   --secondary-foreground: oklch(20.5% 0 0);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --track-tight: -0.005em;
+  --type-base: 1rem;
+  --type-lg: 1.125rem;
+  --type-sm: 0.875rem;
+  --type-xl: 1.25rem;
+  --type-xs: 0.75rem;
 }
 
 .dark {
@@ -30,6 +52,8 @@
   --card: oklch(20.5% 0 0);
   --card-foreground: oklch(98.5% 0 0);
   --destructive: oklch(70.4% 0.191 22.216);
+  --elevation: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+  --elevation-lg: 0 0 0 1px color-mix(in oklch, var(--foreground) 14%, transparent);
   --foreground: oklch(98.5% 0 0);
   --input: oklch(26.9% 0 0);
   --muted: oklch(26.9% 0 0);

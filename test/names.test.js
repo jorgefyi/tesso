@@ -9,6 +9,15 @@ test("starter names stay outside Tailwind theme namespaces", () => {
     "primary",
     "destructive",
     "radius",
+    "space-1",
+    "type-sm",
+    "lead-tight",
+    "track-tight",
+    "corner-tight",
+    "elevation",
+    "duration",
+    "ease",
+    "disabled-opacity",
   ]) {
     const plain = plainName(id);
     assert.equal(collidesWithTailwind(plain), false, plain);

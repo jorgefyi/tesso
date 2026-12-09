@@ -15,6 +15,6 @@
   .tesso-separator-vertical {
     width: 1px;
     align-self: stretch;
-    min-height: 1.25rem;
+    min-height: var(--space-5);
   }
 }

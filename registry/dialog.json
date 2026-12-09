@@ -6,12 +6,21 @@
     "button"
   ],
   "cssVariables": [
+    "--border",
+    "--elevation-lg",
+    "--foreground",
+    "--lead-normal",
+    "--lead-tight",
+    "--muted-foreground",
     "--popover",
     "--popover-foreground",
-    "--foreground",
-    "--muted-foreground",
-    "--border",
-    "--radius"
+    "--radius",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--type-sm",
+    "--type-xl"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -32,7 +41,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "dialog",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* Do not set `display` here. The user agent hides `dialog:not([open])`, and an\n     author `display` would override that and leave a closed dialog on the page. */\n  .tesso-dialog {\n    padding: 0;\n    border: none;\n    background: transparent;\n    color: inherit;\n  }\n\n  .tesso-dialog[open] {\n    display: grid;\n    place-items: center;\n    box-sizing: border-box;\n    width: 100%;\n    height: 100%;\n    max-width: none;\n    max-height: none;\n    margin: 0;\n    padding: 1rem;\n  }\n\n  .tesso-dialog::backdrop {\n    background: color-mix(in oklch, var(--foreground) 40%, transparent);\n  }\n\n  .tesso-dialog-panel {\n    position: relative;\n    width: min(100%, 30rem);\n    max-height: calc(100vh - 2rem);\n    overflow: auto;\n    padding: 1.5rem;\n    background: var(--popover);\n    color: var(--popover-foreground);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    box-shadow: 0 0.75rem 2rem oklch(0% 0 0 / 0.18);\n  }\n\n  .tesso-dialog-title {\n    margin: 0;\n    padding-right: 3rem;\n    font-size: 1.25rem;\n    font-weight: 600;\n    line-height: 1.25;\n  }\n\n  .tesso-dialog-description {\n    margin: 0.5rem 0 0;\n    color: var(--muted-foreground);\n    font: 400 0.875rem/1.5 system-ui, sans-serif;\n  }\n\n  .tesso-dialog-body {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n    margin-top: 1rem;\n  }\n\n  .tesso-dialog-footer {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5rem;\n    margin-top: 1rem;\n  }\n\n  .tesso-dialog-close {\n    position: absolute;\n    top: 0.75rem;\n    right: 0.75rem;\n  }\n\n  .tesso-dialog-title[hidden],\n  .tesso-dialog-description[hidden],\n  .tesso-dialog-body:empty,\n  .tesso-dialog-footer:empty {\n    display: none;\n  }\n\n  html.tesso-dialog-open,\n  html.tesso-dialog-open body {\n    overflow: hidden;\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* Do not set `display` here. The user agent hides `dialog:not([open])`, and an\n     author `display` would override that and leave a closed dialog on the page. */\n  .tesso-dialog {\n    padding: 0;\n    border: none;\n    background: transparent;\n    color: inherit;\n  }\n\n  .tesso-dialog[open] {\n    display: grid;\n    place-items: center;\n    box-sizing: border-box;\n    width: 100%;\n    height: 100%;\n    max-width: none;\n    max-height: none;\n    margin: 0;\n    padding: var(--space-4);\n  }\n\n  .tesso-dialog::backdrop {\n    background: color-mix(in oklch, var(--foreground) 40%, transparent);\n  }\n\n  .tesso-dialog-panel {\n    position: relative;\n    width: min(100%, calc(var(--space-6) * 20));\n    max-height: calc(100vh - calc(var(--space-4) * 2));\n    overflow: auto;\n    padding: var(--space-6);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    box-shadow: var(--elevation-lg);\n  }\n\n  .tesso-dialog-title {\n    margin: 0;\n    padding-right: calc(var(--space-6) * 2);\n    font-size: var(--type-xl);\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-dialog-description {\n    margin: var(--space-2) 0 0;\n    color: var(--muted-foreground);\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\n  }\n\n  .tesso-dialog-body {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n    margin-top: var(--space-4);\n  }\n\n  .tesso-dialog-footer {\n    display: flex;\n    flex-wrap: wrap;\n    gap: var(--space-2);\n    margin-top: var(--space-4);\n  }\n\n  .tesso-dialog-close {\n    position: absolute;\n    top: var(--space-3);\n    right: var(--space-3);\n  }\n\n  .tesso-dialog-title[hidden],\n  .tesso-dialog-description[hidden],\n  .tesso-dialog-body:empty,\n  .tesso-dialog-footer:empty {\n    display: none;\n  }\n\n  html.tesso-dialog-open,\n  html.tesso-dialog-open body {\n    overflow: hidden;\n  }\n}\n"
   },
   "rustModules": [
     {

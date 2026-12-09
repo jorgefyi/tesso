@@ -4,12 +4,12 @@
   .tesso-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    min-height: 1.25rem;
-    padding: 0.125rem 0.5rem;
+    gap: var(--space-1);
+    min-height: var(--space-5);
+    padding: calc(var(--space-1) / 2) var(--space-2);
     border: 1px solid transparent;
-    border-radius: calc(var(--radius) - 2px);
-    font: 500 0.75rem/1.25 inherit;
+    border-radius: var(--corner-tight);
+    font: 500 var(--type-xs)/var(--lead-tight) inherit;
     white-space: nowrap;
   }
 

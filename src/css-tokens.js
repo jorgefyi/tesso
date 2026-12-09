@@ -1,5 +1,5 @@
 import { SEMANTIC_COLOR_IDS } from "./names.js";
-import { tokenName } from "./tokens-css.js";
+import { STRUCTURAL_DARK_IDS, TOKEN_IDS, tokenName } from "./tokens-css.js";
 
 /** Text on a surface. The last pair is the danger button: it has no destructive-foreground. */
 export const CONTRAST_PAIRS = [
@@ -18,9 +18,36 @@ const AA = 4.5;
 const LENGTH =
   /^(?:0|-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%|ch|ex|vw|vh|vmin|vmax|cm|mm|in|pt|pc|q|lh|rlh|cap|ic|dvh|svh|lvh|dvw|svw|lvw))$/;
 
+const TIME = /^(?:\d+\.?\d*|\.\d+)m?s$/;
+
+const UNITLESS = /^(?:\d+\.?\d*|\.\d+)$/;
+
+const EASE = /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\([^;{}]+\))$/;
+
+const LENGTH_IDS = new Set([
+  "radius",
+  "space-1",
+  "space-2",
+  "space-3",
+  "space-4",
+  "space-5",
+  "space-6",
+  "type-xs",
+  "type-sm",
+  "type-base",
+  "type-lg",
+  "type-xl",
+  "track-tight",
+  "corner-tight",
+  "corner-wide",
+  "corner-wider",
+]);
+
+const UNITLESS_IDS = new Set(["lead-tight", "lead-normal", "disabled-opacity"]);
+
 /**
  * Read `:root` and `.dark`, require every token, valid oklch (or a length for
- * radius), and WCAG AA contrast. Returns errors; does not throw.
+ * radius), structural values, and WCAG AA contrast. Returns errors; does not throw.
  */
 export function checkTokensCss(css, config) {
   const errors = [];
@@ -44,6 +71,10 @@ export function checkTokensCss(css, config) {
     const name = tokenName(id, config.prefix);
     if (!darkOnly.has(name)) errors.push(`${label} is missing ${name} on .dark.`);
   }
+  for (const id of STRUCTURAL_DARK_IDS) {
+    const name = tokenName(id, config.prefix);
+    if (!darkOnly.has(name)) errors.push(`${label} is missing ${name} on .dark.`);
+  }
   if (errors.length) return { errors };
 
   const dark = new Map(root);
@@ -58,8 +89,23 @@ export function checkTokensCss(css, config) {
     assertColor(rootResolved.get(name), name, ":root", label, errors);
     assertColor(darkResolved.get(name), name, ".dark", label, errors);
   }
-  const radius = tokenName("radius", config.prefix);
-  assertRadius(rootResolved.get(radius), radius, label, errors);
+
+  for (const id of LENGTH_IDS) {
+    const name = tokenName(id, config.prefix);
+    assertLength(rootResolved.get(name), name, label, errors);
+  }
+  for (const id of UNITLESS_IDS) {
+    const name = tokenName(id, config.prefix);
+    assertUnitless(rootResolved.get(name), name, label, errors);
+  }
+  assertTime(rootResolved.get(tokenName("duration", config.prefix)), tokenName("duration", config.prefix), label, errors);
+  assertEase(rootResolved.get(tokenName("ease", config.prefix)), tokenName("ease", config.prefix), label, errors);
+
+  for (const id of ["elevation", "elevation-lg"]) {
+    const name = tokenName(id, config.prefix);
+    assertElevation(rootResolved.get(name), name, ":root", label, errors);
+    assertElevation(darkResolved.get(name), name, ".dark", label, errors);
+  }
   if (errors.length) return { errors };
 
   for (const selector of [":root", ".dark"]) {
@@ -90,7 +136,7 @@ export function rootCustomProperties(css) {
 }
 
 function requiredNames(prefix) {
-  return [...SEMANTIC_COLOR_IDS.map((id) => tokenName(id, prefix)), tokenName("radius", prefix)];
+  return TOKEN_IDS.map((id) => tokenName(id, prefix));
 }
 
 function themeMap(css, selector) {
@@ -216,10 +262,43 @@ function assertColor(value, name, selector, label, errors) {
   errors.push(`${label}: ${name} on ${selector} is "${value}", which must be oklch() or var().`);
 }
 
-function assertRadius(value, name, label, errors) {
+function assertLength(value, name, label, errors) {
   if (value == null) return;
   if (LENGTH.test(value) || /^calc\([^;{}]+\)$/.test(value)) return;
   errors.push(`${label}: ${name} on :root is "${value}", which must be a length or var().`);
+}
+
+function assertUnitless(value, name, label, errors) {
+  if (value == null) return;
+  if (UNITLESS.test(value)) {
+    const n = Number(value);
+    if (name.endsWith("opacity") && (n < 0 || n > 1)) {
+      errors.push(`${label}: ${name} on :root is "${value}", which must be between 0 and 1.`);
+    }
+    return;
+  }
+  errors.push(`${label}: ${name} on :root is "${value}", which must be a unitless number.`);
+}
+
+function assertTime(value, name, label, errors) {
+  if (value == null) return;
+  if (TIME.test(value)) return;
+  errors.push(`${label}: ${name} on :root is "${value}", which must be a time such as 150ms.`);
+}
+
+function assertEase(value, name, label, errors) {
+  if (value == null) return;
+  if (EASE.test(value)) return;
+  errors.push(`${label}: ${name} on :root is "${value}", which must be an easing keyword or cubic-bezier().`);
+}
+
+function assertElevation(value, name, selector, label, errors) {
+  if (value == null) return;
+  if (value === "none") return;
+  if (/color-mix\(|oklch\(|var\(--/.test(value)) return;
+  errors.push(
+    `${label}: ${name} on ${selector} is "${value}", which must be a box-shadow using color-mix(), oklch(), or var().`,
+  );
 }
 
 /** Parse `oklch(L C H)` or `oklch(L C H / alpha)`. L may be a percent or 0–1. */

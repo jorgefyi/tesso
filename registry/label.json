@@ -4,8 +4,11 @@
   "description": "Accessible label for a form control, with an optional required marker.",
   "dependencies": [],
   "cssVariables": [
+    "--destructive",
     "--foreground",
-    "--destructive"
+    "--lead-normal",
+    "--space-1",
+    "--type-sm"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -22,7 +25,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "label",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-label {\r\n    display: inline-flex;\r\n    align-items: baseline;\r\n    gap: 0.25rem;\r\n    color: var(--foreground);\r\n    font: 500 0.875rem/1.5 inherit;\r\n  }\r\n\r\n  .tesso-label-required {\r\n    color: var(--destructive);\r\n  }\r\n\r\n  .tesso-label-required[hidden],\r\n  .tesso-sr-only[hidden] {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-sr-only {\r\n    position: absolute;\r\n    width: 1px;\r\n    height: 1px;\r\n    padding: 0;\r\n    margin: -1px;\r\n    overflow: hidden;\r\n    clip: rect(0, 0, 0, 0);\r\n    white-space: nowrap;\r\n    border: 0;\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-label {\r\n    display: inline-flex;\r\n    align-items: baseline;\r\n    gap: var(--space-1);\r\n    color: var(--foreground);\r\n    font: 500 var(--type-sm)/var(--lead-normal) inherit;\r\n  }\r\n\r\n  .tesso-label-required {\r\n    color: var(--destructive);\r\n  }\r\n\r\n  .tesso-label-required[hidden],\r\n  .tesso-sr-only[hidden] {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-sr-only {\r\n    position: absolute;\r\n    width: 1px;\r\n    height: 1px;\r\n    padding: 0;\r\n    margin: -1px;\r\n    overflow: hidden;\r\n    clip: rect(0, 0, 0, 0);\r\n    white-space: nowrap;\r\n    border: 0;\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {

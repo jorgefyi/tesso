@@ -128,16 +128,32 @@ export const BRIDGE_COLOR_NAMES = SEMANTIC_COLOR_IDS;
 
 export const THEME_MARKER = "/* tesso:theme */";
 
-/** `@theme inline` block. Radius steps sm, md, lg, and xl come from `--radius`. */
+/**
+ * `@theme inline` block. Colors and structural tokens live as plain names in
+ * `tokens.css`; this bridge fills Tailwind's reserved namespaces.
+ */
 export function renderThemeInline() {
   const lines = [THEME_MARKER, "@theme inline {"];
   for (const name of BRIDGE_COLOR_NAMES) {
     lines.push(`  --color-${name}: var(--${name});`);
   }
-  lines.push("  --radius-sm: calc(var(--radius) - 4px);");
-  lines.push("  --radius-md: calc(var(--radius) - 2px);");
+  for (const step of [1, 2, 3, 4, 5, 6]) {
+    lines.push(`  --spacing-${step}: var(--space-${step});`);
+  }
+  lines.push("  --text-xs: var(--type-xs);");
+  lines.push("  --text-sm: var(--type-sm);");
+  lines.push("  --text-base: var(--type-base);");
+  lines.push("  --text-lg: var(--type-lg);");
+  lines.push("  --text-xl: var(--type-xl);");
+  lines.push("  --leading-tight: var(--lead-tight);");
+  lines.push("  --leading-normal: var(--lead-normal);");
+  lines.push("  --tracking-tight: var(--track-tight);");
+  lines.push("  --radius-sm: var(--corner-tight);");
+  lines.push("  --radius-md: var(--radius);");
   lines.push("  --radius-lg: var(--radius);");
-  lines.push("  --radius-xl: calc(var(--radius) + 4px);");
+  lines.push("  --radius-xl: var(--corner-wide);");
+  lines.push("  --shadow-sm: var(--elevation);");
+  lines.push("  --shadow-md: var(--elevation-lg);");
   lines.push("}");
   return lines.join("\n");
 }

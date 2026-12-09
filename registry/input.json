@@ -5,13 +5,21 @@
   "dependencies": [],
   "cssVariables": [
     "--background",
-    "--foreground",
-    "--muted-foreground",
-    "--border",
-    "--input",
-    "--ring",
+    "--corner-tight",
     "--destructive",
-    "--radius"
+    "--disabled-opacity",
+    "--foreground",
+    "--input",
+    "--muted-foreground",
+    "--ring",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-5",
+    "--space-6",
+    "--type-base",
+    "--type-xs"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -28,7 +36,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "input",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-input {\r\n    box-sizing: border-box;\r\n    display: block;\r\n    width: 100%;\r\n    min-height: 2.5rem;\r\n    padding: 0.5rem 0.75rem;\r\n    border: 1px solid var(--input);\r\n    border-radius: calc(var(--radius) - 2px);\r\n    background: var(--background);\r\n    color: var(--foreground);\r\n    font: inherit;\r\n  }\r\n\r\n  .tesso-input::placeholder {\r\n    color: var(--muted-foreground);\r\n  }\r\n\r\n  .tesso-input:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-input:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-input:disabled {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-input-invalid {\r\n    border-color: var(--destructive);\r\n  }\r\n\r\n  .tesso-input-sm {\r\n    min-height: 2rem;\r\n    padding: 0.25rem 0.625rem;\r\n    font-size: 0.75rem;\r\n  }\r\n\r\n  .tesso-input-lg {\r\n    min-height: 3rem;\r\n    padding: 0.75rem 1rem;\r\n    font-size: 1rem;\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-input {\r\n    box-sizing: border-box;\r\n    display: block;\r\n    width: 100%;\r\n    min-height: calc(var(--space-5) * 2);\r\n    padding: var(--space-2) var(--space-3);\r\n    border: 1px solid var(--input);\r\n    border-radius: var(--corner-tight);\r\n    background: var(--background);\r\n    color: var(--foreground);\r\n    font: inherit;\r\n  }\r\n\r\n  .tesso-input::placeholder {\r\n    color: var(--muted-foreground);\r\n  }\r\n\r\n  .tesso-input:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-input:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-input:disabled {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-input-invalid {\r\n    border-color: var(--destructive);\r\n  }\r\n\r\n  .tesso-input-sm {\r\n    min-height: calc(var(--space-4) * 2);\r\n    padding: var(--space-1) calc(var(--space-2) + var(--space-1) / 2);\r\n    font-size: var(--type-xs);\r\n  }\r\n\r\n  .tesso-input-lg {\r\n    min-height: calc(var(--space-6) * 2);\r\n    padding: var(--space-3) var(--space-4);\r\n    font-size: var(--type-base);\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {

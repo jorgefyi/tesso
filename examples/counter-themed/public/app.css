@@ -17,7 +17,7 @@ body {
     radial-gradient(1200px 500px at 10% -10%, var(--muted), transparent 60%),
     var(--background);
   color: var(--foreground);
-  font: 400 0.875rem/1.5 system-ui, sans-serif;
+  font: 400 var(--type-sm)/var(--lead-normal) system-ui, sans-serif;
 }
 
 button,
@@ -29,7 +29,7 @@ input {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .shell .tesso-card {
@@ -48,19 +48,19 @@ input {
 .row,
 .theme {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .swatches {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .swatch {
-  border-radius: calc(var(--radius) - 4px);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.75rem;
+  border-radius: calc(var(--corner-tight) - 2px);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--type-xs);
   font-weight: 500;
 }
 
@@ -89,15 +89,15 @@ input {
 .caption {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: var(--type-sm);
+  line-height: var(--lead-normal);
 }
 
 .meta {
   margin: 0;
   color: var(--muted-foreground);
   font-family: ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-size: var(--type-xs);
 }
 
 .utility-sample {
@@ -106,7 +106,7 @@ input {
 
 @media (max-width: 480px) {
   .shell .tesso-card {
-    padding: 1rem;
+    padding: var(--space-4);
   }
 
   .count {

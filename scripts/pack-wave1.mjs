@@ -1,10 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { TOKEN_IDS } from "../src/tokens-css.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const wave1 = path.join(root, "registry", "_wave1");
 const outDir = path.join(root, "registry");
+
+function cssVariablesFrom(css) {
+  const found = new Set();
+  for (const match of css.matchAll(/var\((--[A-Za-z0-9-]+)/g)) {
+    const id = match[1].slice(2);
+    if (TOKEN_IDS.includes(id)) found.add(match[1]);
+  }
+  return [...found].sort();
+}
 
 const components = [
   {
@@ -235,12 +245,13 @@ function read(dir, file) {
 
 for (const spec of components) {
   const dir = spec.name;
+  const cssContent = read(dir, spec.css);
   const json = {
     name: spec.name,
     title: spec.title,
     description: spec.description,
     dependencies: spec.dependencies,
-    cssVariables: spec.cssVariables,
+    cssVariables: cssVariablesFrom(cssContent),
     tessoUi: "0.4.1",
     fusor: "0.1.7",
     files: spec.files.map(([target, file]) => ({
@@ -250,7 +261,7 @@ for (const spec of components) {
     css: {
       target: "public/tesso.css",
       marker: spec.marker,
-      content: read(dir, spec.css),
+      content: cssContent,
     },
     rustModules: spec.rustModules,
   };

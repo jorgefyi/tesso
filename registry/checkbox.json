@@ -4,12 +4,15 @@
   "description": "Native checkbox with a label slot. Controlled via a Signal<bool>.",
   "dependencies": [],
   "cssVariables": [
-    "--background",
+    "--corner-tight",
+    "--disabled-opacity",
     "--foreground",
+    "--lead-normal",
     "--primary",
-    "--border",
     "--ring",
-    "--radius"
+    "--space-2",
+    "--space-4",
+    "--type-sm"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -26,7 +29,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "checkbox",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-checkbox {\r\n    display: inline-flex;\r\n    align-items: flex-start;\r\n    gap: 0.5rem;\r\n    color: var(--foreground);\r\n    font: 400 0.875rem/1.5 inherit;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input {\r\n    flex: none;\r\n    width: 1rem;\r\n    height: 1rem;\r\n    margin: 0.2rem 0 0;\r\n    accent-color: var(--primary);\r\n    border-radius: calc(var(--radius) - 4px);\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-checkbox-input:disabled {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox:has(.tesso-checkbox-input:disabled) {\r\n    opacity: 0.55;\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox-label {\r\n    min-width: 0;\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-checkbox {\r\n    display: inline-flex;\r\n    align-items: flex-start;\r\n    gap: var(--space-2);\r\n    color: var(--foreground);\r\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input {\r\n    flex: none;\r\n    width: var(--space-4);\r\n    height: var(--space-4);\r\n    margin: 0.2rem 0 0;\r\n    accent-color: var(--primary);\r\n    border-radius: calc(var(--corner-tight) - 2px);\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-checkbox-input:disabled {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox:has(.tesso-checkbox-input:disabled) {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox-label {\r\n    min-width: 0;\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {

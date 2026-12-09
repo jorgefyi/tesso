@@ -5,16 +5,33 @@
   "dependencies": [],
   "cssVariables": [
     "--background",
-    "--foreground",
-    "--muted",
     "--border",
+    "--corner-tight",
+    "--corner-wide",
+    "--corner-wider",
+    "--destructive",
+    "--disabled-opacity",
+    "--duration",
+    "--ease",
+    "--elevation",
+    "--foreground",
+    "--lead-tight",
+    "--muted",
     "--primary",
     "--primary-foreground",
+    "--ring",
     "--secondary",
     "--secondary-foreground",
-    "--destructive",
-    "--ring",
-    "--radius"
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-5",
+    "--space-6",
+    "--track-tight",
+    "--type-base",
+    "--type-lg",
+    "--type-sm"
   ],
   "tessoUi": "0.4.1",
   "fusor": "0.1.7",
@@ -31,7 +48,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "button",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-button {\n    appearance: none;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.25rem;\n    padding: 0.5rem 0.75rem;\n    border: 0;\n    border-radius: calc(var(--radius) + 2px);\n    background-color: var(--background);\n    color: var(--foreground);\n    box-shadow: inset 0 0 0 1px var(--border);\n    font: inherit;\n    font-size: 1rem;\n    font-weight: 500;\n    line-height: 1.25rem;\n    letter-spacing: -0.005em;\n    cursor: pointer;\n  }\n\n  .tesso-button > svg {\n    flex-shrink: 0;\n    width: 1.25rem;\n    height: 1.25rem;\n  }\n\n  /* A lone svg child is an icon-only button: equal padding on every side. */\n  .tesso-button:has(> svg:only-child) {\n    padding: 0.5rem;\n  }\n\n  .tesso-button:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-button:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  .tesso-button:active:not(:disabled) {\n    transform: translateY(0.5px);\n  }\n\n  .tesso-button:disabled {\n    opacity: 0.55;\n    cursor: not-allowed;\n  }\n\n  .tesso-button-primary,\n  .tesso-button-secondary,\n  .tesso-button-danger {\n    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%);\n    box-shadow:\n      0 1px 1px rgba(0, 0, 0, 0.08),\n      0 4px 2px rgba(0, 0, 0, 0.06),\n      inset 0 1px 1px rgba(255, 255, 255, 0.12),\n      inset 0 -1px 1px rgba(0, 0, 0, 0.12);\n  }\n\n  .tesso-button-primary:active:not(:disabled),\n  .tesso-button-danger:active:not(:disabled) {\n    box-shadow:\n      inset 0 1px 1px rgba(255, 255, 255, 0.12),\n      inset 0 -1px 1px rgba(0, 0, 0, 0.12);\n  }\n\n  .tesso-button-primary {\n    background-color: var(--primary);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-button-primary:hover:not(:disabled) {\n    background-color: color-mix(in oklch, var(--primary) 90%, var(--foreground));\n  }\n\n  .tesso-button-secondary {\n    background-color: var(--secondary);\n    color: var(--secondary-foreground);\n    box-shadow:\n      0 1px 1px rgba(0, 0, 0, 0.08),\n      0 4px 2px rgba(0, 0, 0, 0.06),\n      inset 0 0 0 1px var(--border),\n      inset 0 1px 1px rgba(255, 255, 255, 0.12),\n      inset 0 -1px 1px rgba(0, 0, 0, 0.12);\n  }\n\n  .tesso-button-secondary:hover:not(:disabled) {\n    background-color: color-mix(in oklch, var(--secondary) 94%, var(--foreground));\n  }\n\n  .tesso-button-secondary:active:not(:disabled) {\n    box-shadow:\n      inset 0 0 0 1px var(--border),\n      inset 0 1px 1px rgba(255, 255, 255, 0.12),\n      inset 0 -1px 1px rgba(0, 0, 0, 0.12);\n  }\n\n  .tesso-button-quiet {\n    background-color: var(--muted);\n    color: var(--foreground);\n    box-shadow: none;\n  }\n\n  .tesso-button-quiet:hover:not(:disabled) {\n    background-color: color-mix(in oklch, var(--muted) 94%, var(--foreground));\n  }\n\n  /* There's no --destructive-foreground; the danger button uses --primary-foreground for its text. */\n  .tesso-button-danger {\n    background-color: var(--destructive);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-button-danger:hover:not(:disabled) {\n    background-color: color-mix(in oklch, var(--destructive) 90%, var(--foreground));\n  }\n\n  .tesso-button-sm {\n    padding: 0.25rem 0.5rem;\n    border-radius: calc(var(--radius) - 2px);\n    font-size: 0.875rem;\n  }\n\n  .tesso-button-sm:has(> svg:only-child) {\n    padding: 0.25rem;\n  }\n\n  .tesso-button-lg {\n    gap: 0.375rem;\n    padding: 0.75rem 1rem;\n    border-radius: calc(var(--radius) + 6px);\n    font-size: 1.125rem;\n    line-height: 1.5rem;\n  }\n\n  .tesso-button-lg > svg {\n    width: 1.5rem;\n    height: 1.5rem;\n  }\n\n  .tesso-button-lg:has(> svg:only-child) {\n    padding: 0.75rem;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-button {\n      transition:\n        background-color 120ms ease-out,\n        box-shadow 120ms ease-out,\n        transform 120ms ease-out;\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-button {\n      border: 1px solid ButtonText;\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-button {\n    appearance: none;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: var(--space-1);\n    padding: var(--space-2) var(--space-3);\n    border: 0;\n    border-radius: var(--corner-wide);\n    background-color: var(--background);\n    color: var(--foreground);\n    box-shadow: inset 0 0 0 1px var(--border);\n    font: inherit;\n    font-size: var(--type-base);\n    font-weight: 500;\n    line-height: calc(var(--type-base) * var(--lead-tight));\n    letter-spacing: var(--track-tight);\n    cursor: pointer;\n  }\n\n  .tesso-button > svg {\n    flex-shrink: 0;\n    width: var(--space-5);\n    height: var(--space-5);\n  }\n\n  /* A lone svg child is an icon-only button: equal padding on every side. */\n  .tesso-button:has(> svg:only-child) {\n    padding: var(--space-2);\n  }\n\n  .tesso-button:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-button:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  .tesso-button:active:not(:disabled) {\n    transform: translateY(0.5px);\n  }\n\n  .tesso-button:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-button-primary,\n  .tesso-button-secondary,\n  .tesso-button-danger {\n    background-image: linear-gradient(180deg, oklch(100% 0 0 / 0.25) 0%, oklch(100% 0 0 / 0) 100%);\n    box-shadow:\n      var(--elevation),\n      inset 0 1px 1px oklch(100% 0 0 / 0.12),\n      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);\n  }\n\n  .tesso-button-primary:active:not(:disabled),\n  .tesso-button-danger:active:not(:disabled) {\n    box-shadow:\n      inset 0 1px 1px oklch(100% 0 0 / 0.12),\n      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);\n  }\n\n  .tesso-button-primary {\n    background-color: var(--primary);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-button-primary:hover:not(:disabled) {\n    background-color: color-mix(in oklch, var(--primary) 90%, var(--foreground));\n  }\n\n  .tesso-button-secondary {\n    background-color: var(--secondary);\n    color: var(--secondary-foreground);\n    box-shadow:\n      var(--elevation),\n      inset 0 0 0 1px var(--border),\n      inset 0 1px 1px oklch(100% 0 0 / 0.12),\n      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);\n  }\n\n  .tesso-button-secondary:hover:not(:disabled) {\n    background-color: color-mix(in oklch, var(--secondary) 94%, var(--foreground));\n  }\n\n  .tesso-button-secondary:active:not(:disabled) {\n    box-shadow:\n      inset 0 0 0 1px var(--border),\n      inset 0 1px 1px oklch(100% 0 0 / 0.12),\n      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);\n  }\n\n  .tesso-button-quiet {\n    background-color: var(--muted);\n    color: var(--foreground);\n    box-shadow: none;\n  }\n\n  .tesso-button-quiet:hover:not(:disabled) {\n    background-color: color-mix(in oklch, var(--muted) 94%, var(--foreground));\n  }\n\n  /* There's no --destructive-foreground; the danger button uses --primary-foreground for its text. */\n  .tesso-button-danger {\n    background-color: var(--destructive);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-button-danger:hover:not(:disabled) {\n    background-color: color-mix(in oklch, var(--destructive) 90%, var(--foreground));\n  }\n\n  .tesso-button-sm {\n    padding: var(--space-1) var(--space-2);\n    border-radius: var(--corner-tight);\n    font-size: var(--type-sm);\n  }\n\n  .tesso-button-sm:has(> svg:only-child) {\n    padding: var(--space-1);\n  }\n\n  .tesso-button-lg {\n    gap: calc(var(--space-1) * 1.5);\n    padding: var(--space-3) var(--space-4);\n    border-radius: var(--corner-wider);\n    font-size: var(--type-lg);\n    line-height: calc(var(--type-lg) * var(--lead-tight));\n  }\n\n  .tesso-button-lg > svg {\n    width: var(--space-6);\n    height: var(--space-6);\n  }\n\n  .tesso-button-lg:has(> svg:only-child) {\n    padding: var(--space-3);\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-button {\n      transition:\n        background-color var(--duration) var(--ease),\n        box-shadow var(--duration) var(--ease),\n        transform var(--duration) var(--ease);\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-button {\n      border: 1px solid ButtonText;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {

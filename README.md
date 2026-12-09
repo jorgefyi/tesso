@@ -42,7 +42,7 @@ npx tesso-ui init
 `init` writes:
 
 - `tesso.config.json`
-- `public/tokens.css`, once, with the 19 starter tokens. If that file already exists, `init` leaves it alone. `--force` replaces it with the starter values
+- `public/tokens.css`, once, with the 41 starter tokens (colors, radius, and the structural ladder). If that file already exists, `init` leaves it alone. `--force` replaces it with the starter values
 - an npm devDependency on `tesso-ui`
 - `[package.metadata.fusor]` key `assets = { "/" = "public" }` when `assets` is missing. An existing `assets = "public"` string is left as it is; Fusor 0.1.7 wants the map
 - an `@theme inline` block in the stylesheet named by `tailwind`, when that key is set
@@ -90,7 +90,7 @@ If this CLI is older than the file's minimum `tesso-ui` version, `add` writes no
 
 `prefix` must be `""`. Components and the Tailwind bridge use plain names such as `--primary`. Component CSS is wrapped in `@layer components`, so a utility class on the same element overrides the component rule without `!important`. Each component's CSS first declares `@layer properties, theme, base, components, utilities`. `tesso.css` is linked before Tailwind, and that statement keeps preflight from landing in a later layer and wiping padding, fills, and sizes.
 
-Card and Dialog use a named `footer` child (`<Children name="footer">`, filled with `<template slot="footer">`). Named children shipped in Fusor 0.1.6. Spacing, type, and shadows in the component CSS are literals. The rules read only the tokens in the starter set.
+Card and Dialog use a named `footer` child (`<Children name="footer">`, filled with `<template slot="footer">`). Named children shipped in Fusor 0.1.6. Spacing, type, corners, elevation, and motion in the component CSS read the structural tokens in the starter set.
 
 The parent module that owns the page template must import each component (`use crate::button::Button`). HTML files do not import each other. Component tags are PascalCase and need an explicit closing tag. They sit inside a native HTML element.
 
@@ -231,7 +231,7 @@ Fusor 0.1.7 wants `assets` as a map and accepts `tailwind`. `tesso init` writes 
 
 `tokens.css` puts light values on `:root` and dark values on `.dark`. It does not contain `prefers-color-scheme`. Put `.dark` on `<html>` in the app. The snippet above applies a stored choice, or the OS setting, before first paint. An explicit `light` choice stays light even when the OS is dark. Use Fusor `class:name` for component state, not for the theme switch. See `examples/counter-themed` for the Cargo metadata, the HTML links, a FOUC script, and a Rust `ThemeToggle` component.
 
-`--radius` stays on `:root`. Body copy uses `foreground` or `muted-foreground`. Component spacing, type, and shadows are literals in the component CSS, not tokens.
+`--radius` and the structural ladder stay on `:root` (elevation also on `.dark`). Body copy uses `foreground` or `muted-foreground`. Component spacing, type, motion, and elevation read the structural tokens.
 
 ```css
 body {
@@ -262,13 +262,15 @@ An optional `registry` key is a base URL or a local folder of component JSON. Om
 
 ## Tokens
 
-The starter is these 19 tokens. Values are raw `oklch()` (and `0.625rem` for radius). Light is `:root`. Dark is `.dark`. There is no `--destructive-foreground`.
+The starter is **41 tokens**: 18 semantic colors, `--radius`, and a structural ladder (space, type, corners, elevation, motion). Color values are raw `oklch()`. Light is `:root`. Dark is `.dark` (colors + elevation). There is no `--destructive-foreground`.
 
-`--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`, `--border`, `--input`, `--ring`, `--radius`.
+**Colors:** `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`, `--border`, `--input`, `--ring`.
+
+**Structure (on `:root`):** `--radius`; `--space-1`…`--space-6` (`0.25rem`…`1.5rem`); `--type-xs`…`--type-xl`; `--lead-tight`, `--lead-normal`; `--track-tight`; `--corner-tight`, `--corner-wide`, `--corner-wider` (derived from `--radius`); `--elevation`, `--elevation-lg`; `--duration`, `--ease`; `--disabled-opacity`. Elevation also has `.dark` values so depth stays visible on dark surfaces.
 
 `--accent` is the subtle hover surface. `--primary` is the brand fill. `--ring` is a different color from `--primary`, so focus is not the same as the primary fill. `--muted-foreground` is for captions and metadata. Body copy uses `--foreground`.
 
-These names stay outside Tailwind's theme namespaces (`--color-*`, `--font-*`, `--text-*`, `--spacing`, `--spacing-*`, `--radius-*`, `--shadow-*`, and the rest). Components use `var(--radius)` and `calc(var(--radius) - 2px)` so corners work when Tailwind is not installed. Spacing, type, and shadows in Button, Card, and Dialog are plain `rem` and shadow literals.
+These names stay outside Tailwind's theme namespaces (`--color-*`, `--font-*`, `--text-*`, `--spacing`, `--spacing-*`, `--radius-*`, `--shadow-*`, and the rest). Components use `var(--space-*)`, `var(--type-*)`, `var(--corner-*)`, and `var(--elevation*)` so they work when Tailwind is not installed. The `@theme` bridge maps them onto Tailwind namespaces when the app has Tailwind.
 
 ## Tailwind bridge
 
@@ -280,14 +282,20 @@ If `[package.metadata.fusor]` contains `tailwind = "web/app.css"`, `tesso init` 
   --color-background: var(--background);
   --color-primary: var(--primary);
   /* one --color-* line for each semantic color */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --spacing-1: var(--space-1);
+  /* … --spacing-6 */
+  --text-sm: var(--type-sm);
+  /* … type / leading / tracking */
+  --radius-sm: var(--corner-tight);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--corner-wide);
+  --shadow-sm: var(--elevation);
+  --shadow-md: var(--elevation-lg);
 }
 ```
 
-`--color-primary` points at `--primary`, and `--primary` changes under `.dark`, so `bg-primary` changes with the class. Every kept color is bridged the same way. A project with no `tailwind` key is left alone: the token file does not depend on Tailwind.
+`--color-primary` points at `--primary`, and `--primary` changes under `.dark`, so `bg-primary` changes with the class. Every kept color and structural token is bridged the same way. A project with no `tailwind` key is left alone: the token file does not depend on Tailwind.
 
 The `tailwind` key and Tailwind 4 (`fusor install` downloads it) shipped in Fusor 0.1.6.
 

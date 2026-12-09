@@ -46,8 +46,48 @@ export const DARK_COLORS = {
 
 export const RADIUS = "0.625rem";
 
-/** 18 colors plus `--radius`, in the order `init` writes them. */
-export const TOKEN_IDS = [...SEMANTIC_COLOR_IDS, "radius"];
+/**
+ * Structural tokens on `:root` (and elevation also on `.dark`).
+ * Names stay outside Tailwind theme namespaces; the `@theme` bridge maps them.
+ */
+export const STRUCTURAL_ROOT = {
+  "space-1": "0.25rem",
+  "space-2": "0.5rem",
+  "space-3": "0.75rem",
+  "space-4": "1rem",
+  "space-5": "1.25rem",
+  "space-6": "1.5rem",
+  "type-xs": "0.75rem",
+  "type-sm": "0.875rem",
+  "type-base": "1rem",
+  "type-lg": "1.125rem",
+  "type-xl": "1.25rem",
+  "lead-tight": "1.25",
+  "lead-normal": "1.5",
+  "track-tight": "-0.005em",
+  "corner-tight": "calc(var(--radius) - 2px)",
+  "corner-wide": "calc(var(--radius) + 2px)",
+  "corner-wider": "calc(var(--radius) + 6px)",
+  elevation:
+    "0 1px 1px color-mix(in oklch, var(--foreground) 8%, transparent), 0 4px 2px color-mix(in oklch, var(--foreground) 6%, transparent)",
+  "elevation-lg":
+    "0 0.75rem 2rem color-mix(in oklch, var(--foreground) 18%, transparent)",
+  duration: "150ms",
+  ease: "ease-out",
+  "disabled-opacity": "0.55",
+};
+
+/** Elevation flips under `.dark` so depth stays visible on dark surfaces. */
+export const STRUCTURAL_DARK = {
+  elevation: "0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent)",
+  "elevation-lg": "0 0 0 1px color-mix(in oklch, var(--foreground) 14%, transparent)",
+};
+
+export const STRUCTURAL_IDS = Object.keys(STRUCTURAL_ROOT);
+export const STRUCTURAL_DARK_IDS = Object.keys(STRUCTURAL_DARK);
+
+/** Colors, radius, and structural tokens `init` writes / `check` requires on `:root`. */
+export const TOKEN_IDS = [...SEMANTIC_COLOR_IDS, "radius", ...STRUCTURAL_IDS];
 
 export function tokenName(id, prefix = "") {
   return prefix ? `--${prefix}-${id}` : `--${id}`;
@@ -58,10 +98,12 @@ export function renderTokensCss(prefix = "") {
   const light = [
     ...SEMANTIC_COLOR_IDS.map((id) => [id, LIGHT_COLORS[id]]),
     ["radius", RADIUS],
+    ...STRUCTURAL_IDS.map((id) => [id, STRUCTURAL_ROOT[id]]),
   ].sort((a, b) => a[0].localeCompare(b[0]));
-  const dark = SEMANTIC_COLOR_IDS.map((id) => [id, DARK_COLORS[id]]).sort((a, b) =>
-    a[0].localeCompare(b[0]),
-  );
+  const dark = [
+    ...SEMANTIC_COLOR_IDS.map((id) => [id, DARK_COLORS[id]]),
+    ...STRUCTURAL_DARK_IDS.map((id) => [id, STRUCTURAL_DARK[id]]),
+  ].sort((a, b) => a[0].localeCompare(b[0]));
   const lines = [
     "/* Design tokens. Edit these values; tesso check reads this file. */",
     "",
