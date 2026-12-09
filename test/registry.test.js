@@ -36,7 +36,7 @@ test("each component is one JSON file and the old source copies are gone", () =>
   ]);
   const dialog = validateComponent(load("dialog"));
   assert.deepEqual(dialog.dependencies, ["button"]);
-  assert.equal(dialog.tessoUi, "0.4.1");
+  assert.equal(dialog.tessoUi, "0.5.0");
   assert.equal(dialog.fusor, "0.1.7");
   assert.equal(load("button").fusor, "0.1.7");
   assert.equal(load("card").fusor, "0.1.7");

@@ -5,7 +5,7 @@
 
 Tesso is a CLI that copies accessible components and plain CSS design tokens into your [Fusor](https://github.com/fusor-rs/fusor) project, so you own and edit the code. Those tokens are a CSS file, `public/tokens.css`. The npm package is `tesso-ui`. The binary is `tesso`.
 
-The token file uses 19 plain CSS variables, with no `--tesso-` prefix, including `--background`, `--foreground`, `--primary`, and `--radius`. Values are raw `oklch()` on `:root` and `.dark`. The same file works with or without Tailwind. When the Fusor app sets `tailwind`, `tesso init` writes an `@theme inline` bridge so utilities such as `bg-primary` follow `.dark`.
+The token file uses 41 plain CSS variables, with no `--tesso-` prefix: 18 semantic colors, `--radius`, and a structural ladder for space, type, corners, elevation, and motion. Color values are raw `oklch()` on `:root` and `.dark`. The same file works with or without Tailwind. When the Fusor app sets `tailwind`, `tesso init` writes an `@theme inline` bridge so utilities such as `bg-primary` follow `.dark`.
 
 Tesso requires [Fusor](https://github.com/fusor-rs/fusor) 0.1.7 or newer. That release has default values for `#[input]`. 0.1.6 has the assets map, the `tailwind` key, named children, and optional attributes that Card and Dialog use.
 

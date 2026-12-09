@@ -126,7 +126,7 @@ test("add refuses a component that needs a newer tesso-ui", async () => {
   const io = capture();
   assert.equal(await run(["add", "button", "--registry", folder, "--cwd", cwd], io), 1);
   assert.match(io.error(), /button requires tesso-ui 9\.0\.0 or newer/);
-  assert.match(io.error(), /This CLI is 0\.4\.1/);
+  assert.match(io.error(), /This CLI is 0\.5\.0/);
   assert.equal(fs.existsSync(path.join(cwd, "src/button.rs")), false);
 });
 
