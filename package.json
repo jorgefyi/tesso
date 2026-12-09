@@ -20,7 +20,7 @@
   ],
   "type": "module",
   "bin": {
-    "tesso": "./bin/tesso.js"
+    "tesso": "bin/tesso.js"
   },
   "exports": {
     ".": "./src/cli.js",
@@ -45,4 +45,3 @@
     "preview": "node scripts/preview.mjs"
   }
 }
-
