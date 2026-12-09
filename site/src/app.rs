@@ -299,6 +299,26 @@ impl App {
         if self.markdown_copied.get() { "Copied" } else { "" }
     }
 
+    fn docs_heading(&self) -> &'static str {
+        heading_for(&self.route)
+    }
+
+    fn copy_markdown_label(&self) -> &'static str {
+        if self.markdown_copied.get() {
+            "Copied"
+        } else {
+            "Copy Markdown"
+        }
+    }
+
+    fn hide_copy_markdown_icon(&self) -> bool {
+        self.markdown_copied.get()
+    }
+
+    fn hide_copied_markdown_icon(&self) -> bool {
+        !self.markdown_copied.get()
+    }
+
     fn hide_home(&self) -> bool {
         self.route != "/"
     }
@@ -535,6 +555,40 @@ fn current_path() -> String {
         "/".to_owned()
     } else {
         without_slash.to_owned()
+    }
+}
+
+fn heading_for(route: &str) -> &'static str {
+    match route {
+        "/docs/install" => "Install",
+        "/docs/init" => "Init",
+        "/docs/tokens" => "Tokens",
+        "/docs/wiring" => "Wiring",
+        "/docs/check" => "Check",
+        "/docs/add" => "Add",
+        "/docs/list" => "List",
+        "/docs/button" => "Button",
+        "/docs/card" => "Card",
+        "/docs/dialog" => "Dialog",
+        "/docs/theme-toggle" => "Theme Toggle",
+        "/docs/input" => "Input",
+        "/docs/label" => "Label",
+        "/docs/textarea" => "Textarea",
+        "/docs/checkbox" => "Checkbox",
+        "/docs/switch" => "Switch",
+        "/docs/badge" => "Badge",
+        "/docs/alert" => "Alert",
+        "/docs/separator" => "Separator",
+        "/docs/spinner" => "Spinner",
+        "/docs/select" => "Select",
+        "/docs/radio-group" => "Radio Group",
+        "/docs/tabs" => "Tabs",
+        "/docs/toast" => "Toast",
+        "/docs/progress" => "Progress",
+        "/docs/link" => "Link",
+        "/docs/skeleton" => "Skeleton",
+        "/test" => "Test",
+        _ => "Page not found",
     }
 }
 

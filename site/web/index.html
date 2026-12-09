@@ -226,18 +226,30 @@
               </div>
             </aside>
             <div class="docs-main">
-              <div class="docs-tools">
-                <button
-                  type="button"
-                  class="docs-md-copy tesso-button tesso-button-secondary tesso-button-md"
-                  aria-label="Copy page as Markdown"
-                  on:click="state.copy_markdown()"
-                >
-                  Copy as Markdown
-                </button>
-                <a class="tesso-button tesso-button-secondary tesso-button-md" href="{{ state.docs_md_href() }}">View as Markdown</a>
-                <span class="sr-only" aria-live="polite">{{ state.markdown_status() }}</span>
-                <span class="sr-only" id="snippet-copy-status" aria-live="polite"></span>
+              <div class="docs-header">
+                <h1 class="docs-title">{{ state.docs_heading() }}</h1>
+                <div class="docs-tools">
+                  <button
+                    type="button"
+                    class="docs-md-copy tesso-button tesso-button-secondary tesso-button-sm"
+                    aria-label="Copy page as Markdown"
+                    on:click="state.copy_markdown()"
+                  >
+                    <span class="docs-tool-icon docs-tool-icon-copy" aria-hidden="true" hidden="{{ state.hide_copy_markdown_icon() }}"></span>
+                    <span class="docs-tool-icon docs-tool-icon-check" aria-hidden="true" hidden="{{ state.hide_copied_markdown_icon() }}"></span>
+                    {{ state.copy_markdown_label() }}
+                  </button>
+                  <a
+                    class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm"
+                    href="{{ state.docs_md_href() }}"
+                    aria-label="View page as Markdown"
+                  >
+                    <span class="docs-tool-icon docs-tool-icon-markdown" aria-hidden="true"></span>
+                    View Markdown
+                  </a>
+                  <span class="sr-only" aria-live="polite">{{ state.markdown_status() }}</span>
+                  <span class="sr-only" id="snippet-copy-status" aria-live="polite"></span>
+                </div>
               </div>
               <div class="docs-article content">
 

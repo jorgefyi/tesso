@@ -502,21 +502,79 @@ a.docs-nav-link[aria-current="page"] {
   padding-top: --spacing(1);
 }
 
+.docs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: --spacing(3) --spacing(4);
+  width: 100%;
+}
+
+.docs-title {
+  margin: 0;
+  font-size: calc(var(--type-base) * 2);
+  font-weight: 500;
+  line-height: calc(var(--type-base) * 2.5);
+  letter-spacing: var(--track-tight);
+  text-wrap: balance;
+}
+
 .docs-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: --spacing(2);
+  margin-left: auto;
 }
 
-.docs-md-copy {
+.docs-md-copy,
+.docs-md-view {
   position: relative;
+  gap: --spacing(1.5);
 }
 
-.docs-md-copy::before {
+.docs-md-copy::before,
+.docs-md-view::before {
   content: "";
   position: absolute;
   inset: calc(var(--hit-outset) * -1);
+}
+
+.docs-tool-icon {
+  display: block;
+  flex: none;
+  width: --spacing(4);
+  height: --spacing(4);
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  mask-mode: alpha;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.docs-tool-icon[hidden] {
+  display: none;
+}
+
+.docs-tool-icon-copy {
+  mask-image: url("/icons/copy.svg");
+  -webkit-mask-image: url("/icons/copy.svg");
+}
+
+.docs-tool-icon-check {
+  mask-image: url("/icons/check.svg");
+  -webkit-mask-image: url("/icons/check.svg");
+}
+
+.docs-tool-icon-markdown {
+  mask-image: url("/icons/markdown.svg");
+  -webkit-mask-image: url("/icons/markdown.svg");
 }
 
 .docs-article.content {
@@ -542,12 +600,10 @@ a.docs-nav-link[aria-current="page"] {
   gap: --spacing(3);
 }
 
-.docs-article h1 {
-  font-size: calc(var(--type-base) * 2);
-  font-weight: 500;
-  line-height: calc(var(--type-base) * 2.5);
-  letter-spacing: var(--track-tight);
-  text-wrap: balance;
+/* Title lives in .docs-header; keep section h1s for markdown parity only. */
+.docs-article section[data-page] > h1,
+.docs-intro > h1 {
+  display: none;
 }
 
 .docs-article h2 {
