@@ -1,0 +1,62 @@
+{
+  "name": "toast",
+  "title": "Toast",
+  "description": "Transient message in a fixed live region with a Dismiss button, Escape, and an optional auto-dismiss timer. Opened via a Signal<bool>.",
+  "dependencies": [],
+  "cssVariables": [
+    "--border",
+    "--corner-tight",
+    "--destructive",
+    "--duration",
+    "--ease",
+    "--elevation-lg",
+    "--foreground",
+    "--lead-normal",
+    "--lead-tight",
+    "--muted",
+    "--muted-foreground",
+    "--popover",
+    "--popover-foreground",
+    "--primary",
+    "--radius",
+    "--ring",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--type-lg",
+    "--type-sm"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/toast.html",
+      "content": "<template rust:component=\"Toast\">\n  <div class=\"tesso-toast-region\" role=\"{{ state.role() }}\" aria-atomic=\"true\">\n    <div\n      class=\"tesso-toast\"\n      class:tesso-toast-success='state.variant == \"success\"'\n      class:tesso-toast-danger='state.variant == \"danger\"'\n      hidden=\"{{ state.hidden() }}\"\n      on:mouseenter=\"state.pause()\"\n      on:mouseleave=\"state.resume()\"\n      on:focusin=\"state.pause()\"\n      on:focusout=\"state.resume()\"\n      on:keydown=\"state.on_keydown(&event)\"\n    >\n      <div class=\"tesso-toast-content\">\n        <p class=\"tesso-toast-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.shown_title() }}</p>\n        <div class=\"tesso-toast-body\">\n          <Children></Children>\n        </div>\n      </div>\n      <button type=\"button\" class=\"tesso-toast-close\" aria-label=\"Dismiss\" on:click=\"state.dismiss()\">\n        <span aria-hidden=\"true\">×</span>\n      </button>\n    </div>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/toast.rs",
+      "content": "//! Toast copied by `tesso add toast`.\n//!\n//! Transient message in a fixed live region. `open` is a `Signal<bool>` the\n//! page owns: set it to true to show the toast; the Dismiss button, Escape, and\n//! the timer set it back to false. The region stays mounted so assistive tech\n//! is listening before the message appears. `variant` is `info` (default),\n//! `success`, or `danger`; `danger` uses `role=\"alert\"`, the others\n//! `role=\"status\"`. `duration_ms` is how long it stays open (default 5000); 0\n//! keeps it until dismissed. The timer pauses while the pointer or focus is on\n//! the toast. Alert is the inline, persistent banner; Toast is the transient one.\n\nuse std::cell::Cell;\nuse std::rc::Rc;\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\nuse wasm_bindgen::closure::Closure;\n\n#[derive(fusor::Inputs)]\npub struct ToastInputs {\n    pub open: Signal<bool>,\n    #[input(default = \"\")]\n    pub title: &'static str,\n    #[input(default = \"info\")]\n    pub variant: &'static str,\n    #[input(default = 5000)]\n    pub duration_ms: i32,\n}\n\npub struct Toast {\n    open: Signal<bool>,\n    title: &'static str,\n    variant: &'static str,\n    timer: Timer,\n    _effect: fusor::CleanupEffect,\n}\n\nimpl fusor::FromInputs for Toast {\n    type Inputs = ToastInputs;\n    type Error = std::convert::Infallible;\n\n    fn from_inputs(inputs: Self::Inputs, _owner: OwnerHandle) -> Result<Self, Self::Error> {\n        let timer = Timer {\n            open: inputs.open.clone(),\n            delay: inputs.duration_ms,\n            generation: Rc::new(Cell::new(0)),\n        };\n        let effect = fusor::effect_with_cleanup({\n            let open = inputs.open.clone();\n            let timer = timer.clone();\n            move || {\n                if open.get() {\n                    timer.start();\n                }\n                Cancel(timer.clone())\n            }\n        });\n        Ok(Self {\n            open: inputs.open,\n            title: inputs.title,\n            variant: inputs.variant,\n            timer,\n            _effect: effect,\n        })\n    }\n}\n\nimpl Toast {\n    fn hidden(&self) -> bool {\n        !self.open.get()\n    }\n\n    fn role(&self) -> &'static str {\n        if self.variant == \"danger\" {\n            \"alert\"\n        } else {\n            \"status\"\n        }\n    }\n\n    /// Empty while closed, so opening changes the region's text and is announced.\n    fn shown_title(&self) -> &'static str {\n        if self.open.get() { self.title } else { \"\" }\n    }\n\n    fn dismiss(&self) {\n        self.open.set(false);\n    }\n\n    fn pause(&self) {\n        self.timer.cancel();\n    }\n\n    fn resume(&self) {\n        if self.open.get() {\n            self.timer.start();\n        }\n    }\n\n    fn on_keydown(&self, event: &web_sys::Event) {\n        let escape = event\n            .dyn_ref::<web_sys::KeyboardEvent>()\n            .is_some_and(|event| event.key() == \"Escape\");\n        if escape {\n            self.dismiss();\n        }\n    }\n}\n\nfusor::template!(\"web/components/toast.html\");\n\n#[derive(Clone)]\nstruct Timer {\n    open: Signal<bool>,\n    delay: i32,\n    generation: Rc<Cell<u32>>,\n}\n\nimpl Timer {\n    fn start(&self) {\n        let token = self.cancel();\n        if self.delay <= 0 {\n            return;\n        }\n        let Some(window) = web_sys::window() else {\n            return;\n        };\n        let open = self.open.clone();\n        let generation = Rc::clone(&self.generation);\n        let callback = Closure::once_into_js(move || {\n            if generation.get() == token {\n                open.set(false);\n            }\n        });\n        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(\n            callback.unchecked_ref(),\n            self.delay,\n        );\n    }\n\n    /// Invalidates any pending timeout and returns the new generation.\n    fn cancel(&self) -> u32 {\n        let token = self.generation.get().wrapping_add(1);\n        self.generation.set(token);\n        token\n    }\n}\n\nstruct Cancel(Timer);\n\nimpl Drop for Cancel {\n    fn drop(&mut self) {\n        self.0.cancel();\n    }\n}\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "toast",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-toast-region {\n    position: fixed;\n    right: var(--space-4);\n    bottom: var(--space-4);\n    z-index: 50;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n    width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));\n    pointer-events: none;\n  }\n\n  .tesso-toast {\n    box-sizing: border-box;\n    display: flex;\n    align-items: flex-start;\n    gap: var(--space-3);\n    width: 100%;\n    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    box-shadow: var(--elevation-lg);\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\n    pointer-events: auto;\n  }\n\n  .tesso-toast[hidden] {\n    display: none;\n  }\n\n  .tesso-toast-success {\n    border-color: color-mix(in oklch, var(--primary) 40%, var(--border));\n  }\n\n  .tesso-toast-danger {\n    border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));\n    background: color-mix(in oklch, var(--destructive) 8%, var(--popover));\n  }\n\n  .tesso-toast-content {\n    display: flex;\n    flex: 1;\n    flex-direction: column;\n    gap: var(--space-1);\n    min-width: 0;\n  }\n\n  .tesso-toast-title {\n    margin: 0;\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-toast-title[hidden] {\n    display: none;\n  }\n\n  .tesso-toast-body:empty {\n    display: none;\n  }\n\n  .tesso-toast-close {\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: var(--space-6);\n    height: var(--space-6);\n    padding: 0;\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: var(--muted-foreground);\n    font: 400 var(--type-lg)/1 inherit;\n    cursor: pointer;\n  }\n\n  .tesso-toast-close:hover {\n    background: var(--muted);\n    color: var(--foreground);\n  }\n\n  .tesso-toast-close:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-toast-close:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-toast {\n      animation: tesso-toast-enter var(--duration) var(--ease);\n    }\n  }\n\n  @keyframes tesso-toast-enter {\n    from {\n      opacity: 0;\n      transform: translateY(var(--space-2));\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "toast",
+      "use": "use crate::toast::Toast;"
+    }
+  ],
+  "cargo": {
+    "webSysFeatures": [
+      "Window",
+      "Event",
+      "EventTarget",
+      "KeyboardEvent"
+    ]
+  }
+}

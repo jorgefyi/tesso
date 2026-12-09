@@ -1,0 +1,17 @@
+<template rust:component="Radio">
+  <label class="tesso-radio">
+    <input
+      type="radio"
+      class="tesso-radio-input"
+      id="{{ state.id_attr() }}"
+      name="{{ state.name }}"
+      value="{{ state.value }}"
+      checked="{{ state.is_checked() }}"
+      disabled="{{ state.disabled }}"
+      on:change="state.choose()"
+    />
+    <span class="tesso-radio-label">
+      <Children></Children>
+    </span>
+  </label>
+</template>

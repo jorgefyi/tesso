@@ -740,3 +740,523 @@
   }
 }
 /* /tesso:spinner */
+
+/* tesso:select */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-select {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  .tesso-select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: var(--space-3);
+    width: calc(var(--space-2) - 2px);
+    height: calc(var(--space-2) - 2px);
+    border-right: 1.5px solid var(--muted-foreground);
+    border-bottom: 1.5px solid var(--muted-foreground);
+    transform: translateY(-75%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .tesso-select-control {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: calc(var(--space-5) * 2);
+    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--corner-tight);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .tesso-select-control option {
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  .tesso-select-control:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-select-control:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .tesso-select-control:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-select:has(.tesso-select-control:disabled)::after {
+    opacity: var(--disabled-opacity);
+  }
+
+  .tesso-select-invalid .tesso-select-control {
+    border-color: var(--destructive);
+  }
+
+  .tesso-select-sm .tesso-select-control {
+    min-height: calc(var(--space-4) * 2);
+    padding: var(--space-1) calc(var(--space-6) + var(--space-2)) var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    font-size: var(--type-xs);
+  }
+
+  .tesso-select-sm::after {
+    right: calc(var(--space-2) + var(--space-1) / 2);
+  }
+
+  .tesso-select-lg .tesso-select-control {
+    min-height: calc(var(--space-6) * 2);
+    padding: var(--space-3) calc(var(--space-4) * 2 + var(--space-2)) var(--space-3) var(--space-4);
+    font-size: var(--type-base);
+  }
+
+  .tesso-select-lg::after {
+    right: var(--space-4);
+  }
+}
+/* /tesso:select */
+
+/* tesso:radio-group */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-radio-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .tesso-radio-group-legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    color: var(--foreground);
+    font: 500 var(--type-sm)/var(--lead-normal) inherit;
+  }
+
+  .tesso-radio-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .tesso-radio-group-horizontal .tesso-radio-group-items {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .tesso-radio {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--foreground);
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    cursor: pointer;
+  }
+
+  .tesso-radio-input {
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+    margin: calc((var(--type-sm) * var(--lead-normal) - var(--space-4)) / 2) 0 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .tesso-radio-input:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-radio-input:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .tesso-radio:has(.tesso-radio-input:disabled) {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-radio-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .tesso-radio-label {
+    min-width: 0;
+  }
+}
+/* /tesso:radio-group */
+
+/* tesso:tabs */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-tab-list {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--corner-wide);
+    background: var(--muted);
+  }
+
+  .tesso-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: var(--corner-tight);
+    background: transparent;
+    color: var(--muted-foreground);
+    font: 500 var(--type-sm)/var(--lead-normal) inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .tesso-tab:hover {
+    color: var(--foreground);
+  }
+
+  .tesso-tab-selected {
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: var(--elevation);
+  }
+
+  .tesso-tab:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-tab:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .tesso-tab:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-tab-panel {
+    margin-top: var(--space-3);
+    color: var(--foreground);
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+  }
+
+  .tesso-tab-panel[hidden] {
+    display: none;
+  }
+
+  .tesso-tab-panel:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-tab-panel:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-tab {
+      transition:
+        background-color var(--duration) var(--ease),
+        color var(--duration) var(--ease),
+        box-shadow var(--duration) var(--ease);
+    }
+  }
+}
+/* /tesso:tabs */
+
+/* tesso:toast */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-toast-region {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));
+    pointer-events: none;
+  }
+
+  .tesso-toast {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--elevation-lg);
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    pointer-events: auto;
+  }
+
+  .tesso-toast[hidden] {
+    display: none;
+  }
+
+  .tesso-toast-success {
+    border-color: color-mix(in oklch, var(--primary) 40%, var(--border));
+  }
+
+  .tesso-toast-danger {
+    border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));
+    background: color-mix(in oklch, var(--destructive) 8%, var(--popover));
+  }
+
+  .tesso-toast-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .tesso-toast-title {
+    margin: 0;
+    font-weight: 600;
+    line-height: var(--lead-tight);
+  }
+
+  .tesso-toast-title[hidden] {
+    display: none;
+  }
+
+  .tesso-toast-body:empty {
+    display: none;
+  }
+
+  .tesso-toast-close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-6);
+    height: var(--space-6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--corner-tight);
+    background: transparent;
+    color: var(--muted-foreground);
+    font: 400 var(--type-lg)/1 inherit;
+    cursor: pointer;
+  }
+
+  .tesso-toast-close:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .tesso-toast-close:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-toast-close:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-toast {
+      animation: tesso-toast-enter var(--duration) var(--ease);
+    }
+  }
+
+  @keyframes tesso-toast-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-2));
+    }
+  }
+}
+/* /tesso:toast */
+
+/* tesso:progress */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-progress {
+    appearance: none;
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    height: var(--space-2);
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: var(--muted);
+    color: var(--primary);
+  }
+
+  .tesso-progress::-webkit-progress-bar {
+    border-radius: 999px;
+    background-color: var(--muted);
+  }
+
+  .tesso-progress::-webkit-progress-value {
+    border-radius: 999px;
+    background-color: var(--primary);
+  }
+
+  .tesso-progress::-moz-progress-bar {
+    border-radius: 999px;
+    background-color: var(--primary);
+  }
+
+  .tesso-progress:indeterminate {
+    background-image: linear-gradient(90deg, transparent, var(--primary), transparent);
+    background-repeat: no-repeat;
+    background-size: 40% 100%;
+    background-position: 50% 0;
+  }
+
+  .tesso-progress:indeterminate::-webkit-progress-bar {
+    background-color: transparent;
+  }
+
+  .tesso-progress:indeterminate::-moz-progress-bar {
+    background-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-progress::-webkit-progress-value {
+      transition: inline-size var(--duration) var(--ease);
+    }
+
+    .tesso-progress:indeterminate {
+      animation: tesso-progress-slide 1.2s ease-in-out infinite;
+    }
+  }
+
+  @keyframes tesso-progress-slide {
+    from {
+      background-position: -100% 0;
+    }
+
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+/* /tesso:progress */
+
+/* tesso:link */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-link {
+    border-radius: calc(var(--corner-tight) / 2);
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: calc(var(--space-1) * 0.75);
+  }
+
+  .tesso-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .tesso-link:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-link:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .tesso-link-muted {
+    color: var(--muted-foreground);
+  }
+
+  .tesso-link-muted:hover {
+    color: var(--foreground);
+  }
+
+  .tesso-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-link {
+      transition:
+        color var(--duration) var(--ease),
+        text-decoration-color var(--duration) var(--ease);
+    }
+  }
+}
+/* /tesso:link */
+
+/* tesso:skeleton */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-skeleton {
+    display: block;
+    width: 100%;
+    border-radius: var(--corner-tight);
+    background: color-mix(in oklch, var(--muted-foreground) 18%, var(--muted));
+  }
+
+  .tesso-skeleton-text {
+    height: calc(var(--type-sm) * var(--lead-tight));
+  }
+
+  .tesso-skeleton-rect {
+    height: calc(var(--space-6) * 4);
+    border-radius: var(--radius);
+  }
+
+  .tesso-skeleton-circle {
+    flex: none;
+    width: calc(var(--space-5) * 2);
+    height: calc(var(--space-5) * 2);
+    border-radius: 999px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-skeleton {
+      animation: tesso-skeleton-pulse 1.6s ease-in-out infinite;
+    }
+  }
+
+  @keyframes tesso-skeleton-pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+/* /tesso:skeleton */

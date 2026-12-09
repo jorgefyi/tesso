@@ -1,0 +1,25 @@
+<template rust:component="Toast">
+  <div class="tesso-toast-region" role="{{ state.role() }}" aria-atomic="true">
+    <div
+      class="tesso-toast"
+      class:tesso-toast-success='state.variant == "success"'
+      class:tesso-toast-danger='state.variant == "danger"'
+      hidden="{{ state.hidden() }}"
+      on:mouseenter="state.pause()"
+      on:mouseleave="state.resume()"
+      on:focusin="state.pause()"
+      on:focusout="state.resume()"
+      on:keydown="state.on_keydown(&event)"
+    >
+      <div class="tesso-toast-content">
+        <p class="tesso-toast-title" hidden="{{ state.title.is_empty() }}">{{ state.shown_title() }}</p>
+        <div class="tesso-toast-body">
+          <Children></Children>
+        </div>
+      </div>
+      <button type="button" class="tesso-toast-close" aria-label="Dismiss" on:click="state.dismiss()">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+  </div>
+</template>

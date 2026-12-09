@@ -1,0 +1,20 @@
+<template rust:component="Select">
+  <div
+    class="tesso-select"
+    class:tesso-select-sm='state.size == "sm"'
+    class:tesso-select-md='state.size == "md"'
+    class:tesso-select-lg='state.size == "lg"'
+    class:tesso-select-invalid="state.invalid"
+  >
+    <select
+      class="tesso-select-control"
+      id="{{ state.id_attr() }}"
+      name="{{ state.name_attr() }}"
+      disabled="{{ state.disabled }}"
+      aria-invalid="{{ state.aria_invalid() }}"
+      bind="state.value"
+    >
+      <Children></Children>
+    </select>
+  </div>
+</template>

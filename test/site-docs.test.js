@@ -25,9 +25,38 @@ const pages = [
   "alert",
   "separator",
   "spinner",
+  "select",
+  "radio-group",
+  "tabs",
+  "toast",
+  "progress",
+  "link",
+  "skeleton",
   "test",
   "missing",
 ];
+
+const site = path.join(import.meta.dirname, "../site");
+
+test("every docs page has markdown, a route, and a rewrite on both vercel configs", () => {
+  const docs = pages.filter((page) => !["home", "test", "missing"].includes(page));
+  const app = fs.readFileSync(path.join(site, "src/app.rs"), "utf8");
+  const rewrites = ["../vercel.json", "../site/vercel.json"].map((file) =>
+    JSON.parse(fs.readFileSync(path.join(import.meta.dirname, file), "utf8")).rewrites.map((rewrite) => rewrite.source),
+  );
+  for (const page of docs) {
+    assert.equal(fs.existsSync(path.join(site, "public/docs", `${page}.md`)), true, page);
+    assert.ok(app.includes(`"/docs/${page}" => include_str!("../public/docs/${page}.md")`), page);
+    assert.ok(html.includes(`"/docs/${page}": "${page}"`), page);
+    assert.ok(html.includes(`href="/docs/${page}"`), page);
+    for (const sources of rewrites) {
+      for (const source of sources) {
+        const allowed = source.match(/\(([^)]+)\)/)[1].split("|");
+        assert.ok(allowed.includes(page), `${source} ${page}`);
+      }
+    }
+  }
+});
 
 test("every docs page escapes tag names written as text", () => {
   const sections = [...html.matchAll(/<section\b[^>]*\bdata-page="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];

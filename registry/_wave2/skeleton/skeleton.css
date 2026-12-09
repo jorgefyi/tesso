@@ -1,0 +1,38 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-skeleton {
+    display: block;
+    width: 100%;
+    border-radius: var(--corner-tight);
+    background: color-mix(in oklch, var(--muted-foreground) 18%, var(--muted));
+  }
+
+  .tesso-skeleton-text {
+    height: calc(var(--type-sm) * var(--lead-tight));
+  }
+
+  .tesso-skeleton-rect {
+    height: calc(var(--space-6) * 4);
+    border-radius: var(--radius);
+  }
+
+  .tesso-skeleton-circle {
+    flex: none;
+    width: calc(var(--space-5) * 2);
+    height: calc(var(--space-5) * 2);
+    border-radius: 999px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-skeleton {
+      animation: tesso-skeleton-pulse 1.6s ease-in-out infinite;
+    }
+  }
+
+  @keyframes tesso-skeleton-pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}

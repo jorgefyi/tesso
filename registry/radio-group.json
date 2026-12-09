@@ -1,0 +1,51 @@
+{
+  "name": "radio-group",
+  "title": "Radio Group",
+  "description": "Fieldset with a legend and native radios that share one Signal<String>. Arrow keys move between options natively.",
+  "dependencies": [],
+  "cssVariables": [
+    "--disabled-opacity",
+    "--foreground",
+    "--lead-normal",
+    "--primary",
+    "--ring",
+    "--space-2",
+    "--space-4",
+    "--type-sm"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/radio_group.html",
+      "content": "<template rust:component=\"RadioGroup\">\n  <fieldset\n    class=\"tesso-radio-group\"\n    class:tesso-radio-group-horizontal='state.orientation == \"horizontal\"'\n    disabled=\"{{ state.disabled }}\"\n  >\n    <legend class=\"tesso-radio-group-legend\">{{ state.legend }}</legend>\n    <div class=\"tesso-radio-group-items\">\n      <Children></Children>\n    </div>\n  </fieldset>\n</template>\n"
+    },
+    {
+      "target": "web/components/radio.html",
+      "content": "<template rust:component=\"Radio\">\n  <label class=\"tesso-radio\">\n    <input\n      type=\"radio\"\n      class=\"tesso-radio-input\"\n      id=\"{{ state.id_attr() }}\"\n      name=\"{{ state.name }}\"\n      value=\"{{ state.value }}\"\n      checked=\"{{ state.is_checked() }}\"\n      disabled=\"{{ state.disabled }}\"\n      on:change=\"state.choose()\"\n    />\n    <span class=\"tesso-radio-label\">\n      <Children></Children>\n    </span>\n  </label>\n</template>\n"
+    },
+    {
+      "target": "src/radio_group.rs",
+      "content": "//! RadioGroup copied by `tesso add radio-group`.\n//!\n//! Native `<fieldset>` whose `<legend>` names a set of Radio children.\n//! `orientation` is `vertical` (default) or `horizontal`. `disabled` disables\n//! every radio inside through the fieldset.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct RadioGroup {\n    #[input]\n    legend: &'static str,\n    #[input(default = \"vertical\")]\n    orientation: &'static str,\n    #[input(default = false)]\n    disabled: bool,\n}\n\nfusor::template!(\"web/components/radio_group.html\");\n"
+    },
+    {
+      "target": "src/radio.rs",
+      "content": "//! Radio copied by `tesso add radio-group`.\n//!\n//! One native radio with a label slot. Every Radio in a group shares the same\n//! `name` and the same `Signal<String>` as `selected`; the radio whose `value`\n//! equals the signal is checked, and choosing one writes its `value` back.\n//! Arrow keys move between radios with the same `name`, natively.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Radio {\n    #[input]\n    name: &'static str,\n    #[input]\n    value: &'static str,\n    #[input]\n    selected: Signal<String>,\n    #[input(default = \"\")]\n    id: &'static str,\n    #[input(default = false)]\n    disabled: bool,\n}\n\nimpl Radio {\n    fn id_attr(&self) -> Option<&str> {\n        if self.id.is_empty() {\n            None\n        } else {\n            Some(self.id)\n        }\n    }\n\n    fn is_checked(&self) -> bool {\n        self.selected.get() == self.value\n    }\n\n    fn choose(&self) {\n        if self.disabled {\n            return;\n        }\n        self.selected.set(self.value.to_owned());\n    }\n}\n\nfusor::template!(\"web/components/radio.html\");\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "radio-group",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-radio-group {\n    min-width: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n\n  .tesso-radio-group-legend {\n    margin-bottom: var(--space-2);\n    padding: 0;\n    color: var(--foreground);\n    font: 500 var(--type-sm)/var(--lead-normal) inherit;\n  }\n\n  .tesso-radio-group-items {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n  }\n\n  .tesso-radio-group-horizontal .tesso-radio-group-items {\n    flex-direction: row;\n    flex-wrap: wrap;\n    gap: var(--space-2) var(--space-4);\n  }\n\n  .tesso-radio {\n    display: inline-flex;\n    align-items: flex-start;\n    gap: var(--space-2);\n    color: var(--foreground);\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\n    cursor: pointer;\n  }\n\n  .tesso-radio-input {\n    flex: none;\n    width: var(--space-4);\n    height: var(--space-4);\n    margin: calc((var(--type-sm) * var(--lead-normal) - var(--space-4)) / 2) 0 0;\n    accent-color: var(--primary);\n    cursor: pointer;\n  }\n\n  .tesso-radio-input:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-radio-input:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  .tesso-radio:has(.tesso-radio-input:disabled) {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-radio-input:disabled {\n    cursor: not-allowed;\n  }\n\n  .tesso-radio-label {\n    min-width: 0;\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "radio_group",
+      "use": "use crate::radio_group::RadioGroup;"
+    },
+    {
+      "module": "radio",
+      "use": "use crate::radio::Radio;"
+    }
+  ]
+}

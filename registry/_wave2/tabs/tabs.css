@@ -1,0 +1,79 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-tab-list {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--corner-wide);
+    background: var(--muted);
+  }
+
+  .tesso-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: var(--corner-tight);
+    background: transparent;
+    color: var(--muted-foreground);
+    font: 500 var(--type-sm)/var(--lead-normal) inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .tesso-tab:hover {
+    color: var(--foreground);
+  }
+
+  .tesso-tab-selected {
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: var(--elevation);
+  }
+
+  .tesso-tab:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-tab:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .tesso-tab:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-tab-panel {
+    margin-top: var(--space-3);
+    color: var(--foreground);
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+  }
+
+  .tesso-tab-panel[hidden] {
+    display: none;
+  }
+
+  .tesso-tab-panel:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-tab-panel:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-tab {
+      transition:
+        background-color var(--duration) var(--ease),
+        color var(--duration) var(--ease),
+        box-shadow var(--duration) var(--ease);
+    }
+  }
+}

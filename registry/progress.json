@@ -1,0 +1,36 @@
+{
+  "name": "progress",
+  "title": "Progress",
+  "description": "Native progress bar driven by a Signal<f64>, with an indeterminate state.",
+  "dependencies": [],
+  "cssVariables": [
+    "--duration",
+    "--ease",
+    "--muted",
+    "--primary",
+    "--space-2"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/progress.html",
+      "content": "<template rust:component=\"Progress\">\n  <progress\n    class=\"tesso-progress\"\n    value=\"{{ state.value_attr() }}\"\n    max=\"{{ state.max_attr() }}\"\n    aria-label=\"{{ state.label }}\"\n  ></progress>\n</template>\n"
+    },
+    {
+      "target": "src/progress.rs",
+      "content": "//! Progress copied by `tesso add progress`.\n//!\n//! Native `<progress>` bar. The page owns a `Signal<f64>` as `value`, clamped\n//! to `0..=max` (`max` defaults to 100). Set `indeterminate` to drop the value\n//! attribute, which the browser reports as busy with no known amount. `label`\n//! is the accessible name.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Progress {\n    #[input]\n    value: Signal<f64>,\n    #[input(default = 100.0)]\n    max: f64,\n    #[input(default = \"Progress\")]\n    label: &'static str,\n    #[input(default = false)]\n    indeterminate: bool,\n}\n\nimpl Progress {\n    fn value_attr(&self) -> Option<String> {\n        if self.indeterminate {\n            None\n        } else {\n            Some(self.value.get().max(0.0).min(self.max).to_string())\n        }\n    }\n\n    fn max_attr(&self) -> String {\n        self.max.to_string()\n    }\n}\n\nfusor::template!(\"web/components/progress.html\");\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "progress",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-progress {\n    appearance: none;\n    box-sizing: border-box;\n    display: block;\n    width: 100%;\n    height: var(--space-2);\n    border: 0;\n    border-radius: 999px;\n    overflow: hidden;\n    background-color: var(--muted);\n    color: var(--primary);\n  }\n\n  .tesso-progress::-webkit-progress-bar {\n    border-radius: 999px;\n    background-color: var(--muted);\n  }\n\n  .tesso-progress::-webkit-progress-value {\n    border-radius: 999px;\n    background-color: var(--primary);\n  }\n\n  .tesso-progress::-moz-progress-bar {\n    border-radius: 999px;\n    background-color: var(--primary);\n  }\n\n  .tesso-progress:indeterminate {\n    background-image: linear-gradient(90deg, transparent, var(--primary), transparent);\n    background-repeat: no-repeat;\n    background-size: 40% 100%;\n    background-position: 50% 0;\n  }\n\n  .tesso-progress:indeterminate::-webkit-progress-bar {\n    background-color: transparent;\n  }\n\n  .tesso-progress:indeterminate::-moz-progress-bar {\n    background-color: transparent;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-progress::-webkit-progress-value {\n      transition: inline-size var(--duration) var(--ease);\n    }\n\n    .tesso-progress:indeterminate {\n      animation: tesso-progress-slide 1.2s ease-in-out infinite;\n    }\n  }\n\n  @keyframes tesso-progress-slide {\n    from {\n      background-position: -100% 0;\n    }\n\n    to {\n      background-position: 200% 0;\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "progress",
+      "use": "use crate::progress::Progress;"
+    }
+  ]
+}
