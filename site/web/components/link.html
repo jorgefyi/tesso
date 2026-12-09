@@ -1,0 +1,12 @@
+<template rust:component="Link">
+  <a
+    class="tesso-link"
+    class:tesso-link-muted='state.variant == "muted"'
+    href="{{ state.href }}"
+    target="{{ state.target() }}"
+    rel="{{ state.rel() }}"
+  >
+    <Children></Children>
+    <span class="tesso-sr-only" hidden="{{ !state.external }}"> (opens in a new tab)</span>
+  </a>
+</template>

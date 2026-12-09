@@ -1,0 +1,38 @@
+{
+  "name": "link",
+  "title": "Link",
+  "description": "Styled anchor with default and muted variants, a focus ring, and an external option that opens a new tab.",
+  "dependencies": [],
+  "cssVariables": [
+    "--corner-tight",
+    "--duration",
+    "--ease",
+    "--foreground",
+    "--muted-foreground",
+    "--ring",
+    "--space-1"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/link.html",
+      "content": "<template rust:component=\"Link\">\n  <a\n    class=\"tesso-link\"\n    class:tesso-link-muted='state.variant == \"muted\"'\n    href=\"{{ state.href }}\"\n    target=\"{{ state.target() }}\"\n    rel=\"{{ state.rel() }}\"\n  >\n    <Children></Children>\n    <span class=\"tesso-sr-only\" hidden=\"{{ !state.external }}\"> (opens in a new tab)</span>\n  </a>\n</template>\n"
+    },
+    {
+      "target": "src/link.rs",
+      "content": "//! Link copied by `tesso add link`.\n//!\n//! Styled anchor for inline and standalone navigation. `variant` is `default`\n//! or `muted`. Set `external` to open in a new tab with `rel=\"noreferrer\"`\n//! and a visually hidden \"(opens in a new tab)\" note. Use Button for actions\n//! that do not navigate.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Link {\n    #[input]\n    href: &'static str,\n    #[input(default = \"default\")]\n    variant: &'static str,\n    #[input(default = false)]\n    external: bool,\n}\n\nimpl Link {\n    fn target(&self) -> Option<&'static str> {\n        if self.external { Some(\"_blank\") } else { None }\n    }\n\n    fn rel(&self) -> Option<&'static str> {\n        if self.external { Some(\"noreferrer\") } else { None }\n    }\n}\n\nfusor::template!(\"web/components/link.html\");\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "link",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-link {\n    border-radius: calc(var(--corner-tight) / 2);\n    color: var(--foreground);\n    font-weight: 500;\n    text-decoration-line: underline;\n    text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);\n    text-decoration-thickness: 1px;\n    text-underline-offset: calc(var(--space-1) * 0.75);\n  }\n\n  .tesso-link:hover {\n    text-decoration-color: currentColor;\n  }\n\n  .tesso-link:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-link:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  .tesso-link-muted {\n    color: var(--muted-foreground);\n  }\n\n  .tesso-link-muted:hover {\n    color: var(--foreground);\n  }\n\n  .tesso-sr-only {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-link {\n      transition:\n        color var(--duration) var(--ease),\n        text-decoration-color var(--duration) var(--ease);\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "link",
+      "use": "use crate::link::Link;"
+    }
+  ]
+}

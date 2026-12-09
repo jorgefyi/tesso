@@ -1,0 +1,39 @@
+{
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "CSS pulse placeholder in text, rect, and circle shapes for content that is loading.",
+  "dependencies": [],
+  "cssVariables": [
+    "--corner-tight",
+    "--lead-tight",
+    "--muted",
+    "--muted-foreground",
+    "--radius",
+    "--space-5",
+    "--space-6",
+    "--type-sm"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/skeleton.html",
+      "content": "<template rust:component=\"Skeleton\">\n  <span\n    class=\"tesso-skeleton\"\n    class:tesso-skeleton-text='state.shape == \"text\"'\n    class:tesso-skeleton-rect='state.shape == \"rect\"'\n    class:tesso-skeleton-circle='state.shape == \"circle\"'\n    style=\"{{ state.style() }}\"\n    aria-hidden=\"true\"\n  ></span>\n</template>\n"
+    },
+    {
+      "target": "src/skeleton.rs",
+      "content": "//! Skeleton copied by `tesso add skeleton`.\n//!\n//! CSS pulse placeholder for content that is still loading. `shape` is `text`\n//! (default, one line), `rect`, or `circle`. `width` and `height` take any CSS\n//! length and override the shape's size. Skeletons are `aria-hidden`; mark the\n//! loading region with `aria-busy=\"true\"` or pair it with a Spinner label. The\n//! pulse stops when `prefers-reduced-motion: reduce`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Skeleton {\n    #[input(default = \"text\")]\n    shape: &'static str,\n    #[input(default = \"\")]\n    width: &'static str,\n    #[input(default = \"\")]\n    height: &'static str,\n}\n\nimpl Skeleton {\n    fn style(&self) -> Option<String> {\n        let mut parts = Vec::new();\n        if !self.width.is_empty() {\n            parts.push(format!(\"width: {}\", self.width));\n        }\n        if !self.height.is_empty() {\n            parts.push(format!(\"height: {}\", self.height));\n        }\n        if parts.is_empty() {\n            None\n        } else {\n            Some(parts.join(\"; \"))\n        }\n    }\n}\n\nfusor::template!(\"web/components/skeleton.html\");\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "skeleton",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-skeleton {\n    display: block;\n    width: 100%;\n    border-radius: var(--corner-tight);\n    background: color-mix(in oklch, var(--muted-foreground) 18%, var(--muted));\n  }\n\n  .tesso-skeleton-text {\n    height: calc(var(--type-sm) * var(--lead-tight));\n  }\n\n  .tesso-skeleton-rect {\n    height: calc(var(--space-6) * 4);\n    border-radius: var(--radius);\n  }\n\n  .tesso-skeleton-circle {\n    flex: none;\n    width: calc(var(--space-5) * 2);\n    height: calc(var(--space-5) * 2);\n    border-radius: 999px;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-skeleton {\n      animation: tesso-skeleton-pulse 1.6s ease-in-out infinite;\n    }\n  }\n\n  @keyframes tesso-skeleton-pulse {\n    50% {\n      opacity: 0.5;\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "skeleton",
+      "use": "use crate::skeleton::Skeleton;"
+    }
+  ]
+}

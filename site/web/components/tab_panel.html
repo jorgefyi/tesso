@@ -1,0 +1,12 @@
+<template rust:component="TabPanel">
+  <div
+    class="tesso-tab-panel"
+    role="tabpanel"
+    id="{{ state.panel_id() }}"
+    aria-labelledby="{{ state.tab_id() }}"
+    tabindex="0"
+    hidden="{{ state.hidden() }}"
+  >
+    <Children></Children>
+  </div>
+</template>

@@ -1,0 +1,11 @@
+<template rust:component="TabList">
+  <div
+    class="tesso-tab-list"
+    role="tablist"
+    aria-label="{{ state.label }}"
+    aria-orientation="horizontal"
+    on:keydown="state.on_keydown(&event)"
+  >
+    <Children></Children>
+  </div>
+</template>

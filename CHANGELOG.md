@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Wave 2 registry components: `select`, `radio-group`, `tabs`, `toast`, `progress`, `link`, and `skeleton`. Each requires `tesso-ui` 0.5.0 and Fusor 0.1.7.
+- `select` is a native `<select>` whose options are children; Fusor's `bind` keeps a `Signal<String>` and the chosen option in sync. `radio-group` copies RadioGroup and Radio, which share one `Signal<String>`. `tabs` copies TabList, Tab, and TabPanel, with roving focus and Arrow/Home/End keys. `toast` is a mounted live region with Dismiss, Escape, and an auto-dismiss timer that pauses on hover and focus.
+- Docs pages, site demos, and `/docs/*` rewrites for each new component.
+- `registry/_wave2/` authoring sources plus `scripts/pack-wave2.mjs` to regenerate the JSON files. Packed file contents use LF line endings.
+
 ## 0.5.0
 
 Wave 1 components, a 41-token starter with a structural ladder, and the redesigned Button and site.

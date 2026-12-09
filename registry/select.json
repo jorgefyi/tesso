@@ -1,0 +1,47 @@
+{
+  "name": "select",
+  "title": "Select",
+  "description": "Native single-choice select with sm/md/lg sizes, invalid state, and a focus ring. Options are children; the value is a Signal<String>.",
+  "dependencies": [],
+  "cssVariables": [
+    "--background",
+    "--corner-tight",
+    "--destructive",
+    "--disabled-opacity",
+    "--foreground",
+    "--input",
+    "--muted-foreground",
+    "--ring",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-5",
+    "--space-6",
+    "--type-base",
+    "--type-xs"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/select.html",
+      "content": "<template rust:component=\"Select\">\n  <div\n    class=\"tesso-select\"\n    class:tesso-select-sm='state.size == \"sm\"'\n    class:tesso-select-md='state.size == \"md\"'\n    class:tesso-select-lg='state.size == \"lg\"'\n    class:tesso-select-invalid=\"state.invalid\"\n  >\n    <select\n      class=\"tesso-select-control\"\n      id=\"{{ state.id_attr() }}\"\n      name=\"{{ state.name_attr() }}\"\n      disabled=\"{{ state.disabled }}\"\n      aria-invalid=\"{{ state.aria_invalid() }}\"\n      bind=\"state.value\"\n    >\n      <Children></Children>\n    </select>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/select.rs",
+      "content": "//! Select copied by `tesso add select`.\n//!\n//! Native single-choice select. The page owns a `Signal<String>` and passes it\n//! as `value`, with `<option>` elements as children. Fusor's `bind` keeps the\n//! signal and the chosen option in sync; an option without a `value` attribute\n//! stands for its text. Start the signal on one of the option values (or `\"\"`\n//! with a placeholder `<option value=\"\">`). `size` is `sm`, `md` (default), or\n//! `lg`. Pair with Label via matching `id` / `for_id`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Select {\n    #[input(default = \"\")]\n    id: &'static str,\n    #[input(default = \"\")]\n    name: &'static str,\n    #[input(default = \"md\")]\n    size: &'static str,\n    #[input]\n    value: Signal<String>,\n    #[input(default = false)]\n    disabled: bool,\n    #[input(default = false)]\n    invalid: bool,\n}\n\nimpl Select {\n    fn id_attr(&self) -> Option<&str> {\n        if self.id.is_empty() {\n            None\n        } else {\n            Some(self.id)\n        }\n    }\n\n    fn name_attr(&self) -> Option<&str> {\n        if self.name.is_empty() {\n            None\n        } else {\n            Some(self.name)\n        }\n    }\n\n    fn aria_invalid(&self) -> Option<&'static str> {\n        if self.invalid {\n            Some(\"true\")\n        } else {\n            None\n        }\n    }\n}\n\nfusor::template!(\"web/components/select.html\");\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "select",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-select {\n    position: relative;\n    display: block;\n    width: 100%;\n  }\n\n  .tesso-select::after {\n    content: \"\";\n    position: absolute;\n    top: 50%;\n    right: var(--space-3);\n    width: calc(var(--space-2) - 2px);\n    height: calc(var(--space-2) - 2px);\n    border-right: 1.5px solid var(--muted-foreground);\n    border-bottom: 1.5px solid var(--muted-foreground);\n    transform: translateY(-75%) rotate(45deg);\n    pointer-events: none;\n  }\n\n  .tesso-select-control {\n    box-sizing: border-box;\n    display: block;\n    width: 100%;\n    min-height: calc(var(--space-5) * 2);\n    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);\n    border: 1px solid var(--input);\n    border-radius: var(--corner-tight);\n    background: var(--background);\n    color: var(--foreground);\n    font: inherit;\n    appearance: none;\n    cursor: pointer;\n  }\n\n  .tesso-select-control option {\n    background: var(--background);\n    color: var(--foreground);\n  }\n\n  .tesso-select-control:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-select-control:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  .tesso-select-control:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-select:has(.tesso-select-control:disabled)::after {\n    opacity: var(--disabled-opacity);\n  }\n\n  .tesso-select-invalid .tesso-select-control {\n    border-color: var(--destructive);\n  }\n\n  .tesso-select-sm .tesso-select-control {\n    min-height: calc(var(--space-4) * 2);\n    padding: var(--space-1) calc(var(--space-6) + var(--space-2)) var(--space-1) calc(var(--space-2) + var(--space-1) / 2);\n    font-size: var(--type-xs);\n  }\n\n  .tesso-select-sm::after {\n    right: calc(var(--space-2) + var(--space-1) / 2);\n  }\n\n  .tesso-select-lg .tesso-select-control {\n    min-height: calc(var(--space-6) * 2);\n    padding: var(--space-3) calc(var(--space-4) * 2 + var(--space-2)) var(--space-3) var(--space-4);\n    font-size: var(--type-base);\n  }\n\n  .tesso-select-lg::after {\n    right: var(--space-4);\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "select",
+      "use": "use crate::select::Select;"
+    }
+  ]
+}

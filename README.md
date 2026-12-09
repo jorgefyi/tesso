@@ -78,6 +78,7 @@ Commit `public/tokens.css`. Fusor copies `public/` as it is. There is no token b
 npx tesso-ui list
 npx tesso-ui add button card dialog
 npx tesso-ui add input label checkbox switch
+npx tesso-ui add select radio-group tabs toast
 ```
 
 `add` copies each component's HTML and Rust into the app, appends its CSS to `public/tesso.css`, declares the module in `src/lib.rs`, and adds a `use` in `src/app.rs` when those files exist. It also links `/tesso.css` after `/tokens.css` when that link is missing. It prints the registry it used and what it wrote.
@@ -183,7 +184,63 @@ Controlled via `Signal<bool>`. Prefer Switch for immediate settings; Checkbox fo
 <Spinner size="md" label="Loading"></Spinner>
 ```
 
-Presentational pieces on the starter token set. Alert danger uses `role="alert"`; other variants use `role="status"`. Spinner is CSS-only and respects `prefers-reduced-motion`.
+Presentational pieces on the starter token set. Alert danger uses `role="alert"`; other variants use `role="status"`. Alert is an inline banner, not a toast; use Toast for transient messages. Spinner is CSS-only and respects `prefers-reduced-motion`.
+
+### Select
+
+```html
+<Label for_id="plan">Plan</Label>
+<Select id="plan" value="{{ state.plan.clone() }}">
+  <option value="free">Free</option>
+  <option value="pro">Pro</option>
+</Select>
+```
+
+Native single-choice select. The page owns a `Signal<String>` as `value`; `<option>` elements are children. The template uses Fusor's `bind` on the `<select>`, which applies the value after the options mount, so start the signal on one of the option values (or `""` with a placeholder `<option value="">`). `size`, `disabled`, and `invalid` match Input.
+
+### Radio Group
+
+```html
+<RadioGroup legend="Shipping">
+  <Radio name="shipping" value="standard" selected="{{ state.shipping.clone() }}">Standard</Radio>
+  <Radio name="shipping" value="express" selected="{{ state.shipping.clone() }}">Express</Radio>
+</RadioGroup>
+```
+
+`add radio-group` copies RadioGroup (a `<fieldset>` with a `<legend>`) and Radio (one native radio with a label slot). Every Radio shares one `name` and one `Signal<String>` as `selected`; the browser handles arrow keys between them. `orientation` is `vertical` or `horizontal`, and `disabled` on the group disables every radio.
+
+### Tabs
+
+```html
+<TabList label="Account settings">
+  <Tab group="settings" value="account" selected="{{ state.tab.clone() }}">Account</Tab>
+  <Tab group="settings" value="password" selected="{{ state.tab.clone() }}">Password</Tab>
+</TabList>
+<TabPanel group="settings" value="account" selected="{{ state.tab.clone() }}"><p>Name and email.</p></TabPanel>
+<TabPanel group="settings" value="password" selected="{{ state.tab.clone() }}"><p>Change your password.</p></TabPanel>
+```
+
+`add tabs` copies TabList, Tab, and TabPanel. They share a `group` id prefix and a `Signal<String>` as `selected`, which wires `aria-selected`, `aria-controls`, `aria-labelledby`, roving `tabindex`, and `hidden` panels. Arrow Left/Right, Home, and End move between enabled tabs and select them. Fusor has no element ref, so TabList finds its tabs from the key event's closest `[role="tablist"]`; `add tabs` adds the `KeyboardEvent`, `NodeList`, and `HtmlElement` `web-sys` features.
+
+### Toast
+
+```html
+<Toast open="{{ state.saved.clone() }}" title="Saved" variant="success">
+  <p>Your settings were updated.</p>
+</Toast>
+```
+
+Transient message in a live region fixed to the bottom-right corner. `open` is a `Signal<bool>`; Dismiss, Escape, and the timer set it back to false. `duration_ms` defaults to 5000 (`0` keeps it open), and the timer pauses while the pointer or focus is on the toast. The region stays mounted so screen readers are listening before the message appears. `variant` is `info`, `success`, or `danger` (`role="alert"`).
+
+### Progress / Link / Skeleton
+
+```html
+<Progress value="{{ state.upload.clone() }}" label="Upload"></Progress>
+<Link href="/docs/button">Button docs</Link>
+<Skeleton shape="circle"></Skeleton>
+```
+
+Progress is a native `<progress>` driven by a `Signal<f64>` (`max` defaults to 100; `indeterminate` drops the value). Link is a styled anchor with `default` and `muted` variants; `external` opens a new tab with `rel="noreferrer"` and a visually hidden note. Skeleton is an `aria-hidden` pulse placeholder in `text`, `rect`, or `circle` shapes, with optional `width` / `height`. Motion stops under `prefers-reduced-motion: reduce`.
 
 ## Fusor wiring
 

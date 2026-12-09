@@ -1,0 +1,109 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-toast-region {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));
+    pointer-events: none;
+  }
+
+  .tesso-toast {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--elevation-lg);
+    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    pointer-events: auto;
+  }
+
+  .tesso-toast[hidden] {
+    display: none;
+  }
+
+  .tesso-toast-success {
+    border-color: color-mix(in oklch, var(--primary) 40%, var(--border));
+  }
+
+  .tesso-toast-danger {
+    border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));
+    background: color-mix(in oklch, var(--destructive) 8%, var(--popover));
+  }
+
+  .tesso-toast-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .tesso-toast-title {
+    margin: 0;
+    font-weight: 600;
+    line-height: var(--lead-tight);
+  }
+
+  .tesso-toast-title[hidden] {
+    display: none;
+  }
+
+  .tesso-toast-body:empty {
+    display: none;
+  }
+
+  .tesso-toast-close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-6);
+    height: var(--space-6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--corner-tight);
+    background: transparent;
+    color: var(--muted-foreground);
+    font: 400 var(--type-lg)/1 inherit;
+    cursor: pointer;
+  }
+
+  .tesso-toast-close:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .tesso-toast-close:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-toast-close:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-toast {
+      animation: tesso-toast-enter var(--duration) var(--ease);
+    }
+  }
+
+  @keyframes tesso-toast-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-2));
+    }
+  }
+}

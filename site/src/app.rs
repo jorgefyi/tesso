@@ -7,6 +7,16 @@ use crate::badge::Badge;
 use crate::alert::Alert;
 use crate::separator::Separator;
 use crate::spinner::Spinner;
+use crate::select::Select;
+use crate::radio_group::RadioGroup;
+use crate::radio::Radio;
+use crate::tab_list::TabList;
+use crate::tab::Tab;
+use crate::tab_panel::TabPanel;
+use crate::toast::Toast;
+use crate::progress::Progress;
+use crate::link::Link;
+use crate::skeleton::Skeleton;
 use std::rc::Rc;
 
 use fusor::prelude::*;
@@ -34,6 +44,13 @@ struct App {
     bio: Signal<String>,
     tos: Signal<bool>,
     alerts: Signal<bool>,
+    plan: Signal<String>,
+    shipping: Signal<String>,
+    tab: Signal<String>,
+    toast_open: Signal<bool>,
+    show_toast: Rc<dyn Fn()>,
+    upload: Signal<f64>,
+    advance_upload: Rc<dyn Fn()>,
 }
 
 impl App {
@@ -71,6 +88,19 @@ impl App {
                 );
             }) as Rc<dyn Fn()>
         };
+        let toast_open = signal(false);
+        let show_toast = {
+            let toast_open = toast_open.clone();
+            Rc::new(move || toast_open.set(true)) as Rc<dyn Fn()>
+        };
+        let upload = signal(40.0);
+        let advance_upload = {
+            let upload = upload.clone();
+            Rc::new(move || {
+                let next = upload.get() + 20.0;
+                upload.set(if next > 100.0 { 0.0 } else { next });
+            }) as Rc<dyn Fn()>
+        };
         Self {
             route,
             theme: signal(theme::current_theme().to_owned()),
@@ -85,6 +115,13 @@ impl App {
             bio: signal(String::new()),
             tos: signal(false),
             alerts: signal(true),
+            plan: signal("pro".to_owned()),
+            shipping: signal("standard".to_owned()),
+            tab: signal("account".to_owned()),
+            toast_open,
+            show_toast,
+            upload,
+            advance_upload,
         }
     }
 
@@ -175,6 +212,27 @@ impl App {
     fn nav_spinner(&self) -> Option<&'static str> {
         self.nav_current("/docs/spinner")
     }
+    fn nav_select(&self) -> Option<&'static str> {
+        self.nav_current("/docs/select")
+    }
+    fn nav_radio_group(&self) -> Option<&'static str> {
+        self.nav_current("/docs/radio-group")
+    }
+    fn nav_tabs(&self) -> Option<&'static str> {
+        self.nav_current("/docs/tabs")
+    }
+    fn nav_toast(&self) -> Option<&'static str> {
+        self.nav_current("/docs/toast")
+    }
+    fn nav_progress(&self) -> Option<&'static str> {
+        self.nav_current("/docs/progress")
+    }
+    fn nav_link(&self) -> Option<&'static str> {
+        self.nav_current("/docs/link")
+    }
+    fn nav_skeleton(&self) -> Option<&'static str> {
+        self.nav_current("/docs/skeleton")
+    }
 
     fn docs_md_href(&self) -> String {
         format!("{}.md", self.route)
@@ -199,6 +257,13 @@ impl App {
             "/docs/alert" => include_str!("../public/docs/alert.md"),
             "/docs/separator" => include_str!("../public/docs/separator.md"),
             "/docs/spinner" => include_str!("../public/docs/spinner.md"),
+            "/docs/select" => include_str!("../public/docs/select.md"),
+            "/docs/radio-group" => include_str!("../public/docs/radio-group.md"),
+            "/docs/tabs" => include_str!("../public/docs/tabs.md"),
+            "/docs/toast" => include_str!("../public/docs/toast.md"),
+            "/docs/progress" => include_str!("../public/docs/progress.md"),
+            "/docs/link" => include_str!("../public/docs/link.md"),
+            "/docs/skeleton" => include_str!("../public/docs/skeleton.md"),
             _ => "",
         }
     }
@@ -279,6 +344,27 @@ impl App {
     fn hide_spinner(&self) -> bool {
         self.route != "/docs/spinner"
     }
+    fn hide_select(&self) -> bool {
+        self.route != "/docs/select"
+    }
+    fn hide_radio_group(&self) -> bool {
+        self.route != "/docs/radio-group"
+    }
+    fn hide_tabs(&self) -> bool {
+        self.route != "/docs/tabs"
+    }
+    fn hide_toast(&self) -> bool {
+        self.route != "/docs/toast"
+    }
+    fn hide_progress(&self) -> bool {
+        self.route != "/docs/progress"
+    }
+    fn hide_link(&self) -> bool {
+        self.route != "/docs/link"
+    }
+    fn hide_skeleton(&self) -> bool {
+        self.route != "/docs/skeleton"
+    }
     fn hide_test(&self) -> bool {
         // Scaffolding route gated out of public surfaces (prep-for-prod H10).
         true
@@ -323,8 +409,29 @@ impl App {
     fn spinner_snippet(&self) -> &'static str {
         "<Spinner size=\"md\" label=\"Loading\"></Spinner>"
     }
+    fn select_snippet(&self) -> &'static str {
+        "<Label for_id=\"plan\">Plan</Label>\n<Select id=\"plan\" value=\"{{ state.plan.clone() }}\">\n  <option value=\"free\">Free</option>\n  <option value=\"pro\">Pro</option>\n  <option value=\"team\">Team</option>\n</Select>"
+    }
+    fn radio_group_snippet(&self) -> &'static str {
+        "<RadioGroup legend=\"Shipping\">\n  <Radio name=\"shipping\" value=\"standard\" selected=\"{{ state.shipping.clone() }}\">Standard</Radio>\n  <Radio name=\"shipping\" value=\"express\" selected=\"{{ state.shipping.clone() }}\">Express</Radio>\n</RadioGroup>"
+    }
+    fn tabs_snippet(&self) -> &'static str {
+        "<TabList label=\"Account settings\">\n  <Tab group=\"settings\" value=\"account\" selected=\"{{ state.tab.clone() }}\">Account</Tab>\n  <Tab group=\"settings\" value=\"password\" selected=\"{{ state.tab.clone() }}\">Password</Tab>\n</TabList>\n<TabPanel group=\"settings\" value=\"account\" selected=\"{{ state.tab.clone() }}\">\n  <p>Name and email.</p>\n</TabPanel>\n<TabPanel group=\"settings\" value=\"password\" selected=\"{{ state.tab.clone() }}\">\n  <p>Change your password.</p>\n</TabPanel>"
+    }
+    fn toast_snippet(&self) -> &'static str {
+        "<Toast open=\"{{ state.saved.clone() }}\" title=\"Saved\" variant=\"success\">\n  <p>Your settings were updated.</p>\n</Toast>"
+    }
+    fn progress_snippet(&self) -> &'static str {
+        "<Progress value=\"{{ state.upload.clone() }}\" label=\"Upload\"></Progress>"
+    }
+    fn link_snippet(&self) -> &'static str {
+        "<Link href=\"/docs/button\">Button docs</Link>\n<Link href=\"https://github.com/fusor-rs/fusor\" external=\"{{ true }}\">Fusor</Link>"
+    }
+    fn skeleton_snippet(&self) -> &'static str {
+        "<Skeleton shape=\"circle\"></Skeleton>\n<Skeleton width=\"12rem\"></Skeleton>\n<Skeleton shape=\"rect\"></Skeleton>"
+    }
     fn add_snippet(&self) -> &'static str {
-        "npx tesso-ui add button card dialog\nnpx tesso-ui add input label checkbox\nnpx tesso-ui add button --diff\nnpx tesso-ui add button --force\nnpx tesso-ui add button --registry ../registry"
+        "npx tesso-ui add button card dialog\nnpx tesso-ui add input label checkbox\nnpx tesso-ui add select tabs toast\nnpx tesso-ui add button --diff\nnpx tesso-ui add button --force\nnpx tesso-ui add button --registry ../registry"
     }
 }
 
@@ -421,6 +528,13 @@ fn title_for(route: &str) -> &'static str {
         "/docs/alert" => "Alert — Tesso",
         "/docs/separator" => "Separator — Tesso",
         "/docs/spinner" => "Spinner — Tesso",
+        "/docs/select" => "Select — Tesso",
+        "/docs/radio-group" => "Radio Group — Tesso",
+        "/docs/tabs" => "Tabs — Tesso",
+        "/docs/toast" => "Toast — Tesso",
+        "/docs/progress" => "Progress — Tesso",
+        "/docs/link" => "Link — Tesso",
+        "/docs/skeleton" => "Skeleton — Tesso",
         "/test" => "Test — Tesso",
         _ => "Not found — Tesso",
     }

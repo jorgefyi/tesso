@@ -1,0 +1,10 @@
+<template rust:component="Skeleton">
+  <span
+    class="tesso-skeleton"
+    class:tesso-skeleton-text='state.shape == "text"'
+    class:tesso-skeleton-rect='state.shape == "rect"'
+    class:tesso-skeleton-circle='state.shape == "circle"'
+    style="{{ state.style() }}"
+    aria-hidden="true"
+  ></span>
+</template>

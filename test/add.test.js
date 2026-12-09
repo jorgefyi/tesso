@@ -147,6 +147,9 @@ test("list prints the built-in components", async () => {
   assert.match(io.text(), /theme-toggle/);
   assert.match(io.text(), /input/);
   assert.match(io.text(), /spinner/);
+  assert.match(io.text(), /select/);
+  assert.match(io.text(), /toast/);
+  assert.match(io.text(), /skeleton/);
 });
 
 test("add theme-toggle also installs button and theme helpers", async () => {
@@ -173,4 +176,28 @@ test("add input writes controlled signal field", async () => {
   assert.match(fs.readFileSync(path.join(cwd, "src/input.rs"), "utf8"), /value: Signal<String>/);
   assert.match(fs.readFileSync(path.join(cwd, "web/components/input.html"), "utf8"), /type_name/);
   assert.match(fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8"), /"HtmlInputElement"/);
+});
+
+test("add tabs and radio-group declare every module they copy", async () => {
+  const cwd = await app();
+  const io = capture();
+  assert.equal(await run(["add", "tabs", "radio-group", "--registry", registry, "--cwd", cwd], io), 0, io.error());
+  const lib = fs.readFileSync(path.join(cwd, "src/lib.rs"), "utf8");
+  const appRs = fs.readFileSync(path.join(cwd, "src/app.rs"), "utf8");
+  for (const [module, type] of [
+    ["tab_list", "TabList"],
+    ["tab", "Tab"],
+    ["tab_panel", "TabPanel"],
+    ["radio_group", "RadioGroup"],
+    ["radio", "Radio"],
+  ]) {
+    assert.match(lib, new RegExp(`^mod ${module};$`, "m"));
+    assert.ok(appRs.includes(`use crate::${module}::${type};`), module);
+    assert.equal(fs.existsSync(path.join(cwd, `src/${module}.rs`)), true, module);
+    assert.equal(fs.existsSync(path.join(cwd, `web/components/${module}.html`)), true, module);
+  }
+  const css = fs.readFileSync(path.join(cwd, "public/tesso.css"), "utf8");
+  assert.match(css, /\/\* tesso:tabs \*\//);
+  assert.match(css, /\/\* tesso:radio-group \*\//);
+  assert.match(fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8"), /"KeyboardEvent"/);
 });

@@ -1,0 +1,16 @@
+<template rust:component="Tab">
+  <button
+    type="button"
+    class="tesso-tab"
+    class:tesso-tab-selected="state.is_selected()"
+    role="tab"
+    id="{{ state.tab_id() }}"
+    aria-controls="{{ state.panel_id() }}"
+    aria-selected="{{ state.aria_selected() }}"
+    tabindex="{{ state.tab_index() }}"
+    disabled="{{ state.disabled }}"
+    on:click="state.select()"
+  >
+    <Children></Children>
+  </button>
+</template>

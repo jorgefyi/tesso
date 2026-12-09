@@ -56,6 +56,13 @@
           "/docs/alert": "alert",
           "/docs/separator": "separator",
           "/docs/spinner": "spinner",
+          "/docs/select": "select",
+          "/docs/radio-group": "radio-group",
+          "/docs/tabs": "tabs",
+          "/docs/toast": "toast",
+          "/docs/progress": "progress",
+          "/docs/link": "link",
+          "/docs/skeleton": "skeleton",
         };
         var titles = {
           "/": "Tesso",
@@ -76,6 +83,13 @@
           "/docs/alert": "Alert — Tesso",
           "/docs/separator": "Separator — Tesso",
           "/docs/spinner": "Spinner — Tesso",
+          "/docs/select": "Select — Tesso",
+          "/docs/radio-group": "Radio Group — Tesso",
+          "/docs/tabs": "Tabs — Tesso",
+          "/docs/toast": "Toast — Tesso",
+          "/docs/progress": "Progress — Tesso",
+          "/docs/link": "Link — Tesso",
+          "/docs/skeleton": "Skeleton — Tesso",
         };
         var page = known[path] || "missing";
         var onDocs = path.indexOf("/docs/") === 0 && known[path];
@@ -185,6 +199,13 @@
                     <a class="docs-nav-link" href="/docs/alert" aria-current="{{ state.nav_alert() }}">Alert</a>
                     <a class="docs-nav-link" href="/docs/separator" aria-current="{{ state.nav_separator() }}">Separator</a>
                     <a class="docs-nav-link" href="/docs/spinner" aria-current="{{ state.nav_spinner() }}">Spinner</a>
+                    <a class="docs-nav-link" href="/docs/select" aria-current="{{ state.nav_select() }}">Select</a>
+                    <a class="docs-nav-link" href="/docs/radio-group" aria-current="{{ state.nav_radio_group() }}">Radio Group</a>
+                    <a class="docs-nav-link" href="/docs/tabs" aria-current="{{ state.nav_tabs() }}">Tabs</a>
+                    <a class="docs-nav-link" href="/docs/toast" aria-current="{{ state.nav_toast() }}">Toast</a>
+                    <a class="docs-nav-link" href="/docs/progress" aria-current="{{ state.nav_progress() }}">Progress</a>
+                    <a class="docs-nav-link" href="/docs/link" aria-current="{{ state.nav_link() }}">Link</a>
+                    <a class="docs-nav-link" href="/docs/skeleton" aria-current="{{ state.nav_skeleton() }}">Skeleton</a>
                   </nav>
                 </div>
               </div>
@@ -494,7 +515,7 @@ fusor dev</pre>
           <section data-page="alert" hidden="{{ state.hide_alert() }}">
           <div class="docs-intro">
             <h1>Alert</h1>
-            <p>Inline status banner. Danger uses <code>role="alert"</code>; the others use <code>role="status"</code>. Not a toast.</p>
+            <p>Inline status banner. Danger uses <code>role="alert"</code>; the others use <code>role="status"</code>. Not a toast: it stays in the page flow and is not dismissible. Use <a href="/docs/toast">Toast</a> for transient messages.</p>
           </div>
           <div class="docs-demo">
             <div class="docs-demo-stage field-stack">
@@ -550,6 +571,177 @@ fusor dev</pre>
             </div>
             <div class="code-wrap">
               <pre>{{ state.spinner_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+          </div>
+          </section>
+
+          <section data-page="select" hidden="{{ state.hide_select() }}">
+          <div class="docs-intro">
+            <h1>Select</h1>
+            <p>Native single-choice select. The page owns a <code>Signal&lt;String&gt;</code> as <code>value</code> and passes <code>option</code> elements as children. <code>size</code> and <code>invalid</code> match Input.</p>
+          </div>
+          <div class="docs-demo">
+            <div class="docs-demo-stage field-stack">
+              <Label for_id="demo-plan">Plan</Label>
+              <Select id="demo-plan" value="{{ state.plan.clone() }}">
+                <option value="free">Free</option>
+                <option value="pro">Pro</option>
+                <option value="team">Team</option>
+              </Select>
+            </div>
+            <div class="code-wrap">
+              <pre>{{ state.select_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+          </div>
+          </section>
+
+          <section data-page="radio-group" hidden="{{ state.hide_radio_group() }}">
+          <div class="docs-intro">
+            <h1>Radio Group</h1>
+            <p>A <code>fieldset</code> and <code>legend</code> around native radios. Every Radio shares one <code>name</code> and one <code>Signal&lt;String&gt;</code> as <code>selected</code>.</p>
+          </div>
+          <div class="docs-demo">
+            <div class="docs-demo-stage">
+              <RadioGroup legend="Shipping">
+                <Radio name="demo-shipping" value="standard" selected="{{ state.shipping.clone() }}">Standard</Radio>
+                <Radio name="demo-shipping" value="express" selected="{{ state.shipping.clone() }}">Express</Radio>
+                <Radio name="demo-shipping" value="pickup" selected="{{ state.shipping.clone() }}" disabled="{{ true }}">Pickup (unavailable)</Radio>
+              </RadioGroup>
+            </div>
+            <div class="code-wrap">
+              <pre>{{ state.radio_group_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+          </div>
+          </section>
+
+          <section data-page="tabs" hidden="{{ state.hide_tabs() }}">
+          <div class="docs-intro">
+            <h1>Tabs</h1>
+            <p>TabList, Tab, and TabPanel share a <code>group</code> id prefix and a <code>Signal&lt;String&gt;</code> as <code>selected</code>. Arrow keys, Home, and End move between tabs.</p>
+          </div>
+          <div class="docs-demo">
+            <div class="docs-demo-stage field-stack">
+              <div>
+                <TabList label="Account settings">
+                  <Tab group="demo-tabs" value="account" selected="{{ state.tab.clone() }}">Account</Tab>
+                  <Tab group="demo-tabs" value="password" selected="{{ state.tab.clone() }}">Password</Tab>
+                  <Tab group="demo-tabs" value="alerts" selected="{{ state.tab.clone() }}">Notifications</Tab>
+                </TabList>
+                <TabPanel group="demo-tabs" value="account" selected="{{ state.tab.clone() }}">
+                  <p class="meta">Name, email, and avatar.</p>
+                </TabPanel>
+                <TabPanel group="demo-tabs" value="password" selected="{{ state.tab.clone() }}">
+                  <p class="meta">Change your password and sign out other sessions.</p>
+                </TabPanel>
+                <TabPanel group="demo-tabs" value="alerts" selected="{{ state.tab.clone() }}">
+                  <p class="meta">Choose which emails you get.</p>
+                </TabPanel>
+              </div>
+            </div>
+            <div class="code-wrap">
+              <pre>{{ state.tabs_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+          </div>
+          </section>
+
+          <section data-page="toast" hidden="{{ state.hide_toast() }}">
+          <div class="docs-intro">
+            <h1>Toast</h1>
+            <p>Transient message in a fixed live region. The page owns a <code>Signal&lt;bool&gt;</code> as <code>open</code>. Dismiss, Escape, and the timer close it; the timer pauses on hover and focus.</p>
+          </div>
+          <div class="docs-demo">
+            <div class="docs-demo-stage">
+              <Button variant="secondary" size="md" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
+              <Toast open="{{ state.toast_open.clone() }}" title="Saved" variant="success">
+                <p>Your settings were updated.</p>
+              </Toast>
+            </div>
+            <div class="code-wrap">
+              <pre>{{ state.toast_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+          </div>
+          </section>
+
+          <section data-page="progress" hidden="{{ state.hide_progress() }}">
+          <div class="docs-intro">
+            <h1>Progress</h1>
+            <p>Native <code>progress</code> bar. The page owns a <code>Signal&lt;f64&gt;</code> as <code>value</code>. Set <code>indeterminate</code> when the amount is unknown.</p>
+          </div>
+          <div class="docs-demo">
+            <div class="docs-demo-stage field-stack">
+              <Progress value="{{ state.upload.clone() }}" label="Upload"></Progress>
+              <Progress value="{{ state.upload.clone() }}" label="Loading" indeterminate="{{ true }}"></Progress>
+              <div class="row">
+                <Button variant="secondary" size="sm" on_press="{{ state.advance_upload.clone() }}">Advance</Button>
+              </div>
+            </div>
+            <div class="code-wrap">
+              <pre>{{ state.progress_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+          </div>
+          </section>
+
+          <section data-page="link" hidden="{{ state.hide_link() }}">
+          <div class="docs-intro">
+            <h1>Link</h1>
+            <p>Styled anchor. <code>variant</code> is <code>default</code> or <code>muted</code>. <code>external</code> opens a new tab and tells screen readers so.</p>
+          </div>
+          <div class="docs-demo">
+            <div class="docs-demo-stage row">
+              <Link href="/docs/button">Button docs</Link>
+              <Link href="/docs/add" variant="muted">Add command</Link>
+              <Link href="https://github.com/fusor-rs/fusor" external="{{ true }}">Fusor on GitHub</Link>
+            </div>
+            <div class="code-wrap">
+              <pre>{{ state.link_snippet() }}</pre>
+              <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+              </button>
+            </div>
+          </div>
+          </section>
+
+          <section data-page="skeleton" hidden="{{ state.hide_skeleton() }}">
+          <div class="docs-intro">
+            <h1>Skeleton</h1>
+            <p>CSS pulse placeholder. <code>shape</code> is <code>text</code>, <code>rect</code>, or <code>circle</code>. Skeletons are hidden from assistive tech; mark the region busy instead.</p>
+          </div>
+          <div class="docs-demo">
+            <div class="docs-demo-stage field-stack" aria-busy="true">
+              <div class="row">
+                <Skeleton shape="circle"></Skeleton>
+                <Skeleton width="12rem"></Skeleton>
+              </div>
+              <Skeleton shape="rect"></Skeleton>
+              <Skeleton width="80%"></Skeleton>
+            </div>
+            <div class="code-wrap">
+              <pre>{{ state.skeleton_snippet() }}</pre>
               <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                 <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
                 <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>

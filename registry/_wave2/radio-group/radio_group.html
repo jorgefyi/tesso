@@ -1,0 +1,12 @@
+<template rust:component="RadioGroup">
+  <fieldset
+    class="tesso-radio-group"
+    class:tesso-radio-group-horizontal='state.orientation == "horizontal"'
+    disabled="{{ state.disabled }}"
+  >
+    <legend class="tesso-radio-group-legend">{{ state.legend }}</legend>
+    <div class="tesso-radio-group-items">
+      <Children></Children>
+    </div>
+  </fieldset>
+</template>

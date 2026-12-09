@@ -28,11 +28,18 @@ test("the site build copies registry JSON to /r", () => {
       "dialog",
       "input",
       "label",
+      "link",
+      "progress",
+      "radio-group",
+      "select",
       "separator",
+      "skeleton",
       "spinner",
       "switch",
+      "tabs",
       "textarea",
       "theme-toggle",
+      "toast",
     ],
   );
   assert.equal(index.components[0].files, undefined);
