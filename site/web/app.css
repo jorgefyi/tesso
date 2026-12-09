@@ -805,6 +805,13 @@ a.docs-md-link::before {
   margin: 0;
 }
 
+.field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 24rem;
+}
+
 .code-wrap {
   position: relative;
 }

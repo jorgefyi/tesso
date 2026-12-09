@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Wave 1 registry components: `theme-toggle`, `input`, `label`, `textarea`, `checkbox`, `switch`, `badge`, `alert`, `separator`, and `spinner`.
+- Docs pages and site demos for each new component. `theme-toggle` depends on `button` and copies `theme.rs` helpers.
+- `registry/_wave1/` authoring sources plus `scripts/pack-wave1.mjs` to regenerate the JSON files.
+
 ## 0.4.1
 
 Components are fetched from a registry. The docs site is a Fusor app.

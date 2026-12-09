@@ -1,0 +1,55 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-alert {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+    color: var(--foreground);
+    font: 400 0.875rem/1.5 inherit;
+  }
+
+  .tesso-alert-title {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .tesso-alert-title[hidden] {
+    display: none;
+  }
+
+  .tesso-alert-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .tesso-alert-body:empty {
+    display: none;
+  }
+
+  .tesso-alert-info {
+    border-color: color-mix(in oklch, var(--primary) 35%, var(--border));
+    background: color-mix(in oklch, var(--primary) 8%, var(--background));
+  }
+
+  .tesso-alert-success {
+    border-color: color-mix(in oklch, var(--primary) 40%, var(--border));
+    background: color-mix(in oklch, var(--muted) 70%, var(--background));
+  }
+
+  .tesso-alert-warning {
+    border-color: color-mix(in oklch, var(--destructive) 25%, var(--border));
+    background: color-mix(in oklch, var(--destructive) 6%, var(--background));
+  }
+
+  .tesso-alert-danger {
+    border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));
+    background: color-mix(in oklch, var(--destructive) 10%, var(--background));
+  }
+}

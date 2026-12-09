@@ -19,7 +19,21 @@ test("the site build copies registry JSON to /r", () => {
   assert.equal(index.registry, "https://tesso.fyi/r/");
   assert.deepEqual(
     index.components.map((item) => item.name),
-    ["button", "card", "dialog"],
+    [
+      "alert",
+      "badge",
+      "button",
+      "card",
+      "checkbox",
+      "dialog",
+      "input",
+      "label",
+      "separator",
+      "spinner",
+      "switch",
+      "textarea",
+      "theme-toggle",
+    ],
   );
   assert.equal(index.components[0].files, undefined);
   assert.equal(fs.existsSync(path.join(outDir, "registry.json")), false);

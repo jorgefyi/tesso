@@ -1,0 +1,57 @@
+{
+  "name": "theme-toggle",
+  "title": "Theme Toggle",
+  "description": "Segmented Light/Dark control that toggles .dark on html and persists theme in localStorage. Depends on button styles.",
+  "dependencies": [
+    "button"
+  ],
+  "cssVariables": [
+    "--background",
+    "--foreground",
+    "--muted",
+    "--border",
+    "--primary",
+    "--primary-foreground",
+    "--ring",
+    "--radius"
+  ],
+  "tessoUi": "0.4.1",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/theme_toggle.html",
+      "content": "<template rust:component=\"ThemeToggle\">\r\n  <div class=\"tesso-theme-toggle\" role=\"group\" aria-label=\"Color theme\">\r\n    <button\r\n      type=\"button\"\r\n      class=\"tesso-button tesso-button-sm\"\r\n      class:tesso-button-primary=\"state.light_pressed()\"\r\n      class:tesso-button-quiet=\"state.dark_pressed()\"\r\n      aria-pressed=\"{{ state.light_pressed() }}\"\r\n      on:click=\"state.set_light()\"\r\n    >\r\n      Light\r\n    </button>\r\n    <button\r\n      type=\"button\"\r\n      class=\"tesso-button tesso-button-sm\"\r\n      class:tesso-button-primary=\"state.dark_pressed()\"\r\n      class:tesso-button-quiet=\"state.light_pressed()\"\r\n      aria-pressed=\"{{ state.dark_pressed() }}\"\r\n      on:click=\"state.set_dark()\"\r\n    >\r\n      Dark\r\n    </button>\r\n  </div>\r\n</template>\r\n"
+    },
+    {
+      "target": "src/theme.rs",
+      "content": "//! Theme helpers copied by `tesso add theme-toggle`.\r\n//!\r\n//! Theme is a `.dark` class on `<html>`, persisted in `localStorage`.\r\n//! `web/index.html` should apply the stored choice (or the OS preference) before\r\n//! first paint. `tokens.css` does not read `prefers-color-scheme`.\r\n\r\nfn root() -> Option<web_sys::Element> {\r\n    web_sys::window()?.document()?.document_element()\r\n}\r\n\r\n/// The theme currently on `<html>`.\r\npub fn current_theme() -> &'static str {\r\n    match root() {\r\n        Some(el) if el.class_list().contains(\"dark\") => \"dark\",\r\n        _ => \"light\",\r\n    }\r\n}\r\n\r\npub fn set_theme(theme: &str) {\r\n    let Some(el) = root() else {\r\n        return;\r\n    };\r\n    let classes = el.class_list();\r\n    let _ = if theme == \"dark\" {\r\n        classes.add_1(\"dark\")\r\n    } else {\r\n        classes.remove_1(\"dark\")\r\n    };\r\n    if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {\r\n        let _ = storage.set_item(\"theme\", theme);\r\n    }\r\n}\r\n"
+    },
+    {
+      "target": "src/theme_toggle.rs",
+      "content": "//! ThemeToggle copied by `tesso add theme-toggle`.\r\n//!\r\n//! Segmented Light/Dark control. Toggles `.dark` on `<html>` and persists the\r\n//! choice in `localStorage`. Depends on Button styles (`tesso add` pulls\r\n//! `button` first). Put the FOUC theme script in `web/index.html` so the first\r\n//! paint matches the stored or OS preference.\r\n\r\nuse crate::theme;\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct ThemeToggle {\r\n    #[local(init = signal(theme::current_theme().to_owned()))]\r\n    theme: Signal<String>,\r\n}\r\n\r\nimpl ThemeToggle {\r\n    fn set_light(&self) {\r\n        theme::set_theme(\"light\");\r\n        self.theme.set(\"light\".to_owned());\r\n    }\r\n\r\n    fn set_dark(&self) {\r\n        theme::set_theme(\"dark\");\r\n        self.theme.set(\"dark\".to_owned());\r\n    }\r\n\r\n    fn light_pressed(&self) -> bool {\r\n        self.theme.get() == \"light\"\r\n    }\r\n\r\n    fn dark_pressed(&self) -> bool {\r\n        self.theme.get() == \"dark\"\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/theme_toggle.html\");\r\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "theme-toggle",
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-theme-toggle {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: 0.25rem;\r\n    color: var(--foreground);\r\n  }\r\n}\r\n"
+  },
+  "rustModules": [
+    {
+      "module": "theme"
+    },
+    {
+      "module": "theme_toggle",
+      "use": "use crate::theme_toggle::ThemeToggle;"
+    }
+  ],
+  "cargo": {
+    "webSysFeatures": [
+      "Window",
+      "Document",
+      "Element",
+      "DomTokenList",
+      "Storage"
+    ]
+  }
+}

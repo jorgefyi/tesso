@@ -1,0 +1,50 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--input);
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  .tesso-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .tesso-input:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-input:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .tesso-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .tesso-input-invalid {
+    border-color: var(--destructive);
+  }
+
+  .tesso-input-sm {
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+  }
+
+  .tesso-input-lg {
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+}
