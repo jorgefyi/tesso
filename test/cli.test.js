@@ -39,7 +39,9 @@ test("init writes tokens.css once, config, and Cargo assets", async () => {
   assert.equal(pkg.devDependencies["tesso-ui"], "^0.5.0");
   assert.equal(pkg.devDependencies["@terrazzo/cli"], undefined);
 
-  const edited = fs.readFileSync(cssPath, "utf8").replace("oklch(98.5% 0 0)", "oklch(98% 0 0)");
+  const edited = fs
+    .readFileSync(cssPath, "utf8")
+    .replace("--background: oklch(94.5% 0 0)", "--background: oklch(98% 0 0)");
   fs.writeFileSync(cssPath, edited);
   const again = capture();
   assert.equal(await run(["init", "--no-install", "--cwd", cwd], again), 0);
@@ -67,7 +69,7 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
   assert.doesNotMatch(css, /--tesso-/);
   assert.doesNotMatch(css, /--color-/);
   assert.doesNotMatch(css, /--destructive-foreground/);
-  assert.match(css, /--background: oklch\(98\.5% 0 0\);/);
+  assert.match(css, /--background: oklch\(94\.5% 0 0\);/);
   assert.match(css, /--radius: 0\.625rem;/);
   assert.match(css, /--space-1: 0\.25rem;/);
   assert.match(css, /--type-sm: 0\.875rem;/);
