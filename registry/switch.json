@@ -5,14 +5,13 @@
   "dependencies": [],
   "cssVariables": [
     "--background",
-    "--border",
     "--disabled-opacity",
     "--duration",
     "--ease",
     "--elevation",
     "--foreground",
+    "--input",
     "--lead-normal",
-    "--muted",
     "--primary",
     "--primary-foreground",
     "--ring",
@@ -38,7 +37,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "switch",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-switch {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: var(--space-3);\r\n    color: var(--foreground);\r\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-switch-control {\r\n    appearance: none;\r\n    position: relative;\r\n    flex: none;\r\n    width: calc(var(--space-5) + var(--space-6));\r\n    height: var(--space-6);\r\n    padding: 0;\r\n    border: 1px solid var(--border);\r\n    border-radius: 999px;\r\n    background: var(--muted);\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-switch-checked {\r\n    background: var(--primary);\r\n    border-color: transparent;\r\n  }\r\n\r\n  .tesso-switch-thumb {\r\n    position: absolute;\r\n    top: calc(var(--space-1) / 2);\r\n    left: calc(var(--space-1) / 2);\r\n    width: calc(var(--space-4) + var(--space-1) / 2);\r\n    height: calc(var(--space-4) + var(--space-1) / 2);\r\n    border-radius: 999px;\r\n    background: var(--background);\r\n    box-shadow: var(--elevation);\r\n    transition: transform var(--duration) var(--ease);\r\n  }\r\n\r\n  .tesso-switch-checked .tesso-switch-thumb {\r\n    transform: translateX(var(--space-5));\r\n    background: var(--primary-foreground);\r\n  }\r\n\r\n  .tesso-switch-control:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-switch-control:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-switch-control:disabled {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-switch:has(.tesso-switch-control:disabled) {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  @media (prefers-reduced-motion: reduce) {\r\n    .tesso-switch-thumb {\r\n      transition: none;\r\n    }\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-switch {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: var(--space-3);\r\n    color: var(--foreground);\r\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-switch-control {\r\n    appearance: none;\r\n    position: relative;\r\n    flex: none;\r\n    width: calc(var(--space-5) + var(--space-6));\r\n    height: var(--space-6);\r\n    padding: 0;\r\n    border: 1px solid var(--input);\r\n    border-radius: 999px;\r\n    background: var(--background);\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-switch-checked {\r\n    background: var(--primary);\r\n    border-color: transparent;\r\n  }\r\n\r\n  .tesso-switch-thumb {\r\n    position: absolute;\r\n    top: calc(var(--space-1) / 2);\r\n    left: calc(var(--space-1) / 2);\r\n    width: calc(var(--space-4) + var(--space-1) / 2);\r\n    height: calc(var(--space-4) + var(--space-1) / 2);\r\n    border-radius: 999px;\r\n    background: var(--foreground);\r\n    box-shadow: var(--elevation);\r\n    transition: transform var(--duration) var(--ease);\r\n  }\r\n\r\n  .tesso-switch-checked .tesso-switch-thumb {\r\n    transform: translateX(var(--space-5));\r\n    background: var(--primary-foreground);\r\n  }\r\n\r\n  .tesso-switch-control:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-switch-control:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-switch-control:disabled {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-switch:has(.tesso-switch-control:disabled) {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  @media (prefers-reduced-motion: reduce) {\r\n    .tesso-switch-thumb {\r\n      transition: none;\r\n    }\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {

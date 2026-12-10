@@ -1,13 +1,18 @@
 {
   "name": "radio-group",
   "title": "Radio Group",
-  "description": "Fieldset with a legend and native radios that share one Signal<String>. Arrow keys move between options natively.",
+  "description": "Fieldset with a legend and styled radios that share one Signal<String>. Arrow keys move between options natively.",
   "dependencies": [],
   "cssVariables": [
+    "--background",
     "--disabled-opacity",
+    "--duration",
+    "--ease",
     "--foreground",
+    "--input",
     "--lead-normal",
     "--primary",
+    "--primary-foreground",
     "--ring",
     "--space-2",
     "--space-4",
@@ -36,7 +41,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "radio-group",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-radio-group {\n    min-width: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n\n  .tesso-radio-group-legend {\n    margin-bottom: var(--space-2);\n    padding: 0;\n    color: var(--foreground);\n    font: 500 var(--type-sm)/var(--lead-normal) inherit;\n  }\n\n  .tesso-radio-group-items {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n  }\n\n  .tesso-radio-group-horizontal .tesso-radio-group-items {\n    flex-direction: row;\n    flex-wrap: wrap;\n    gap: var(--space-2) var(--space-4);\n  }\n\n  .tesso-radio {\n    display: inline-flex;\n    align-items: flex-start;\n    gap: var(--space-2);\n    color: var(--foreground);\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\n    cursor: pointer;\n  }\n\n  .tesso-radio-input {\n    flex: none;\n    width: var(--space-4);\n    height: var(--space-4);\n    margin: calc((var(--type-sm) * var(--lead-normal) - var(--space-4)) / 2) 0 0;\n    accent-color: var(--primary);\n    cursor: pointer;\n  }\n\n  .tesso-radio-input:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-radio-input:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  .tesso-radio:has(.tesso-radio-input:disabled) {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-radio-input:disabled {\n    cursor: not-allowed;\n  }\n\n  .tesso-radio-label {\n    min-width: 0;\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-radio-group {\n    min-width: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n\n  .tesso-radio-group-legend {\n    margin-bottom: var(--space-2);\n    padding: 0;\n    color: var(--foreground);\n    font: 500 var(--type-sm)/var(--lead-normal) inherit;\n  }\n\n  .tesso-radio-group-items {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n  }\n\n  .tesso-radio-group-horizontal .tesso-radio-group-items {\n    flex-direction: row;\n    flex-wrap: wrap;\n    gap: var(--space-2) var(--space-4);\n  }\n\n  .tesso-radio {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-2);\n    color: var(--foreground);\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\n    cursor: pointer;\n  }\n\n  .tesso-radio-input {\n    appearance: none;\n    box-sizing: border-box;\n    display: inline-grid;\n    flex: none;\n    place-content: center;\n    width: var(--space-4);\n    height: var(--space-4);\n    margin: 0;\n    border: 1px solid var(--input);\n    border-radius: 999px;\n    background: var(--background);\n    color: var(--primary-foreground);\n    cursor: pointer;\n  }\n\n  .tesso-radio-input::before {\n    content: \"\";\n    width: var(--space-2);\n    height: var(--space-2);\n    border-radius: 999px;\n    background: currentColor;\n    transform: scale(0);\n    transition: transform var(--duration) var(--ease);\n  }\n\n  .tesso-radio-input:checked {\n    border-color: var(--primary);\n    background: var(--primary);\n  }\n\n  .tesso-radio-input:checked::before {\n    transform: scale(1);\n  }\n\n  .tesso-radio-input:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-radio-input:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  .tesso-radio:has(.tesso-radio-input:disabled) {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-radio-input:disabled {\n    cursor: not-allowed;\n  }\n\n  .tesso-radio-label {\n    min-width: 0;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .tesso-radio-input::before {\n      transition: none;\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-radio-input {\n      border-color: ButtonText;\n      background: Canvas;\n      color: CanvasText;\n    }\n\n    .tesso-radio-input:checked {\n      border-color: Highlight;\n      background: Highlight;\n      color: HighlightText;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {

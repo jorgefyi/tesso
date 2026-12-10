@@ -114,13 +114,15 @@ const components = [
   {
     name: "checkbox",
     title: "Checkbox",
-    description: "Native checkbox with a label slot. Controlled via a Signal<bool>.",
+    description:
+      "Styled checkbox with a label slot. Controlled via a Signal<bool>.",
     dependencies: [],
     cssVariables: [
       "--background",
       "--foreground",
       "--primary",
-      "--border",
+      "--primary-foreground",
+      "--input",
       "--ring",
       "--radius",
     ],
