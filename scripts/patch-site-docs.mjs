@@ -81,7 +81,7 @@ const sections = [
     "theme-toggle",
     "Theme Toggle",
     [
-      `            <p>Segmented Light/Dark control. It toggles <code>.dark</code> on <code>&lt;html&gt;</code> and writes <code>theme</code> to <code>localStorage</code>. Adding it also adds button.</p>`,
+      `            <p>Icon button that toggles <code>.dark</code> on <code>&lt;html&gt;</code> and writes <code>theme</code> to <code>localStorage</code>. Shows the moon in light mode and the sun in dark mode. <code>size</code> is <code>sm</code>, <code>md</code> (default), or <code>lg</code> — same scale as Button. Adding it also adds button.</p>`,
       `            <p>Put the FOUC theme script in <code>web/index.html</code> so the first paint matches the stored or OS preference.</p>`,
       `            <p class="example-label">Example</p>`,
       `            <div class="example-row">`,

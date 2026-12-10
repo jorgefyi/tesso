@@ -1,0 +1,48 @@
+/* Scroll edge fades for the docs sidebar. Kept outside Tailwind so
+   -webkit-mask-* survives and Windows path rebuilds stay stable. */
+.docs-side-scroll {
+  position: relative;
+}
+
+.docs-side-fade {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  height: 3rem;
+  pointer-events: none;
+  background: var(--card);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.docs-side-fade-top {
+  top: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #fff 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #fff 0%, transparent 100%);
+  mask-mode: alpha;
+}
+
+.docs-side-fade-bottom {
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to top, #fff 0%, transparent 100%);
+  mask-image: linear-gradient(to top, #fff 0%, transparent 100%);
+  mask-mode: alpha;
+}
+
+/* Visible only when there is overflow past that edge. */
+.docs-side-scroll:not([data-at-top]) .docs-side-fade-top,
+.docs-side-scroll:not([data-at-bottom]) .docs-side-fade-bottom {
+  opacity: 1;
+}
+
+@media (width < 48rem) {
+  .docs-side-fade {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-side-fade {
+    transition: none;
+  }
+}

@@ -125,6 +125,7 @@
     />
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/tesso.css" />
+    <link rel="stylesheet" href="/docs-chrome.css" />
     <title>Tesso</title>
   </head>
   <body>
@@ -137,7 +138,7 @@
       <header class="site-header" hidden="{{ state.hide_site_header() }}">
         <a class="logo" href="/" aria-label="Tesso home"></a>
         <div class="site-header-actions">
-          <ThemeToggle></ThemeToggle>
+          <ThemeToggle size="md"></ThemeToggle>
           <nav class="site-nav" aria-label="Site">
             <a class="tesso-button tesso-button-secondary tesso-button-md" href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">
               <span class="github-icon" aria-hidden="true"></span>
@@ -154,69 +155,190 @@
         <main id="main" tabindex="-1">
           <section data-page="home" hidden="{{ state.hide_home() }}">
             <div class="hero">
-              <div class="hero-copy">
-                <h1>Design system starter for Fusor.</h1>
-                <p>A composable, accessible and open source component collection with a token design system, yours to edit from day&nbsp;one.</p>
+              <div class="hero-main">
+                <div class="hero-copy">
+                  <p class="hero-eyebrow">Fusor components you own</p>
+                  <h1>Design system starter for Fusor.</h1>
+                  <p>
+                    A composable, accessible, and open source collection with a
+                    plain CSS token file — yours to edit from day&nbsp;one.
+                  </p>
+                </div>
+                <div class="hero-actions">
+                  <a
+                    class="tesso-button tesso-button-primary tesso-button-md"
+                    href="/docs/install"
+                  >Get started</a>
+                  <div class="command">
+                    <code>npx tesso-ui init</code>
+                    <button
+                      type="button"
+                      class="tesso-button tesso-button-secondary tesso-button-sm"
+                      aria-label="Copy install command"
+                      on:click="state.copy_init()"
+                    >
+                      <span class="copy-icon copy-icon-copy" aria-hidden="true" hidden="{{ state.hide_copy_icon() }}"></span>
+                      <span class="copy-icon copy-icon-check" aria-hidden="true" hidden="{{ state.hide_check_icon() }}"></span>
+                    </button>
+                    <span class="sr-only" aria-live="polite">{{ state.copy_status() }}</span>
+                  </div>
+                </div>
               </div>
-              <div class="command">
-                <code>npx tesso-ui init</code>
-                <button
-                  type="button"
-                  class="tesso-button tesso-button-secondary tesso-button-sm"
-                  aria-label="Copy install command"
-                  on:click="state.copy_init()"
-                >
-                  <span class="copy-icon copy-icon-copy" aria-hidden="true" hidden="{{ state.hide_copy_icon() }}"></span>
-                  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden="{{ state.hide_check_icon() }}"></span>
-                </button>
-                <span class="sr-only" aria-live="polite">{{ state.copy_status() }}</span>
+              <div class="hero-showcase" aria-label="Live component examples">
+                <Card title="Create account" description="">
+                  <div class="hero-card-stack">
+                    <div class="hero-field">
+                      <Label for_id="hero-email">Work email</Label>
+                      <Input
+                        id="hero-email"
+                        type_name="email"
+                        placeholder="you@company.com"
+                        value="{{ state.email.clone() }}"
+                      ></Input>
+                    </div>
+                    <Checkbox checked="{{ state.tos.clone() }}">Email me product updates</Checkbox>
+                  </div>
+                  <template slot="footer">
+                    <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Create account</Button>
+                  </template>
+                </Card>
+
+                <Card title="Notifications" description="Choose what we send after a deploy.">
+                  <div class="hero-card-stack">
+                    <div class="hero-setting">
+                      <div class="hero-setting-copy">
+                        <p class="hero-setting-title">Deploy succeeded</p>
+                        <p class="hero-setting-hint">Email when a release finishes.</p>
+                      </div>
+                      <Switch checked="{{ state.alerts.clone() }}">
+                        <span class="tesso-sr-only">Deploy succeeded</span>
+                      </Switch>
+                    </div>
+                    <div class="hero-setting">
+                      <div class="hero-setting-copy">
+                        <p class="hero-setting-title">Failed checks</p>
+                        <p class="hero-setting-hint">Ping when token check fails.</p>
+                      </div>
+                      <Badge variant="outline">Soon</Badge>
+                    </div>
+                  </div>
+                  <template slot="footer">
+                    <Button variant="primary" size="md" on_press="{{ state.show_toast.clone() }}">Save preferences</Button>
+                  </template>
+                </Card>
+
+                <Card title="Billing" description="Pro unlocks private registries.">
+                  <div class="hero-card-stack">
+                    <div class="hero-field">
+                      <Label for_id="hero-plan">Plan</Label>
+                      <Select id="hero-plan" value="{{ state.plan.clone() }}">
+                        <option value="free">Free</option>
+                        <option value="pro">Pro — $12 / seat</option>
+                        <option value="team">Team — $29 / seat</option>
+                      </Select>
+                    </div>
+                    <div class="hero-inline">
+                      <Badge variant="secondary">Active</Badge>
+                      <span class="hero-meta">Renews Apr 1</span>
+                    </div>
+                  </div>
+                  <template slot="footer">
+                    <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Update plan</Button>
+                  </template>
+                </Card>
+
+                <Card title="Share feedback" description="Visible to your workspace after review.">
+                  <div class="hero-card-stack">
+                    <div class="hero-field">
+                      <Label for_id="hero-bio">Notes</Label>
+                      <Textarea
+                        id="hero-bio"
+                        placeholder="What should we improve next?"
+                        value="{{ state.bio.clone() }}"
+                      ></Textarea>
+                    </div>
+                  </div>
+                  <template slot="footer">
+                    <Button variant="primary" size="md" on_press="{{ state.show_toast.clone() }}">Submit feedback</Button>
+                  </template>
+                </Card>
+
+                <Card title="Shipping" description="Delivery for this release.">
+                  <div class="hero-card-stack">
+                    <RadioGroup legend="Method">
+                      <Radio name="hero-shipping" value="standard" selected="{{ state.shipping.clone() }}">Standard — 3 to 5 days</Radio>
+                      <Radio name="hero-shipping" value="express" selected="{{ state.shipping.clone() }}">Express — overnight</Radio>
+                      <Radio name="hero-shipping" value="pickup" selected="{{ state.shipping.clone() }}">Pickup — warehouse desk</Radio>
+                    </RadioGroup>
+                  </div>
+                  <template slot="footer">
+                    <Button variant="primary" size="md" on_press="{{ state.show_toast.clone() }}">Confirm shipping</Button>
+                  </template>
+                </Card>
+
+                <Card title="Deploy" description="Upload finishes before cutover.">
+                  <div class="hero-card-stack">
+                    <Alert variant="info" title="Ready to publish">Staging is in sync with main.</Alert>
+                    <Progress value="{{ state.upload.clone() }}" label="Uploading assets"></Progress>
+                  </div>
+                  <template slot="footer">
+                    <div class="tesso-card-footer-split">
+                      <Button variant="secondary" size="md" on_press="{{ state.advance_upload.clone() }}">Retry</Button>
+                      <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Deploy</Button>
+                    </div>
+                  </template>
+                </Card>
               </div>
             </div>
           </section>
           <div class="docs" hidden="{{ state.hide_docs() }}">
             <aside class="docs-side" aria-label="Docs">
-              <div class="docs-side-top">
-                <div class="docs-side-header">
-                  <a class="logo" href="/" aria-label="Tesso home"></a>
-                  <ThemeToggle></ThemeToggle>
+              <div class="docs-side-header">
+                <a class="logo" href="/" aria-label="Tesso home"></a>
+                <ThemeToggle size="md"></ThemeToggle>
+              </div>
+              <div class="docs-side-scroll" data-at-top data-at-bottom>
+                <div class="docs-side-fade docs-side-fade-top" aria-hidden="true"></div>
+                <div class="docs-side-top">
+                  <div class="docs-side-section">
+                    <p class="docs-side-label">Guide</p>
+                    <nav class="docs-side-nav">
+                      <a class="docs-nav-link" href="/docs/install" aria-current="{{ state.nav_install() }}">Install</a>
+                      <a class="docs-nav-link" href="/docs/init" aria-current="{{ state.nav_init() }}">Init</a>
+                      <a class="docs-nav-link" href="/docs/tokens" aria-current="{{ state.nav_tokens() }}">Tokens</a>
+                      <a class="docs-nav-link" href="/docs/wiring" aria-current="{{ state.nav_wiring() }}">Wiring</a>
+                      <a class="docs-nav-link" href="/docs/check" aria-current="{{ state.nav_check() }}">Check</a>
+                      <a class="docs-nav-link" href="/docs/add" aria-current="{{ state.nav_add() }}">Add</a>
+                      <a class="docs-nav-link" href="/docs/list" aria-current="{{ state.nav_list() }}">List</a>
+                    </nav>
+                  </div>
+                  <div class="docs-side-section">
+                    <p class="docs-side-label">Components</p>
+                    <nav class="docs-side-nav">
+                      <a class="docs-nav-link" href="/docs/button" aria-current="{{ state.nav_button() }}">Button</a>
+                      <a class="docs-nav-link" href="/docs/card" aria-current="{{ state.nav_card() }}">Card</a>
+                      <a class="docs-nav-link" href="/docs/dialog" aria-current="{{ state.nav_dialog() }}">Dialog</a>
+                      <a class="docs-nav-link" href="/docs/theme-toggle" aria-current="{{ state.nav_theme_toggle() }}">Theme Toggle</a>
+                      <a class="docs-nav-link" href="/docs/input" aria-current="{{ state.nav_input() }}">Input</a>
+                      <a class="docs-nav-link" href="/docs/label" aria-current="{{ state.nav_label() }}">Label</a>
+                      <a class="docs-nav-link" href="/docs/textarea" aria-current="{{ state.nav_textarea() }}">Textarea</a>
+                      <a class="docs-nav-link" href="/docs/checkbox" aria-current="{{ state.nav_checkbox() }}">Checkbox</a>
+                      <a class="docs-nav-link" href="/docs/switch" aria-current="{{ state.nav_switch() }}">Switch</a>
+                      <a class="docs-nav-link" href="/docs/badge" aria-current="{{ state.nav_badge() }}">Badge</a>
+                      <a class="docs-nav-link" href="/docs/alert" aria-current="{{ state.nav_alert() }}">Alert</a>
+                      <a class="docs-nav-link" href="/docs/separator" aria-current="{{ state.nav_separator() }}">Separator</a>
+                      <a class="docs-nav-link" href="/docs/spinner" aria-current="{{ state.nav_spinner() }}">Spinner</a>
+                      <a class="docs-nav-link" href="/docs/select" aria-current="{{ state.nav_select() }}">Select</a>
+                      <a class="docs-nav-link" href="/docs/radio-group" aria-current="{{ state.nav_radio_group() }}">Radio Group</a>
+                      <a class="docs-nav-link" href="/docs/tabs" aria-current="{{ state.nav_tabs() }}">Tabs</a>
+                      <a class="docs-nav-link" href="/docs/toast" aria-current="{{ state.nav_toast() }}">Toast</a>
+                      <a class="docs-nav-link" href="/docs/progress" aria-current="{{ state.nav_progress() }}">Progress</a>
+                      <a class="docs-nav-link" href="/docs/link" aria-current="{{ state.nav_link() }}">Link</a>
+                      <a class="docs-nav-link" href="/docs/skeleton" aria-current="{{ state.nav_skeleton() }}">Skeleton</a>
+                    </nav>
+                  </div>
                 </div>
-                <div class="docs-side-section">
-                  <p class="docs-side-label">Guide</p>
-                  <nav class="docs-side-nav">
-                    <a class="docs-nav-link" href="/docs/install" aria-current="{{ state.nav_install() }}">Install</a>
-                    <a class="docs-nav-link" href="/docs/init" aria-current="{{ state.nav_init() }}">Init</a>
-                    <a class="docs-nav-link" href="/docs/tokens" aria-current="{{ state.nav_tokens() }}">Tokens</a>
-                    <a class="docs-nav-link" href="/docs/wiring" aria-current="{{ state.nav_wiring() }}">Wiring</a>
-                    <a class="docs-nav-link" href="/docs/check" aria-current="{{ state.nav_check() }}">Check</a>
-                    <a class="docs-nav-link" href="/docs/add" aria-current="{{ state.nav_add() }}">Add</a>
-                    <a class="docs-nav-link" href="/docs/list" aria-current="{{ state.nav_list() }}">List</a>
-                  </nav>
-                </div>
-                <div class="docs-side-section">
-                  <p class="docs-side-label">Components</p>
-                  <nav class="docs-side-nav">
-                    <a class="docs-nav-link" href="/docs/button" aria-current="{{ state.nav_button() }}">Button</a>
-                    <a class="docs-nav-link" href="/docs/card" aria-current="{{ state.nav_card() }}">Card</a>
-                    <a class="docs-nav-link" href="/docs/dialog" aria-current="{{ state.nav_dialog() }}">Dialog</a>
-                    <a class="docs-nav-link" href="/docs/theme-toggle" aria-current="{{ state.nav_theme_toggle() }}">Theme Toggle</a>
-                    <a class="docs-nav-link" href="/docs/input" aria-current="{{ state.nav_input() }}">Input</a>
-                    <a class="docs-nav-link" href="/docs/label" aria-current="{{ state.nav_label() }}">Label</a>
-                    <a class="docs-nav-link" href="/docs/textarea" aria-current="{{ state.nav_textarea() }}">Textarea</a>
-                    <a class="docs-nav-link" href="/docs/checkbox" aria-current="{{ state.nav_checkbox() }}">Checkbox</a>
-                    <a class="docs-nav-link" href="/docs/switch" aria-current="{{ state.nav_switch() }}">Switch</a>
-                    <a class="docs-nav-link" href="/docs/badge" aria-current="{{ state.nav_badge() }}">Badge</a>
-                    <a class="docs-nav-link" href="/docs/alert" aria-current="{{ state.nav_alert() }}">Alert</a>
-                    <a class="docs-nav-link" href="/docs/separator" aria-current="{{ state.nav_separator() }}">Separator</a>
-                    <a class="docs-nav-link" href="/docs/spinner" aria-current="{{ state.nav_spinner() }}">Spinner</a>
-                    <a class="docs-nav-link" href="/docs/select" aria-current="{{ state.nav_select() }}">Select</a>
-                    <a class="docs-nav-link" href="/docs/radio-group" aria-current="{{ state.nav_radio_group() }}">Radio Group</a>
-                    <a class="docs-nav-link" href="/docs/tabs" aria-current="{{ state.nav_tabs() }}">Tabs</a>
-                    <a class="docs-nav-link" href="/docs/toast" aria-current="{{ state.nav_toast() }}">Toast</a>
-                    <a class="docs-nav-link" href="/docs/progress" aria-current="{{ state.nav_progress() }}">Progress</a>
-                    <a class="docs-nav-link" href="/docs/link" aria-current="{{ state.nav_link() }}">Link</a>
-                    <a class="docs-nav-link" href="/docs/skeleton" aria-current="{{ state.nav_skeleton() }}">Skeleton</a>
-                  </nav>
-                </div>
+                <div class="docs-side-fade docs-side-fade-bottom" aria-hidden="true"></div>
               </div>
               <div class="docs-side-footer">
                 <a class="tesso-button tesso-button-secondary tesso-button-md docs-github" href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">
@@ -229,16 +351,6 @@
               <div class="docs-header">
                 <h1 class="docs-title">{{ state.docs_heading() }}</h1>
                 <div class="docs-tools">
-                  <button
-                    type="button"
-                    class="docs-md-copy tesso-button tesso-button-secondary tesso-button-sm"
-                    aria-label="Copy page as Markdown"
-                    on:click="state.copy_markdown()"
-                  >
-                    <span class="docs-tool-icon docs-tool-icon-copy" aria-hidden="true" hidden="{{ state.hide_copy_markdown_icon() }}"></span>
-                    <span class="docs-tool-icon docs-tool-icon-check" aria-hidden="true" hidden="{{ state.hide_copied_markdown_icon() }}"></span>
-                    {{ state.copy_markdown_label() }}
-                  </button>
                   <a
                     class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm"
                     href="{{ state.docs_md_href() }}"
@@ -247,7 +359,6 @@
                     <span class="docs-tool-icon docs-tool-icon-markdown" aria-hidden="true"></span>
                     View Markdown
                   </a>
-                  <span class="sr-only" aria-live="polite">{{ state.markdown_status() }}</span>
                   <span class="sr-only" id="snippet-copy-status" aria-live="polite"></span>
                 </div>
               </div>
@@ -473,7 +584,7 @@ fusor dev</pre>
           <section data-page="theme-toggle" hidden="{{ state.hide_theme_toggle() }}">
           <div class="docs-intro">
             <h1>Theme Toggle</h1>
-            <p>Segmented Light/Dark control. It toggles <code>.dark</code> on <code>&lt;html&gt;</code> and writes <code>theme</code> to <code>localStorage</code>. Adding it also adds button.</p>
+            <p>Icon button that toggles <code>.dark</code> on <code>&lt;html&gt;</code> and writes <code>theme</code> to <code>localStorage</code>. Shows the moon in light mode and the sun in dark mode. <code>size</code> is <code>sm</code>, <code>md</code> (default), or <code>lg</code> — same scale as Button. Adding it also adds button.</p>
             <p>Put the FOUC theme script from <a href="/docs/wiring">Wiring</a> in <code>web/index.html</code> so the first paint matches the stored or OS preference.</p>
           </div>
           <div class="docs-demo">
@@ -765,9 +876,6 @@ fusor dev</pre>
           <div class="docs-demo">
             <div class="docs-demo-stage">
               <Button variant="secondary" size="md" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
-              <Toast open="{{ state.toast_open.clone() }}" title="Saved" variant="success">
-                <p>Your settings were updated.</p>
-              </Toast>
             </div>
             <div class="code-wrap">
               <pre>{{ state.toast_snippet() }}</pre>
@@ -903,6 +1011,9 @@ fusor dev</pre>
             <Button variant="primary" size="md" on_press="{{ state.close_dialog.clone() }}">Close</Button>
           </template>
         </Dialog>
+        <Toast open="{{ state.toast_open.clone() }}" title="Saved" variant="success">
+          <p>Your settings were updated.</p>
+        </Toast>
       </div>
       </div>
     </App>
@@ -911,6 +1022,55 @@ fusor dev</pre>
         var el = document.getElementById("boot-error");
         if (el) el.hidden = false;
       });
+    </script>
+    <script>
+      (function () {
+        var EDGE = 1;
+
+        function sync(scroller) {
+          var wrap = scroller.closest(".docs-side-scroll");
+          if (!wrap) return;
+          var max = scroller.scrollHeight - scroller.clientHeight;
+          var atTop = max <= EDGE || scroller.scrollTop <= EDGE;
+          var atBottom =
+            max <= EDGE || scroller.scrollTop >= max - EDGE;
+          wrap.toggleAttribute("data-at-top", atTop);
+          wrap.toggleAttribute("data-at-bottom", atBottom);
+        }
+
+        function bind(scroller) {
+          if (scroller.dataset.fadeBound === "1") {
+            sync(scroller);
+            return;
+          }
+          scroller.dataset.fadeBound = "1";
+          scroller.addEventListener(
+            "scroll",
+            function () {
+              sync(scroller);
+            },
+            { passive: true }
+          );
+          sync(scroller);
+        }
+
+        function scan() {
+          document.querySelectorAll(".docs-side-top").forEach(bind);
+        }
+
+        scan();
+        window.addEventListener("resize", scan);
+        if (typeof ResizeObserver !== "undefined") {
+          var ro = new ResizeObserver(scan);
+          document.querySelectorAll(".docs-side-scroll").forEach(function (el) {
+            ro.observe(el);
+          });
+        }
+        new MutationObserver(scan).observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+        });
+      })();
     </script>
   </body>
 </html>
