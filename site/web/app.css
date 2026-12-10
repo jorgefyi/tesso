@@ -192,6 +192,11 @@ pre code {
   line-height: inherit;
 }
 
+/* Keep header margin from collapsing onto body (that added a stray scroll strip). */
+.shell {
+  display: flow-root;
+}
+
 .frame {
   width: min(100% - --spacing(12), --spacing(300));
   margin: 0 auto;
@@ -218,8 +223,8 @@ pre code {
   position: relative;
   display: block;
   flex: none;
-  width: --spacing(20);
-  height: --spacing(5.5);
+  width: --spacing(16);
+  height: --spacing(4.5);
   color: var(--foreground);
   transition-property: opacity;
   transition-duration: var(--duration);
@@ -271,40 +276,244 @@ pre code {
   inset: calc(var(--hit-outset) * -1);
 }
 
-/* The hero slides up under the floating header so it centers in the full first viewport. */
+/* Home is full-bleed: copy keeps a content inset, showcase clips off the right. */
+html:has([data-page="home"]:not([hidden])),
+html:has([data-page="home"]:not([hidden])) body {
+  overflow-x: hidden;
+}
+
+.frame:has([data-page="home"]:not([hidden])) {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  /* Align with the normal content frame, not the narrower header. */
+  padding-inline-start: max(
+    --spacing(6),
+    calc((100% - min(100% - --spacing(12), --spacing(300))) / 2)
+  );
+  padding-inline-end: 0;
+  overflow: visible;
+}
+
+/* The hero slides up under the floating header so it fills the first viewport. */
 .hero {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: --spacing(6);
+  align-items: start;
+  gap: --spacing(8);
   min-height: 100svh;
   margin-top: calc(var(--header-offset) * -1);
-  padding-block: calc(var(--header-offset) + --spacing(6));
-  text-align: center;
+  padding-block: calc(var(--header-offset) + --spacing(6)) --spacing(10);
+}
+
+.hero-main {
+  display: flex;
+  flex: 0 0 22rem;
+  flex-direction: column;
+  gap: --spacing(6);
+  width: 22rem;
+  max-width: 22rem;
+  position: sticky;
+  top: calc(var(--header-offset) + --spacing(6));
+  padding-top: --spacing(10);
 }
 
 .hero-copy {
   display: flex;
   flex-direction: column;
   gap: --spacing(4);
-  width: --spacing(100);
-  max-width: 100%;
   color: var(--foreground);
 }
 
-.hero h1 {
-  font-size: calc(var(--type-xl) * 2);
+.hero-eyebrow {
+  font-size: var(--text-sm);
   font-weight: 500;
-  line-height: calc(var(--type-xl) * 2.4);
   letter-spacing: var(--track-tight);
+  color: var(--muted-foreground);
 }
 
-.hero-copy p {
+.hero h1 {
+  font-size: calc(var(--type-xl) * 1.85);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: var(--track-tight);
+  text-wrap: balance;
+}
+
+.hero-copy > p:not(.hero-eyebrow) {
   font-size: var(--text-base);
   line-height: var(--leading-tight);
   letter-spacing: var(--track-tight);
+  color: var(--muted-foreground);
   text-wrap: pretty;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: --spacing(3);
+}
+
+.hero-showcase {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, 22rem);
+  gap: --spacing(4);
+  align-items: start;
+  align-content: start;
+}
+
+.hero-showcase > .tesso-card {
+  /* Outer = pad + inner so nested surfaces share one concentric curve. */
+  --hero-card-pad: --spacing(4);
+  --hero-inner-radius: --spacing(2);
+  display: flex;
+  flex-direction: column;
+  padding: var(--hero-card-pad);
+  border-radius: calc(var(--hero-card-pad) + var(--hero-inner-radius));
+}
+
+.hero-showcase :is(
+  .tesso-input,
+  .tesso-textarea,
+  .tesso-select-control,
+  .tesso-alert,
+  .tesso-button
+) {
+  border-radius: var(--hero-inner-radius);
+}
+
+.hero-showcase .tesso-button-sm {
+  border-radius: calc(var(--hero-inner-radius) - 2px);
+}
+
+.hero-showcase .tesso-button-lg {
+  border-radius: var(--hero-inner-radius);
+}
+
+.hero-showcase .tesso-card-header {
+  gap: --spacing(1);
+  margin-bottom: --spacing(3);
+}
+
+.hero-showcase .tesso-card-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+
+.hero-showcase .tesso-card-description {
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+}
+
+.hero-showcase .tesso-card-body {
+  flex: 1 1 auto;
+  gap: --spacing(3);
+}
+
+.hero-showcase .tesso-card-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: --spacing(2);
+  margin-top: --spacing(4);
+}
+
+.hero-showcase .tesso-card-footer > .tesso-button {
+  width: 100%;
+  justify-content: center;
+}
+
+.hero-showcase .tesso-card-footer-split {
+  display: flex;
+  flex-direction: row;
+  gap: --spacing(2);
+  width: 100%;
+}
+
+.hero-showcase .tesso-card-footer-split .tesso-button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  justify-content: center;
+}
+
+.hero-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(3);
+}
+
+.hero-field {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(1.5);
+}
+
+.hero-showcase .tesso-textarea {
+  min-height: --spacing(28);
+  resize: vertical;
+}
+
+.hero-setting {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: --spacing(3);
+  padding-block: --spacing(1);
+}
+
+.hero-setting-copy {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(0.5);
+  min-width: 0;
+}
+
+.hero-setting-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  color: var(--foreground);
+}
+
+.hero-setting-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.hero-setting .tesso-switch {
+  flex: none;
+  gap: 0;
+}
+
+.hero-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: --spacing(2);
+}
+
+.hero-meta {
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-showcase .tesso-radio-group-legend {
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.hero-showcase .tesso-radio-group-items {
+  gap: --spacing(2);
 }
 
 .command {
@@ -393,44 +602,55 @@ pre code {
   display: flex;
   flex: none;
   flex-direction: column;
-  justify-content: space-between;
   gap: --spacing(6);
   align-self: start;
   width: --spacing(60);
   height: calc(100dvh - --spacing(12) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding: --spacing(2);
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--card);
   border: theme(spacing.px) solid var(--border);
   border-radius: --spacing(5);
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklch, var(--foreground) var(--scrollbar-mix), transparent) transparent;
-}
-
-.docs-side::-webkit-scrollbar {
-  width: --spacing(2);
-  height: --spacing(2);
-}
-
-.docs-side::-webkit-scrollbar-thumb {
-  background: color-mix(in oklch, var(--foreground) var(--scrollbar-mix), transparent);
-  border-radius: var(--radius-sm);
-}
-
-.docs-side-top {
-  display: flex;
-  flex-direction: column;
-  gap: --spacing(6);
-  width: 100%;
 }
 
 .docs-side-header {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: --spacing(2);
   padding-left: --spacing(2);
+}
+
+.docs-side-scroll {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.docs-side-top {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: --spacing(6);
+  width: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) var(--scrollbar-mix), transparent) transparent;
+}
+
+.docs-side-top::-webkit-scrollbar {
+  width: --spacing(2);
+  height: --spacing(2);
+}
+
+.docs-side-top::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--foreground) var(--scrollbar-mix), transparent);
+  border-radius: var(--radius-sm);
 }
 
 .docs-side-section {
@@ -484,6 +704,7 @@ a.docs-nav-link[aria-current="page"] {
 }
 
 .docs-side-footer {
+  flex: none;
   width: 100%;
 }
 
@@ -499,6 +720,7 @@ a.docs-nav-link[aria-current="page"] {
   align-items: flex-start;
   max-width: --spacing(170);
   min-width: 0;
+  margin-inline: auto;
   padding-top: --spacing(1);
 }
 
@@ -528,13 +750,11 @@ a.docs-nav-link[aria-current="page"] {
   margin-left: auto;
 }
 
-.docs-md-copy,
 .docs-md-view {
   position: relative;
   gap: --spacing(1.5);
 }
 
-.docs-md-copy::before,
 .docs-md-view::before {
   content: "";
   position: absolute;
@@ -556,20 +776,6 @@ a.docs-nav-link[aria-current="page"] {
   -webkit-mask-size: contain;
   pointer-events: none;
   user-select: none;
-}
-
-.docs-tool-icon[hidden] {
-  display: none;
-}
-
-.docs-tool-icon-copy {
-  mask-image: url("/icons/copy.svg");
-  -webkit-mask-image: url("/icons/copy.svg");
-}
-
-.docs-tool-icon-check {
-  mask-image: url("/icons/check.svg");
-  -webkit-mask-image: url("/icons/check.svg");
 }
 
 .docs-tool-icon-markdown {
@@ -821,6 +1027,16 @@ pre::-webkit-scrollbar-thumb {
     position: static;
     width: 100%;
     height: auto;
+    overflow: visible;
+  }
+
+  .docs-side-scroll {
+    flex: none;
+  }
+
+  .docs-side-top {
+    flex: none;
+    overflow: visible;
   }
 
   .docs-side-nav {
@@ -835,7 +1051,39 @@ pre::-webkit-scrollbar-thumb {
 
   .docs-main {
     max-width: none;
+    margin-inline: 0;
     padding-top: 0;
+  }
+
+  .frame:has([data-page="home"]:not([hidden])) {
+    width: min(100% - --spacing(8), --spacing(300));
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  .hero {
+    flex-direction: column;
+    gap: --spacing(8);
+    align-items: stretch;
+    min-height: 0;
+    padding-block: calc(var(--header-offset) + --spacing(4)) --spacing(8);
+  }
+
+  .hero-main {
+    flex: none;
+    width: auto;
+    max-width: none;
+  }
+
+  .hero h1 {
+    font-size: calc(var(--type-base) * 2);
+    line-height: 1.2;
+  }
+
+  .hero-showcase {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: --spacing(3);
+    width: 100%;
   }
 }
 
@@ -860,8 +1108,9 @@ pre::-webkit-scrollbar-thumb {
     display: inline;
   }
 
-  .hero h1 {
-    font-size: calc(var(--type-base) * 2);
-    line-height: calc(var(--type-base) * 2.5);
+  .hero-showcase {
+    grid-template-columns: 1fr;
   }
 }
+
+/* Keep the Park-style side-by-side + right clip from md up; only stack below md. */

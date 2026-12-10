@@ -37,7 +37,6 @@ struct App {
     noop: Rc<dyn Fn()>,
     copied: Signal<bool>,
     copy_cmd: Rc<dyn Fn()>,
-    markdown_copied: Signal<bool>,
     email: Signal<String>,
     bio: Signal<String>,
     tos: Signal<bool>,
@@ -107,7 +106,6 @@ impl App {
             noop,
             copied,
             copy_cmd,
-            markdown_copied: signal(false),
             email: signal(String::new()),
             bio: signal(String::new()),
             tos: signal(false),
@@ -244,79 +242,8 @@ impl App {
         format!("{}.md", self.route)
     }
 
-    fn docs_markdown(&self) -> &'static str {
-        match self.route.as_str() {
-            "/docs/install" => include_str!("../public/docs/install.md"),
-            "/docs/init" => include_str!("../public/docs/init.md"),
-            "/docs/tokens" => include_str!("../public/docs/tokens.md"),
-            "/docs/wiring" => include_str!("../public/docs/wiring.md"),
-            "/docs/check" => include_str!("../public/docs/check.md"),
-            "/docs/add" => include_str!("../public/docs/add.md"),
-            "/docs/list" => include_str!("../public/docs/list.md"),
-            "/docs/button" => include_str!("../public/docs/button.md"),
-            "/docs/card" => include_str!("../public/docs/card.md"),
-            "/docs/dialog" => include_str!("../public/docs/dialog.md"),
-            "/docs/theme-toggle" => include_str!("../public/docs/theme-toggle.md"),
-            "/docs/input" => include_str!("../public/docs/input.md"),
-            "/docs/label" => include_str!("../public/docs/label.md"),
-            "/docs/textarea" => include_str!("../public/docs/textarea.md"),
-            "/docs/checkbox" => include_str!("../public/docs/checkbox.md"),
-            "/docs/switch" => include_str!("../public/docs/switch.md"),
-            "/docs/badge" => include_str!("../public/docs/badge.md"),
-            "/docs/alert" => include_str!("../public/docs/alert.md"),
-            "/docs/separator" => include_str!("../public/docs/separator.md"),
-            "/docs/spinner" => include_str!("../public/docs/spinner.md"),
-            "/docs/select" => include_str!("../public/docs/select.md"),
-            "/docs/radio-group" => include_str!("../public/docs/radio-group.md"),
-            "/docs/tabs" => include_str!("../public/docs/tabs.md"),
-            "/docs/toast" => include_str!("../public/docs/toast.md"),
-            "/docs/progress" => include_str!("../public/docs/progress.md"),
-            "/docs/link" => include_str!("../public/docs/link.md"),
-            "/docs/skeleton" => include_str!("../public/docs/skeleton.md"),
-            _ => "",
-        }
-    }
-
-    fn copy_markdown(&self) {
-        let Some(window) = web_sys::window() else {
-            return;
-        };
-        let text = self.docs_markdown();
-        if text.is_empty() {
-            return;
-        }
-        let _ = window.navigator().clipboard().write_text(text);
-        self.markdown_copied.set(true);
-        let markdown_copied = self.markdown_copied.clone();
-        let callback = Closure::once_into_js(move || markdown_copied.set(false));
-        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(
-            callback.unchecked_ref(),
-            1600,
-        );
-    }
-
-    fn markdown_status(&self) -> &'static str {
-        if self.markdown_copied.get() { "Copied" } else { "" }
-    }
-
     fn docs_heading(&self) -> &'static str {
         heading_for(&self.route)
-    }
-
-    fn copy_markdown_label(&self) -> &'static str {
-        if self.markdown_copied.get() {
-            "Copied"
-        } else {
-            "Copy Markdown"
-        }
-    }
-
-    fn hide_copy_markdown_icon(&self) -> bool {
-        self.markdown_copied.get()
-    }
-
-    fn hide_copied_markdown_icon(&self) -> bool {
-        !self.markdown_copied.get()
     }
 
     fn hide_home(&self) -> bool {

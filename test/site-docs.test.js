@@ -49,7 +49,7 @@ test("every docs page has markdown, a route, and a rewrite on both vercel config
   );
   for (const page of docs) {
     assert.equal(fs.existsSync(path.join(site, "public/docs", `${page}.md`)), true, page);
-    assert.ok(app.includes(`"/docs/${page}" => include_str!("../public/docs/${page}.md")`), page);
+    assert.ok(app.includes(`"/docs/${page}"`), page);
     assert.ok(html.includes(`"/docs/${page}": "${page}"`), page);
     assert.ok(html.includes(`href="/docs/${page}"`), page);
     for (const sources of rewrites) {
