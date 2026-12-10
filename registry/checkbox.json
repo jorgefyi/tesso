@@ -1,16 +1,20 @@
 {
   "name": "checkbox",
   "title": "Checkbox",
-  "description": "Native checkbox with a label slot. Controlled via a Signal<bool>.",
+  "description": "Styled checkbox with a label slot. Controlled via a Signal<bool>.",
   "dependencies": [],
   "cssVariables": [
+    "--background",
     "--corner-tight",
     "--disabled-opacity",
     "--foreground",
+    "--input",
     "--lead-normal",
     "--primary",
+    "--primary-foreground",
     "--ring",
     "--space-2",
+    "--space-3",
     "--space-4",
     "--type-sm"
   ],
@@ -19,7 +23,7 @@
   "files": [
     {
       "target": "web/components/checkbox.html",
-      "content": "<template rust:component=\"Checkbox\">\r\n  <label class=\"tesso-checkbox\">\r\n    <input\r\n      type=\"checkbox\"\r\n      class=\"tesso-checkbox-input\"\r\n      id=\"{{ state.id_attr() }}\"\r\n      name=\"{{ state.name_attr() }}\"\r\n      checked=\"{{ state.checked.get() }}\"\r\n      disabled=\"{{ state.disabled }}\"\r\n      on:change=\"state.on_change(&event)\"\r\n    />\r\n    <span class=\"tesso-checkbox-label\">\r\n      <Children></Children>\r\n    </span>\r\n  </label>\r\n</template>\r\n"
+      "content": "<template rust:component=\"Checkbox\">\r\n  <label class=\"tesso-checkbox\">\r\n    <input\r\n      type=\"checkbox\"\r\n      class=\"tesso-checkbox-input\"\r\n      id=\"{{ state.id_attr() }}\"\r\n      name=\"{{ state.name_attr() }}\"\r\n      checked=\"{{ state.checked.get() }}\"\r\n      disabled=\"{{ state.disabled }}\"\r\n      on:change=\"state.on_change(&event)\"\r\n    />\r\n    <span class=\"tesso-checkbox-control\" aria-hidden=\"true\"></span>\r\n    <span class=\"tesso-checkbox-label\">\r\n      <Children></Children>\r\n    </span>\r\n  </label>\r\n</template>\r\n"
     },
     {
       "target": "src/checkbox.rs",
@@ -29,7 +33,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "checkbox",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-checkbox {\r\n    display: inline-flex;\r\n    align-items: flex-start;\r\n    gap: var(--space-2);\r\n    color: var(--foreground);\r\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input {\r\n    flex: none;\r\n    width: var(--space-4);\r\n    height: var(--space-4);\r\n    margin: 0.2rem 0 0;\r\n    accent-color: var(--primary);\r\n    border-radius: calc(var(--corner-tight) - 2px);\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-checkbox-input:disabled {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox:has(.tesso-checkbox-input:disabled) {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox-label {\r\n    min-width: 0;\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-checkbox {\r\n    display: inline-grid;\r\n    grid-template-columns: auto minmax(0, 1fr);\r\n    align-items: center;\r\n    column-gap: var(--space-2);\r\n    color: var(--foreground);\r\n    font: 400 var(--type-sm)/var(--lead-normal) inherit;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-input,\r\n  .tesso-checkbox-control {\r\n    grid-column: 1;\r\n    grid-row: 1;\r\n  }\r\n\r\n  .tesso-checkbox-input {\r\n    appearance: none;\r\n    z-index: 1;\r\n    width: var(--space-4);\r\n    height: var(--space-4);\r\n    margin: 0;\r\n    opacity: 0;\r\n    cursor: pointer;\r\n  }\r\n\r\n  .tesso-checkbox-control {\r\n    box-sizing: border-box;\r\n    display: inline-grid;\r\n    place-content: center;\r\n    width: var(--space-4);\r\n    height: var(--space-4);\r\n    border: 1px solid var(--input);\r\n    border-radius: calc(var(--corner-tight) - 2px);\r\n    background: var(--background);\r\n    color: var(--primary-foreground);\r\n    pointer-events: none;\r\n  }\r\n\r\n  .tesso-checkbox-control::before {\r\n    content: none;\r\n    width: var(--space-3);\r\n    height: var(--space-3);\r\n    background-color: currentColor;\r\n    -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6.1 11.6 2.8 8.3l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z'/%3E%3C/svg%3E\")\r\n      center / contain no-repeat;\r\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6.1 11.6 2.8 8.3l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z'/%3E%3C/svg%3E\")\r\n      center / contain no-repeat;\r\n  }\r\n\r\n  .tesso-checkbox-input:checked + .tesso-checkbox-control {\r\n    border-color: var(--primary);\r\n    background: var(--primary);\r\n  }\r\n\r\n  .tesso-checkbox-input:checked + .tesso-checkbox-control::before {\r\n    content: \"\";\r\n  }\r\n\r\n  .tesso-checkbox-input:focus {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-checkbox-input:focus-visible + .tesso-checkbox-control {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-checkbox-input:disabled {\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox:has(.tesso-checkbox-input:disabled) {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-checkbox-label {\r\n    min-width: 0;\r\n  }\r\n\r\n  @media (forced-colors: active) {\r\n    .tesso-checkbox-control {\r\n      border-color: ButtonText;\r\n      background: Canvas;\r\n      color: CanvasText;\r\n    }\r\n\r\n    .tesso-checkbox-input:checked + .tesso-checkbox-control {\r\n      border-color: Highlight;\r\n      background: Highlight;\r\n      color: HighlightText;\r\n    }\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {

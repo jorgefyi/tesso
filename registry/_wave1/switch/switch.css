@@ -17,9 +17,9 @@
     width: calc(var(--space-5) + var(--space-6));
     height: var(--space-6);
     padding: 0;
-    border: 1px solid var(--border);
+    border: 1px solid var(--input);
     border-radius: 999px;
-    background: var(--muted);
+    background: var(--background);
     cursor: pointer;
   }
 
@@ -35,7 +35,7 @@
     width: calc(var(--space-4) + var(--space-1) / 2);
     height: calc(var(--space-4) + var(--space-1) / 2);
     border-radius: 999px;
-    background: var(--background);
+    background: var(--foreground);
     box-shadow: var(--elevation);
     transition: transform var(--duration) var(--ease);
   }

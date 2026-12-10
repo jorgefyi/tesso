@@ -443,35 +443,74 @@
 
 @layer components {
   .tesso-checkbox {
-    display: inline-flex;
-    align-items: flex-start;
-    gap: var(--space-2);
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-2);
     color: var(--foreground);
     font: 400 var(--type-sm)/var(--lead-normal) inherit;
     cursor: pointer;
   }
 
+  .tesso-checkbox-input,
+  .tesso-checkbox-control {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
   .tesso-checkbox-input {
-    flex: none;
+    appearance: none;
+    z-index: 1;
     width: var(--space-4);
     height: var(--space-4);
-    margin: 0.2rem 0 0;
-    accent-color: var(--primary);
-    border-radius: calc(var(--corner-tight) - 2px);
+    margin: 0;
+    opacity: 0;
     cursor: pointer;
   }
 
+  .tesso-checkbox-control {
+    box-sizing: border-box;
+    display: inline-grid;
+    place-content: center;
+    width: var(--space-4);
+    height: var(--space-4);
+    border: 1px solid var(--input);
+    border-radius: calc(var(--corner-tight) - 2px);
+    background: var(--background);
+    color: var(--primary-foreground);
+    pointer-events: none;
+  }
+
+  .tesso-checkbox-control::before {
+    content: none;
+    width: var(--space-3);
+    height: var(--space-3);
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6.1 11.6 2.8 8.3l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6.1 11.6 2.8 8.3l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .tesso-checkbox-input:checked + .tesso-checkbox-control {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+
+  .tesso-checkbox-input:checked + .tesso-checkbox-control::before {
+    content: "";
+  }
+
   .tesso-checkbox-input:focus {
+    outline: none;
+  }
+
+  .tesso-checkbox-input:focus-visible + .tesso-checkbox-control {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
-  .tesso-checkbox-input:focus:not(:focus-visible) {
-    outline: none;
-  }
-
   .tesso-checkbox-input:disabled {
-    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -482,6 +521,20 @@
 
   .tesso-checkbox-label {
     min-width: 0;
+  }
+
+  @media (forced-colors: active) {
+    .tesso-checkbox-control {
+      border-color: ButtonText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .tesso-checkbox-input:checked + .tesso-checkbox-control {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 }
 /* /tesso:checkbox */
@@ -506,9 +559,9 @@
     width: calc(var(--space-5) + var(--space-6));
     height: var(--space-6);
     padding: 0;
-    border: 1px solid var(--border);
+    border: 1px solid var(--input);
     border-radius: 999px;
-    background: var(--muted);
+    background: var(--background);
     cursor: pointer;
   }
 
@@ -524,7 +577,7 @@
     width: calc(var(--space-4) + var(--space-1) / 2);
     height: calc(var(--space-4) + var(--space-1) / 2);
     border-radius: 999px;
-    background: var(--background);
+    background: var(--foreground);
     box-shadow: var(--elevation);
     transition: transform var(--duration) var(--ease);
   }
@@ -860,7 +913,7 @@
 
   .tesso-radio {
     display: inline-flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-2);
     color: var(--foreground);
     font: 400 var(--type-sm)/var(--lead-normal) inherit;
@@ -868,12 +921,38 @@
   }
 
   .tesso-radio-input {
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-grid;
     flex: none;
+    place-content: center;
     width: var(--space-4);
     height: var(--space-4);
-    margin: calc((var(--type-sm) * var(--lead-normal) - var(--space-4)) / 2) 0 0;
-    accent-color: var(--primary);
+    margin: 0;
+    border: 1px solid var(--input);
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--primary-foreground);
     cursor: pointer;
+  }
+
+  .tesso-radio-input::before {
+    content: "";
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: 999px;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .tesso-radio-input:checked {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+
+  .tesso-radio-input:checked::before {
+    transform: scale(1);
   }
 
   .tesso-radio-input:focus {
@@ -896,6 +975,26 @@
 
   .tesso-radio-label {
     min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tesso-radio-input::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-radio-input {
+      border-color: ButtonText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .tesso-radio-input:checked {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 }
 /* /tesso:radio-group */

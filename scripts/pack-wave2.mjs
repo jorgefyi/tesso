@@ -35,7 +35,7 @@ const components = [
     name: "radio-group",
     title: "Radio Group",
     description:
-      "Fieldset with a legend and native radios that share one Signal<String>. Arrow keys move between options natively.",
+      "Fieldset with a legend and styled radios that share one Signal<String>. Arrow keys move between options natively.",
     dependencies: [],
     files: [
       ["web/components/radio_group.html", "radio_group.html"],

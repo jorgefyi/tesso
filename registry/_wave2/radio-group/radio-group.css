@@ -29,7 +29,7 @@
 
   .tesso-radio {
     display: inline-flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-2);
     color: var(--foreground);
     font: 400 var(--type-sm)/var(--lead-normal) inherit;
@@ -37,12 +37,38 @@
   }
 
   .tesso-radio-input {
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-grid;
     flex: none;
+    place-content: center;
     width: var(--space-4);
     height: var(--space-4);
-    margin: calc((var(--type-sm) * var(--lead-normal) - var(--space-4)) / 2) 0 0;
-    accent-color: var(--primary);
+    margin: 0;
+    border: 1px solid var(--input);
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--primary-foreground);
     cursor: pointer;
+  }
+
+  .tesso-radio-input::before {
+    content: "";
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: 999px;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .tesso-radio-input:checked {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+
+  .tesso-radio-input:checked::before {
+    transform: scale(1);
   }
 
   .tesso-radio-input:focus {
@@ -65,5 +91,25 @@
 
   .tesso-radio-label {
     min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tesso-radio-input::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-radio-input {
+      border-color: ButtonText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .tesso-radio-input:checked {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 }
