@@ -1,7 +1,6 @@
 /* Design tokens. Edit these values; tesso check reads this file. */
 
 :root {
-  /* Closer = lighter: canvas recesses, cards/popovers lift forward. */
   --accent: oklch(96% 0 0);
   --accent-foreground: oklch(20.5% 0 0);
   --background: oklch(94.5% 0 0);
