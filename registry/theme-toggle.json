@@ -1,20 +1,23 @@
 {
   "name": "theme-toggle",
   "title": "Theme Toggle",
-  "description": "Segmented Light/Dark control that toggles .dark on html and persists theme in localStorage. Depends on button styles.",
+  "description": "Icon button that toggles .dark on html and persists theme in localStorage. Shows moon in light mode and sun in dark mode. Sizes: sm, md, lg. Depends on button styles.",
   "dependencies": [
     "button"
   ],
   "cssVariables": [
-    "--foreground",
-    "--space-1"
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-5",
+    "--space-6"
   ],
   "tessoUi": "0.5.0",
   "fusor": "0.1.7",
   "files": [
     {
       "target": "web/components/theme_toggle.html",
-      "content": "<template rust:component=\"ThemeToggle\">\r\n  <div class=\"tesso-theme-toggle\" role=\"group\" aria-label=\"Color theme\">\r\n    <button\r\n      type=\"button\"\r\n      class=\"tesso-button tesso-button-sm\"\r\n      class:tesso-button-primary=\"state.light_pressed()\"\r\n      class:tesso-button-quiet=\"state.dark_pressed()\"\r\n      aria-pressed=\"{{ state.light_pressed() }}\"\r\n      on:click=\"state.set_light()\"\r\n    >\r\n      Light\r\n    </button>\r\n    <button\r\n      type=\"button\"\r\n      class=\"tesso-button tesso-button-sm\"\r\n      class:tesso-button-primary=\"state.dark_pressed()\"\r\n      class:tesso-button-quiet=\"state.light_pressed()\"\r\n      aria-pressed=\"{{ state.dark_pressed() }}\"\r\n      on:click=\"state.set_dark()\"\r\n    >\r\n      Dark\r\n    </button>\r\n  </div>\r\n</template>\r\n"
+      "content": "<template rust:component=\"ThemeToggle\">\r\n  <button\r\n    type=\"button\"\r\n    class=\"tesso-button tesso-button-secondary tesso-theme-toggle\"\r\n    class:tesso-button-sm='state.size == \"sm\"'\r\n    class:tesso-button-md='state.size == \"md\"'\r\n    class:tesso-button-lg='state.size == \"lg\"'\r\n    aria-label=\"{{ state.action_label() }}\"\r\n    on:click=\"state.press()\"\r\n  >\r\n    <span\r\n      class=\"tesso-theme-toggle-icon tesso-theme-toggle-icon-sun\"\r\n      aria-hidden=\"true\"\r\n      hidden=\"{{ state.hide_sun() }}\"\r\n    ></span>\r\n    <span\r\n      class=\"tesso-theme-toggle-icon tesso-theme-toggle-icon-moon\"\r\n      aria-hidden=\"true\"\r\n      hidden=\"{{ state.hide_moon() }}\"\r\n    ></span>\r\n  </button>\r\n</template>\r\n"
     },
     {
       "target": "src/theme.rs",
@@ -22,13 +25,13 @@
     },
     {
       "target": "src/theme_toggle.rs",
-      "content": "//! ThemeToggle copied by `tesso add theme-toggle`.\r\n//!\r\n//! Segmented Light/Dark control. Toggles `.dark` on `<html>` and persists the\r\n//! choice in `localStorage`. Depends on Button styles (`tesso add` pulls\r\n//! `button` first). Put the FOUC theme script in `web/index.html` so the first\r\n//! paint matches the stored or OS preference.\r\n\r\nuse crate::theme;\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct ThemeToggle {\r\n    #[local(init = signal(theme::current_theme().to_owned()))]\r\n    theme: Signal<String>,\r\n}\r\n\r\nimpl ThemeToggle {\r\n    fn set_light(&self) {\r\n        theme::set_theme(\"light\");\r\n        self.theme.set(\"light\".to_owned());\r\n    }\r\n\r\n    fn set_dark(&self) {\r\n        theme::set_theme(\"dark\");\r\n        self.theme.set(\"dark\".to_owned());\r\n    }\r\n\r\n    fn light_pressed(&self) -> bool {\r\n        self.theme.get() == \"light\"\r\n    }\r\n\r\n    fn dark_pressed(&self) -> bool {\r\n        self.theme.get() == \"dark\"\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/theme_toggle.html\");\r\n"
+      "content": "//! ThemeToggle copied by `tesso add theme-toggle`.\r\n//!\r\n//! Icon button that toggles `.dark` on `<html>` and persists the choice in\r\n//! `localStorage`. Shows the moon in light mode and the sun in dark mode.\r\n//! `size` is a static string: `sm`, `md` (default), or `lg` — same scale as\r\n//! Button. Depends on Button styles (`tesso add` pulls `button` first). Put\r\n//! the FOUC theme script in `web/index.html` so the first paint matches the\r\n//! stored or OS preference.\r\n\r\nuse crate::theme;\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct ThemeToggle {\r\n    #[input(default = \"md\")]\r\n    size: &'static str,\r\n    #[local(init = signal(theme::current_theme().to_owned()))]\r\n    theme: Signal<String>,\r\n}\r\n\r\nimpl ThemeToggle {\r\n    fn press(&self) {\r\n        if self.theme.get() == \"dark\" {\r\n            theme::set_theme(\"light\");\r\n            self.theme.set(\"light\".to_owned());\r\n        } else {\r\n            theme::set_theme(\"dark\");\r\n            self.theme.set(\"dark\".to_owned());\r\n        }\r\n    }\r\n\r\n    fn action_label(&self) -> &'static str {\r\n        if self.theme.get() == \"dark\" {\r\n            \"Switch to light\"\r\n        } else {\r\n            \"Switch to dark\"\r\n        }\r\n    }\r\n\r\n    fn hide_sun(&self) -> bool {\r\n        self.theme.get() != \"dark\"\r\n    }\r\n\r\n    fn hide_moon(&self) -> bool {\r\n        self.theme.get() == \"dark\"\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/theme_toggle.html\");\r\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "theme-toggle",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-theme-toggle {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: var(--space-1);\r\n    color: var(--foreground);\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  /* Icon-only padding — matches .tesso-button:has(> svg:only-child) sizes. */\r\n  .tesso-theme-toggle {\r\n    padding: var(--space-2);\r\n  }\r\n\r\n  .tesso-button-sm.tesso-theme-toggle {\r\n    padding: var(--space-1);\r\n  }\r\n\r\n  .tesso-button-lg.tesso-theme-toggle {\r\n    padding: var(--space-3);\r\n  }\r\n\r\n  .tesso-theme-toggle-icon {\r\n    display: block;\r\n    flex: none;\r\n    width: var(--space-5);\r\n    height: var(--space-5);\r\n    background-color: currentColor;\r\n    mask-repeat: no-repeat;\r\n    mask-position: center;\r\n    mask-size: contain;\r\n    mask-mode: alpha;\r\n    -webkit-mask-repeat: no-repeat;\r\n    -webkit-mask-position: center;\r\n    -webkit-mask-size: contain;\r\n    pointer-events: none;\r\n  }\r\n\r\n  .tesso-theme-toggle-icon[hidden] {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-button-lg .tesso-theme-toggle-icon {\r\n    width: var(--space-6);\r\n    height: var(--space-6);\r\n  }\r\n\r\n  .tesso-theme-toggle-icon-sun {\r\n    mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.05 4.05l1.06 1.06M14.89 14.89l1.06 1.06M4.05 15.95l1.06-1.06M14.89 5.11l1.06-1.06' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\");\r\n    -webkit-mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.05 4.05l1.06 1.06M14.89 14.89l1.06 1.06M4.05 15.95l1.06-1.06M14.89 5.11l1.06-1.06' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\");\r\n  }\r\n\r\n  .tesso-theme-toggle-icon-moon {\r\n    mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\");\r\n    -webkit-mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\");\r\n  }\r\n}\r\n"
   },
   "rustModules": [
     {

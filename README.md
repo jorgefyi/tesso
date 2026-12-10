@@ -154,7 +154,7 @@ Fusor has no element ref. `dialog.rs` looks up `[data-tesso-dialog]` once when `
 <ThemeToggle></ThemeToggle>
 ```
 
-Segmented Light/Dark control. Depends on Button styles. Toggles `.dark` on `<html>` and persists `theme` in `localStorage`. Put the FOUC theme script in `web/index.html` so the first paint matches.
+Icon button that toggles `.dark` on `<html>` and persists `theme` in `localStorage`. Shows the moon in light mode and the sun in dark mode. `size` is `sm`, `md` (default), or `lg` — same scale as Button. Depends on Button styles. Put the FOUC theme script in `web/index.html` so the first paint matches.
 
 ### Input / Label / Textarea
 

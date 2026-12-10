@@ -21,17 +21,15 @@ const components = [
     name: "theme-toggle",
     title: "Theme Toggle",
     description:
-      "Segmented Light/Dark control that toggles .dark on html and persists theme in localStorage. Depends on button styles.",
+      "Icon button that toggles .dark on html and persists theme in localStorage. Shows moon in light mode and sun in dark mode. Sizes: sm, md, lg. Depends on button styles.",
     dependencies: ["button"],
     cssVariables: [
-      "--background",
       "--foreground",
-      "--muted",
-      "--border",
-      "--primary",
-      "--primary-foreground",
-      "--ring",
-      "--radius",
+      "--space-1",
+      "--space-2",
+      "--space-3",
+      "--space-5",
+      "--space-6",
     ],
     files: [
       ["web/components/theme_toggle.html", "theme_toggle.html"],
