@@ -2,23 +2,23 @@ import { SEMANTIC_COLOR_IDS } from "./names.js";
 
 /** Light values. Tailwind v4 neutral scale, with red-600 for destructive. */
 export const LIGHT_COLORS = {
-  accent: "oklch(97% 0 0)",
+  accent: "oklch(96% 0 0)",
   "accent-foreground": "oklch(20.5% 0 0)",
-  background: "oklch(98.5% 0 0)",
-  border: "oklch(92.2% 0 0)",
-  card: "oklch(97% 0 0)",
+  background: "oklch(94.5% 0 0)",
+  border: "oklch(88% 0 0)",
+  card: "oklch(99% 0 0)",
   "card-foreground": "oklch(20.5% 0 0)",
   destructive: "oklch(57.7% 0.245 27.325)",
   foreground: "oklch(20.5% 0 0)",
-  input: "oklch(92.2% 0 0)",
-  muted: "oklch(97% 0 0)",
+  input: "oklch(88% 0 0)",
+  muted: "oklch(96% 0 0)",
   "muted-foreground": "oklch(43.9% 0 0)",
-  popover: "oklch(98.5% 0 0)",
+  popover: "oklch(100% 0 0)",
   "popover-foreground": "oklch(20.5% 0 0)",
   primary: "oklch(20.5% 0 0)",
   "primary-foreground": "oklch(98.5% 0 0)",
   ring: "oklch(70.8% 0 0)",
-  secondary: "oklch(97% 0 0)",
+  secondary: "oklch(96% 0 0)",
   "secondary-foreground": "oklch(20.5% 0 0)",
 };
 
