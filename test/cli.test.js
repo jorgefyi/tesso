@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
+import { PACKAGE_VERSION } from "../src/constants.js";
 import { renderTokensCss, TOKEN_IDS } from "../src/tokens-css.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
@@ -36,7 +37,7 @@ test("init writes tokens.css once, config, and Cargo assets", async () => {
   assert.match(cargo, /assets = \{ "\/" = "public" \}/);
   assert.doesNotMatch(cargo, /assets-build/);
   const pkg = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8"));
-  assert.equal(pkg.devDependencies["tesso-ui"], "^0.5.0");
+  assert.equal(pkg.devDependencies["tesso-ui"], `^${PACKAGE_VERSION}`);
   assert.equal(pkg.devDependencies["@terrazzo/cli"], undefined);
 
   const edited = fs
@@ -195,4 +196,9 @@ test("starter set is the 41 plain tokens", async () => {
   const names = [...root.matchAll(/--([a-z0-9-]+):/g)].map((match) => match[1]);
   assert.deepEqual(names.sort(), [...TOKEN_IDS].sort());
   assert.equal(names.length, 41);
+});
+
+test("the CLI version matches package.json", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(repo, "package.json"), "utf8"));
+  assert.equal(PACKAGE_VERSION, pkg.version);
 });

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
+
+Wave 2 components, and fixes to the components, the CLI, and the site.
+
+An app that depends on `^0.5.0` stays on 0.5. Run `npm install --save-dev tesso-ui@latest` for the CLI fixes. Components still need only `tesso-ui` 0.5.0. To pick up the component fixes, run `tesso add <component> --diff`, then `--force`.
 
 ### Added
 
@@ -11,7 +15,7 @@
 
 ### Changed
 
-- Light `--ring` is `oklch(55.6% 0 0)`, so the focus ring is easier to see. An existing `tokens.css` is untouched.
+- The starter light palette has more contrast between surfaces: `--background` is now 94.5% lightness, `--card` 99%, `--popover` 100%, `--border` and `--input` 88%, and `--secondary`, `--muted`, and `--accent` 96%. `--ring` is 55.6%, so the focus ring is easier to see. An existing `tokens.css` is untouched.
 - Checkbox and radio outlines use `--muted-foreground`, the dialog backdrop is black at 50% in both themes, and the selected tab uses `--card`.
 - The docs site is generated from its Markdown files.
 

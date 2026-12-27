@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
+import { PACKAGE_VERSION } from "../src/constants.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const registry = path.join(repo, "registry");
@@ -126,7 +127,7 @@ test("add refuses a component that needs a newer tesso-ui", async () => {
   const io = capture();
   assert.equal(await run(["add", "button", "--registry", folder, "--cwd", cwd], io), 1);
   assert.match(io.error(), /button requires tesso-ui 9\.0\.0 or newer/);
-  assert.match(io.error(), /This CLI is 0\.5\.0/);
+  assert.match(io.error(), new RegExp(`This CLI is ${PACKAGE_VERSION.replaceAll(".", "\\.")}`));
   assert.equal(fs.existsSync(path.join(cwd, "src/button.rs")), false);
 });
 
