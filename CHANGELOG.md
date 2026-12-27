@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Checkbox styles its native input directly. `.tesso-checkbox-control` is gone, so move any styles you put on it to `.tesso-checkbox-input`. Run `tesso add checkbox --diff`, then `--force`, to update a copied checkbox.
+
+### Fixed
+
+- The checkbox focus ring is visible in forced-colors mode.
+
+### Removed
+
+- The `/test` page on the docs site.
+
 ## 0.6.0
 
 Wave 2 components, and fixes to the components, the CLI, and the site.
