@@ -22,7 +22,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "separator",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-separator {\n    flex: none;\n    border: 0;\n    background: var(--border);\n  }\n\n  .tesso-separator-horizontal {\n    width: 100%;\n    height: 1px;\n  }\n\n  .tesso-separator-vertical {\n    width: 1px;\n    align-self: stretch;\n    min-height: var(--space-5);\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-separator {\n    flex: none;\n    background: var(--border);\n  }\n\n  .tesso-separator-horizontal {\n    width: 100%;\n    height: 1px;\n  }\n\n  .tesso-separator-vertical {\n    width: 1px;\n    align-self: stretch;\n    min-height: var(--space-5);\n  }\n}\n"
   },
   "rustModules": [
     {

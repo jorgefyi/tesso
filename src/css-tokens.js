@@ -1,8 +1,8 @@
 import { SEMANTIC_COLOR_IDS } from "./names.js";
-import { STRUCTURAL_DARK_IDS, TOKEN_IDS, tokenName } from "./tokens-css.js";
+import { STRUCTURAL_DARK_IDS, STRUCTURAL_IDS, TOKEN_IDS } from "./tokens-css.js";
 
 /** Text on a surface. The last pair is the danger button: it has no destructive-foreground. */
-export const CONTRAST_PAIRS = [
+const CONTRAST_PAIRS = [
   ["foreground", "background"],
   ["card-foreground", "card"],
   ["popover-foreground", "popover"],
@@ -32,26 +32,9 @@ const STEPS = /^steps\(\s*[1-9]\d*\s*(?:,\s*(?:jump-start|jump-end|jump-none|jum
 
 const LINEAR = new RegExp(`^linear\\(\\s*${NUMBER}(?:\\s+${NUMBER}%){0,2}(?:\\s*,\\s*${NUMBER}(?:\\s+${NUMBER}%){0,2})+\\s*\\)$`);
 
-const LENGTH_IDS = new Set([
-  "radius",
-  "space-1",
-  "space-2",
-  "space-3",
-  "space-4",
-  "space-5",
-  "space-6",
-  "type-xs",
-  "type-sm",
-  "type-base",
-  "type-lg",
-  "type-xl",
-  "track-tight",
-  "corner-tight",
-  "corner-wide",
-  "corner-wider",
-]);
+const LENGTH_IDS = ["radius", ...STRUCTURAL_IDS.filter((id) => /^(?:space|type|track|corner)-/.test(id))];
 
-const UNITLESS_IDS = new Set(["lead-tight", "lead-normal", "disabled-opacity"]);
+const UNITLESS_IDS = ["lead-tight", "lead-normal", "disabled-opacity"];
 
 /**
  * Read `:root` and `.dark`, require every token, valid oklch (or a length for
@@ -71,17 +54,11 @@ export function checkTokensCss(css, config) {
   if (!darkOnly) errors.push(`${label} is missing .dark.`);
   if (!root || !darkOnly) return { errors };
 
-  const rootNames = requiredNames(config.prefix);
-  for (const name of rootNames) {
-    if (!root.has(name)) errors.push(`${label} is missing ${name} on :root.`);
+  for (const id of TOKEN_IDS) {
+    if (!root.has(`--${id}`)) errors.push(`${label} is missing --${id} on :root.`);
   }
-  for (const id of SEMANTIC_COLOR_IDS) {
-    const name = tokenName(id, config.prefix);
-    if (!darkOnly.has(name)) errors.push(`${label} is missing ${name} on .dark.`);
-  }
-  for (const id of STRUCTURAL_DARK_IDS) {
-    const name = tokenName(id, config.prefix);
-    if (!darkOnly.has(name)) errors.push(`${label} is missing ${name} on .dark.`);
+  for (const id of [...SEMANTIC_COLOR_IDS, ...STRUCTURAL_DARK_IDS]) {
+    if (!darkOnly.has(`--${id}`)) errors.push(`${label} is missing --${id} on .dark.`);
   }
   if (errors.length) return { errors };
 
@@ -93,7 +70,7 @@ export function checkTokensCss(css, config) {
   if (errors.length) return { errors };
 
   for (const id of SEMANTIC_COLOR_IDS) {
-    const name = tokenName(id, config.prefix);
+    const name = `--${id}`;
     assertColor(rootResolved.get(name), name, ":root", label, errors);
     assertColor(darkResolved.get(name), name, ".dark", label, errors);
   }
@@ -104,7 +81,7 @@ export function checkTokensCss(css, config) {
     [".dark", darkResolved, darkOnly],
   ]) {
     const check = (id, assert) => {
-      const name = tokenName(id, config.prefix);
+      const name = `--${id}`;
       if (declared.has(name)) assert(resolved.get(name), name, selector, label, errors);
     };
     for (const id of LENGTH_IDS) check(id, assertLength);
@@ -114,7 +91,7 @@ export function checkTokensCss(css, config) {
   }
 
   for (const id of ["elevation", "elevation-lg"]) {
-    const name = tokenName(id, config.prefix);
+    const name = `--${id}`;
     assertElevation(rootResolved.get(name), name, ":root", label, errors);
     assertElevation(darkResolved.get(name), name, ".dark", label, errors);
   }
@@ -123,8 +100,8 @@ export function checkTokensCss(css, config) {
   for (const selector of [":root", ".dark"]) {
     const theme = selector === ":root" ? rootResolved : darkResolved;
     for (const [fgId, bgId] of CONTRAST_PAIRS) {
-      const fgName = tokenName(fgId, config.prefix);
-      const bgName = tokenName(bgId, config.prefix);
+      const fgName = `--${fgId}`;
+      const bgName = `--${bgId}`;
       const ratio = contrastRatio(parseOklch(theme.get(fgName)), parseOklch(theme.get(bgName)));
       if (ratio + 1e-9 < AA) {
         errors.push(
@@ -136,7 +113,7 @@ export function checkTokensCss(css, config) {
 
   return {
     errors,
-    summary: `ok — ${label} has ${rootNames.length} tokens; foreground and background pairs meet WCAG AA ${AA}:1 on :root and .dark`,
+    summary: `ok — ${label} has ${TOKEN_IDS.length} tokens; foreground and background pairs meet WCAG AA ${AA}:1 on :root and .dark`,
   };
 }
 
@@ -145,10 +122,6 @@ export function rootCustomProperties(css) {
   const root = themeMap(css, ":root");
   if (!root) return [];
   return [...root.keys()].map((name) => name.slice(2));
-}
-
-function requiredNames(prefix) {
-  return TOKEN_IDS.map((id) => tokenName(id, prefix));
 }
 
 function themeMap(css, selector) {
@@ -252,7 +225,6 @@ function parseVar(value) {
 }
 
 function assertColor(value, name, selector, label, errors) {
-  if (value == null) return;
   if (/^oklch\(/i.test(value)) {
     const parsed = parseOklch(value);
     if (!parsed) {
@@ -269,7 +241,6 @@ function assertColor(value, name, selector, label, errors) {
 }
 
 function assertLength(value, name, selector, label, errors) {
-  if (value == null) return;
   // Letter spacing can be negative. Spacing, type sizes, and radii cannot.
   const negative = value.startsWith("-") && !name.endsWith("track-tight");
   if ((LENGTH.test(value) && !negative) || /^calc\([^;{}]+\)$/.test(value)) return;
@@ -277,7 +248,6 @@ function assertLength(value, name, selector, label, errors) {
 }
 
 function assertUnitless(value, name, selector, label, errors) {
-  if (value == null) return;
   if (!UNITLESS.test(value)) {
     errors.push(`${label}: ${name} on ${selector} is "${value}", which must be a unitless number.`);
   } else if (name.endsWith("opacity") && Number(value) > 1) {
@@ -286,12 +256,12 @@ function assertUnitless(value, name, selector, label, errors) {
 }
 
 function assertTime(value, name, selector, label, errors) {
-  if (value == null || TIME.test(value)) return;
+  if (TIME.test(value)) return;
   errors.push(`${label}: ${name} on ${selector} is "${value}", which must be a time such as 150ms.`);
 }
 
 function assertEase(value, name, selector, label, errors) {
-  if (value == null || EASE.test(value) || STEPS.test(value) || LINEAR.test(value)) return;
+  if (EASE.test(value) || STEPS.test(value) || LINEAR.test(value)) return;
   const bezier = CUBIC_BEZIER.exec(value);
   if (bezier && [bezier[1], bezier[2]].every((x) => Number(x) >= 0 && Number(x) <= 1)) return;
   errors.push(
@@ -300,7 +270,6 @@ function assertEase(value, name, selector, label, errors) {
 }
 
 function assertElevation(value, name, selector, label, errors) {
-  if (value == null) return;
   if (value === "none") return;
   if (/color-mix\(|oklch\(|var\(--/.test(value)) return;
   errors.push(
@@ -327,7 +296,7 @@ export function parseOklch(input) {
   const h = parseHue(parts[2]);
   const a = parseAlpha(zero(alpha));
   if (l == null || c == null || h == null || a == null) return null;
-  return { l, c, h, opaque: Math.abs(a - 1) < 1e-6, alpha: a };
+  return { l, c, h, opaque: Math.abs(a - 1) < 1e-6 };
 }
 
 function parseLightness(token) {
@@ -381,7 +350,7 @@ function parseAlpha(token) {
 }
 
 /** WCAG relative luminance contrast. `oklch` values come from `parseOklch`. */
-export function contrastRatio(a, b) {
+function contrastRatio(a, b) {
   const ya = relativeLuminance(a);
   const yb = relativeLuminance(b);
   const hi = Math.max(ya, yb);

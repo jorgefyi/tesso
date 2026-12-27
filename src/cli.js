@@ -53,18 +53,17 @@ export async function run(argv, io = {}) {
     if (parsed.command === "init") {
       await initCommand(parsed.cwd, {
         stdout,
-        stderr,
         migrate: parsed.migrate,
         force: parsed.force,
       });
       return 0;
     }
     if (parsed.command === "check") {
-      await checkCommand(parsed.cwd, { stdout, stderr });
+      await checkCommand(parsed.cwd, { stdout });
       return 0;
     }
     if (parsed.command === "list") {
-      await listCommand(readOptionalConfig(parsed.cwd, stderr), {
+      await listCommand(readOptionalConfig(parsed.cwd), {
         stdout,
         cwd: parsed.cwd,
         registry: parsed.registry,
@@ -74,7 +73,6 @@ export async function run(argv, io = {}) {
     if (parsed.command === "add") {
       await addCommand(parsed.cwd, parsed.args, {
         stdout,
-        stderr,
         force: parsed.force,
         diff: parsed.diff,
         registry: parsed.registry,
@@ -89,9 +87,9 @@ export async function run(argv, io = {}) {
   }
 }
 
-function readOptionalConfig(cwd, stderr) {
+function readOptionalConfig(cwd) {
   if (!fs.existsSync(configPath(cwd))) return {};
-  return readConfig(cwd, { warn: (message) => stderr?.write(`${message}\n`) });
+  return readConfig(cwd);
 }
 
 function parseArgs(argv, defaultCwd) {

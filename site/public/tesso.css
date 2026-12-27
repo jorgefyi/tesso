@@ -33,13 +33,9 @@
     padding: var(--space-2);
   }
 
-  .tesso-button:focus {
+  .tesso-button:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-button:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-button:active:not(:disabled) {
@@ -210,8 +206,6 @@
     margin-top: var(--space-4);
   }
 
-  .tesso-card-title[hidden],
-  .tesso-card-description[hidden],
   .tesso-card-footer:empty {
     display: none;
   }
@@ -225,7 +219,6 @@
   /* Do not set `display` here. The user agent hides `dialog:not([open])`, and an
      author `display` would override that and leave a closed dialog on the page. */
   .tesso-dialog {
-    padding: 0;
     border: none;
     background: transparent;
     color: inherit;
@@ -296,8 +289,6 @@
     right: var(--space-3);
   }
 
-  .tesso-dialog-title[hidden],
-  .tesso-dialog-description[hidden],
   .tesso-dialog-body:empty,
   .tesso-dialog-footer:empty {
     display: none;
@@ -331,13 +322,9 @@
     color: var(--muted-foreground);
   }
 
-  .tesso-input:focus {
+  .tesso-input:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-input:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-input:disabled {
@@ -381,11 +368,6 @@
     color: var(--destructive);
   }
 
-  .tesso-label-required[hidden],
-  .tesso-sr-only[hidden] {
-    display: none;
-  }
-
   .tesso-sr-only {
     position: absolute;
     width: 1px;
@@ -422,13 +404,9 @@
     color: var(--muted-foreground);
   }
 
-  .tesso-textarea:focus {
+  .tesso-textarea:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-textarea:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-textarea:disabled {
@@ -458,36 +436,22 @@
     cursor: pointer;
   }
 
-  .tesso-checkbox-input,
-  .tesso-checkbox-control {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .tesso-checkbox-input {
     appearance: none;
-    z-index: 1;
-    width: var(--space-4);
-    height: var(--space-4);
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  .tesso-checkbox-control {
     box-sizing: border-box;
     display: inline-grid;
     place-content: center;
     width: var(--space-4);
     height: var(--space-4);
+    margin: 0;
     border: 1px solid var(--muted-foreground);
     border-radius: calc(var(--corner-tight) - 2px);
     background: var(--background);
     color: var(--primary-foreground);
-    pointer-events: none;
+    cursor: pointer;
   }
 
-  .tesso-checkbox-control::before {
+  .tesso-checkbox-input::before {
     content: none;
     width: var(--space-3);
     height: var(--space-3);
@@ -498,20 +462,16 @@
       center / contain no-repeat;
   }
 
-  .tesso-checkbox-input:checked + .tesso-checkbox-control {
+  .tesso-checkbox-input:checked {
     border-color: var(--primary);
     background: var(--primary);
   }
 
-  .tesso-checkbox-input:checked + .tesso-checkbox-control::before {
+  .tesso-checkbox-input:checked::before {
     content: "";
   }
 
-  .tesso-checkbox-input:focus {
-    outline: none;
-  }
-
-  .tesso-checkbox-input:focus-visible + .tesso-checkbox-control {
+  .tesso-checkbox-input:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
@@ -530,13 +490,13 @@
   }
 
   @media (forced-colors: active) {
-    .tesso-checkbox-control {
+    .tesso-checkbox-input {
       border-color: ButtonText;
       background: Canvas;
       color: CanvasText;
     }
 
-    .tesso-checkbox-input:checked + .tesso-checkbox-control {
+    .tesso-checkbox-input:checked {
       border-color: Highlight;
       background: Highlight;
       color: HighlightText;
@@ -595,13 +555,9 @@
     background: var(--primary-foreground);
   }
 
-  .tesso-switch-control:focus {
+  .tesso-switch-control:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-switch-control:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-switch-control:disabled {
@@ -686,10 +642,6 @@
     line-height: var(--lead-tight);
   }
 
-  .tesso-alert-title[hidden] {
-    display: none;
-  }
-
   .tesso-alert-body {
     display: flex;
     flex-direction: column;
@@ -728,7 +680,6 @@
 @layer components {
   .tesso-separator {
     flex: none;
-    border: 0;
     background: var(--border);
   }
 
@@ -848,13 +799,9 @@
     color: var(--foreground);
   }
 
-  .tesso-select-control:focus {
+  .tesso-select-control:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-select-control:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-select-control:disabled {
@@ -970,13 +917,9 @@
     transform: scale(1);
   }
 
-  .tesso-radio-input:focus {
+  .tesso-radio-input:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-radio-input:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-radio:has(.tesso-radio-input:disabled) {
@@ -1055,13 +998,9 @@
     box-shadow: var(--elevation);
   }
 
-  .tesso-tab:focus {
+  .tesso-tab:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-tab:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-tab:disabled {
@@ -1077,17 +1016,9 @@
     line-height: var(--lead-normal);
   }
 
-  .tesso-tab-panel[hidden] {
-    display: none;
-  }
-
-  .tesso-tab-panel:focus {
+  .tesso-tab-panel:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-tab-panel:focus:not(:focus-visible) {
-    outline: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -1110,11 +1041,7 @@
     right: var(--space-4);
     bottom: var(--space-4);
     z-index: 50;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
     width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));
-    pointer-events: none;
   }
 
   .tesso-toast {
@@ -1132,7 +1059,6 @@
     font-size: var(--type-sm);
     font-weight: 400;
     line-height: var(--lead-normal);
-    pointer-events: auto;
   }
 
   .tesso-toast[hidden] {
@@ -1160,10 +1086,6 @@
     margin: 0;
     font-weight: 600;
     line-height: var(--lead-tight);
-  }
-
-  .tesso-toast-title[hidden] {
-    display: none;
   }
 
   .tesso-toast-body:empty {
@@ -1194,13 +1116,9 @@
     color: var(--foreground);
   }
 
-  .tesso-toast-close:focus {
+  .tesso-toast-close:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-toast-close:focus:not(:focus-visible) {
-    outline: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -1232,7 +1150,6 @@
     border-radius: 999px;
     overflow: hidden;
     background-color: var(--muted);
-    color: var(--primary);
   }
 
   .tesso-progress::-webkit-progress-bar {
@@ -1305,13 +1222,9 @@
     text-decoration-color: currentColor;
   }
 
-  .tesso-link:focus {
+  .tesso-link:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-link:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-link-muted {

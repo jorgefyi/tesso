@@ -2,13 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { CONFIG_FILENAME } from "./constants.js";
 
-export { CONFIG_FILENAME };
-
 export function configPath(cwd) {
   return path.join(cwd, CONFIG_FILENAME);
 }
 
-export function readConfig(cwd, { warn } = {}) {
+export function readConfig(cwd) {
   const file = configPath(cwd);
   if (!fs.existsSync(file)) {
     throw new Error(`Missing ${CONFIG_FILENAME}. Run tesso init in the app root.`);
@@ -19,10 +17,10 @@ export function readConfig(cwd, { warn } = {}) {
   } catch (error) {
     throw new Error(`${CONFIG_FILENAME} is not valid JSON (${error.message}).`);
   }
-  return validateConfig(json, { warn });
+  return validateConfig(json);
 }
 
-export function validateConfig(json) {
+function validateConfig(json) {
   if (!json || typeof json !== "object" || Array.isArray(json)) {
     throw new Error("tesso.config.json must be a JSON object.");
   }
@@ -51,10 +49,4 @@ export function validateConfig(json) {
     }
   }
   return json;
-}
-
-export function writeDefaultConfig(cwd, config) {
-  const file = configPath(cwd);
-  fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
-  return file;
 }

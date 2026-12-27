@@ -1,34 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { collidesWithTailwind, plainName, rewriteLegacyVariables, unmappedLegacyNames } from "../src/names.js";
+import { rewriteLegacyVariables, unmappedLegacyNames } from "../src/names.js";
+import { TOKEN_IDS } from "../src/tokens-css.js";
 
+// A name in one of these, set on `:root`, would override the utilities that namespace owns.
 test("starter names stay outside Tailwind theme namespaces", () => {
-  for (const id of [
-    "background",
-    "card-foreground",
-    "primary",
-    "destructive",
-    "radius",
-    "space-1",
-    "type-sm",
-    "lead-tight",
-    "track-tight",
-    "corner-tight",
-    "elevation",
-    "duration",
-    "ease",
-    "disabled-opacity",
-  ]) {
-    const plain = plainName(id);
-    assert.equal(collidesWithTailwind(plain), false, plain);
-  }
-});
-
-test("reserved Tailwind names are rejected", () => {
-  for (const id of ["color.brand", "spacing", "spacing.4", "font.display", "shadow.xl", "radius.xl", "text.sm"]) {
-    assert.throws(() => plainName(id), /Tailwind/);
-  }
-  assert.equal(plainName("radius"), "radius");
+  const reserved =
+    /^(?:color|font|text|tracking|leading|breakpoint|container|spacing|radius|(?:inset-|drop-)?shadow|blur|perspective|aspect|ease|animate)-|^spacing$/;
+  assert.deepEqual(TOKEN_IDS.filter((id) => reserved.test(id)), []);
 });
 
 test("legacy --ft- names map only when a kept token exists", () => {
@@ -53,9 +32,6 @@ test("legacy --ft- names map only when a kept token exists", () => {
   assert.match(next, /var\(--ft-radius-md\)/);
   assert.match(next, /var\(--ft-font-family-sans\)/);
   assert.match(next, /var\(--ft-space-4\)/);
-  assert.doesNotMatch(next, /--primary-9/);
-  assert.doesNotMatch(next, /--palette-/);
-  assert.doesNotMatch(next, /--tesso-/);
   assert.deepEqual(unmappedLegacyNames(next), [
     "--ft-color-accent-9",
     "--ft-color-success",

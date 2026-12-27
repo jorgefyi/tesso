@@ -3,7 +3,6 @@
 @layer components {
   .tesso-separator {
     flex: none;
-    border: 0;
     background: var(--border);
   }
 

@@ -21,10 +21,6 @@
     line-height: var(--lead-tight);
   }
 
-  .tesso-alert-title[hidden] {
-    display: none;
-  }
-
   .tesso-alert-body {
     display: flex;
     flex-direction: column;

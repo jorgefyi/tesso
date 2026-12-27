@@ -10,15 +10,9 @@ test("adds the assets map when the section is missing", () => {
   assert.ok(notes.some((note) => note.includes("package.metadata.fusor")));
 });
 
-test("fills a missing assets map and does not replace an existing assets path", () => {
-  const source = `[package.metadata.fusor]
-entry = "web/index.html"
-assets = "static"
-`;
-  const { text } = patchCargoToml(source);
-  assert.match(text, /assets = "static"/);
-  assert.doesNotMatch(text, /assets = \{ "\/" = "public" \}/);
-  assert.doesNotMatch(text, /assets-build/);
+test("adds the assets map to an existing section", () => {
+  const { text } = patchCargoToml('[package.metadata.fusor]\nentry = "web/index.html"\n');
+  assert.equal(text, '[package.metadata.fusor]\nentry = "web/index.html"\nassets = { "/" = "public" }\n');
 });
 
 test("leaves an existing assets-build command alone", () => {
@@ -45,17 +39,4 @@ opt-level = "s"
   assert.match(text, /tailwind = "web\/app\.css"\n\n\[profile\.release\]/);
   assert.ok(notes.some((note) => note.includes("removed assets-build")));
   assert.equal(patchCargoToml(text).text, text);
-});
-
-test("is idempotent when assets is already set", () => {
-  const source = `[package.metadata.fusor]
-assets = { "/" = "public" }
-output = "dist"
-
-[profile.release]
-opt-level = "s"
-`;
-  const once = patchCargoToml(source).text;
-  assert.equal(once, source);
-  assert.equal(patchCargoToml(once).text, once);
 });

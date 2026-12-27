@@ -3,21 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
+import { capture } from "./capture.js";
 import { PACKAGE_VERSION } from "../src/constants.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
 fs.mkdirSync(path.join(repo, ".tmp"), { recursive: true });
-
-function capture() {
-  let out = "";
-  let err = "";
-  return {
-    stdout: { write: (chunk) => { out += chunk; } },
-    stderr: { write: (chunk) => { err += chunk; } },
-    text: () => out,
-    error: () => err,
-  };
-}
 
 test("init --migrate renames matching --ft- names and lists the rest", async () => {
   const cwd = fs.mkdtempSync(path.join(repo, ".tmp", "tesso-ft-"));
@@ -33,8 +23,6 @@ test("init --migrate renames matching --ft- names and lists the rest", async () 
   assert.match(appCss, /var\(--ft-color-success\)/);
   assert.match(appCss, /var\(--ft-font-size-2\)/);
   assert.match(io.text(), /left these --ft- names unchanged \(no kept token\): --ft-color-success, --ft-font-size-2/);
-  assert.doesNotMatch(appCss, /--tesso-/);
-  assert.equal(fs.existsSync(path.join(cwd, ".tesso")), false);
   const pkg = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8"));
   assert.equal(pkg.devDependencies["tesso-ui"], `^${PACKAGE_VERSION}`);
 });

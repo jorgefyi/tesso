@@ -15,11 +15,6 @@
     color: var(--destructive);
   }
 
-  .tesso-label-required[hidden],
-  .tesso-sr-only[hidden] {
-    display: none;
-  }
-
   .tesso-sr-only {
     position: absolute;
     width: 1px;

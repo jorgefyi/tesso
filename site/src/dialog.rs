@@ -11,8 +11,8 @@
 //! not focus a button on click, and the browser would restore `<body>` on close,
 //! so the last `pointerdown` target is kept as an opener fallback.
 //!
-//! Stacking, opener choice, and the inert-background decision live in
-//! `dialog_a11y` and are covered by `cargo test`.
+//! Opener choice and the inert-background decision live in `dialog_a11y` and are
+//! covered by `cargo test`.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -55,32 +55,30 @@ impl fusor::FromInputs for Dialog {
         let watched = open.clone();
         let id_for_effect = instance_id.clone();
         let opener = Rc::new(RefCell::new(None));
-        let choice = Rc::new(Cell::new(OpenerChoice::None));
         let generation = Rc::new(Cell::new(0u32));
         let effect = fusor::effect_with_cleanup({
             let opener = Rc::clone(&opener);
-            let choice = Rc::clone(&choice);
             let generation = Rc::clone(&generation);
             move || {
                 let token = generation.get().wrapping_add(1);
                 generation.set(token);
                 let opened = Rc::new(Cell::new(false));
-                reconcile(Reconcile {
-                    id: id_for_effect.clone(),
-                    want_open: watched.get(),
-                    generation: Rc::clone(&generation),
-                    token,
-                    opener: Rc::clone(&opener),
-                    choice: Rc::clone(&choice),
-                    opened: Rc::clone(&opened),
-                    deferred: false,
-                });
+                // The previous Session is dropped first, and that closes the dialog.
+                if watched.get() {
+                    reconcile(Reconcile {
+                        id: id_for_effect.clone(),
+                        generation: Rc::clone(&generation),
+                        token,
+                        opener: Rc::clone(&opener),
+                        opened: Rc::clone(&opened),
+                        deferred: false,
+                    });
+                }
                 Session {
                     id: id_for_effect.clone(),
                     generation: Rc::clone(&generation),
                     token,
                     opener: Rc::clone(&opener),
-                    choice: Rc::clone(&choice),
                     opened,
                 }
             }
@@ -175,7 +173,6 @@ struct Session {
     generation: Rc<Cell<u32>>,
     token: u32,
     opener: Rc<RefCell<Option<web_sys::Element>>>,
-    choice: Rc<Cell<OpenerChoice>>,
     opened: Rc<Cell<bool>>,
 }
 
@@ -185,31 +182,22 @@ impl Drop for Session {
             self.generation.set(self.token.wrapping_add(1));
         }
         if self.opened.replace(false) {
-            dismiss(&self.id, &self.opener, &self.choice);
+            dismiss(&self.id, &self.opener);
         }
     }
 }
 
 struct Reconcile {
     id: String,
-    want_open: bool,
     generation: Rc<Cell<u32>>,
     token: u32,
     opener: Rc<RefCell<Option<web_sys::Element>>>,
-    choice: Rc<Cell<OpenerChoice>>,
     opened: Rc<Cell<bool>>,
     deferred: bool,
 }
 
 fn reconcile(task: Reconcile) {
     if task.generation.get() != task.token {
-        return;
-    }
-    if !task.want_open {
-        if task.opened.get() || dialog_is_open(&task.id) {
-            dismiss(&task.id, &task.opener, &task.choice);
-            task.opened.set(false);
-        }
         return;
     }
     let Some(dialog) = find_dialog(&task.id) else {
@@ -221,7 +209,7 @@ fn reconcile(task: Reconcile) {
     if dialog.open() {
         return;
     }
-    remember_opener(&task.id, &task.opener, &task.choice);
+    remember_opener(&task.id, &task.opener);
     if dialog.show_modal().is_err() {
         if !task.deferred {
             defer_reconcile(task);
@@ -243,28 +231,15 @@ fn defer_reconcile(task: Reconcile) {
     });
 }
 
-fn dismiss(id: &str, opener: &RefCell<Option<web_sys::Element>>, choice: &Cell<OpenerChoice>) {
+fn dismiss(id: &str, opener: &RefCell<Option<web_sys::Element>>) {
     if let Some(dialog) = find_dialog(id) {
         if dialog.open() {
             dialog.close();
         }
     }
-    pop_dialog(id);
-    restore_focus(id, opener, choice);
+    with_stack(|stack| stack.close(id));
+    restore_focus(opener);
     sync_scroll_lock();
-}
-
-fn pop_dialog(id: &str) {
-    with_stack(|stack| {
-        if !stack.is_open(id) {
-            return;
-        }
-        if dialog_a11y::allows_escape(stack.is_top(id)) {
-            let _ = stack.escape();
-        } else {
-            stack.close(id);
-        }
-    });
 }
 
 fn dialog_is_open(id: &str) -> bool {
@@ -370,24 +345,18 @@ fn is_opener_control(element: &web_sys::Element) -> bool {
     }
 }
 
-fn remember_opener(
-    id: &str,
-    slot: &RefCell<Option<web_sys::Element>>,
-    choice: &Cell<OpenerChoice>,
-) {
+fn remember_opener(id: &str, slot: &RefCell<Option<web_sys::Element>>) {
     let active = active_element();
     let pointer = POINTER_OPENER.with(|slot| slot.borrow().clone());
     let picked = dialog_a11y::choose_opener(
         active.as_ref().map(|element| facts(element, id)),
         pointer.as_ref().map(|element| facts(element, id)),
     );
-    let element = match picked {
+    *slot.borrow_mut() = match picked {
         OpenerChoice::Active => active,
         OpenerChoice::Pointer => pointer,
         OpenerChoice::None => None,
     };
-    *slot.borrow_mut() = element;
-    choice.set(picked);
 }
 
 fn facts(element: &web_sys::Element, id: &str) -> OpenerFacts {
@@ -404,24 +373,15 @@ fn facts(element: &web_sys::Element, id: &str) -> OpenerFacts {
     }
 }
 
-fn restore_focus(id: &str, slot: &RefCell<Option<web_sys::Element>>, choice: &Cell<OpenerChoice>) {
-    let picked = choice.replace(OpenerChoice::None);
+fn restore_focus(slot: &RefCell<Option<web_sys::Element>>) {
     let Some(element) = slot.borrow_mut().take() else {
         return;
     };
-    let id = id.to_string();
     // `close()` moves focus after the close event, back to whatever was focused
     // at `showModal()`. Restore on the next turn so that move does not win.
     defer(move || {
-        let node: &web_sys::Node = element.unchecked_ref();
-        let inside = find_dialog(&id).is_some_and(|dialog| {
-            let root: &web_sys::Node = dialog.unchecked_ref();
-            root.contains(Some(node))
-        });
-        if dialog_a11y::should_restore_focus(picked, node.is_connected(), inside) {
-            if let Some(html) = element.dyn_ref::<web_sys::HtmlElement>() {
-                let _ = html.focus();
-            }
+        if let Some(html) = element.dyn_ref::<web_sys::HtmlElement>() {
+            let _ = html.focus();
         }
     });
 }

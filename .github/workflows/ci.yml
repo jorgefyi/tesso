@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -12,9 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - uses: dtolnay/rust-toolchain@stable
-      - run: npm ci
       - run: npm test
 
   # Stated minimum. The example pins fusor-build 0.1.7. A newer CLI refuses
@@ -27,11 +26,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - uses: dtolnay/rust-toolchain@1.95.0
         with:
           targets: wasm32-unknown-unknown
-      - run: npm ci
       - name: Install Fusor CLI 0.1.7
         run: |
           curl -fsSL https://fusor.build/install.sh | sh -s -- v0.1.7
@@ -43,10 +40,8 @@ jobs:
           fusor install
           fusor build
 
-  # Site pin. Builds the site on fusor-build 0.1.9 with the matching CLI.
-  # Job id stays fusor-main for existing required checks. Fusor git main is
-  # already 0.1.10 and unpublished on crates.io, so this installs CLI 0.1.9
-  # instead of cargo install --git. Deploy uses the same install.sh pin.
+  # Site pin. Builds the site on fusor-build 0.1.9 with the matching CLI, as deploy does.
+  # Job id stays fusor-main for existing required checks.
   fusor-main:
     runs-on: ubuntu-latest
     steps:
@@ -54,11 +49,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - uses: dtolnay/rust-toolchain@1.95.0
         with:
           targets: wasm32-unknown-unknown
-      - run: npm ci
       - name: Install Fusor CLI 0.1.9
         run: |
           curl -fsSL https://fusor.build/install.sh | sh -s -- v0.1.9

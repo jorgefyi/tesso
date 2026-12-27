@@ -11,7 +11,6 @@
     border-radius: 999px;
     overflow: hidden;
     background-color: var(--muted);
-    color: var(--primary);
   }
 
   .tesso-progress::-webkit-progress-bar {

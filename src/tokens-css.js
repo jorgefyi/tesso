@@ -1,6 +1,6 @@
 import { SEMANTIC_COLOR_IDS } from "./names.js";
 
-/** Light values. Tailwind v4 neutral scale, with red-600 for destructive. */
+/** Light values. Neutral grays, with Tailwind's red-600 for destructive. */
 export const LIGHT_COLORS = {
   accent: "oklch(96% 0 0)",
   "accent-foreground": "oklch(20.5% 0 0)",
@@ -22,7 +22,7 @@ export const LIGHT_COLORS = {
   "secondary-foreground": "oklch(20.5% 0 0)",
 };
 
-/** Dark values. Same neutral scale, with red-400 for destructive. `--radius` stays on `:root`. */
+/** Dark values. Tailwind v4 neutral scale, with red-400 for destructive. `--radius` stays on `:root`. */
 export const DARK_COLORS = {
   accent: "oklch(26.9% 0 0)",
   "accent-foreground": "oklch(98.5% 0 0)",
@@ -44,13 +44,13 @@ export const DARK_COLORS = {
   "secondary-foreground": "oklch(98.5% 0 0)",
 };
 
-export const RADIUS = "0.625rem";
+const RADIUS = "0.625rem";
 
 /**
  * Structural tokens on `:root` (and elevation also on `.dark`).
  * Names stay outside Tailwind theme namespaces; the `@theme` bridge maps them.
  */
-export const STRUCTURAL_ROOT = {
+const STRUCTURAL_ROOT = {
   "space-1": "0.25rem",
   "space-2": "0.5rem",
   "space-3": "0.75rem",
@@ -78,7 +78,7 @@ export const STRUCTURAL_ROOT = {
 };
 
 /** Elevation flips under `.dark` so depth stays visible on dark surfaces. */
-export const STRUCTURAL_DARK = {
+const STRUCTURAL_DARK = {
   elevation: "0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent)",
   "elevation-lg": "0 0 0 1px color-mix(in oklch, var(--foreground) 14%, transparent)",
 };
@@ -89,12 +89,8 @@ export const STRUCTURAL_DARK_IDS = Object.keys(STRUCTURAL_DARK);
 /** Colors, radius, and structural tokens `init` writes / `check` requires on `:root`. */
 export const TOKEN_IDS = [...SEMANTIC_COLOR_IDS, "radius", ...STRUCTURAL_IDS];
 
-export function tokenName(id, prefix = "") {
-  return prefix ? `--${prefix}-${id}` : `--${id}`;
-}
-
 /** Starter stylesheet. The project owns the file after `init` writes it. */
-export function renderTokensCss(prefix = "") {
+export function renderTokensCss() {
   const light = [
     ...SEMANTIC_COLOR_IDS.map((id) => [id, LIGHT_COLORS[id]]),
     ["radius", RADIUS],
@@ -108,11 +104,11 @@ export function renderTokensCss(prefix = "") {
     "/* Design tokens. Edit these values; tesso check reads this file. */",
     "",
     ":root {",
-    ...light.map(([id, value]) => `  ${tokenName(id, prefix)}: ${value};`),
+    ...light.map(([id, value]) => `  --${id}: ${value};`),
     "}",
     "",
     ".dark {",
-    ...dark.map(([id, value]) => `  ${tokenName(id, prefix)}: ${value};`),
+    ...dark.map(([id, value]) => `  --${id}: ${value};`),
     "}",
     "",
   ];

@@ -6,11 +6,7 @@
     right: var(--space-4);
     bottom: var(--space-4);
     z-index: 50;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
     width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));
-    pointer-events: none;
   }
 
   .tesso-toast {
@@ -28,7 +24,6 @@
     font-size: var(--type-sm);
     font-weight: 400;
     line-height: var(--lead-normal);
-    pointer-events: auto;
   }
 
   .tesso-toast[hidden] {
@@ -56,10 +51,6 @@
     margin: 0;
     font-weight: 600;
     line-height: var(--lead-tight);
-  }
-
-  .tesso-toast-title[hidden] {
-    display: none;
   }
 
   .tesso-toast-body:empty {
@@ -90,13 +81,9 @@
     color: var(--foreground);
   }
 
-  .tesso-toast-close:focus {
+  .tesso-toast-close:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-toast-close:focus:not(:focus-visible) {
-    outline: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {

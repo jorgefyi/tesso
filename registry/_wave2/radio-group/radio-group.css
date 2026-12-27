@@ -75,13 +75,9 @@
     transform: scale(1);
   }
 
-  .tesso-radio-input:focus {
+  .tesso-radio-input:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-radio-input:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-radio:has(.tesso-radio-input:disabled) {

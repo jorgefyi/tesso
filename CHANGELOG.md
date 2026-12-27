@@ -112,7 +112,7 @@ Docs patch. `themeAttribute` is ignored. Light and dark CSS are unchanged.
 
 ## 0.3.0
 
-Plain token names and a Tailwind bridge. Nothing has shipped with a `--tesso-` prefix, so there is no migration for that name.
+Plain token names and a Tailwind bridge. 0.2.0 used a `--tesso-` prefix. There is no migration for that name.
 
 ### Breaking changes
 
