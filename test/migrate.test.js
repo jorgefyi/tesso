@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
+import { PACKAGE_VERSION } from "../src/constants.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
 fs.mkdirSync(path.join(repo, ".tmp"), { recursive: true });
@@ -35,7 +36,7 @@ test("init --migrate renames matching --ft- names and lists the rest", async () 
   assert.doesNotMatch(appCss, /--tesso-/);
   assert.equal(fs.existsSync(path.join(cwd, ".tesso")), false);
   const pkg = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8"));
-  assert.equal(pkg.devDependencies["tesso-ui"], "^0.5.0");
+  assert.equal(pkg.devDependencies["tesso-ui"], `^${PACKAGE_VERSION}`);
 });
 
 test("init without --migrate leaves --ft- names alone", async () => {

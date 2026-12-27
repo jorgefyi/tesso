@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
+
+Wave 2 components, and fixes to the components, the CLI, and the site.
+
+An app that depends on `^0.5.0` stays on 0.5. Run `npm install --save-dev tesso-ui@latest` for the CLI fixes. Components still need only `tesso-ui` 0.5.0. To pick up the component fixes, run `tesso add <component> --diff`, then `--force`.
 
 ### Added
 
