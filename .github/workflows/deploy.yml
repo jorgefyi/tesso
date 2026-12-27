@@ -49,6 +49,7 @@ jobs:
         if: steps.gate.outputs.skip != 'true'
         working-directory: site
         run: |
+          npm install
           fusor install
           fusor build
           node split-not-found.mjs

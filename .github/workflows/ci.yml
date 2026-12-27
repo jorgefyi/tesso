@@ -41,6 +41,7 @@ jobs:
           fusor build
 
   # Site pin. Builds the site on fusor-build 0.1.9 with the matching CLI, as deploy does.
+  # Job id stays fusor-main for existing required checks.
   fusor-main:
     runs-on: ubuntu-latest
     steps:
@@ -58,6 +59,7 @@ jobs:
       - name: Build the site
         working-directory: site
         run: |
+          npm install
           fusor install
           fusor build
           node split-not-found.mjs
