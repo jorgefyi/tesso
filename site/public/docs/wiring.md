@@ -10,7 +10,7 @@ output = "dist"
 base-path = "/"
 ```
 
-Fusor 0.1.7 wants `assets` as a map and accepts `tailwind`. Link tokens before component CSS. Fusor compiles the `tailwind` file and links the result itself, so do not add a link for it:
+Fusor 0.1.7 requires `assets` to be a map. Link tokens before component CSS. Fusor compiles the `tailwind` file and links the result itself, so do not add a link for it:
 
 ```
 <link rel="stylesheet" href="/tokens.css" />

@@ -578,6 +578,34 @@ code {
   border-radius: var(--radius-sm);
 }
 
+/* Scroll edge fades for the docs sidebar. */
+.docs-side-fade {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  height: 3rem;
+  pointer-events: none;
+  background: var(--card);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.docs-side-fade-top {
+  top: 0;
+  mask-image: linear-gradient(to bottom, #fff, transparent);
+}
+
+.docs-side-fade-bottom {
+  bottom: 0;
+  mask-image: linear-gradient(to top, #fff, transparent);
+}
+
+/* Visible only when there is overflow past that edge. */
+.docs-side-scroll:not([data-at-top]) .docs-side-fade-top,
+.docs-side-scroll:not([data-at-bottom]) .docs-side-fade-bottom {
+  opacity: 1;
+}
+
 .docs-side-section {
   display: flex;
   flex-direction: column;
@@ -871,6 +899,10 @@ pre::-webkit-scrollbar-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .docs-side-fade {
+    transition: none;
+  }
+
   .skip-link,
   .logo,
   a.docs-nav-link {
@@ -913,6 +945,10 @@ pre::-webkit-scrollbar-thumb {
   .docs-side-top {
     flex: none;
     overflow: visible;
+  }
+
+  .docs-side-fade {
+    display: none;
   }
 
   .docs-side-nav {

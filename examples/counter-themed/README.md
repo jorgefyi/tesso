@@ -6,13 +6,6 @@ A Fusor 0.1.7 app that shows how Tesso lands in a real project. Dependencies are
 
 ## What is wired
 
-`Cargo.toml` sets:
-
-```toml
-assets = { "/" = "public" }
-tailwind = "web/app.css"
-```
-
 `web/app.css` imports Tailwind and holds the `/* tesso:theme */` `@theme inline` block, so `bg-primary` follows `--primary` and therefore `.dark`. `web/index.html` links `/tokens.css`, `/tesso.css`, and `/app.css`. Fusor injects the compiled Tailwind stylesheet. Before first paint, a script adds `.dark` when `localStorage` says `dark`, or when nothing is stored and the OS preference is dark. `tokens.css` does not read `prefers-color-scheme`. `ThemeToggle` (`src/theme_toggle.rs`) uses `class:name` and `aria-pressed` for the pressed state. `src/theme.rs` toggles `.dark` on `<html>` and stores the choice.
 
 The page components were copied with `tesso add button card dialog`:

@@ -13,7 +13,7 @@ npx tesso-ui add button --force
 npx tesso-ui add button --registry ../registry
 ```
 
-For each component, `add` copies HTML and Rust into the app, appends CSS to `public/tesso.css`, declares the module in `src/lib.rs`, and adds a `use` in `src/app.rs` when those files exist. It links `/tesso.css` after `/tokens.css` when that link is missing. Dependencies are fetched first (dialog and theme-toggle pull in button). Dialog also enables the `web-sys` features `showModal()` needs. An unknown name writes nothing.
+For each component, `add` copies HTML and Rust into the app, appends CSS to `public/tesso.css`, declares the module in `src/lib.rs`, and adds a `use` in `src/app.rs` when those files exist. It links `/tesso.css` after `/tokens.css` when that link is missing. Dependencies are fetched first (dialog and theme-toggle pull in button). It also enables the `web-sys` features a component needs. An unknown name writes nothing.
 
 - A missing file is written. An identical file is kept.
 - A file that already exists and differs is skipped. add says so and exits 0.

@@ -70,7 +70,6 @@
     />
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/tesso.css" />
-    <link rel="stylesheet" href="/docs-chrome.css" />
     <title>Tesso</title>
   </head>
   <body>
@@ -331,7 +330,7 @@ fusor dev</pre>
 </a>
 </div>
 <p><code>tesso init</code> writes <code>tesso.config.json</code> and the CSS file named by <code>outFile</code> (default <code>public/tokens.css</code>) once, with the 41 starter tokens (colors, radius, and the structural ladder). If that CSS file already exists, init leaves it alone. <code>--force</code> replaces it.</p>
-<p>It records an npm devDependency on <code>tesso-ui</code> as <code>^0.5.0</code>, and when <code>assets</code> is missing it sets <code>assets = { "/" = "public" }</code>. An existing <code>assets = "public"</code> string is left as it is; Fusor 0.1.7 wants the map. When Fusor sets <code>tailwind</code>, init writes an <code>@theme inline</code> bridge so utilities such as <code>bg-primary</code> follow <code>.dark</code>. A later init replaces the block marked <code>/* tesso:theme */</code> and leaves the rest of the file alone. No <code>tailwind</code> key means the stylesheet is left alone.</p>
+<p>It records an npm devDependency on <code>tesso-ui</code> as <code>^0.5.0</code>, and when <code>assets</code> is missing it sets <code>assets = { "/" = "public" }</code>. An existing <code>assets = "public"</code> string is left as it is, but Fusor 0.1.7 rejects it, so change it to the map. When Fusor sets <code>tailwind</code>, init writes an <code>@theme inline</code> bridge so utilities such as <code>bg-primary</code> follow <code>.dark</code>. A later init replaces the block marked <code>/* tesso:theme */</code> and leaves the rest of the file alone. No <code>tailwind</code> key means the stylesheet is left alone.</p>
 <p><code>tesso init --migrate</code> only renames <code>--ft-*</code> variables that have a matching token, and lists the names it left alone. Details are in the README migrate table.</p>
 <p>Init does not call <code>fusor add</code> and does not add stylesheet links. See <a href="/docs/tokens">Tokens</a> and <a href="/docs/wiring">Wiring</a>.</p>
 </section>
@@ -393,7 +392,7 @@ base-path = "/"</pre>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p>Fusor 0.1.7 wants <code>assets</code> as a map and accepts <code>tailwind</code>. Link tokens before component CSS. Fusor compiles the <code>tailwind</code> file and links the result itself, so do not add a link for it:</p>
+<p>Fusor 0.1.7 requires <code>assets</code> to be a map. Link tokens before component CSS. Fusor compiles the <code>tailwind</code> file and links the result itself, so do not add a link for it:</p>
 <div class="code-wrap">
 <pre>&lt;link rel="stylesheet" href="/tokens.css" /&gt;
 &lt;link rel="stylesheet" href="/tesso.css" /&gt;</pre>
@@ -473,7 +472,7 @@ npx tesso-ui add button --registry ../registry</pre>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p>For each component, <code>add</code> copies HTML and Rust into the app, appends CSS to <code>public/tesso.css</code>, declares the module in <code>src/lib.rs</code>, and adds a <code>use</code> in <code>src/app.rs</code> when those files exist. It links <code>/tesso.css</code> after <code>/tokens.css</code> when that link is missing. Dependencies are fetched first (dialog and theme-toggle pull in button). Dialog also enables the <code>web-sys</code> features <code>showModal()</code> needs. An unknown name writes nothing.</p>
+<p>For each component, <code>add</code> copies HTML and Rust into the app, appends CSS to <code>public/tesso.css</code>, declares the module in <code>src/lib.rs</code>, and adds a <code>use</code> in <code>src/app.rs</code> when those files exist. It links <code>/tesso.css</code> after <code>/tokens.css</code> when that link is missing. Dependencies are fetched first (dialog and theme-toggle pull in button). It also enables the <code>web-sys</code> features a component needs. An unknown name writes nothing.</p>
 <ul>
 <li>A missing file is written. An identical file is kept.</li>
 <li>A file that already exists and differs is skipped. add says so and exits 0.</li>
@@ -505,7 +504,7 @@ npx tesso-ui list --registry ../registry</pre>
 </button>
 </div>
 <p><code>--registry</code> takes a base URL or a local folder. <code>tesso.config.json</code> can set the same <code>registry</code> value. The flag wins. If the registry cannot be reached, list fails and names the URL.</p>
-<p>Wave 2 components (<code>select</code>, <code>radio-group</code>, <code>tabs</code>, <code>toast</code>, <code>progress</code>, <code>link</code>, <code>skeleton</code>) require <code>tesso-ui</code> 0.5.0 and Fusor 0.1.7. See <a href="/docs/add">Add</a> to copy one into the app.</p>
+<p>Every component requires <code>tesso-ui</code> 0.5.0 and Fusor 0.1.7. See <a href="/docs/add">Add</a> to copy one into the app.</p>
 </section>
 
 <section data-page="button">
@@ -1110,41 +1109,6 @@ npx tesso-ui list --registry ../registry</pre>
             </div>
           </div>
 
-          <section data-page="test">
-            <div class="content">
-            <h1>Test</h1>
-            <div>
-              <Button variant="primary" size="sm" on_press="{{ state.noop.clone() }}">Primary sm</Button>
-              <Button variant="primary" size="md" on_press="{{ state.noop.clone() }}">Primary md</Button>
-              <Button variant="primary" size="lg" on_press="{{ state.noop.clone() }}">Primary lg</Button>
-            </div>
-            <div>
-              <Button variant="secondary" size="sm" on_press="{{ state.noop.clone() }}">Secondary sm</Button>
-              <Button variant="secondary" size="md" on_press="{{ state.noop.clone() }}">Secondary md</Button>
-              <Button variant="secondary" size="lg" on_press="{{ state.noop.clone() }}">Secondary lg</Button>
-            </div>
-            <div>
-              <Button variant="quiet" size="sm" on_press="{{ state.noop.clone() }}">Quiet sm</Button>
-              <Button variant="quiet" size="md" on_press="{{ state.noop.clone() }}">Quiet md</Button>
-              <Button variant="quiet" size="lg" on_press="{{ state.noop.clone() }}">Quiet lg</Button>
-            </div>
-            <div>
-              <Button variant="danger" size="sm" on_press="{{ state.noop.clone() }}">Danger sm</Button>
-              <Button variant="danger" size="md" on_press="{{ state.noop.clone() }}">Danger md</Button>
-              <Button variant="danger" size="lg" on_press="{{ state.noop.clone() }}">Danger lg</Button>
-            </div>
-            <Card title="Card" description="A card on the test page.">
-              <p>Body</p>
-              <template slot="footer">
-                <p>Footer</p>
-              </template>
-            </Card>
-            <div>
-              <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Open dialog</Button>
-            </div>
-            </div>
-          </section>
-
           <section data-page="missing">
             <div class="content">
             <h1>Page not found</h1>
@@ -1176,52 +1140,23 @@ npx tesso-ui list --registry ../registry</pre>
       });
     </script>
     <script>
+      // Fade a sidebar edge while there is more to scroll past it.
       (function () {
-        var EDGE = 1;
-
-        function sync(scroller) {
-          var wrap = scroller.closest(".docs-side-scroll");
-          if (!wrap) return;
+        var wrap = document.querySelector(".docs-side-scroll");
+        var scroller = wrap.querySelector(".docs-side-top");
+        function sync() {
           var max = scroller.scrollHeight - scroller.clientHeight;
-          var atTop = max <= EDGE || scroller.scrollTop <= EDGE;
-          var atBottom =
-            max <= EDGE || scroller.scrollTop >= max - EDGE;
-          wrap.toggleAttribute("data-at-top", atTop);
-          wrap.toggleAttribute("data-at-bottom", atBottom);
+          wrap.toggleAttribute("data-at-top", scroller.scrollTop <= 1);
+          wrap.toggleAttribute("data-at-bottom", scroller.scrollTop >= max - 1);
         }
-
-        function bind(scroller) {
-          if (scroller.dataset.fadeBound === "1") {
-            sync(scroller);
-            return;
-          }
-          scroller.dataset.fadeBound = "1";
-          scroller.addEventListener(
-            "scroll",
-            function () {
-              sync(scroller);
-            },
-            { passive: true }
-          );
-          sync(scroller);
-        }
-
-        function scan() {
-          document.querySelectorAll(".docs-side-top").forEach(bind);
-        }
-
-        scan();
-        window.addEventListener("resize", scan);
-        if (typeof ResizeObserver !== "undefined") {
-          var ro = new ResizeObserver(scan);
-          document.querySelectorAll(".docs-side-scroll").forEach(function (el) {
-            ro.observe(el);
-          });
-        }
-        new MutationObserver(scan).observe(document.documentElement, {
+        scroller.addEventListener("scroll", sync, { passive: true });
+        new ResizeObserver(sync).observe(scroller);
+        // The app fills the sidebar in after this script runs.
+        new MutationObserver(sync).observe(document.documentElement, {
           childList: true,
           subtree: true,
         });
+        sync();
       })();
     </script>
   </body>

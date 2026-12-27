@@ -44,7 +44,7 @@ npx tesso-ui init
 - `tesso.config.json`
 - `public/tokens.css`, once, with the 41 starter tokens (colors, radius, and the structural ladder). If that file already exists, `init` leaves it alone. `--force` replaces it with the starter values
 - an npm devDependency on `tesso-ui`
-- `[package.metadata.fusor]` key `assets = { "/" = "public" }` when `assets` is missing. An existing `assets = "public"` string is left as it is; Fusor 0.1.7 wants the map
+- `[package.metadata.fusor]` key `assets = { "/" = "public" }` when `assets` is missing. An existing `assets = "public"` string is left as it is, but Fusor 0.1.7 rejects it, so change it to the map
 - an `@theme inline` block in the stylesheet named by `tailwind`, when that key is set
 
 It does **not** call `fusor add`. Add the `/tokens.css` and `/tesso.css` stylesheets from Quick start to `<head>`.
@@ -55,7 +55,7 @@ To change a color, edit it in `public/tokens.css`, then check the file:
 npx tesso-ui check
 ```
 
-`check` reads that CSS file. Every required token must be present on `:root`, and every color on `.dark`. Color values must be `oklch()` or a `var()` that resolves to one. `--radius` must be a length or a `var()`. These foreground and background pairs must meet WCAG AA 4.5:1 in both themes:
+`check` reads that CSS file. Every required token must be present on `:root`, and every color and both elevation tokens on `.dark`. Color values must be `oklch()` or a `var()` that resolves to one. `--radius` and the structural tokens must be valid lengths, numbers, times, easings, or shadows. These foreground and background pairs must meet WCAG AA 4.5:1 in both themes:
 
 | foreground | background |
 | --- | --- |
@@ -146,7 +146,7 @@ Focus returns to the control that opened the dialog. Safari and Firefox do not f
 
 The browser gives each modal dialog its own close watcher when a user gesture opens it. A button inside one dialog opening the next is that gesture, so Escape closes only the top dialog. Two dialogs opened with no new gesture between them share a watcher group, and one Escape closes the group.
 
-Fusor has no element ref. `dialog.rs` looks up `[data-tesso-dialog]` once when `open` becomes true. If that node is not mounted yet, it tries again on the next turn, not on a polling timer. Which element is the opener, and whether the page behind is inert, live in `dialog_a11y.rs` and are covered by `cargo test`. `add dialog` adds the `web-sys` features this uses (`HtmlDialogElement`, `HtmlElement`, `Node`, and the listener types). fusor-core does not enable them.
+Fusor has no element ref. `dialog.rs` looks up `[data-tesso-dialog]` once when `open` becomes true. If that node is not mounted yet, it tries again on the next turn, not on a polling timer. Which element is the opener, and whether the page behind is inert, live in `dialog_a11y.rs` and are covered by `cargo test`. `add dialog` adds the `web-sys` features this uses (`HtmlDialogElement`, `HtmlElement`, `Node`, and the listener types). fusor-core does not enable `HtmlDialogElement`.
 
 ### Theme Toggle
 
@@ -253,8 +253,6 @@ output = "dist"
 base-path = "/"
 ```
 
-Fusor 0.1.7 wants `assets` as a map and accepts `tailwind`. `tesso init` writes the map when `assets` is missing, and leaves a string that is already there.
-
 ```html
 <!doctype html>
 <html lang="en">
@@ -353,8 +351,6 @@ If `[package.metadata.fusor]` contains `tailwind = "web/app.css"`, `tesso init` 
 
 `--color-primary` points at `--primary`, and `--primary` changes under `.dark`, so `bg-primary` changes with the class. Every kept color and structural token is bridged the same way. A project with no `tailwind` key is left alone: the token file does not depend on Tailwind.
 
-The `tailwind` key and Tailwind 4 (`fusor install` downloads it) shipped in Fusor 0.1.6.
-
 ## Registry
 
 Each component is one JSON file in [`registry/`](registry) (for example `button.json`, `input.json`, `theme-toggle.json`). It names the component, its dependencies, the files copied into the app (path and contents), the CSS appended to `public/tesso.css`, the CSS variables it needs, and the minimum `tesso-ui` and Fusor versions. `dialog` depends on `button` and asks for the `web-sys` features `showModal()` uses, including `HtmlDialogElement`.
@@ -405,7 +401,7 @@ No multi-brand themes, no Figma sync, no Rust token runtime, and no crates.io Fu
 
 ## Site
 
-[`site/`](site) is a Fusor app that uses Tesso: `public/tokens.css`, Button, Card, and Dialog, and `.dark` on `<html>`. The landing page and the docs for install, init, tokens, wiring, check, add, list, and each component are one HTML file. Rust reads `window.location.pathname` and hides the other sections. A full page load is the router. After `fusor build`, `node split-not-found.mjs` copies `dist/index.html` to `dist/404.html` and removes the not-found section from `index.html`, so that copy is not in the other pages. Tag names in the docs, such as `<html>` and `<dialog>`, are HTML-escaped so they stay text.
+[`site/`](site) is a Fusor app that uses Tesso: `public/tokens.css`, every registry component, and `.dark` on `<html>`. The landing page and the docs for install, init, tokens, wiring, check, add, list, and each component are one HTML file. Rust reads `window.location.pathname` and hides the other sections. A full page load is the router. After `fusor build`, `node split-not-found.mjs` copies `dist/index.html` to `dist/404.html` and removes the not-found section from `index.html`, so that copy is not in the other pages. Tag names in the docs, such as `<html>` and `<dialog>`, are HTML-escaped so they stay text.
 
 `[package.metadata.fusor]` sets `assets = { "/" = "public" }` and `assets-build = ["node", "build-registry.mjs"]`. That hook copies `registry/*.json` to `site/public/r/` and writes `index.json`, so the built site serves `https://tesso.fyi/r/button.json`. The generated `public/r/` directory is not committed.
 
@@ -415,7 +411,7 @@ Component templates do not contain inline SVG. [Fusor #38](https://github.com/fu
 
 `git.deploymentEnabled` is `false` in both [`vercel.json`](vercel.json) and [`site/vercel.json`](site/vercel.json). That turns off Vercel's automatic Git deployments, so a push to main does not deploy to production. Production is a `v*` tag. Pull requests get a preview. Both use `vercel build` and `vercel deploy --prebuilt` from [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
-The Vercel project root is `site`. `site/vercel.json` sets `outputDirectory` to `dist` and rewrites `/docs/*` component and guide pages, and `/test`, to `/index.html`. A file that exists, including `/r/button.json`, is served as itself. Any other path is `404.html`. The root `vercel.json` is the same rule for an import that has not set the root directory yet, with output `site/dist`.
+The Vercel project root is `site`. `site/vercel.json` sets `outputDirectory` to `dist` and rewrites `/docs/*` component and guide pages to `/index.html`. A file that exists, including `/r/button.json`, is served as itself. Any other path is `404.html`. The root `vercel.json` is the same rule for an import that has not set the root directory yet, with output `site/dist`.
 
 The deploy job checks `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. If any one is missing it prints a notice and exits 0, so CI stays green until those secrets exist. The site pins Fusor 0.1.9. Deploy and the site CI job install that CLI with `curl -fsSL https://fusor.build/install.sh | sh -s -- v0.1.9`. CI builds the example on Fusor 0.1.7 and the site on Fusor 0.1.9.
 
@@ -440,18 +436,12 @@ npm test
 Tesso requires Fusor 0.1.7 or newer. Fusor is still pre-1.0.
 
 - [fusor-rs/fusor#20](https://github.com/fusor-rs/fusor/issues/20) — `assets-build` is an argv array, not a shell command. The clearer error for a bad value is fixed in Fusor 0.1.6. The site sets `assets-build = ["node", "build-registry.mjs"]`. `tesso init` does not set that hook, and it still removes a hook that is exactly `npx tesso-ui build` or `npx fusor-tokens build`.
-- [fusor-rs/fusor#21](https://github.com/fusor-rs/fusor/issues/21) — `fusor dev` running an assets hook twice is fixed in Fusor 0.1.6.
-- [fusor-rs/fusor#22](https://github.com/fusor-rs/fusor/issues/22) — a Rust char literal such as `'dark'` inside a template being reported as invalid Rust tokens is fixed in Fusor 0.1.6. The example still uses a double-quoted string inside a single-quoted HTML attribute.
 - [fusor-rs/fusor#24](https://github.com/fusor-rs/fusor/issues/24) — still open. `fusor add` cannot copy component source, so `tesso add` does it.
 - [fusor-rs/fusor#25](https://github.com/fusor-rs/fusor/issues/25) — still open. Component tags cannot take `on:click`. Pass a callback input, or put the listener on a native element inside the component.
-- [fusor-rs/fusor#26](https://github.com/fusor-rs/fusor/issues/26) — a component template being limited to one native HTML root is fixed in Fusor 0.1.6 (multiple template roots). Dialog's root is still the `<dialog>` element, and the dimmed page is `::backdrop`.
-- [fusor-rs/fusor#27](https://github.com/fusor-rs/fusor/issues/27) — still open. There is no element ref. Dialog finds its `<dialog>` with `[data-tesso-dialog]` once when it opens. The same issue covers `web-sys`: fusor-core doesn't enable `HtmlDialogElement`, `HtmlElement`, `Node` or `EventTarget`, so `add dialog` adds them.
-- [fusor-rs/fusor#28](https://github.com/fusor-rs/fusor/issues/28) — `<Children>` appearing once per component is fixed in Fusor 0.1.6 (named children). Card and Dialog use `<Children name="footer">`.
+- [fusor-rs/fusor#27](https://github.com/fusor-rs/fusor/issues/27) — still open. There is no element ref. Dialog finds its `<dialog>` with `[data-tesso-dialog]` once when it opens. The same issue covers `web-sys`: fusor-core doesn't enable `HtmlDialogElement`, so `add dialog` adds it.
 - [fusor-rs/fusor#29](https://github.com/fusor-rs/fusor/issues/29) — still open. `fusor build` doesn't download its tools. On a fresh machine it exits until you run `fusor install`.
 - [fusor-rs/fusor#52](https://github.com/fusor-rs/fusor/issues/52) — default values for `#[input]` shipped in Fusor 0.1.7 ([#56](https://github.com/fusor-rs/fusor/pull/56)). Button's `variant` and `size` default to `primary` and `md`. `Option<&str>` only omits the HTML attribute; that shipped in Fusor 0.1.6. Dialog uses it for `aria-labelledby` and `aria-describedby`.
-- [fusor-rs/fusor#38](https://github.com/fusor-rs/fusor/issues/38) — inline SVG in a component template can fail the build. Button, Card, and Dialog do not use inline SVG, and neither does the site.
 - [fusor-rs/fusor#53](https://github.com/fusor-rs/fusor/issues/53) — the Fusor 0.1.6 install script's Tailwind download does not run on glibc hosts such as GitHub's Ubuntu runners. Fusor 0.1.7 fixes that ([#57](https://github.com/fusor-rs/fusor/pull/57)). The 0.1.7 check installs the CLI with `curl -fsSL https://fusor.build/install.sh | sh -s -- v0.1.7`, because a newer CLI refuses a 0.1.7 `fusor-build` pin. The site and the deploy job use `sh -s -- v0.1.9`.
-- Fusor 0.1.7 wants `assets = { "/" = "public" }` and accepts `tailwind = "web/app.css"`.
 - An author `display` rule on `dialog` overrides the user-agent rule `dialog:not([open]) { display: none }`. Dialog sets `display` only on `.tesso-dialog[open]`.
 - A literal component attribute is `&str`, not `String`.
 
