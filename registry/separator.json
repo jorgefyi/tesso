@@ -12,17 +12,17 @@
   "files": [
     {
       "target": "web/components/separator.html",
-      "content": "<template rust:component=\"Separator\">\r\n  <div\r\n    class=\"tesso-separator\"\r\n    class:tesso-separator-horizontal='state.orientation != \"vertical\"'\r\n    class:tesso-separator-vertical='state.orientation == \"vertical\"'\r\n    role=\"separator\"\r\n    aria-orientation=\"{{ state.aria_orientation() }}\"\r\n  ></div>\r\n</template>\r\n"
+      "content": "<template rust:component=\"Separator\">\n  <div\n    class=\"tesso-separator\"\n    class:tesso-separator-horizontal='state.orientation != \"vertical\"'\n    class:tesso-separator-vertical='state.orientation == \"vertical\"'\n    role=\"separator\"\n    aria-orientation=\"{{ state.aria_orientation() }}\"\n  ></div>\n</template>\n"
     },
     {
       "target": "src/separator.rs",
-      "content": "//! Separator copied by `tesso add separator`.\r\n//!\r\n//! Horizontal or vertical rule for grouping content. `orientation` is\r\n//! `horizontal` (default) or `vertical`.\r\n\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct Separator {\r\n    #[input(default = \"horizontal\")]\r\n    orientation: &'static str,\r\n}\r\n\r\nimpl Separator {\r\n    fn aria_orientation(&self) -> &'static str {\r\n        if self.orientation == \"vertical\" {\r\n            \"vertical\"\r\n        } else {\r\n            \"horizontal\"\r\n        }\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/separator.html\");\r\n"
+      "content": "//! Separator copied by `tesso add separator`.\n//!\n//! Horizontal or vertical rule for grouping content. `orientation` is\n//! `horizontal` (default) or `vertical`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Separator {\n    #[input(default = \"horizontal\")]\n    orientation: &'static str,\n}\n\nimpl Separator {\n    fn aria_orientation(&self) -> &'static str {\n        if self.orientation == \"vertical\" {\n            \"vertical\"\n        } else {\n            \"horizontal\"\n        }\n    }\n}\n\nfusor::template!(\"web/components/separator.html\");\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "separator",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-separator {\r\n    flex: none;\r\n    border: 0;\r\n    background: var(--border);\r\n  }\r\n\r\n  .tesso-separator-horizontal {\r\n    width: 100%;\r\n    height: 1px;\r\n  }\r\n\r\n  .tesso-separator-vertical {\r\n    width: 1px;\r\n    align-self: stretch;\r\n    min-height: var(--space-5);\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-separator {\n    flex: none;\n    border: 0;\n    background: var(--border);\n  }\n\n  .tesso-separator-horizontal {\n    width: 100%;\n    height: 1px;\n  }\n\n  .tesso-separator-vertical {\n    width: 1px;\n    align-self: stretch;\n    min-height: var(--space-5);\n  }\n}\n"
   },
   "rustModules": [
     {

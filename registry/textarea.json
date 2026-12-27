@@ -21,29 +21,22 @@
   "files": [
     {
       "target": "web/components/textarea.html",
-      "content": "<template rust:component=\"Textarea\">\r\n  <textarea\r\n    class=\"tesso-textarea\"\r\n    class:tesso-textarea-invalid=\"state.invalid\"\r\n    id=\"{{ state.id_attr() }}\"\r\n    name=\"{{ state.name_attr() }}\"\r\n    placeholder=\"{{ state.placeholder_attr() }}\"\r\n    rows=\"{{ state.rows }}\"\r\n    value=\"{{ state.value.get() }}\"\r\n    disabled=\"{{ state.disabled }}\"\r\n    aria-invalid=\"{{ state.aria_invalid() }}\"\r\n    on:input=\"state.on_input(&event)\"\r\n  ></textarea>\r\n</template>\r\n"
+      "content": "<template rust:component=\"Textarea\">\n  <textarea\n    class=\"tesso-textarea\"\n    class:tesso-textarea-invalid=\"state.invalid\"\n    id=\"{{ state.id_attr() }}\"\n    name=\"{{ state.name_attr() }}\"\n    placeholder=\"{{ state.placeholder_attr() }}\"\n    rows=\"{{ state.rows }}\"\n    bind=\"state.value\"\n    disabled=\"{{ state.disabled }}\"\n    aria-invalid=\"{{ state.aria_invalid() }}\"\n  ></textarea>\n</template>\n"
     },
     {
       "target": "src/textarea.rs",
-      "content": "//! Textarea copied by `tesso add textarea`.\r\n//!\r\n//! Controlled multi-line field. The page owns a `Signal<String>` as `value`;\r\n//! typing writes back into that signal. Pair with Label via matching `id` /\r\n//! `for_id`. Auto-resize is out of scope.\r\n\r\nuse fusor::prelude::*;\r\nuse wasm_bindgen::JsCast;\r\n\r\n#[derive(FromInputs)]\r\npub struct Textarea {\r\n    #[input(default = \"\")]\r\n    id: &'static str,\r\n    #[input(default = \"\")]\r\n    name: &'static str,\r\n    #[input(default = \"\")]\r\n    placeholder: &'static str,\r\n    #[input(default = \"4\")]\r\n    rows: &'static str,\r\n    #[input]\r\n    value: Signal<String>,\r\n    #[input(default = false)]\r\n    disabled: bool,\r\n    #[input(default = false)]\r\n    invalid: bool,\r\n}\r\n\r\nimpl Textarea {\r\n    fn id_attr(&self) -> Option<&str> {\r\n        if self.id.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.id)\r\n        }\r\n    }\r\n\r\n    fn name_attr(&self) -> Option<&str> {\r\n        if self.name.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.name)\r\n        }\r\n    }\r\n\r\n    fn placeholder_attr(&self) -> Option<&str> {\r\n        if self.placeholder.is_empty() {\r\n            None\r\n        } else {\r\n            Some(self.placeholder)\r\n        }\r\n    }\r\n\r\n    fn aria_invalid(&self) -> Option<&'static str> {\r\n        if self.invalid {\r\n            Some(\"true\")\r\n        } else {\r\n            None\r\n        }\r\n    }\r\n\r\n    fn on_input(&self, event: &web_sys::Event) {\r\n        let Some(target) = event.target() else {\r\n            return;\r\n        };\r\n        let Ok(area) = target.dyn_into::<web_sys::HtmlTextAreaElement>() else {\r\n            return;\r\n        };\r\n        self.value.set(area.value());\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/textarea.html\");\r\n"
+      "content": "//! Textarea copied by `tesso add textarea`.\n//!\n//! Controlled multi-line field. The page owns a `Signal<String>` as `value`;\n//! typing writes back into that signal. Pair with Label via matching `id` /\n//! `for_id`. Auto-resize is out of scope.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Textarea {\n    #[input(default = \"\")]\n    id: &'static str,\n    #[input(default = \"\")]\n    name: &'static str,\n    #[input(default = \"\")]\n    placeholder: &'static str,\n    #[input(default = \"4\")]\n    rows: &'static str,\n    #[input]\n    value: Signal<String>,\n    #[input(default = false)]\n    disabled: bool,\n    #[input(default = false)]\n    invalid: bool,\n}\n\nimpl Textarea {\n    fn id_attr(&self) -> Option<&str> {\n        if self.id.is_empty() {\n            None\n        } else {\n            Some(self.id)\n        }\n    }\n\n    fn name_attr(&self) -> Option<&str> {\n        if self.name.is_empty() {\n            None\n        } else {\n            Some(self.name)\n        }\n    }\n\n    fn placeholder_attr(&self) -> Option<&str> {\n        if self.placeholder.is_empty() {\n            None\n        } else {\n            Some(self.placeholder)\n        }\n    }\n\n    fn aria_invalid(&self) -> Option<&'static str> {\n        if self.invalid {\n            Some(\"true\")\n        } else {\n            None\n        }\n    }\n}\n\nfusor::template!(\"web/components/textarea.html\");\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "textarea",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-textarea {\r\n    box-sizing: border-box;\r\n    display: block;\r\n    width: 100%;\r\n    min-height: calc(var(--space-6) * 4);\r\n    padding: var(--space-2) var(--space-3);\r\n    border: 1px solid var(--input);\r\n    border-radius: var(--corner-tight);\r\n    background: var(--background);\r\n    color: var(--foreground);\r\n    font: inherit;\r\n    resize: vertical;\r\n  }\r\n\r\n  .tesso-textarea::placeholder {\r\n    color: var(--muted-foreground);\r\n  }\r\n\r\n  .tesso-textarea:focus {\r\n    outline: 2px solid var(--ring);\r\n    outline-offset: 2px;\r\n  }\r\n\r\n  .tesso-textarea:focus:not(:focus-visible) {\r\n    outline: none;\r\n  }\r\n\r\n  .tesso-textarea:disabled {\r\n    opacity: var(--disabled-opacity);\r\n    cursor: not-allowed;\r\n  }\r\n\r\n  .tesso-textarea-invalid {\r\n    border-color: var(--destructive);\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-textarea {\n    box-sizing: border-box;\n    display: block;\n    width: 100%;\n    min-height: calc(var(--space-6) * 4);\n    padding: var(--space-2) var(--space-3);\n    border: 1px solid var(--input);\n    border-radius: var(--corner-tight);\n    background: var(--background);\n    color: var(--foreground);\n    font: inherit;\n    resize: vertical;\n  }\n\n  .tesso-textarea::placeholder {\n    color: var(--muted-foreground);\n  }\n\n  .tesso-textarea:focus {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-textarea:focus:not(:focus-visible) {\n    outline: none;\n  }\n\n  .tesso-textarea:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-textarea-invalid {\n    border-color: var(--destructive);\n  }\n}\n"
   },
   "rustModules": [
     {
       "module": "textarea",
       "use": "use crate::textarea::Textarea;"
     }
-  ],
-  "cargo": {
-    "webSysFeatures": [
-      "Event",
-      "EventTarget",
-      "HtmlTextAreaElement"
-    ]
-  }
+  ]
 }

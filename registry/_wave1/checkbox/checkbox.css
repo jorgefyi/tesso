@@ -7,7 +7,9 @@
     align-items: center;
     column-gap: var(--space-2);
     color: var(--foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
     cursor: pointer;
   }
 
@@ -33,7 +35,7 @@
     place-content: center;
     width: var(--space-4);
     height: var(--space-4);
-    border: 1px solid var(--input);
+    border: 1px solid var(--muted-foreground);
     border-radius: calc(var(--corner-tight) - 2px);
     background: var(--background);
     color: var(--primary-foreground);

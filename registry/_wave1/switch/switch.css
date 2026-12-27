@@ -6,7 +6,9 @@
     align-items: center;
     gap: var(--space-3);
     color: var(--foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
     cursor: pointer;
   }
 
@@ -55,7 +57,6 @@
   }
 
   .tesso-switch-control:disabled {
-    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 

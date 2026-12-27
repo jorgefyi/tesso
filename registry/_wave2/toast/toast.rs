@@ -44,12 +44,16 @@ impl fusor::FromInputs for Toast {
             open: inputs.open.clone(),
             delay: inputs.duration_ms,
             generation: Rc::new(Cell::new(0)),
+            hovered: Rc::new(Cell::new(false)),
+            focused: Rc::new(Cell::new(false)),
         };
         let effect = fusor::effect_with_cleanup({
             let open = inputs.open.clone();
             let timer = timer.clone();
             move || {
                 if open.get() {
+                    timer.hovered.set(false);
+                    timer.focused.set(false);
                     timer.start();
                 }
                 Cancel(timer.clone())
@@ -87,12 +91,21 @@ impl Toast {
         self.open.set(false);
     }
 
-    fn pause(&self) {
-        self.timer.cancel();
+    fn on_hover(&self, hovered: bool) {
+        self.timer.hovered.set(hovered);
+        self.hold_or_start();
     }
 
-    fn resume(&self) {
-        if self.open.get() {
+    fn on_focus(&self, focused: bool) {
+        self.timer.focused.set(focused);
+        self.hold_or_start();
+    }
+
+    /// The timer runs again only when neither the pointer nor focus is on the toast.
+    fn hold_or_start(&self) {
+        if self.timer.hovered.get() || self.timer.focused.get() {
+            self.timer.cancel();
+        } else if self.open.get() {
             self.timer.start();
         }
     }
@@ -114,6 +127,8 @@ struct Timer {
     open: Signal<bool>,
     delay: i32,
     generation: Rc<Cell<u32>>,
+    hovered: Rc<Cell<bool>>,
+    focused: Rc<Cell<bool>>,
 }
 
 impl Timer {

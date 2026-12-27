@@ -20,11 +20,6 @@ body {
   font: 400 var(--type-sm)/var(--lead-normal) system-ui, sans-serif;
 }
 
-button,
-input {
-  font: inherit;
-}
-
 .shell {
   min-height: 100vh;
   display: grid;

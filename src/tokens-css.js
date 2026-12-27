@@ -17,7 +17,7 @@ export const LIGHT_COLORS = {
   "popover-foreground": "oklch(20.5% 0 0)",
   primary: "oklch(20.5% 0 0)",
   "primary-foreground": "oklch(98.5% 0 0)",
-  ring: "oklch(70.8% 0 0)",
+  ring: "oklch(55.6% 0 0)",
   secondary: "oklch(96% 0 0)",
   "secondary-foreground": "oklch(20.5% 0 0)",
 };

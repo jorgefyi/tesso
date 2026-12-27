@@ -8,8 +8,6 @@
     role="{{ state.role() }}"
   >
     <div class="tesso-alert-title" hidden="{{ state.title.is_empty() }}">{{ state.title }}</div>
-    <div class="tesso-alert-body">
-      <Children></Children>
-    </div>
+    <div class="tesso-alert-body"><Children></Children></div>
   </div>
 </template>

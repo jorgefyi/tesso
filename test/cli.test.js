@@ -87,7 +87,7 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
   assert.match(checkIo.text(), new RegExp(String(TOKEN_IDS.length)));
   assert.equal(fs.readFileSync(cssPath, "utf8"), css);
 
-  const missing = css.replace("  --ring: oklch(70.8% 0 0);\n", "");
+  const missing = css.replace("  --ring: oklch(55.6% 0 0);\n", "");
   fs.writeFileSync(cssPath, missing);
   const missingIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], missingIo), 1);

@@ -1,0 +1,18 @@
+<div class="docs-demo-stage field-stack">
+  <div>
+    <TabList label="Account settings">
+      <Tab group="demo-tabs" value="account" selected="{{ state.tab.clone() }}">Account</Tab>
+      <Tab group="demo-tabs" value="password" selected="{{ state.tab.clone() }}">Password</Tab>
+      <Tab group="demo-tabs" value="alerts" selected="{{ state.tab.clone() }}">Notifications</Tab>
+    </TabList>
+    <TabPanel group="demo-tabs" value="account" selected="{{ state.tab.clone() }}">
+      <p class="meta">Name, email, and avatar.</p>
+    </TabPanel>
+    <TabPanel group="demo-tabs" value="password" selected="{{ state.tab.clone() }}">
+      <p class="meta">Change your password and sign out other sessions.</p>
+    </TabPanel>
+    <TabPanel group="demo-tabs" value="alerts" selected="{{ state.tab.clone() }}">
+      <p class="meta">Choose which emails you get.</p>
+    </TabPanel>
+  </div>
+</div>

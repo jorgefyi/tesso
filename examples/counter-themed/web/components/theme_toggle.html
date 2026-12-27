@@ -5,6 +5,7 @@
       class="tesso-button tesso-button-sm"
       class:tesso-button-primary='state.theme.get() == "light"'
       class:tesso-button-quiet='state.theme.get() != "light"'
+      aria-pressed='{{ if state.theme.get() == "light" { "true" } else { "false" } }}'
       on:click="state.set_light()"
     >
       Light
@@ -14,6 +15,7 @@
       class="tesso-button tesso-button-sm"
       class:tesso-button-primary='state.theme.get() == "dark"'
       class:tesso-button-quiet='state.theme.get() != "dark"'
+      aria-pressed='{{ if state.theme.get() == "dark" { "true" } else { "false" } }}'
       on:click="state.set_dark()"
     >
       Dark

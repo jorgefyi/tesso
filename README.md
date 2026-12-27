@@ -275,7 +275,6 @@ Fusor 0.1.7 wants `assets` as a map and accepts `tailwind`. `tesso init` writes 
     </script>
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/tesso.css" />
-    <link rel="stylesheet" href="/app.css" />
     <title>My Fusor App</title>
   </head>
   <body>
@@ -286,7 +285,7 @@ Fusor 0.1.7 wants `assets` as a map and accepts `tailwind`. `tesso init` writes 
 </html>
 ```
 
-`tokens.css` puts light values on `:root` and dark values on `.dark`. It does not contain `prefers-color-scheme`. Put `.dark` on `<html>` in the app. The snippet above applies a stored choice, or the OS setting, before first paint. An explicit `light` choice stays light even when the OS is dark. Use Fusor `class:name` for component state, not for the theme switch. See `examples/counter-themed` for the Cargo metadata, the HTML links, a FOUC script, and a Rust `ThemeToggle` component.
+`tokens.css` puts light values on `:root` and dark values on `.dark`. It does not contain `prefers-color-scheme`. Put `.dark` on `<html>` in the app. The snippet above applies a stored choice, or the OS setting, before first paint. An explicit `light` choice stays light even when the OS is dark. Fusor links the compiled Tailwind file itself. Use Fusor `class:name` for component state, not for the theme switch. See `examples/counter-themed` for the Cargo metadata, the HTML links, a FOUC script, and a Rust `ThemeToggle` component.
 
 `--radius` and the structural ladder stay on `:root` (elevation also on `.dark`). Body copy uses `foreground` or `muted-foreground`. Component spacing, type, motion, and elevation read the structural tokens.
 
@@ -358,7 +357,11 @@ The `tailwind` key and Tailwind 4 (`fusor install` downloads it) shipped in Fuso
 
 ## Registry
 
-Each component is one JSON file in [`registry/`](registry) (for example `button.json`, `input.json`, `theme-toggle.json`). That file is the source of truth. Editable sources for Wave 1 live under `registry/_wave1/` and pack with `node scripts/pack-wave1.mjs`. It names the component, its dependencies, the files copied into the app (path and contents), the CSS appended to `public/tesso.css`, the CSS variables it needs, and the minimum `tesso-ui` and Fusor versions. `dialog` depends on `button` and asks for the `web-sys` features `showModal()` uses, including `HtmlDialogElement`.
+Each component is one JSON file in [`registry/`](registry) (for example `button.json`, `input.json`, `theme-toggle.json`). It names the component, its dependencies, the files copied into the app (path and contents), the CSS appended to `public/tesso.css`, the CSS variables it needs, and the minimum `tesso-ui` and Fusor versions. `dialog` depends on `button` and asks for the `web-sys` features `showModal()` uses, including `HtmlDialogElement`.
+
+The file contents and CSS in that JSON come from `registry/_wave1/`, `registry/_wave2/`, or, for `button`, `card`, and `dialog`, the copies in `site/`. Edit the source, then run `node scripts/pack.mjs`. Edit the other fields in the JSON itself.
+
+The docs site is generated from `site/public/docs/*.md` and the demos in `site/docs-demos/`. After an edit, run `npm run docs` in `site/`.
 
 `tesso list` against the hosted registry reads `https://tesso.fyi/r/index.json`, which names the components and does not repeat their file contents. A local folder is scanned for `*.json` instead.
 
@@ -392,10 +395,9 @@ The rewrite covers `.css`, `.html`, `.rs`, `.js`, `.mjs`, and `.md` files, and s
 ```bash
 npm install
 npm test
-npm run preview
 ```
 
-`npm run preview` serves [`examples/counter-themed`](examples/counter-themed) at `http://127.0.0.1:44731` (set `PORT` to change it). The page toggles `.dark` against the committed `public/tokens.css` and shows Button, Card, and Dialog. Reset opens the dialog. Escape closes it and returns focus to Reset. The preview is static CSS, so `bg-primary` is only visible after `fusor build` compiles `web/app.css`.
+Then run `npm install`, `fusor install`, and `fusor dev` in [`examples/counter-themed`](examples/counter-themed), with Rust and the Fusor 0.1.7 CLI. The page shows Button, Card, and Dialog on the committed `public/tokens.css`, and a Light / Dark switch toggles `.dark`. Reset opens the dialog. Escape closes it and returns focus to Reset.
 
 ## Non-goals
 

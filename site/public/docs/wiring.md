@@ -10,12 +10,11 @@ output = "dist"
 base-path = "/"
 ```
 
-Fusor 0.1.7 wants `assets` as a map and accepts `tailwind`. Link tokens before component CSS, and component CSS before Tailwind, so `@layer` and preflight stay in the right order:
+Fusor 0.1.7 wants `assets` as a map and accepts `tailwind`. Link tokens before component CSS. Fusor compiles the `tailwind` file and links the result itself, so do not add a link for it:
 
 ```
 <link rel="stylesheet" href="/tokens.css" />
 <link rel="stylesheet" href="/tesso.css" />
-<link rel="stylesheet" href="/app.css" />
 ```
 
 Put `.dark` on `<html>` in the app. `tokens.css` does not read `prefers-color-scheme`. Apply a stored choice, or the OS setting, before first paint so the first frame matches:

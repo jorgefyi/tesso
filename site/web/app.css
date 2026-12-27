@@ -138,7 +138,7 @@ button,
   background: color-mix(in oklch, var(--foreground) 15%, transparent);
 }
 
-a:not(.tesso-button) {
+a:not(.tesso-button):not(.tesso-link) {
   color: var(--foreground);
 }
 
@@ -260,7 +260,7 @@ pre code {
 
 .logo:focus-visible,
 .docs-nav-link:focus-visible,
-.docs-article a:not(.tesso-button):focus-visible {
+.docs-main a:not(.tesso-button):focus-visible {
   outline: --spacing(0.5) solid var(--foreground);
   outline-offset: --spacing(0.5);
 }
@@ -276,13 +276,8 @@ pre code {
   inset: calc(var(--hit-outset) * -1);
 }
 
-/* Home is full-bleed: copy keeps a content inset, showcase clips off the right. */
-html:has([data-page="home"]:not([hidden])),
-html:has([data-page="home"]:not([hidden])) body {
-  overflow-x: hidden;
-}
-
-.frame:has([data-page="home"]:not([hidden])) {
+/* Home is full-bleed: copy keeps a content inset, showcase scrolls off the right. */
+[data-route="home"] .frame {
   width: 100%;
   max-width: none;
   margin-inline: 0;
@@ -356,11 +351,21 @@ html:has([data-page="home"]:not([hidden])) body {
 
 .hero-showcase {
   display: grid;
-  flex: 0 0 auto;
+  flex: 1 1 0;
   grid-template-columns: repeat(3, 22rem);
   gap: --spacing(4);
   align-items: start;
   align-content: start;
+  min-width: 0;
+  /* Contains the visually hidden text, which would widen the page. */
+  position: relative;
+  /* Padding leaves room for shadows and focus rings inside the scroller. */
+  margin: --spacing(-2) 0 --spacing(-2) --spacing(-2);
+  padding: --spacing(2);
+  padding-inline-end: --spacing(6);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) var(--scrollbar-mix), transparent) transparent;
 }
 
 .hero-showcase > .tesso-card {
@@ -506,12 +511,6 @@ html:has([data-page="home"]:not([hidden])) body {
   font-variant-numeric: tabular-nums;
 }
 
-.hero-showcase .tesso-radio-group-legend {
-  padding: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
 .hero-showcase .tesso-radio-group-items {
   gap: --spacing(2);
 }
@@ -580,7 +579,7 @@ html:has([data-page="home"]:not([hidden])) body {
 }
 
 /* Docs break out of .frame so the card sidebar can sit in a full-bleed 24px pad. */
-.frame:has(.docs:not([hidden])) {
+[data-route="docs"] .frame {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -742,14 +741,6 @@ a.docs-nav-link[aria-current="page"] {
   text-wrap: balance;
 }
 
-.docs-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: --spacing(2);
-  margin-left: auto;
-}
-
 .docs-md-view {
   position: relative;
   gap: --spacing(1.5);
@@ -783,20 +774,14 @@ a.docs-nav-link[aria-current="page"] {
   -webkit-mask-image: url("/icons/markdown.svg");
 }
 
-.docs-article.content {
-  display: contents;
-  max-width: none;
-  padding-top: 0;
-}
-
-.docs-article section[data-page] {
+.docs-main section[data-page] {
   display: flex;
   flex-direction: column;
   gap: --spacing(4);
   width: 100%;
 }
 
-.docs-article section[data-page]:has(.docs-demo) {
+.docs-main section[data-page]:has(.docs-demo) {
   gap: --spacing(8);
 }
 
@@ -806,13 +791,12 @@ a.docs-nav-link[aria-current="page"] {
   gap: --spacing(3);
 }
 
-/* Title lives in .docs-header; keep section h1s for markdown parity only. */
-.docs-article section[data-page] > h1,
-.docs-intro > h1 {
-  display: none;
+/* The intro's own gap is tighter than the space under a title. */
+.docs-intro > .docs-header {
+  margin-bottom: --spacing(1);
 }
 
-.docs-article h2 {
+.docs-main h2 {
   font-size: var(--text-xl);
   font-weight: 500;
   line-height: var(--leading-tight);
@@ -820,8 +804,8 @@ a.docs-nav-link[aria-current="page"] {
   text-wrap: balance;
 }
 
-.docs-article p,
-.docs-article ul {
+.docs-main p,
+.docs-main ul {
   max-width: none;
   font-size: var(--text-base);
   line-height: var(--leading-tight);
@@ -829,15 +813,15 @@ a.docs-nav-link[aria-current="page"] {
   text-wrap: pretty;
 }
 
-.docs-article .code-wrap pre,
-.docs-article pre {
+.docs-main .code-wrap pre,
+.docs-main pre {
   background: var(--card);
   border-radius: --spacing(2.5);
   font-size: var(--type-sm);
   line-height: calc(var(--type-sm) * var(--lead-normal));
 }
 
-.docs-article ul {
+.docs-main ul {
   list-style-type: disc;
   list-style-position: outside;
   padding-left: --spacing(5);
@@ -976,10 +960,6 @@ pre::-webkit-scrollbar-thumb {
   font-size: var(--text-sm);
 }
 
-.content .tesso-card {
-  width: 100%;
-}
-
 .tesso-dialog-close::before {
   content: "";
   position: absolute;
@@ -992,6 +972,27 @@ pre::-webkit-scrollbar-thumb {
 
 .tesso-dialog-description {
   font-family: inherit;
+}
+
+.docs-main table {
+  width: 100%;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.docs-main :is(th, td) {
+  padding: --spacing(2) --spacing(3);
+  border-bottom: theme(spacing.px) solid var(--border);
+}
+
+@media (forced-colors: active) {
+  .logo::before,
+  .copy-icon,
+  .github-icon,
+  .docs-tool-icon {
+    background-color: ButtonText;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1055,7 +1056,7 @@ pre::-webkit-scrollbar-thumb {
     padding-top: 0;
   }
 
-  .frame:has([data-page="home"]:not([hidden])) {
+  [data-route="home"] .frame {
     width: min(100% - --spacing(8), --spacing(300));
     margin-inline: auto;
     padding-inline: 0;
@@ -1070,6 +1071,7 @@ pre::-webkit-scrollbar-thumb {
   }
 
   .hero-main {
+    position: static;
     flex: none;
     width: auto;
     max-width: none;
@@ -1081,9 +1083,12 @@ pre::-webkit-scrollbar-thumb {
   }
 
   .hero-showcase {
+    flex: none;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: --spacing(3);
-    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
   }
 }
 
@@ -1113,4 +1118,4 @@ pre::-webkit-scrollbar-thumb {
   }
 }
 
-/* Keep the Park-style side-by-side + right clip from md up; only stack below md. */
+/* Keep the Park-style side-by-side + right scroll from md up; only stack below md. */

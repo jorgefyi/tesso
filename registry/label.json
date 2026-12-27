@@ -15,17 +15,17 @@
   "files": [
     {
       "target": "web/components/label.html",
-      "content": "<template rust:component=\"Label\">\r\n  <label class=\"tesso-label\" for=\"{{ state.for_id }}\">\r\n    <Children></Children>\r\n    <span class=\"tesso-label-required\" aria-hidden=\"true\" hidden=\"{{ state.hide_required() }}\">*</span>\r\n    <span class=\"tesso-sr-only\" hidden=\"{{ state.hide_required() }}\"> (required)</span>\r\n  </label>\r\n</template>\r\n"
+      "content": "<template rust:component=\"Label\">\n  <label class=\"tesso-label\" for=\"{{ state.for_id }}\">\n    <Children></Children>\n    <span class=\"tesso-label-required\" aria-hidden=\"true\" hidden=\"{{ state.hide_required() }}\">*</span>\n    <span class=\"tesso-sr-only\" hidden=\"{{ state.hide_required() }}\"> (required)</span>\n  </label>\n</template>\n"
     },
     {
       "target": "src/label.rs",
-      "content": "//! Label copied by `tesso add label`.\r\n//!\r\n//! Associates visible text with a control via `for_id` (native `for`). Set\r\n//! `required` to show a required marker; the control still owns the native\r\n//! `required` / `aria-required` attributes.\r\n\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct Label {\r\n    #[input]\r\n    for_id: &'static str,\r\n    #[input(default = false)]\r\n    required: bool,\r\n}\r\n\r\nimpl Label {\r\n    fn hide_required(&self) -> bool {\r\n        !self.required\r\n    }\r\n}\r\n\r\nfusor::template!(\"web/components/label.html\");\r\n"
+      "content": "//! Label copied by `tesso add label`.\n//!\n//! Associates visible text with a control via `for_id` (native `for`). Set\n//! `required` to show a required marker; the control still owns the native\n//! `required` / `aria-required` attributes.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Label {\n    #[input]\n    for_id: &'static str,\n    #[input(default = false)]\n    required: bool,\n}\n\nimpl Label {\n    fn hide_required(&self) -> bool {\n        !self.required\n    }\n}\n\nfusor::template!(\"web/components/label.html\");\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "label",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-label {\r\n    display: inline-flex;\r\n    align-items: baseline;\r\n    gap: var(--space-1);\r\n    color: var(--foreground);\r\n    font: 500 var(--type-sm)/var(--lead-normal) inherit;\r\n  }\r\n\r\n  .tesso-label-required {\r\n    color: var(--destructive);\r\n  }\r\n\r\n  .tesso-label-required[hidden],\r\n  .tesso-sr-only[hidden] {\r\n    display: none;\r\n  }\r\n\r\n  .tesso-sr-only {\r\n    position: absolute;\r\n    width: 1px;\r\n    height: 1px;\r\n    padding: 0;\r\n    margin: -1px;\r\n    overflow: hidden;\r\n    clip: rect(0, 0, 0, 0);\r\n    white-space: nowrap;\r\n    border: 0;\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-label {\n    display: inline-flex;\n    align-items: baseline;\n    gap: var(--space-1);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-label-required {\n    color: var(--destructive);\n  }\n\n  .tesso-label-required[hidden],\n  .tesso-sr-only[hidden] {\n    display: none;\n  }\n\n  .tesso-sr-only {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n  }\n}\n"
   },
   "rustModules": [
     {
