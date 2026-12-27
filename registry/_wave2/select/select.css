@@ -40,13 +40,9 @@
     color: var(--foreground);
   }
 
-  .tesso-select-control:focus {
+  .tesso-select-control:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-select-control:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-select-control:disabled {

@@ -38,13 +38,9 @@
     box-shadow: var(--elevation);
   }
 
-  .tesso-tab:focus {
+  .tesso-tab:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-tab:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-tab:disabled {
@@ -60,17 +56,9 @@
     line-height: var(--lead-normal);
   }
 
-  .tesso-tab-panel[hidden] {
-    display: none;
-  }
-
-  .tesso-tab-panel:focus {
+  .tesso-tab-panel:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-tab-panel:focus:not(:focus-visible) {
-    outline: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {

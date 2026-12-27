@@ -82,17 +82,7 @@
   transition: none !important;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
-}
-
 body {
-  margin: 0;
   min-height: 100dvh;
   background: var(--background);
   color: var(--foreground);
@@ -108,19 +98,16 @@ body {
 }
 
 button,
-a,
-[role="button"] {
+a {
   touch-action: manipulation;
 }
 
-button,
-[role="button"] {
+button {
   user-select: none;
   -webkit-user-select: none;
 }
 
 .boot-error {
-  margin: 0;
   padding: --spacing(3) --spacing(4);
   background: color-mix(in oklch, var(--destructive) 12%, var(--background));
   color: var(--foreground);
@@ -187,11 +174,6 @@ code {
   font-size: var(--text-sm);
 }
 
-pre code {
-  font-size: inherit;
-  line-height: inherit;
-}
-
 /* Keep header margin from collapsing onto body (that added a stray scroll strip). */
 .shell {
   display: flow-root;
@@ -238,7 +220,6 @@ pre code {
   inset: 0;
   background-color: currentColor;
   mask: url("/logo.svg") no-repeat center / 100% 100%;
-  -webkit-mask: url("/logo.svg") no-repeat center / 100% 100%;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -279,15 +260,11 @@ pre code {
 /* Home is full-bleed: copy keeps a content inset, showcase scrolls off the right. */
 [data-route="home"] .frame {
   width: 100%;
-  max-width: none;
-  margin-inline: 0;
   /* Align with the normal content frame, not the narrower header. */
   padding-inline-start: max(
     --spacing(6),
     calc((100% - min(100% - --spacing(12), --spacing(300))) / 2)
   );
-  padding-inline-end: 0;
-  overflow: visible;
 }
 
 /* The hero slides up under the floating header so it fills the first viewport. */
@@ -305,8 +282,6 @@ pre code {
   flex: 0 0 22rem;
   flex-direction: column;
   gap: --spacing(6);
-  width: 22rem;
-  max-width: 22rem;
   position: sticky;
   top: calc(var(--header-offset) + --spacing(6));
   padding-top: --spacing(10);
@@ -316,7 +291,6 @@ pre code {
   display: flex;
   flex-direction: column;
   gap: --spacing(4);
-  color: var(--foreground);
 }
 
 .hero-eyebrow {
@@ -331,7 +305,6 @@ pre code {
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: var(--track-tight);
-  text-wrap: balance;
 }
 
 .hero-copy > p:not(.hero-eyebrow) {
@@ -355,7 +328,6 @@ pre code {
   grid-template-columns: repeat(3, 22rem);
   gap: --spacing(4);
   align-items: start;
-  align-content: start;
   min-width: 0;
   /* Contains the visually hidden text, which would widen the page. */
   position: relative;
@@ -372,8 +344,6 @@ pre code {
   /* Outer = pad + inner so nested surfaces share one concentric curve. */
   --hero-card-pad: --spacing(4);
   --hero-inner-radius: --spacing(2);
-  display: flex;
-  flex-direction: column;
   padding: var(--hero-card-pad);
   border-radius: calc(var(--hero-card-pad) + var(--hero-inner-radius));
 }
@@ -388,14 +358,6 @@ pre code {
   border-radius: var(--hero-inner-radius);
 }
 
-.hero-showcase .tesso-button-sm {
-  border-radius: calc(var(--hero-inner-radius) - 2px);
-}
-
-.hero-showcase .tesso-button-lg {
-  border-radius: var(--hero-inner-radius);
-}
-
 .hero-showcase .tesso-card-header {
   gap: --spacing(1);
   margin-bottom: --spacing(3);
@@ -403,45 +365,28 @@ pre code {
 
 .hero-showcase .tesso-card-title {
   font-size: var(--text-base);
-  font-weight: 600;
-  line-height: var(--leading-tight);
 }
 
 .hero-showcase .tesso-card-description {
-  font-size: var(--text-sm);
   line-height: var(--leading-tight);
 }
 
 .hero-showcase .tesso-card-body {
-  flex: 1 1 auto;
   gap: --spacing(3);
 }
 
 .hero-showcase .tesso-card-footer {
-  display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: --spacing(2);
-  margin-top: --spacing(4);
-}
-
-.hero-showcase .tesso-card-footer > .tesso-button {
-  width: 100%;
-  justify-content: center;
 }
 
 .hero-showcase .tesso-card-footer-split {
   display: flex;
-  flex-direction: row;
   gap: --spacing(2);
-  width: 100%;
 }
 
 .hero-showcase .tesso-card-footer-split .tesso-button {
   flex: 1 1 0;
-  width: auto;
   min-width: 0;
-  justify-content: center;
 }
 
 .hero-card-stack {
@@ -458,7 +403,6 @@ pre code {
 
 .hero-showcase .tesso-textarea {
   min-height: --spacing(28);
-  resize: vertical;
 }
 
 .hero-setting {
@@ -477,15 +421,12 @@ pre code {
 }
 
 .hero-setting-title {
-  margin: 0;
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: var(--leading-tight);
-  color: var(--foreground);
 }
 
 .hero-setting-hint {
-  margin: 0;
   font-size: var(--text-sm);
   line-height: var(--leading-tight);
   color: var(--muted-foreground);
@@ -509,10 +450,6 @@ pre code {
   line-height: var(--leading-tight);
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
-}
-
-.hero-showcase .tesso-radio-group-items {
-  gap: --spacing(2);
 }
 
 .command {
@@ -548,26 +485,16 @@ pre code {
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
-  mask-mode: alpha;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
   pointer-events: none;
   user-select: none;
 }
 
-.copy-icon[hidden] {
-  display: none;
-}
-
 .copy-icon-copy {
   mask-image: url("/icons/copy.svg");
-  -webkit-mask-image: url("/icons/copy.svg");
 }
 
 .copy-icon-check {
   mask-image: url("/icons/check.svg");
-  -webkit-mask-image: url("/icons/check.svg");
 }
 
 .github-icon {
@@ -575,7 +502,6 @@ pre code {
   width: --spacing(5);
   height: --spacing(5);
   mask-image: url("/icons/github.svg");
-  -webkit-mask-image: url("/icons/github.svg");
 }
 
 /* Docs break out of .frame so the card sidebar can sit in a full-bleed 24px pad. */
@@ -660,7 +586,6 @@ pre code {
 }
 
 .docs-side-label {
-  margin: 0;
   padding: --spacing(2) --spacing(3);
   color: var(--muted-foreground);
   font-size: var(--text-xs);
@@ -704,7 +629,6 @@ a.docs-nav-link[aria-current="page"] {
 
 .docs-side-footer {
   flex: none;
-  width: 100%;
 }
 
 .docs-github {
@@ -733,12 +657,10 @@ a.docs-nav-link[aria-current="page"] {
 }
 
 .docs-title {
-  margin: 0;
   font-size: calc(var(--type-base) * 2);
   font-weight: 500;
   line-height: calc(var(--type-base) * 2.5);
   letter-spacing: var(--track-tight);
-  text-wrap: balance;
 }
 
 .docs-md-view {
@@ -752,26 +674,9 @@ a.docs-nav-link[aria-current="page"] {
   inset: calc(var(--hit-outset) * -1);
 }
 
-.docs-tool-icon {
-  display: block;
+.copy-icon-markdown {
   flex: none;
-  width: --spacing(4);
-  height: --spacing(4);
-  background-color: currentColor;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-  mask-mode: alpha;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  pointer-events: none;
-  user-select: none;
-}
-
-.docs-tool-icon-markdown {
   mask-image: url("/icons/markdown.svg");
-  -webkit-mask-image: url("/icons/markdown.svg");
 }
 
 .docs-main section[data-page] {
@@ -801,19 +706,16 @@ a.docs-nav-link[aria-current="page"] {
   font-weight: 500;
   line-height: var(--leading-tight);
   letter-spacing: var(--track-tight);
-  text-wrap: balance;
 }
 
 .docs-main p,
 .docs-main ul {
-  max-width: none;
   font-size: var(--text-base);
   line-height: var(--leading-tight);
   letter-spacing: var(--track-tight);
   text-wrap: pretty;
 }
 
-.docs-main .code-wrap pre,
 .docs-main pre {
   background: var(--card);
   border-radius: --spacing(2.5);
@@ -852,8 +754,6 @@ a.docs-nav-link[aria-current="page"] {
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: stretch;
-  justify-content: center;
-  max-width: none;
 }
 
 .docs-demo-stage.field-stack > * {
@@ -870,14 +770,6 @@ a.docs-nav-link[aria-current="page"] {
 
 .docs-demo .code-wrap pre {
   border-radius: 0;
-  background: var(--card);
-}
-
-.field-stack {
-  display: flex;
-  flex-direction: column;
-  gap: --spacing(2);
-  max-width: --spacing(96);
 }
 
 .code-wrap {
@@ -908,7 +800,6 @@ a.docs-nav-link[aria-current="page"] {
 }
 
 h1 {
-  margin: 0;
   font-size: var(--text-2xl);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
@@ -919,10 +810,6 @@ ul {
   margin: 0;
 }
 
-ul {
-  padding-left: --spacing(5);
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -931,14 +818,9 @@ ul {
 }
 
 pre {
-  margin: 0;
   padding: --spacing(3) --spacing(4);
   overflow: auto;
-  background: var(--muted);
   color: var(--foreground);
-  border-radius: var(--radius);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
   white-space: pre-wrap;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklch, var(--foreground) var(--scrollbar-mix), transparent) transparent;
@@ -955,9 +837,7 @@ pre::-webkit-scrollbar-thumb {
 }
 
 .meta {
-  margin: 0;
   color: var(--muted-foreground);
-  font-size: var(--text-sm);
 }
 
 .tesso-dialog-close::before {
@@ -968,10 +848,6 @@ pre::-webkit-scrollbar-thumb {
 
 .tesso-dialog-panel {
   max-height: calc(100dvh - --spacing(8));
-}
-
-.tesso-dialog-description {
-  font-family: inherit;
 }
 
 .docs-main table {
@@ -988,8 +864,7 @@ pre::-webkit-scrollbar-thumb {
 @media (forced-colors: active) {
   .logo::before,
   .copy-icon,
-  .github-icon,
-  .docs-tool-icon {
+  .github-icon {
     background-color: ButtonText;
   }
 
@@ -1064,7 +939,6 @@ pre::-webkit-scrollbar-thumb {
 
   .hero {
     flex-direction: column;
-    gap: --spacing(8);
     align-items: stretch;
     min-height: 0;
     padding-block: calc(var(--header-offset) + --spacing(4)) --spacing(8);
@@ -1073,8 +947,6 @@ pre::-webkit-scrollbar-thumb {
   .hero-main {
     position: static;
     flex: none;
-    width: auto;
-    max-width: none;
   }
 
   .hero h1 {
@@ -1117,5 +989,3 @@ pre::-webkit-scrollbar-thumb {
     grid-template-columns: 1fr;
   }
 }
-
-/* Keep the Park-style side-by-side + right scroll from md up; only stack below md. */

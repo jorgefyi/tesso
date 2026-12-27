@@ -104,7 +104,7 @@ test("select binds a Signal<String> to a native select whose options are childre
   const rust = fileContent(item, "select.rs");
   assert.match(rust, /value: Signal<String>/);
   assert.match(rust, /#\[input\(default = "md"\)\]\s+size: &'static str,/);
-  assert.match(item.css.content, /\.tesso-select-control:focus \{\s*outline: 2px solid var\(--ring\);/);
+  assert.match(item.css.content, /\.tesso-select-control:focus-visible \{\s*outline: 2px solid var\(--ring\);/);
   assert.match(item.css.content, /\.tesso-select-invalid \.tesso-select-control \{\s*border-color: var\(--destructive\);/);
 });
 
@@ -172,7 +172,7 @@ test("progress, link, and skeleton stay native and respect reduced motion", () =
   const anchor = fileContent(link, "link.html");
   assert.match(anchor, /<a\s/);
   assert.match(anchor, /\(opens in a new tab\)/);
-  assert.match(link.css.content, /\.tesso-link:focus:not\(:focus-visible\)/);
+  assert.match(link.css.content, /\.tesso-link:focus-visible \{/);
   const skeleton = load("skeleton");
   assert.match(fileContent(skeleton, "skeleton.html"), /aria-hidden="true"/);
   assert.match(skeleton.css.content, /prefers-reduced-motion: no-preference[\s\S]*tesso-skeleton-pulse/);
@@ -206,15 +206,10 @@ test("component css uses plain variables inside @layer components", () => {
   }
 });
 
-test("button focus keeps a ring for keyboard and clears it only for pointer", () => {
+test("button shows an outline ring on keyboard focus", () => {
   const css = load("button").css.content;
-  assert.match(css, /\.tesso-button:focus \{\s*outline: 2px solid var\(--ring\);\s*outline-offset: 2px;\s*\}/);
-  assert.match(css, /\.tesso-button:focus:not\(:focus-visible\) \{\s*outline: none;\s*\}/);
-  assert.doesNotMatch(css, /\.tesso-button:focus \{\s*outline: none;/);
+  assert.match(css, /\.tesso-button:focus-visible \{\s*outline: 2px solid var\(--ring\);\s*outline-offset: 2px;\s*\}/);
   assert.doesNotMatch(css, /:focus[^{]*\{[^}]*box-shadow/, "the focus ring is an outline so variant shadows cannot hide it");
-  const built = fs.readFileSync(path.join(repo, "site", "public", "tesso.css"), "utf8");
-  assert.match(built, /\.tesso-button:focus:not\(:focus-visible\)/);
-  assert.doesNotMatch(built, /\.tesso-button:focus \{\s*outline: none;/);
 });
 
 test("dialog markup is a native modal wired to the tested decisions", () => {

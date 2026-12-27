@@ -33,13 +33,9 @@
     padding: var(--space-2);
   }
 
-  .tesso-button:focus {
+  .tesso-button:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-button:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-button:active:not(:disabled) {
@@ -210,8 +206,6 @@
     margin-top: var(--space-4);
   }
 
-  .tesso-card-title[hidden],
-  .tesso-card-description[hidden],
   .tesso-card-footer:empty {
     display: none;
   }
@@ -225,7 +219,6 @@
   /* Do not set `display` here. The user agent hides `dialog:not([open])`, and an
      author `display` would override that and leave a closed dialog on the page. */
   .tesso-dialog {
-    padding: 0;
     border: none;
     background: transparent;
     color: inherit;
@@ -296,8 +289,6 @@
     right: var(--space-3);
   }
 
-  .tesso-dialog-title[hidden],
-  .tesso-dialog-description[hidden],
   .tesso-dialog-body:empty,
   .tesso-dialog-footer:empty {
     display: none;

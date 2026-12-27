@@ -13,36 +13,22 @@
     cursor: pointer;
   }
 
-  .tesso-checkbox-input,
-  .tesso-checkbox-control {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .tesso-checkbox-input {
     appearance: none;
-    z-index: 1;
-    width: var(--space-4);
-    height: var(--space-4);
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  .tesso-checkbox-control {
     box-sizing: border-box;
     display: inline-grid;
     place-content: center;
     width: var(--space-4);
     height: var(--space-4);
+    margin: 0;
     border: 1px solid var(--muted-foreground);
     border-radius: calc(var(--corner-tight) - 2px);
     background: var(--background);
     color: var(--primary-foreground);
-    pointer-events: none;
+    cursor: pointer;
   }
 
-  .tesso-checkbox-control::before {
+  .tesso-checkbox-input::before {
     content: none;
     width: var(--space-3);
     height: var(--space-3);
@@ -53,20 +39,16 @@
       center / contain no-repeat;
   }
 
-  .tesso-checkbox-input:checked + .tesso-checkbox-control {
+  .tesso-checkbox-input:checked {
     border-color: var(--primary);
     background: var(--primary);
   }
 
-  .tesso-checkbox-input:checked + .tesso-checkbox-control::before {
+  .tesso-checkbox-input:checked::before {
     content: "";
   }
 
-  .tesso-checkbox-input:focus {
-    outline: none;
-  }
-
-  .tesso-checkbox-input:focus-visible + .tesso-checkbox-control {
+  .tesso-checkbox-input:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
@@ -85,13 +67,13 @@
   }
 
   @media (forced-colors: active) {
-    .tesso-checkbox-control {
+    .tesso-checkbox-input {
       border-color: ButtonText;
       background: Canvas;
       color: CanvasText;
     }
 
-    .tesso-checkbox-input:checked + .tesso-checkbox-control {
+    .tesso-checkbox-input:checked {
       border-color: Highlight;
       background: Highlight;
       color: HighlightText;

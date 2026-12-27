@@ -47,13 +47,9 @@
     background: var(--primary-foreground);
   }
 
-  .tesso-switch-control:focus {
+  .tesso-switch-control:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-switch-control:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .tesso-switch-control:disabled {

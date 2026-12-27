@@ -67,7 +67,7 @@ function section({ name, title, body }) {
   const header = `<div class="docs-header">
 <h1 class="docs-title">${title}</h1>
 <a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/${name}.md">
-  <span class="docs-tool-icon docs-tool-icon-markdown" aria-hidden="true"></span>
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
   View Markdown
 </a>
 </div>`;
