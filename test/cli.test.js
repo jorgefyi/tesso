@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
 import { capture } from "./capture.js";
+import { PACKAGE_VERSION } from "../src/constants.js";
 import { renderTokensCss } from "../src/tokens-css.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
@@ -23,7 +24,7 @@ test("init writes tokens.css once, config, and Cargo assets", async () => {
   const cargo = fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8");
   assert.match(cargo, /assets = \{ "\/" = "public" \}/);
   const pkg = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8"));
-  assert.equal(pkg.devDependencies["tesso-ui"], "^0.5.0");
+  assert.equal(pkg.devDependencies["tesso-ui"], `^${PACKAGE_VERSION}`);
 
   const edited = fs
     .readFileSync(cssPath, "utf8")
@@ -146,4 +147,9 @@ test("init writes the Tailwind bridge when Fusor sets tailwind", async () => {
   fs.writeFileSync(path.join(plain, "Cargo.toml"), '[package]\nname = "demo"\nedition = "2021"\n');
   assert.equal(await run(["init", "--no-install", "--cwd", plain], capture()), 0);
   assert.equal(fs.existsSync(path.join(plain, "web/app.css")), false);
+});
+
+test("the CLI version matches package.json", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(repo, "package.json"), "utf8"));
+  assert.equal(PACKAGE_VERSION, pkg.version);
 });

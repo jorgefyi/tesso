@@ -140,7 +140,7 @@ The component renders a native `<dialog>` and calls `showModal()` while `open` i
 - makes the rest of the page inert
 - paints the dialog in the top layer, so a parent with `transform` or `overflow` cannot clip it or bury it
 
-The element sets `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, and `aria-describedby`. `::backdrop` uses `--foreground`. A click on the dialog outside the panel sets `open` to false, and so does the Close button.
+The element sets `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, and `aria-describedby`. `::backdrop` is black at 50% in both themes. A click on the dialog outside the panel sets `open` to false, and so does the Close button.
 
 Focus returns to the control that opened the dialog. Safari and Firefox do not focus a button on click, and the browser would put focus back on `<body>`, so Dialog records the `pointerdown` target and uses it when the focused element is `<body>` or `<html>`.
 
