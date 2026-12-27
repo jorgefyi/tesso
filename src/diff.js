@@ -1,7 +1,8 @@
 /** Unified diff of two texts. Used by `tesso add --diff`. */
 export function unifiedDiff(label, before, after) {
-  const a = before.replace(/\n$/, "").split("\n");
-  const b = after.replace(/\n$/, "").split("\n");
+  const split = (text) => (text === "" ? [] : text.replace(/\n$/, "").split("\n"));
+  const a = split(before);
+  const b = split(after);
   const lcs = longestCommon(a, b);
   const lines = [`--- ${label}`, `+++ ${label}`];
   let i = 0;

@@ -3,6 +3,8 @@ import path from "node:path";
 import { readConfig } from "../config.js";
 import { unifiedDiff } from "../diff.js";
 import { rootCustomProperties } from "../css-tokens.js";
+import { blank, editLines, toLf } from "../text.js";
+import { findDependency, readToml } from "../toml.js";
 import {
   assertCliVersion,
   assertFusorVersion,
@@ -49,7 +51,7 @@ export async function addCommand(cwd, names, { stdout, stderr, force, diff, regi
 
   for (const item of items) {
     for (const file of item.files) {
-      const result = placeFile(cwd, file.target, ensureNewline(file.content), { force, diff });
+      const result = placeFile(cwd, file.target, ensureNewline(toLf(file.content)), { force, diff });
       collect(result, { written, skipped, kept, diffs });
     }
     if (item.css) collect(placeCss(cwd, item, { force, diff }), { written, skipped, kept, diffs });
@@ -100,7 +102,8 @@ function placeFile(cwd, label, next, { force, diff }) {
     fs.writeFileSync(dest, next);
     return { wrote: label, diff: preview };
   }
-  const current = fs.readFileSync(dest, "utf8");
+  const source = fs.readFileSync(dest, "utf8");
+  const current = toLf(source);
   if (current === next) return { kept: `kept ${label}` };
   const preview = diff ? unifiedDiff(label, current, next) : null;
   if (!force) {
@@ -109,7 +112,7 @@ function placeFile(cwd, label, next, { force, diff }) {
       skipped: `skipped ${label} (it differs from the registry; pass --force to overwrite)`,
     };
   }
-  fs.writeFileSync(dest, next);
+  fs.writeFileSync(dest, editLines(source, () => next));
   return { wrote: label, diff: preview };
 }
 
@@ -117,20 +120,20 @@ function placeCss(cwd, item, options) {
   const marker = item.css.marker;
   const start = `/* tesso:${marker} */`;
   const end = `/* /tesso:${marker} */`;
-  const block = `${start}\n${item.css.content.trim()}\n${end}\n`;
+  const block = `${start}\n${toLf(item.css.content).trim()}\n${end}\n`;
   const label = item.css.target || CSS_TARGET;
   const file = path.join(cwd, label);
-  const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  const source = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  const current = toLf(source);
   const pattern = new RegExp(`${escapeRegExp(start)}[\\s\\S]*?${escapeRegExp(end)}\\n?`);
-  const hadSection = pattern.test(current);
+  const section = pattern.exec(current)?.[0];
+  if (section?.trimEnd() === block.trimEnd()) return { kept: `kept ${label} section ${marker}` };
   let next;
   if (!current) next = block;
-  else if (hadSection) next = current.replace(pattern, block);
+  else if (section) next = current.replace(pattern, () => block);
   else next = `${current.trimEnd()}\n\n${block}`;
-  if (!next.endsWith("\n")) next = `${next}\n`;
-  if (current === next) return { kept: `kept ${label} section ${marker}` };
   const preview = options.diff ? unifiedDiff(label, current, next) : null;
-  if (hadSection && !options.force) {
+  if (section && !options.force) {
     return {
       diff: preview,
       skipped: `skipped ${label} section ${marker} (it differs from the registry; pass --force to overwrite)`,
@@ -138,7 +141,7 @@ function placeCss(cwd, item, options) {
   }
   if (options.diff && !options.force) return { diff: preview, skipped: `would write ${label} (${marker})` };
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, next);
+  fs.writeFileSync(file, editLines(source, () => next));
   return { wrote: `${label} (${marker})`, diff: preview };
 }
 
@@ -155,16 +158,17 @@ function ensureRust(cwd, item) {
     notes.push("no src/lib.rs — declare the new modules next to mod app");
     return notes;
   }
-  let source = fs.readFileSync(lib, "utf8");
+  const libSource = fs.readFileSync(lib, "utf8");
+  let source = toLf(libSource);
   let changed = false;
   for (const rustModule of modules) {
     const declaration = `mod ${rustModule.module};`;
-    if (new RegExp(`^\\s*(pub\\s+)?mod\\s+${rustModule.module}\\s*;`, "m").test(source)) continue;
+    if (new RegExp(`^\\s*(pub(\\([^)]*\\))?\\s+)?mod\\s+${rustModule.module}\\s*[;{]`, "m").test(source)) continue;
     source = source.endsWith("\n") ? `${source}${declaration}\n` : `${source}\n${declaration}\n`;
     changed = true;
   }
   if (changed) {
-    fs.writeFileSync(lib, source);
+    fs.writeFileSync(lib, editLines(libSource, () => source));
     notes.push("updated src/lib.rs");
   }
   const app = path.join(cwd, "src/app.rs");
@@ -173,25 +177,52 @@ function ensureRust(cwd, item) {
     if (uses.length) notes.push(`add to the page module: ${uses.join(" ")}`);
     return notes;
   }
-  let appSource = fs.readFileSync(app, "utf8");
-  let appChanged = false;
-  for (const rustModule of modules) {
-    if (!rustModule.use || appSource.includes(rustModule.use)) continue;
-    const uses = [...appSource.matchAll(/^use [^\n]*;\n/gm)];
-    if (uses.length) {
-      const last = uses[uses.length - 1];
-      const at = last.index + last[0].length;
-      appSource = `${appSource.slice(0, at)}${rustModule.use}\n${appSource.slice(at)}`;
-    } else {
-      appSource = `${rustModule.use}\n${appSource}`;
-    }
-    appChanged = true;
-  }
-  if (appChanged) {
-    fs.writeFileSync(app, appSource);
+  const appSource = fs.readFileSync(app, "utf8");
+  const appNext = editLines(appSource, (text) =>
+    modules.reduce((next, rustModule) => (rustModule.use ? insertUse(next, rustModule.use) : next), text),
+  );
+  if (appNext !== appSource) {
+    fs.writeFileSync(app, appNext);
     notes.push("updated src/app.rs");
   }
   return notes;
+}
+
+const USE = /^(?:pub(?:\([^)]*\))?\s+)?use\s+([^;]+);[^\n]*(?:\n|$)/gm;
+
+/** Add `use a::b;` after the last top-level import, unless the path is already imported. */
+function insertUse(source, statement) {
+  const code = blank(source, /\/\/[^\n]*|\/\*[\s\S]*?\*\//g);
+  const uses = [...code.matchAll(USE)];
+  const [path] = expandUse(statement.replace(/^use\s+|;\s*$/g, ""));
+  if (uses.flatMap((match) => expandUse(match[1])).includes(path)) return source;
+  // Inner docs and attributes must stay ahead of every item.
+  const inner = /^\uFEFF?(?:\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/|#!\[(?:[^\]"]|"[^"]*"|\[[^\]]*\])*\]))*?(?=\s*(?:\/\/\/|\/\*\*|#\[|\w|$))/;
+  const last = uses.at(-1);
+  let at = last ? last.index + last[0].length : inner.exec(source)?.[0].length ?? 0;
+  if (!last && at > 0 && source[at] === "\n") at += 1;
+  const before = source.slice(0, at);
+  const gap = before && !before.endsWith("\n") && before !== "\uFEFF" ? "\n" : "";
+  return `${before}${gap}${statement}\n${source.slice(at)}`;
+}
+
+/** `a::{b, c::d}` as `["a::b", "a::c::d"]`. */
+function expandUse(tree) {
+  const text = tree.replace(/\s+/g, " ").trim();
+  const open = text.indexOf("{");
+  if (open === -1) return [text];
+  const parts = [];
+  let depth = 0;
+  let from = open + 1;
+  for (let i = from; i < text.length; i += 1) {
+    if (text[i] === "{") depth += 1;
+    else if ((text[i] === "," || text[i] === "}") && depth === 0) {
+      parts.push(text.slice(from, i));
+      from = i + 1;
+    } else if (text[i] === "}") depth -= 1;
+  }
+  const head = text.slice(0, open).trim();
+  return parts.filter((part) => part.trim()).flatMap((part) => expandUse(head + part.trim()));
 }
 
 function ensureCargoFeatures(cwd, item) {
@@ -200,48 +231,74 @@ function ensureCargoFeatures(cwd, item) {
   const file = path.join(cwd, "Cargo.toml");
   if (!fs.existsSync(file)) return ["no Cargo.toml — add web-sys with the HtmlDialogElement feature for Dialog"];
   const source = fs.readFileSync(file, "utf8");
-  const next = ensureWebSysFeatures(source, features);
-  if (next === source) return [];
-  fs.writeFileSync(file, next);
+  let next;
+  const lf = editLines(source, (text) => {
+    next = ensureWebSysFeatures(text, features);
+    return next ?? text;
+  });
+  if (next == null) {
+    return [`could not edit web-sys in Cargo.toml — enable these features yourself: ${features.join(", ")}`];
+  }
+  if (lf === source) return [];
+  fs.writeFileSync(file, lf);
   return [`enabled web-sys features: ${features.join(", ")}`];
 }
 
-export function ensureWebSysFeatures(source, features) {
-  if (!source.includes("web-sys")) {
-    const line = `web-sys = { version = "0.3", features = [${features.map((feature) => JSON.stringify(feature)).join(", ")}] }\n`;
-    const deps = source.indexOf("[dependencies]");
-    if (deps === -1) return `${source.trimEnd()}\n\n[dependencies]\n${line}`;
-    const insertAt = source.indexOf("\n[", deps + 1);
-    if (insertAt === -1) return `${source.trimEnd()}\n${line}`;
-    return `${source.slice(0, insertAt)}\n${line}${source.slice(insertAt)}`;
+/** Cargo.toml text with the features enabled, or null when web-sys is declared in a form this cannot edit. */
+function ensureWebSysFeatures(source, features) {
+  const toml = readToml(source);
+  const found = findDependency(toml, "web-sys");
+  const list = (names) => names.map((name) => JSON.stringify(name)).join(", ");
+  const splice = (start, end, text) => `${source.slice(0, start)}${text}${source.slice(end)}`;
+  if (!found) {
+    const line = `web-sys = { version = "0.3", features = [${list(features)}] }\n`;
+    const deps = toml.tables.find((table) => table.name === "dependencies");
+    if (!deps) return `${source.trimEnd()}\n\n[dependencies]\n${line}`;
+    const body = source.slice(deps.start, deps.end).trimEnd();
+    const at = deps.start + body.length;
+    return splice(at, at, `${source[at - 1] === "\n" ? "" : "\n"}${line.trimEnd()}${at === source.length ? "\n" : ""}`);
   }
-  const match = /web-sys\s*=\s*\{[\s\S]*?features\s*=\s*\[([\s\S]*?)\]/.exec(source);
-  if (!match) return source;
-  const missing = features.filter((feature) => !match[1].includes(`"${feature}"`));
-  if (missing.length === 0) return source;
-  const added = missing.map((feature) => `"${feature}"`).join(", ");
-  const current = match[1].trim().replace(/,\s*$/, "");
-  const insertion = current ? `${current}, ${added}` : added;
-  return source.slice(0, match.index) + match[0].replace(match[1], insertion) + source.slice(match.index + match[0].length);
+  if (found.kind === "other") return null;
+  if (found.kind === "string") {
+    return splice(found.start, found.end, `{ version = ${JSON.stringify(found.value)}, features = [${list(features)}] }`);
+  }
+  const array = /(?:^|[\s{,])features\s*=\s*\[([^\]]*)\]/.exec(found.value);
+  if (array) {
+    const enabled = new Set([...array[1].matchAll(/["']([^"']+)["']/g)].map((match) => match[1]));
+    const missing = features.filter((feature) => !enabled.has(feature));
+    if (missing.length === 0) return source;
+    // After the last entry, so a trailing comma or comment stays where it is.
+    const from = found.start + array.index + array[0].length - 1 - array[1].length;
+    const entries = array[1].replace(/[\s,]+$/, "");
+    const at = from + entries.length;
+    return splice(at, at, `${entries.trim() ? ", " : ""}${list(missing)}`);
+  }
+  if (found.kind === "table") return splice(found.start, found.start, `features = [${list(features)}]\n`);
+  const body = found.value.slice(1, -1).trimEnd();
+  const at = found.start + 1 + body.length;
+  return splice(at, at, `${body.trim() ? ", " : " "}features = [${list(features)}]`);
 }
 
 function ensureStylesheetLink(cwd) {
-  const candidates = ["web/index.html", "index.html"];
-  const file = candidates.map((relative) => path.join(cwd, relative)).find((candidate) => fs.existsSync(candidate));
-  if (!file) return ['add <link rel="stylesheet" href="/tesso.css" /> to the document head'];
+  const manual = 'add <link rel="stylesheet" href="/tesso.css" /> to the document head';
+  const file = ["web/index.html", "index.html"]
+    .map((relative) => path.join(cwd, relative))
+    .find((candidate) => fs.existsSync(candidate));
+  if (!file) return [manual];
   const source = fs.readFileSync(file, "utf8");
-  if (source.includes('href="/tesso.css"') || source.includes("href='/tesso.css'")) return [];
-  const link = '    <link rel="stylesheet" href="/tesso.css" />\n';
-  const tokens = source.indexOf('href="/tokens.css"');
-  if (tokens !== -1) {
-    const lineEnd = source.indexOf("\n", tokens);
-    const next = `${source.slice(0, lineEnd + 1)}${link}${source.slice(lineEnd + 1)}`;
-    fs.writeFileSync(file, next);
-    return [`linked /tesso.css from ${path.relative(cwd, file)}`];
-  }
-  const head = source.indexOf("</head>");
-  if (head === -1) return ['add <link rel="stylesheet" href="/tesso.css" /> to the document head'];
-  fs.writeFileSync(file, `${source.slice(0, head)}${link}${source.slice(head)}`);
+  const html = blank(source, /<!--[\s\S]*?-->/g);
+  if (/href\s*=\s*["']\/tesso\.css["']/.test(html)) return [];
+  const link = '<link rel="stylesheet" href="/tesso.css" />';
+  const newline = source.includes("\r\n") ? "\r\n" : "\n";
+  const tokens = /([ \t]*)<link\b[^>]*href\s*=\s*["']\/tokens\.css["'][^>]*>/i.exec(html);
+  const head = html.search(/[ \t]*<\/head>/i);
+  if (!tokens && head === -1) return [manual];
+  const ownLine = (index) => index === 0 || source[index - 1] === "\n";
+  const at = tokens ? tokens.index + tokens[0].length : head;
+  let insert = link;
+  if (tokens && ownLine(tokens.index)) insert = `${newline}${tokens[1]}${link}`;
+  else if (!tokens && ownLine(head)) insert = `    ${link}${newline}`;
+  fs.writeFileSync(file, `${source.slice(0, at)}${insert}${source.slice(at)}`);
   return [`linked /tesso.css from ${path.relative(cwd, file)}`];
 }
 

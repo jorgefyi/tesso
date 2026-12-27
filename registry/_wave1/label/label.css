@@ -6,7 +6,9 @@
     align-items: baseline;
     gap: var(--space-1);
     color: var(--foreground);
-    font: 500 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 500;
+    line-height: var(--lead-normal);
   }
 
   .tesso-label-required {

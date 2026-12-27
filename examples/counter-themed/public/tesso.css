@@ -244,7 +244,7 @@
   }
 
   .tesso-dialog::backdrop {
-    background: color-mix(in oklch, var(--foreground) 40%, transparent);
+    background: oklch(0% 0 0 / 0.5);
   }
 
   .tesso-dialog-panel {
@@ -271,7 +271,9 @@
   .tesso-dialog-description {
     margin: var(--space-2) 0 0;
     color: var(--muted-foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
   }
 
   .tesso-dialog-body {

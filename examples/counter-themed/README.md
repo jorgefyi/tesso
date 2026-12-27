@@ -13,7 +13,7 @@ assets = { "/" = "public" }
 tailwind = "web/app.css"
 ```
 
-`web/app.css` imports Tailwind and holds the `/* tesso:theme */` `@theme inline` block, so `bg-primary` follows `--primary` and therefore `.dark`. `web/index.html` links `/tokens.css`, `/tesso.css`, and `/app.css`. Fusor injects the compiled Tailwind stylesheet. Before first paint, a script adds `.dark` when `localStorage` says `dark`, or when nothing is stored and the OS preference is dark. `tokens.css` does not read `prefers-color-scheme`. `ThemeToggle` (`src/theme_toggle.rs`) uses `class:name` for the pressed state. `src/theme.rs` toggles `.dark` on `<html>` and stores the choice.
+`web/app.css` imports Tailwind and holds the `/* tesso:theme */` `@theme inline` block, so `bg-primary` follows `--primary` and therefore `.dark`. `web/index.html` links `/tokens.css`, `/tesso.css`, and `/app.css`. Fusor injects the compiled Tailwind stylesheet. Before first paint, a script adds `.dark` when `localStorage` says `dark`, or when nothing is stored and the OS preference is dark. `tokens.css` does not read `prefers-color-scheme`. `ThemeToggle` (`src/theme_toggle.rs`) uses `class:name` and `aria-pressed` for the pressed state. `src/theme.rs` toggles `.dark` on `<html>` and stores the choice.
 
 The page components were copied with `tesso add button card dialog`:
 
@@ -32,10 +32,7 @@ From the repo root:
 ```bash
 npm install
 node bin/tesso.js check --cwd examples/counter-themed
-npm run preview
 ```
-
-Open http://127.0.0.1:44731 and switch Light / Dark. The page reads the same `public/tokens.css` Fusor would copy. The preview is a static stand-in of the three components. Tailwind utilities such as `bg-primary` appear after `fusor build`.
 
 From this folder, after `npm install` here (the `file:../..` dependency) and the Fusor 0.1.7 CLI:
 
@@ -50,7 +47,3 @@ Rust 1.95 and the `wasm32-unknown-unknown` target match `rust-toolchain.toml`.
 ## Edit a color
 
 Change a value in `public/tokens.css` and reload. Light and dark colors both live in that file. `--radius` stays on `:root`. Captions use `--muted-foreground`. `tesso check` reports a missing token, a value that is not `oklch()`, and a foreground/background pair below WCAG AA 4.5:1.
-
-## Without Rust
-
-`npm run preview` is a static stand-in so the CSS variables and the three components can be checked without the Fusor CLI.

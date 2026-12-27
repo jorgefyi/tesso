@@ -1,11 +1,13 @@
 # Add
 
-`tesso add` reads one JSON file per component from a single base URL. The default is `https://tesso.fyi/r/`, so button is `/r/button.json`. The command prints the registry it used.
+`tesso add` reads one JSON file per component from a single base URL. The default is `https://tesso.fyi/r/`, so button is [/r/button.json](/r/button.json). The command prints the registry it used.
 
 `--registry` takes that base URL or a local folder. CI, tests, and offline use pass a checkout, for example `--registry ../registry`. `tesso.config.json` can set the same `registry` value. The flag wins.
 
 ```
 npx tesso-ui add button card dialog
+npx tesso-ui add input label checkbox
+npx tesso-ui add select tabs toast
 npx tesso-ui add button --diff
 npx tesso-ui add button --force
 npx tesso-ui add button --registry ../registry

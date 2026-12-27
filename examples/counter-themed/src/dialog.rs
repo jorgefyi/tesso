@@ -37,6 +37,8 @@ pub struct Dialog {
     instance_id: String,
     title_id: String,
     description_id: String,
+    /// Whether the last press began on the backdrop.
+    backdrop_press: Cell<bool>,
     _effect: fusor::CleanupEffect,
 }
 
@@ -90,6 +92,7 @@ impl fusor::FromInputs for Dialog {
             instance_id,
             title_id,
             description_id,
+            backdrop_press: Cell::new(false),
             _effect: effect,
         })
     }
@@ -120,14 +123,21 @@ impl Dialog {
 
     /// A click on the dialog box, outside the panel, is the backdrop.
     /// `::backdrop` itself is not a click target.
+    fn targets_dialog(&self, event: &web_sys::Event) -> bool {
+        match (event_element(event), find_dialog(&self.instance_id)) {
+            (Some(target), Some(dialog)) => same_element(&target, &dialog),
+            _ => false,
+        }
+    }
+
+    fn on_pointer_down(&self, event: &web_sys::Event) {
+        self.backdrop_press.set(self.targets_dialog(event));
+    }
+
+    /// Selecting text and releasing outside the panel also clicks the dialog,
+    /// so the press has to begin on the backdrop too.
     fn on_backdrop_click(&self, event: &web_sys::Event) {
-        let Some(dialog) = find_dialog(&self.instance_id) else {
-            return;
-        };
-        let Some(target) = event_element(event) else {
-            return;
-        };
-        if same_element(&target, &dialog) {
+        if self.backdrop_press.replace(false) && self.targets_dialog(event) {
             self.close();
         }
     }
@@ -140,13 +150,21 @@ impl Dialog {
     /// Dialogs created with no new user activation share a close-watcher group.
     /// Escape then closes the whole group and `cancel` is not cancelable.
     /// Reopening the lower dialogs would undo that, so this handler does not.
+    ///
+    /// A file input in the dialog fires its own `cancel`, which bubbles here.
     fn on_cancel(&self, event: &web_sys::Event) {
+        if !self.targets_dialog(event) {
+            return;
+        }
         let _ = event.prevent_default();
         self.close();
     }
 
+    /// `close` arrives late, so the dialog can already be open again.
     fn on_native_close(&self) {
-        self.close();
+        if !dialog_is_open(&self.instance_id) {
+            self.close();
+        }
     }
 }
 

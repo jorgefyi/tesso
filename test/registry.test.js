@@ -229,8 +229,7 @@ test("dialog markup is a native modal wired to the tested decisions", () => {
   assert.match(html, /on:click="state\.on_backdrop_click\(&event\)"/);
   assert.match(html, /on:cancel="state\.on_cancel\(&event\)"/);
   assert.match(html, /on:close="state\.on_native_close\(\)"/);
-  assert.match(item.css.content, /\.tesso-dialog::backdrop/);
-  assert.match(item.css.content, /var\(--foreground\)/);
+  assert.match(item.css.content, /\.tesso-dialog::backdrop \{\s*background: oklch\(0% 0 0 \/ 0\.5\);/);
   assert.doesNotMatch(item.css.content, /\.tesso-dialog\s*\{[^}]*display\s*:/);
   const rust = item.files.find((file) => file.target.endsWith("dialog.rs")).content;
   assert.match(rust, /\.show_modal\(\)/);

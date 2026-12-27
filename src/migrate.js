@@ -11,11 +11,10 @@ const TEXT_EXTENSIONS = new Set([".css", ".html", ".rs", ".js", ".mjs", ".md"]);
  */
 export function migrateFtNames(cwd) {
   const rewritten = rewritePrefixInTree(cwd);
-  const notes = [
-    rewritten.files.length
-      ? `renamed --ft- variables that have a kept token in ${rewritten.files.join(", ")}`
-      : "no --ft- references found",
-  ];
+  const notes = [];
+  if (rewritten.files.length) {
+    notes.push(`renamed --ft- variables that have a kept token in ${rewritten.files.join(", ")}`);
+  } else if (rewritten.leftoverNames.length === 0) notes.push("no --ft- references found");
   if (rewritten.leftoverNames.length) {
     notes.push(
       `left these --ft- names unchanged (no kept token): ${rewritten.leftoverNames.join(", ")}`,

@@ -3,6 +3,7 @@ import path from "node:path";
 import { patchCargoFile, readFusorTailwind } from "../cargo.js";
 import { DEFAULT_CONFIG, PACKAGE_NAME, PACKAGE_VERSION } from "../constants.js";
 import { configPath, readConfig, writeDefaultConfig } from "../config.js";
+import { checkTokensCss } from "../css-tokens.js";
 import { migrateFtNames } from "../migrate.js";
 import { applyThemeInline } from "../names.js";
 import { renderTokensCss } from "../tokens-css.js";
@@ -29,6 +30,9 @@ export async function initCommand(cwd, { stdout, stderr, migrate, force }) {
   const tokenLabel = config.outFile.split(path.sep).join("/");
   if (fs.existsSync(tokenFile) && !force) {
     skipped.push(`${tokenLabel} (pass --force to replace it)`);
+    if (migrate && checkTokensCss(fs.readFileSync(tokenFile, "utf8"), config).errors.length) {
+      notes.push(`${tokenLabel} does not pass tesso check yet. Edit it, or run tesso init --force for the starter`);
+    }
   } else {
     fs.mkdirSync(path.dirname(tokenFile), { recursive: true });
     const existed = fs.existsSync(tokenFile);

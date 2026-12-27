@@ -1,3 +1,5 @@
+import { blank, editLines } from "./text.js";
+
 /**
  * CSS variable names for Tesso tokens.
  *
@@ -167,19 +169,24 @@ export function applyThemeInline(source) {
   if (source == null) {
     return { text: `@import "tailwindcss";\n\n${block}\n`, changed: true, created: true };
   }
+  const text = editLines(source, (css) => placeBridge(css, block));
+  return { text, changed: text !== source, created: false };
+}
+
+function placeBridge(css, block) {
   const pattern = new RegExp(`${escapeRegExp(THEME_MARKER)}\\s*@theme inline \\{[\\s\\S]*?\\}\\n?`);
-  if (pattern.test(source)) {
-    const text = source.replace(pattern, `${block}\n`);
-    return { text, changed: text !== source, created: false };
+  if (pattern.test(css)) return css.replace(pattern, () => `${block}\n`);
+  // CSS ignores an @import that follows another rule, so the bridge goes after the last one.
+  const code = blank(css, /\/\*[\s\S]*?\*\//g);
+  const imports = [...code.matchAll(/@import\s+(?:"[^"]*"|'[^']*'|[^"';])+(?:;|$)/g)];
+  if (imports.some((match) => /^@import\s+(?:url\(\s*)?["']tailwindcss["']/.test(match[0]))) {
+    const last = imports.at(-1);
+    const end = last.index + last[0].trimEnd().length;
+    const head = css.slice(0, end);
+    return `${head}${head.endsWith(";") ? "" : ";"}\n\n${block}\n${css.slice(end)}`;
   }
-  const importMatch = /@import\s+["']tailwindcss["']\s*;?/.exec(source);
-  if (importMatch) {
-    const at = importMatch.index + importMatch[0].length;
-    const text = `${source.slice(0, at)}\n\n${block}\n${source.slice(at)}`;
-    return { text, changed: true, created: false };
-  }
-  const text = `${block}\n\n${source.replace(/^\n*/, "")}`;
-  return { text: text.endsWith("\n") ? text : `${text}\n`, changed: true, created: false };
+  const next = `${block}\n\n${css.replace(/^\n*/, "")}`;
+  return next.endsWith("\n") ? next : `${next}\n`;
 }
 
 function escapeRegExp(value) {

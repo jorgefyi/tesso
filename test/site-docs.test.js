@@ -2,86 +2,35 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { buildDocs, PAGES, render } from "../site/build-docs.mjs";
 import { splitNotFound } from "../site/split-not-found.mjs";
 
 const html = fs.readFileSync(path.join(import.meta.dirname, "../site/web/index.html"), "utf8");
 
-const pages = [
-  "home",
-  "install",
-  "init",
-  "tokens",
-  "wiring",
-  "check",
-  "add",
-  "list",
-  "button",
-  "card",
-  "dialog",
-  "theme-toggle",
-  "input",
-  "label",
-  "textarea",
-  "checkbox",
-  "switch",
-  "badge",
-  "alert",
-  "separator",
-  "spinner",
-  "select",
-  "radio-group",
-  "tabs",
-  "toast",
-  "progress",
-  "link",
-  "skeleton",
-  "test",
-  "missing",
-];
-
 const site = path.join(import.meta.dirname, "../site");
 
-test("every docs page has markdown, a route, and a rewrite on both vercel configs", () => {
-  const docs = pages.filter((page) => !["home", "test", "missing"].includes(page));
-  const app = fs.readFileSync(path.join(site, "src/app.rs"), "utf8");
-  const rewrites = ["../vercel.json", "../site/vercel.json"].map((file) =>
-    JSON.parse(fs.readFileSync(path.join(import.meta.dirname, file), "utf8")).rewrites.map((rewrite) => rewrite.source),
-  );
-  for (const page of docs) {
-    assert.equal(fs.existsSync(path.join(site, "public/docs", `${page}.md`)), true, page);
-    assert.ok(app.includes(`"/docs/${page}"`), page);
-    assert.ok(html.includes(`"/docs/${page}": "${page}"`), page);
-    assert.ok(html.includes(`href="/docs/${page}"`), page);
-    for (const sources of rewrites) {
-      for (const source of sources) {
-        const allowed = source.match(/\(([^)]+)\)/)[1].split("|");
-        assert.ok(allowed.includes(page), `${source} ${page}`);
-      }
+test("the docs in index.html match their Markdown and demos", () => {
+  assert.equal(html.replace(/\r\n/g, "\n"), buildDocs(), "run `npm run docs` in site/");
+});
+
+test("every Markdown page is on the site and in both vercel rewrites", () => {
+  const names = fs.readdirSync(path.join(site, "public/docs")).map((file) => path.basename(file, ".md"));
+  assert.deepEqual([...PAGES].sort(), names.sort());
+  for (const file of ["../vercel.json", "../site/vercel.json"]) {
+    for (const { source } of JSON.parse(fs.readFileSync(path.join(import.meta.dirname, file), "utf8")).rewrites) {
+      assert.deepEqual(source.match(/\(([^)]+)\)/)[1].split("|").sort(), names, file);
     }
   }
 });
 
-test("every docs page escapes tag names written as text", () => {
-  const sections = [...html.matchAll(/<section\b[^>]*\bdata-page="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
-  assert.deepEqual(
-    sections.map((match) => match[1]),
-    pages,
-  );
-  for (const [, page, body] of sections) {
-    for (const block of body.matchAll(/<(code|pre)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
-      assert.equal(
-        /<[a-zA-Z/!]/.test(block[2]),
-        false,
-        `${page} ${block[1]} has a raw tag: ${block[2]}`,
-      );
-    }
-  }
-  assert.match(html, /Put <code>\.dark<\/code> on <code>&lt;html&gt;<\/code>/);
-  assert.match(html, /native <code>&lt;dialog&gt;<\/code>/);
-  assert.match(html, /<pre>\{\{ state\.wiring_links_snippet\(\) \}\}<\/pre>/);
-  assert.match(html, /<pre>\{\{ state\.wiring_fouc_snippet\(\) \}\}<\/pre>/);
-  assert.match(html, /<pre>\{\{ state\.wiring_cargo_snippet\(\) \}\}<\/pre>/);
-  assert.match(html, /<pre>\{\{ state\.list_snippet\(\) \}\}<\/pre>/);
+test("Markdown renders as escaped HTML that Fusor does not evaluate", () => {
+  assert.deepEqual(render('Set `<html>` & [a](/b) **now**.\n\n- one\n- `{{ two }}`\n\n| a | b |\n| --- | --- |\n| 1 | `2` |\n'), [
+    '<p>Set <code>&lt;html&gt;</code> &amp; <a href="/b">a</a> <strong>now</strong>.</p>',
+    "<ul>\n<li>one</li>\n<li><code>&#123;&#123; two }}</code></li>\n</ul>",
+    "<table>\n<thead><tr><th>a</th><th>b</th></tr></thead>\n<tbody>\n<tr><td>1</td><td><code>2</code></td></tr>\n</tbody>\n</table>",
+  ]);
+  const [code] = render('```\n<Input value="{{ x }}">\n\n  next\n```\n');
+  assert.ok(code.includes('<pre>&lt;Input value="&#123;&#123; x }}"&gt;\n\n  next</pre>'), code);
 });
 
 test("the not-found sentence is only in the missing section", () => {

@@ -6,9 +6,8 @@
     name="{{ state.name_attr() }}"
     placeholder="{{ state.placeholder_attr() }}"
     rows="{{ state.rows }}"
-    value="{{ state.value.get() }}"
+    bind="state.value"
     disabled="{{ state.disabled }}"
     aria-invalid="{{ state.aria_invalid() }}"
-    on:input="state.on_input(&event)"
   ></textarea>
 </template>

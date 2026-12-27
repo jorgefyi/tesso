@@ -24,17 +24,17 @@
   "files": [
     {
       "target": "web/components/badge.html",
-      "content": "<template rust:component=\"Badge\">\r\n  <span\r\n    class=\"tesso-badge\"\r\n    class:tesso-badge-default='state.variant == \"default\"'\r\n    class:tesso-badge-secondary='state.variant == \"secondary\"'\r\n    class:tesso-badge-outline='state.variant == \"outline\"'\r\n    class:tesso-badge-danger='state.variant == \"danger\"'\r\n  >\r\n    <Children></Children>\r\n  </span>\r\n</template>\r\n"
+      "content": "<template rust:component=\"Badge\">\n  <span\n    class=\"tesso-badge\"\n    class:tesso-badge-default='state.variant == \"default\"'\n    class:tesso-badge-secondary='state.variant == \"secondary\"'\n    class:tesso-badge-outline='state.variant == \"outline\"'\n    class:tesso-badge-danger='state.variant == \"danger\"'\n  >\n    <Children></Children>\n  </span>\n</template>\n"
     },
     {
       "target": "src/badge.rs",
-      "content": "//! Badge copied by `tesso add badge`.\r\n//!\r\n//! Compact status label. Variants: `default`, `secondary`, `outline`, `danger`.\r\n//! Not interactive — use Button or a link for actions.\r\n\r\nuse fusor::prelude::*;\r\n\r\n#[derive(FromInputs)]\r\npub struct Badge {\r\n    #[input(default = \"default\")]\r\n    variant: &'static str,\r\n}\r\n\r\nfusor::template!(\"web/components/badge.html\");\r\n"
+      "content": "//! Badge copied by `tesso add badge`.\n//!\n//! Compact status label. Variants: `default`, `secondary`, `outline`, `danger`.\n//! Not interactive — use Button or a link for actions.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Badge {\n    #[input(default = \"default\")]\n    variant: &'static str,\n}\n\nfusor::template!(\"web/components/badge.html\");\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "badge",
-    "content": "@layer properties, theme, base, components, utilities;\r\n\r\n@layer components {\r\n  .tesso-badge {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: var(--space-1);\r\n    min-height: var(--space-5);\r\n    padding: calc(var(--space-1) / 2) var(--space-2);\r\n    border: 1px solid transparent;\r\n    border-radius: var(--corner-tight);\r\n    font: 500 var(--type-xs)/var(--lead-tight) inherit;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .tesso-badge-default {\r\n    background: var(--primary);\r\n    color: var(--primary-foreground);\r\n  }\r\n\r\n  .tesso-badge-secondary {\r\n    background: var(--secondary);\r\n    color: var(--secondary-foreground);\r\n  }\r\n\r\n  .tesso-badge-outline {\r\n    background: var(--background);\r\n    color: var(--foreground);\r\n    border-color: var(--border);\r\n  }\r\n\r\n  .tesso-badge-danger {\r\n    background: var(--destructive);\r\n    color: var(--primary-foreground);\r\n  }\r\n}\r\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-badge {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-1);\n    min-height: var(--space-5);\n    padding: calc(var(--space-1) / 2) var(--space-2);\n    border: 1px solid transparent;\n    border-radius: var(--corner-tight);\n    font-size: var(--type-xs);\n    font-weight: 500;\n    line-height: var(--lead-tight);\n    white-space: nowrap;\n  }\n\n  .tesso-badge-default {\n    background: var(--primary);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-secondary {\n    background: var(--secondary);\n    color: var(--secondary-foreground);\n  }\n\n  .tesso-badge-outline {\n    background: var(--background);\n    color: var(--foreground);\n    border-color: var(--border);\n  }\n\n  .tesso-badge-danger {\n    background: var(--destructive);\n    color: var(--primary-foreground);\n  }\n}\n"
   },
   "rustModules": [
     {

@@ -23,7 +23,7 @@
   "files": [
     {
       "target": "web/components/card.html",
-      "content": "<template rust:component=\"Card\">\n  <article class=\"tesso-card\">\n    <header class=\"tesso-card-header\">\n      <h2 class=\"tesso-card-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.title }}</h2>\n      <p class=\"tesso-card-description\" hidden=\"{{ state.description.is_empty() }}\">{{ state.description }}</p>\n    </header>\n    <div class=\"tesso-card-body\">\n      <Children></Children>\n    </div>\n    <footer class=\"tesso-card-footer\">\n      <Children name=\"footer\"></Children>\n    </footer>\n  </article>\n</template>\n"
+      "content": "<template rust:component=\"Card\">\n  <article class=\"tesso-card\">\n    <header class=\"tesso-card-header\">\n      <h2 class=\"tesso-card-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.title }}</h2>\n      <p class=\"tesso-card-description\" hidden=\"{{ state.description.is_empty() }}\">{{ state.description }}</p>\n    </header>\n    <div class=\"tesso-card-body\">\n      <Children></Children>\n    </div>\n    <footer class=\"tesso-card-footer\"><Children name=\"footer\"></Children></footer>\n  </article>\n</template>\n"
     },
     {
       "target": "src/card.rs",

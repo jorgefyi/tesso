@@ -10,7 +10,9 @@
     border-radius: var(--radius);
     background: var(--muted);
     color: var(--foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
   }
 
   .tesso-alert-title {

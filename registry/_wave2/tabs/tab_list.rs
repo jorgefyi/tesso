@@ -18,12 +18,13 @@ pub struct TabList {
 
 impl TabList {
     fn on_keydown(&self, event: &web_sys::Event) {
-        let Some(key) = event
-            .dyn_ref::<web_sys::KeyboardEvent>()
-            .map(web_sys::KeyboardEvent::key)
-        else {
+        let Some(key_event) = event.dyn_ref::<web_sys::KeyboardEvent>() else {
             return;
         };
+        // Alt+Left, Ctrl+Home, and the like belong to the browser.
+        if key_event.ctrl_key() || key_event.alt_key() || key_event.meta_key() {
+            return;
+        }
         let Some(target) = event
             .target()
             .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
@@ -47,7 +48,7 @@ impl TabList {
         }) else {
             return;
         };
-        let Some(next) = next_index(&key, current, tabs.len()) else {
+        let Some(next) = next_index(&key_event.key(), current, tabs.len()) else {
             return;
         };
         event.prevent_default();

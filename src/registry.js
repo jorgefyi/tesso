@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DEFAULT_REGISTRY, PACKAGE_VERSION } from "./constants.js";
+import { findDependency, readToml } from "./toml.js";
 
 const NAME = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
@@ -30,6 +31,9 @@ export async function loadComponents(registry, names) {
     }
     stack.add(name);
     const item = validateComponent(await readComponent(registry, name));
+    if (item.name !== name) {
+      throw new Error(`The registry file for ${name} describes ${item.name}. Check ${registry.label}.`);
+    }
     for (const dependency of item.dependencies) await visit(dependency);
     stack.delete(name);
     ordered.push(item);
@@ -60,12 +64,13 @@ export function assertCliVersion(items) {
 export function assertFusorVersion(cargoSource, items) {
   if (!cargoSource) return;
   const found = readFusorCoreVersion(cargoSource);
-  if (!found) return;
+  const lowest = found && lowestVersion(found);
+  if (!lowest) return;
   const problems = [];
   for (const item of items) {
-    if (compareVersions(found, item.fusor) < 0) {
+    if (compareVersions(lowest, item.fusor) < 0) {
       problems.push(
-        `${item.name} requires Fusor ${item.fusor} or newer. This app depends on fusor-core ${found}.`,
+        `${item.name} requires Fusor ${item.fusor} or newer. This app depends on fusor-core ${found}. Set it to "${item.fusor}" in Cargo.toml.`,
       );
     }
   }
@@ -123,7 +128,7 @@ async function listRemote(registry) {
   const url = new URL("index.json", registry.href).href;
   const text = await fetchText(url, `Registry index ${url} was not found.`);
   const json = parseJson(text, url);
-  const components = json.components ?? json.items;
+  const components = json?.components ?? json?.items;
   if (!Array.isArray(components) || components.length === 0) {
     throw new Error(`Registry index ${url} has no components.`);
   }
@@ -232,10 +237,19 @@ function summarize(item) {
 }
 
 function readFusorCoreVersion(source) {
-  const block = /fusor-core\s*=\s*\{[^}]*version\s*=\s*"([^"]+)"/.exec(source);
-  if (block) return block[1];
-  const plain = /fusor-core\s*=\s*"([^"]+)"/.exec(source);
-  return plain ? plain[1] : null;
+  const found = findDependency(readToml(source), "fusor-core");
+  if (!found) return null;
+  if (found.kind === "string") return found.value;
+  return /(?:^|[\s{,])version\s*=\s*["']([^"']+)["']/.exec(found.value)?.[1] ?? null;
+}
+
+/** The oldest version a Cargo requirement allows, or null when it has no lower bound. */
+function lowestVersion(requirement) {
+  const bounds = requirement
+    .split(",")
+    .map((part) => /^\s*(?:>=?|=|\^|~)?\s*(\d[\d.]*)/.exec(part)?.[1])
+    .filter(Boolean);
+  return bounds.sort(compareVersions).at(-1) ?? null;
 }
 
 function isSafeRelative(value) {

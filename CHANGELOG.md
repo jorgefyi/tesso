@@ -7,7 +7,26 @@
 - Wave 2 registry components: `select`, `radio-group`, `tabs`, `toast`, `progress`, `link`, and `skeleton`. Each requires `tesso-ui` 0.5.0 and Fusor 0.1.7.
 - `select` is a native `<select>` whose options are children; Fusor's `bind` keeps a `Signal<String>` and the chosen option in sync. `radio-group` copies RadioGroup and Radio, which share one `Signal<String>`. `tabs` copies TabList, Tab, and TabPanel, with roving focus and Arrow/Home/End keys. `toast` is a mounted live region with Dismiss, Escape, and an auto-dismiss timer that pauses on hover and focus.
 - Docs pages, site demos, and `/docs/*` rewrites for each new component.
-- `registry/_wave2/` authoring sources plus `scripts/pack-wave2.mjs` to regenerate the JSON files. Packed file contents use LF line endings.
+- `registry/_wave2/` authoring sources, and `scripts/pack.mjs`, which rebuilds every registry JSON file from its sources. Packed file contents use LF line endings, including the Wave 1 files that shipped with CRLF.
+
+### Changed
+
+- Light `--ring` is `oklch(55.6% 0 0)`, so the focus ring is easier to see. An existing `tokens.css` is untouched.
+- Checkbox and radio outlines use `--muted-foreground`, the dialog backdrop is black at 50% in both themes, and the selected tab uses `--card`.
+- The docs site is generated from its Markdown files.
+
+### Fixed
+
+- Alert, badge, checkbox, dialog, label, radio, switch, tabs, and toast text now gets its size, weight, and line height. The `font` shorthand they used was invalid.
+- Textarea shows its signal's value. Dialog stays open when a file picker inside it is cancelled or when a text selection ends on the backdrop. Toast waits until both the pointer and focus leave. Tabs leave Alt, Ctrl, and Meta shortcuts to the browser. Theme toggles on one page stay in step, and the icon shows in forced-colors mode.
+- Empty card, dialog, alert, and toast slots no longer leave a gap. A disabled switch is dimmed once, not twice.
+- `tesso add` enables `web-sys` features in every form of the dependency, ignores CRLF when it compares files, and places `use` lines and the stylesheet link correctly. It reads the Fusor version from the real dependency.
+- `tesso init` no longer writes duplicate Cargo keys, and puts the Tailwind bridge after imports that have modifiers.
+- `tesso check` accepts more valid CSS and rejects values a browser would drop, including bad values set only on `.dark`.
+
+### Removed
+
+- `npm run preview`, the static page for the example.
 
 ## 0.5.0
 

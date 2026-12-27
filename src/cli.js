@@ -1,10 +1,11 @@
+import fs from "node:fs";
 import path from "node:path";
 import { addCommand } from "./commands/add.js";
 import { checkCommand } from "./commands/check.js";
 import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
 import { PACKAGE_VERSION } from "./constants.js";
-import { readConfig } from "./config.js";
+import { configPath, readConfig } from "./config.js";
 
 const HELP = `tesso — plain CSS tokens and components for Fusor
 
@@ -89,11 +90,8 @@ export async function run(argv, io = {}) {
 }
 
 function readOptionalConfig(cwd, stderr) {
-  try {
-    return readConfig(cwd, { warn: (message) => stderr?.write(`${message}\n`) });
-  } catch {
-    return {};
-  }
+  if (!fs.existsSync(configPath(cwd))) return {};
+  return readConfig(cwd, { warn: (message) => stderr?.write(`${message}\n`) });
 }
 
 function parseArgs(argv, defaultCwd) {
@@ -106,7 +104,8 @@ function parseArgs(argv, defaultCwd) {
   let registry;
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
+    const [, flag, inline] = /^(--registry|--cwd)(?:=(.*))?$/s.exec(argv[i]) ?? [];
+    const arg = flag ?? argv[i];
     if (arg === "--help" || arg === "-h") help = true;
     else if (arg === "--version" || arg === "-v") version = true;
     else if (arg === "--no-install") {
@@ -116,17 +115,13 @@ function parseArgs(argv, defaultCwd) {
     else if (arg === "--force") force = true;
     else if (arg === "--diff") diff = true;
     else if (arg === "--registry") {
-      const value = argv[++i];
+      const value = inline ?? argv[++i];
       if (!value) throw new Error("--registry needs a URL or a folder.");
       registry = value;
-    } else if (arg.startsWith("--registry=")) {
-      registry = arg.slice("--registry=".length);
     } else if (arg === "--cwd") {
-      const value = argv[++i];
+      const value = inline ?? argv[++i];
       if (!value) throw new Error("--cwd needs a directory.");
       cwd = path.resolve(value);
-    } else if (arg.startsWith("--cwd=")) {
-      cwd = path.resolve(arg.slice("--cwd=".length));
     } else if (arg.startsWith("-")) {
       throw new Error(`Unknown option ${arg}.`);
     } else rest.push(arg);

@@ -9,7 +9,9 @@
     padding: calc(var(--space-1) / 2) var(--space-2);
     border: 1px solid transparent;
     border-radius: var(--corner-tight);
-    font: 500 var(--type-xs)/var(--lead-tight) inherit;
+    font-size: var(--type-xs);
+    font-weight: 500;
+    line-height: var(--lead-tight);
     white-space: nowrap;
   }
 

@@ -244,7 +244,7 @@
   }
 
   .tesso-dialog::backdrop {
-    background: color-mix(in oklch, var(--foreground) 40%, transparent);
+    background: oklch(0% 0 0 / 0.5);
   }
 
   .tesso-dialog-panel {
@@ -271,7 +271,9 @@
   .tesso-dialog-description {
     margin: var(--space-2) 0 0;
     color: var(--muted-foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
   }
 
   .tesso-dialog-body {
@@ -370,7 +372,9 @@
     align-items: baseline;
     gap: var(--space-1);
     color: var(--foreground);
-    font: 500 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 500;
+    line-height: var(--lead-normal);
   }
 
   .tesso-label-required {
@@ -448,7 +452,9 @@
     align-items: center;
     column-gap: var(--space-2);
     color: var(--foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
     cursor: pointer;
   }
 
@@ -474,7 +480,7 @@
     place-content: center;
     width: var(--space-4);
     height: var(--space-4);
-    border: 1px solid var(--input);
+    border: 1px solid var(--muted-foreground);
     border-radius: calc(var(--corner-tight) - 2px);
     background: var(--background);
     color: var(--primary-foreground);
@@ -548,7 +554,9 @@
     align-items: center;
     gap: var(--space-3);
     color: var(--foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
     cursor: pointer;
   }
 
@@ -597,7 +605,6 @@
   }
 
   .tesso-switch-control:disabled {
-    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -626,7 +633,9 @@
     padding: calc(var(--space-1) / 2) var(--space-2);
     border: 1px solid transparent;
     border-radius: var(--corner-tight);
-    font: 500 var(--type-xs)/var(--lead-tight) inherit;
+    font-size: var(--type-xs);
+    font-weight: 500;
+    line-height: var(--lead-tight);
     white-space: nowrap;
   }
 
@@ -666,7 +675,9 @@
     border-radius: var(--radius);
     background: var(--muted);
     color: var(--foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
   }
 
   .tesso-alert-title {
@@ -896,7 +907,9 @@
     margin-bottom: var(--space-2);
     padding: 0;
     color: var(--foreground);
-    font: 500 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 500;
+    line-height: var(--lead-normal);
   }
 
   .tesso-radio-group-items {
@@ -916,7 +929,9 @@
     align-items: center;
     gap: var(--space-2);
     color: var(--foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
     cursor: pointer;
   }
 
@@ -929,7 +944,7 @@
     width: var(--space-4);
     height: var(--space-4);
     margin: 0;
-    border: 1px solid var(--input);
+    border: 1px solid var(--muted-foreground);
     border-radius: 999px;
     background: var(--background);
     color: var(--primary-foreground);
@@ -1022,7 +1037,10 @@
     border-radius: var(--corner-tight);
     background: transparent;
     color: var(--muted-foreground);
-    font: 500 var(--type-sm)/var(--lead-normal) inherit;
+    font-family: inherit;
+    font-size: var(--type-sm);
+    font-weight: 500;
+    line-height: var(--lead-normal);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -1032,8 +1050,8 @@
   }
 
   .tesso-tab-selected {
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--card);
+    color: var(--card-foreground);
     box-shadow: var(--elevation);
   }
 
@@ -1054,7 +1072,9 @@
   .tesso-tab-panel {
     margin-top: var(--space-3);
     color: var(--foreground);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
   }
 
   .tesso-tab-panel[hidden] {
@@ -1109,7 +1129,9 @@
     background: var(--popover);
     color: var(--popover-foreground);
     box-shadow: var(--elevation-lg);
-    font: 400 var(--type-sm)/var(--lead-normal) inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
     pointer-events: auto;
   }
 
@@ -1160,7 +1182,10 @@
     border-radius: var(--corner-tight);
     background: transparent;
     color: var(--muted-foreground);
-    font: 400 var(--type-lg)/1 inherit;
+    font-family: inherit;
+    font-size: var(--type-lg);
+    font-weight: 400;
+    line-height: 1;
     cursor: pointer;
   }
 
@@ -1410,6 +1435,12 @@
   .tesso-theme-toggle-icon-moon {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  @media (forced-colors: active) {
+    .tesso-theme-toggle-icon {
+      background-color: ButtonText;
+    }
   }
 }
 /* /tesso:theme-toggle */

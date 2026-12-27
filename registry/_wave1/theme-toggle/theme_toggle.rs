@@ -14,19 +14,23 @@ use fusor::prelude::*;
 pub struct ThemeToggle {
     #[input(default = "md")]
     size: &'static str,
-    #[local(init = signal(theme::current_theme().to_owned()))]
+    #[local(init = shared_theme())]
     theme: Signal<String>,
+}
+
+/// One signal for every toggle, so they all show the same theme.
+fn shared_theme() -> Signal<String> {
+    thread_local! {
+        static THEME: Signal<String> = signal(theme::current_theme().to_owned());
+    }
+    THEME.with(Clone::clone)
 }
 
 impl ThemeToggle {
     fn press(&self) {
-        if self.theme.get() == "dark" {
-            theme::set_theme("light");
-            self.theme.set("light".to_owned());
-        } else {
-            theme::set_theme("dark");
-            self.theme.set("dark".to_owned());
-        }
+        let next = if theme::current_theme() == "dark" { "light" } else { "dark" };
+        theme::set_theme(next);
+        self.theme.set(next.to_owned());
     }
 
     fn action_label(&self) -> &'static str {

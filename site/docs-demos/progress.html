@@ -1,0 +1,7 @@
+<div class="docs-demo-stage field-stack">
+  <Progress value="{{ state.upload.clone() }}" label="Upload"></Progress>
+  <Progress value="{{ state.upload.clone() }}" label="Loading" indeterminate="{{ true }}"></Progress>
+  <div class="row">
+    <Button variant="secondary" size="sm" on_press="{{ state.advance_upload.clone() }}">Advance</Button>
+  </div>
+</div>

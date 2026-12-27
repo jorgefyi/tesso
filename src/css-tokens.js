@@ -22,7 +22,15 @@ const TIME = /^(?:\d+\.?\d*|\.\d+)m?s$/;
 
 const UNITLESS = /^(?:\d+\.?\d*|\.\d+)$/;
 
-const EASE = /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\([^;{}]+\))$/;
+const EASE = /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end)$/;
+
+const NUMBER = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
+
+const CUBIC_BEZIER = new RegExp(`^cubic-bezier\\(\\s*(${NUMBER})\\s*,\\s*${NUMBER}\\s*,\\s*(${NUMBER})\\s*,\\s*${NUMBER}\\s*\\)$`);
+
+const STEPS = /^steps\(\s*[1-9]\d*\s*(?:,\s*(?:jump-start|jump-end|jump-none|jump-both|start|end)\s*)?\)$/;
+
+const LINEAR = new RegExp(`^linear\\(\\s*${NUMBER}(?:\\s+${NUMBER}%){0,2}(?:\\s*,\\s*${NUMBER}(?:\\s+${NUMBER}%){0,2})+\\s*\\)$`);
 
 const LENGTH_IDS = new Set([
   "radius",
@@ -52,7 +60,7 @@ const UNITLESS_IDS = new Set(["lead-tight", "lead-normal", "disabled-opacity"]);
 export function checkTokensCss(css, config) {
   const errors = [];
   const label = config.outFile;
-  if (/prefers-color-scheme/.test(css)) {
+  if (/prefers-color-scheme/.test(stripComments(css))) {
     errors.push(
       `${label} must not use prefers-color-scheme. Put .dark on <html> in the app.`,
     );
@@ -90,16 +98,20 @@ export function checkTokensCss(css, config) {
     assertColor(darkResolved.get(name), name, ".dark", label, errors);
   }
 
-  for (const id of LENGTH_IDS) {
-    const name = tokenName(id, config.prefix);
-    assertLength(rootResolved.get(name), name, label, errors);
+  // .dark inherits structure from :root, so only its own overrides are checked there.
+  for (const [selector, resolved, declared] of [
+    [":root", rootResolved, root],
+    [".dark", darkResolved, darkOnly],
+  ]) {
+    const check = (id, assert) => {
+      const name = tokenName(id, config.prefix);
+      if (declared.has(name)) assert(resolved.get(name), name, selector, label, errors);
+    };
+    for (const id of LENGTH_IDS) check(id, assertLength);
+    for (const id of UNITLESS_IDS) check(id, assertUnitless);
+    check("duration", assertTime);
+    check("ease", assertEase);
   }
-  for (const id of UNITLESS_IDS) {
-    const name = tokenName(id, config.prefix);
-    assertUnitless(rootResolved.get(name), name, label, errors);
-  }
-  assertTime(rootResolved.get(tokenName("duration", config.prefix)), tokenName("duration", config.prefix), label, errors);
-  assertEase(rootResolved.get(tokenName("ease", config.prefix)), tokenName("ease", config.prefix), label, errors);
 
   for (const id of ["elevation", "elevation-lg"]) {
     const name = tokenName(id, config.prefix);
@@ -143,7 +155,7 @@ function themeMap(css, selector) {
   const map = new Map();
   let found = false;
   for (const block of ruleBlocks(stripComments(css))) {
-    if (block.prelude !== selector) continue;
+    if (!block.prelude.split(",").some((part) => part.trim() === selector)) continue;
     found = true;
     for (const [name, value] of declarations(block.body)) map.set(name, value);
   }
@@ -154,6 +166,7 @@ function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
+/** Rules that always apply. A rule inside @media or @supports does not set the base theme. */
 function ruleBlocks(css) {
   const blocks = [];
   const walk = (text) => {
@@ -161,7 +174,9 @@ function ruleBlocks(css) {
     while (i < text.length) {
       const open = text.indexOf("{", i);
       if (open === -1) break;
-      const prelude = text.slice(i, open).replace(/\s+/g, " ").trim();
+      // Statements such as @import and `@layer a, b;` can sit before the rule.
+      const between = text.slice(i, open);
+      const prelude = between.slice(between.lastIndexOf(";") + 1).replace(/\s+/g, " ").trim();
       let depth = 1;
       let j = open + 1;
       while (j < text.length && depth > 0) {
@@ -170,8 +185,8 @@ function ruleBlocks(css) {
         j += 1;
       }
       const body = text.slice(open + 1, j - 1);
-      if (prelude.startsWith("@")) walk(body);
-      else if (prelude) blocks.push({ prelude, body });
+      if (/^@layer\b/.test(prelude)) walk(body);
+      else if (prelude && !prelude.startsWith("@")) blocks.push({ prelude, body });
       i = j;
     }
   };
@@ -195,40 +210,25 @@ function resolveTheme(decls, selector, label, errors) {
   const resolved = new Map();
   const resolving = new Set();
 
+  const resolveValue = (name, value) => {
+    const alias = parseVar(value);
+    if (!alias) return value;
+    if (decls.has(alias.name)) return visit(alias.name);
+    if (alias.fallback != null) return resolveValue(name, alias.fallback);
+    errors.push(
+      `${label}: ${name} on ${selector} is var(${alias.name}), and ${alias.name} is not set in this theme.`,
+    );
+    return null;
+  };
+
   const visit = (name) => {
     if (resolved.has(name)) return resolved.get(name);
-    if (!decls.has(name)) {
-      errors.push(`${label}: ${name} on ${selector} is not set in this theme.`);
-      return null;
-    }
     if (resolving.has(name)) {
       errors.push(`${label}: ${name} on ${selector} refers to itself through var().`);
       return null;
     }
     resolving.add(name);
-    const raw = decls.get(name);
-    const alias = parseVar(raw);
-    let value = raw;
-    if (alias) {
-      if (decls.has(alias.name)) {
-        const next = visit(alias.name);
-        if (next == null) {
-          resolving.delete(name);
-          resolved.set(name, null);
-          return null;
-        }
-        value = next;
-      } else if (alias.fallback != null) {
-        value = alias.fallback;
-      } else {
-        errors.push(
-          `${label}: ${name} on ${selector} is var(${alias.name}), and ${alias.name} is not set in this theme.`,
-        );
-        resolving.delete(name);
-        resolved.set(name, null);
-        return null;
-      }
-    }
+    const value = resolveValue(name, decls.get(name));
     resolving.delete(name);
     resolved.set(name, value);
     return value;
@@ -238,11 +238,17 @@ function resolveTheme(decls, selector, label, errors) {
   return resolved;
 }
 
+/** `var(--name, fallback)` when that is the whole value. The fallback can hold parentheses. */
 function parseVar(value) {
-  const match = /^var\(\s*(--[A-Za-z0-9-]+)\s*(?:,\s*([^)]*))?\)$/.exec(value.trim());
+  const match = /^var\(\s*(--[A-Za-z0-9-]+)\s*(?:,([\s\S]*))?\)$/.exec(value.trim());
   if (!match) return null;
-  const fallback = match[2] != null ? match[2].trim() : null;
-  return { name: match[1], fallback: fallback === "" ? null : fallback };
+  const fallback = match[2]?.trim() || null;
+  let depth = 0;
+  for (const char of fallback ?? "") {
+    if (char === "(") depth += 1;
+    else if (char === ")" && --depth < 0) return null;
+  }
+  return { name: match[1], fallback };
 }
 
 function assertColor(value, name, selector, label, errors) {
@@ -262,34 +268,35 @@ function assertColor(value, name, selector, label, errors) {
   errors.push(`${label}: ${name} on ${selector} is "${value}", which must be oklch() or var().`);
 }
 
-function assertLength(value, name, label, errors) {
+function assertLength(value, name, selector, label, errors) {
   if (value == null) return;
-  if (LENGTH.test(value) || /^calc\([^;{}]+\)$/.test(value)) return;
-  errors.push(`${label}: ${name} on :root is "${value}", which must be a length or var().`);
+  // Letter spacing can be negative. Spacing, type sizes, and radii cannot.
+  const negative = value.startsWith("-") && !name.endsWith("track-tight");
+  if ((LENGTH.test(value) && !negative) || /^calc\([^;{}]+\)$/.test(value)) return;
+  errors.push(`${label}: ${name} on ${selector} is "${value}", which must be a ${negative ? "non-negative " : ""}length or var().`);
 }
 
-function assertUnitless(value, name, label, errors) {
+function assertUnitless(value, name, selector, label, errors) {
   if (value == null) return;
-  if (UNITLESS.test(value)) {
-    const n = Number(value);
-    if (name.endsWith("opacity") && (n < 0 || n > 1)) {
-      errors.push(`${label}: ${name} on :root is "${value}", which must be between 0 and 1.`);
-    }
-    return;
+  if (!UNITLESS.test(value)) {
+    errors.push(`${label}: ${name} on ${selector} is "${value}", which must be a unitless number.`);
+  } else if (name.endsWith("opacity") && Number(value) > 1) {
+    errors.push(`${label}: ${name} on ${selector} is "${value}", which must be between 0 and 1.`);
   }
-  errors.push(`${label}: ${name} on :root is "${value}", which must be a unitless number.`);
 }
 
-function assertTime(value, name, label, errors) {
-  if (value == null) return;
-  if (TIME.test(value)) return;
-  errors.push(`${label}: ${name} on :root is "${value}", which must be a time such as 150ms.`);
+function assertTime(value, name, selector, label, errors) {
+  if (value == null || TIME.test(value)) return;
+  errors.push(`${label}: ${name} on ${selector} is "${value}", which must be a time such as 150ms.`);
 }
 
-function assertEase(value, name, label, errors) {
-  if (value == null) return;
-  if (EASE.test(value)) return;
-  errors.push(`${label}: ${name} on :root is "${value}", which must be an easing keyword or cubic-bezier().`);
+function assertEase(value, name, selector, label, errors) {
+  if (value == null || EASE.test(value) || STEPS.test(value) || LINEAR.test(value)) return;
+  const bezier = CUBIC_BEZIER.exec(value);
+  if (bezier && [bezier[1], bezier[2]].every((x) => Number(x) >= 0 && Number(x) <= 1)) return;
+  errors.push(
+    `${label}: ${name} on ${selector} is "${value}", which must be an easing keyword, cubic-bezier(), steps(), or linear().`,
+  );
 }
 
 function assertElevation(value, name, selector, label, errors) {
@@ -301,7 +308,7 @@ function assertElevation(value, name, selector, label, errors) {
   );
 }
 
-/** Parse `oklch(L C H)` or `oklch(L C H / alpha)`. L may be a percent or 0–1. */
+/** Parse `oklch(L C H)` or `oklch(L C H / alpha)`. L may be a percent or 0–1. `none` counts as 0. */
 export function parseOklch(input) {
   const match = /^oklch\(\s*([\s\S]*?)\s*\)$/i.exec(String(input).trim());
   if (!match) return null;
@@ -312,14 +319,13 @@ export function parseOklch(input) {
     alpha = body.slice(slash + 1).trim();
     body = body.slice(0, slash).trim();
   }
-  const parts = body.includes(",")
-    ? body.split(",").map((part) => part.trim()).filter(Boolean)
-    : body.split(/\s+/).filter(Boolean);
+  const zero = (part) => (part.toLowerCase() === "none" ? "0" : part);
+  const parts = body.split(/\s+/).map(zero);
   if (parts.length !== 3) return null;
   const l = parseLightness(parts[0]);
   const c = parseChroma(parts[1]);
   const h = parseHue(parts[2]);
-  const a = parseAlpha(alpha);
+  const a = parseAlpha(zero(alpha));
   if (l == null || c == null || h == null || a == null) return null;
   return { l, c, h, opaque: Math.abs(a - 1) < 1e-6, alpha: a };
 }

@@ -5,7 +5,6 @@
 //! `for_id`. Auto-resize is out of scope.
 
 use fusor::prelude::*;
-use wasm_bindgen::JsCast;
 
 #[derive(FromInputs)]
 pub struct Textarea {
@@ -56,16 +55,6 @@ impl Textarea {
         } else {
             None
         }
-    }
-
-    fn on_input(&self, event: &web_sys::Event) {
-        let Some(target) = event.target() else {
-            return;
-        };
-        let Ok(area) = target.dyn_into::<web_sys::HtmlTextAreaElement>() else {
-            return;
-        };
-        self.value.set(area.value());
     }
 }
 
