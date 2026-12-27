@@ -17,7 +17,7 @@ export function resolveRegistry(value, cwd) {
     return { kind: "url", href, label: href };
   }
   const dir = path.resolve(cwd, raw);
-  return { kind: "dir", dir, href: dir, label: dir };
+  return { kind: "dir", dir, label: dir };
 }
 
 export async function loadComponents(registry, names) {
@@ -62,7 +62,6 @@ export function assertCliVersion(items) {
 
 /** Refuse when Cargo.toml pins an older fusor-core than the component asks for. */
 export function assertFusorVersion(cargoSource, items) {
-  if (!cargoSource) return;
   const found = readFusorCoreVersion(cargoSource);
   const lowest = found && lowestVersion(found);
   if (!lowest) return;
@@ -77,9 +76,9 @@ export function assertFusorVersion(cargoSource, items) {
   if (problems.length) throw new Error(problems.join("\n"));
 }
 
-export function compareVersions(left, right) {
-  const a = String(left).replace(/^v/, "").split(".").map((part) => Number(part));
-  const b = String(right).replace(/^v/, "").split(".").map((part) => Number(part));
+function compareVersions(left, right) {
+  const a = left.split(".").map((part) => Number(part));
+  const b = right.split(".").map((part) => Number(part));
   for (let i = 0; i < 3; i += 1) {
     const diff = (a[i] || 0) - (b[i] || 0);
     if (diff !== 0) return diff < 0 ? -1 : 1;
@@ -148,7 +147,7 @@ async function listRemote(registry) {
 async function fetchText(url, missingMessage) {
   let response;
   try {
-    response = await fetch(url, { signal: AbortSignal.timeout(15000), redirect: "follow" });
+    response = await fetch(url, { signal: AbortSignal.timeout(15000) });
   } catch (error) {
     const reason = error?.cause?.message || error.message;
     throw new Error(`Could not reach the registry at ${url}. ${reason}`);
@@ -253,7 +252,7 @@ function lowestVersion(requirement) {
 }
 
 function isSafeRelative(value) {
-  if (typeof value !== "string" || value.length === 0) return false;
+  if (value.length === 0) return false;
   if (value.startsWith("/") || value.includes("\\") || value.split("/").includes("..")) return false;
   return true;
 }

@@ -3,6 +3,7 @@ import path from "node:path";
 import { readConfig } from "../config.js";
 import { unifiedDiff } from "../diff.js";
 import { rootCustomProperties } from "../css-tokens.js";
+import { escapeRegExp } from "../names.js";
 import { blank, editLines, toLf } from "../text.js";
 import { findDependency, readToml } from "../toml.js";
 import {
@@ -13,19 +14,15 @@ import {
   tokenIds,
 } from "../registry.js";
 
-const CSS_TARGET = "public/tesso.css";
-
 function projectTokenIds(cwd, config) {
   const file = path.resolve(cwd, config.outFile);
   if (!fs.existsSync(file)) return [];
-  const names = rootCustomProperties(fs.readFileSync(file, "utf8"));
-  const prefix = config.prefix ? `${config.prefix}-` : "";
-  return names.map((name) => (prefix && name.startsWith(prefix) ? name.slice(prefix.length) : name));
+  return rootCustomProperties(fs.readFileSync(file, "utf8"));
 }
 
-export async function addCommand(cwd, names, { stdout, stderr, force, diff, registry }) {
+export async function addCommand(cwd, names, { stdout, force, diff, registry }) {
   if (names.length === 0) throw new Error("Name at least one component. Run `tesso list` to see them.");
-  const config = readConfig(cwd, { warn: (message) => stderr?.write(`${message}\n`) });
+  const config = readConfig(cwd);
   const source = resolveRegistry(registry ?? config.registry, cwd);
   const items = await loadComponents(source, names);
   assertCliVersion(items);
@@ -86,7 +83,6 @@ export async function addCommand(cwd, names, { stdout, stderr, force, diff, regi
 }
 
 function collect(result, buckets) {
-  if (!result) return;
   if (result.wrote) buckets.written.push(result.wrote);
   if (result.skipped) buckets.skipped.push(result.skipped);
   if (result.kept) buckets.kept.push(result.kept);
@@ -121,7 +117,7 @@ function placeCss(cwd, item, options) {
   const start = `/* tesso:${marker} */`;
   const end = `/* /tesso:${marker} */`;
   const block = `${start}\n${toLf(item.css.content).trim()}\n${end}\n`;
-  const label = item.css.target || CSS_TARGET;
+  const label = item.css.target;
   const file = path.join(cwd, label);
   const source = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   const current = toLf(source);
@@ -300,8 +296,4 @@ function ensureStylesheetLink(cwd) {
   else if (!tokens && ownLine(head)) insert = `    ${link}${newline}`;
   fs.writeFileSync(file, `${source.slice(0, at)}${insert}${source.slice(at)}`);
   return [`linked /tesso.css from ${path.relative(cwd, file)}`];
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

@@ -40,7 +40,6 @@
   },
   "scripts": {
     "test": "node --test && cargo test --manifest-path crates/dialog-a11y/Cargo.toml --quiet",
-    "test:js": "node --test",
-    "check:example": "node bin/tesso.js check --cwd examples/counter-themed"
+    "test:js": "node --test"
   }
 }

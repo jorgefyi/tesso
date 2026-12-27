@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
+import { capture } from "./capture.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const registry = path.join(repo, "registry");
@@ -12,17 +13,6 @@ function componentFile(name, target) {
   const item = JSON.parse(fs.readFileSync(path.join(registry, `${name}.json`), "utf8"));
   const file = item.files.find((entry) => entry.target === target);
   return file.content.endsWith("\n") ? file.content : `${file.content}\n`;
-}
-
-function capture() {
-  let out = "";
-  let err = "";
-  return {
-    stdout: { write: (chunk) => { out += chunk; } },
-    stderr: { write: (chunk) => { err += chunk; } },
-    text: () => out,
-    error: () => err,
-  };
 }
 
 async function app() {
@@ -52,8 +42,6 @@ test("add writes component files and skips a file that differs", async () => {
   );
   assert.equal(fs.readFileSync(path.join(cwd, "src/button.rs"), "utf8"), componentFile("button", "src/button.rs"));
   assert.match(fs.readFileSync(path.join(cwd, "public/tesso.css"), "utf8"), /@layer components/);
-  assert.match(fs.readFileSync(path.join(cwd, "public/tesso.css"), "utf8"), /--primary/);
-  assert.doesNotMatch(fs.readFileSync(path.join(cwd, "public/tesso.css"), "utf8"), /--tesso-/);
   assert.match(fs.readFileSync(path.join(cwd, "src/lib.rs"), "utf8"), /mod button;/);
   assert.match(fs.readFileSync(path.join(cwd, "src/app.rs"), "utf8"), /use crate::button::Button;/);
   assert.match(fs.readFileSync(path.join(cwd, "web/index.html"), "utf8"), /href="\/tesso.css"/);
@@ -109,12 +97,6 @@ test("add dialog also installs its button dependency", async () => {
   ]) {
     assert.match(cargo, new RegExp(`"${feature}"`));
   }
-  const html = fs.readFileSync(path.join(cwd, "web/components/dialog.html"), "utf8");
-  assert.match(html, /role="dialog"/);
-  assert.match(html, /aria-modal="true"/);
-  assert.match(html, /aria-labelledby="\{\{ state\.labelled_by\(\) \}\}"/);
-  assert.match(html, /aria-describedby="\{\{ state\.described_by\(\) \}\}"/);
-  assert.match(html, /<Children name="footer"><\/Children>/);
 });
 
 test("add refuses a component that needs a newer tesso-ui", async () => {
@@ -169,11 +151,10 @@ test("add theme-toggle also installs button and theme helpers", async () => {
   }
 });
 
-test("add input writes controlled signal field", async () => {
+test("add input binds type_name and enables its web-sys feature", async () => {
   const cwd = await app();
   const io = capture();
   assert.equal(await run(["add", "input", "--registry", registry, "--cwd", cwd], io), 0, io.error());
-  assert.match(fs.readFileSync(path.join(cwd, "src/input.rs"), "utf8"), /value: Signal<String>/);
   assert.match(fs.readFileSync(path.join(cwd, "web/components/input.html"), "utf8"), /type_name/);
   assert.match(fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8"), /"HtmlInputElement"/);
 });

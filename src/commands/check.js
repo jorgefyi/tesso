@@ -3,8 +3,8 @@ import path from "node:path";
 import { checkTokensCss } from "../css-tokens.js";
 import { readConfig } from "../config.js";
 
-export async function checkCommand(cwd, { stdout, stderr }) {
-  const config = readConfig(cwd, { warn: (message) => stderr?.write(`${message}\n`) });
+export async function checkCommand(cwd, { stdout }) {
+  const config = readConfig(cwd);
   const file = path.resolve(cwd, config.outFile);
   if (!fs.existsSync(file)) {
     throw new Error(`Missing ${config.outFile}. Run tesso init to write it.`);

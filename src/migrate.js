@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { rewriteLegacyVariables, unmappedLegacyNames } from "./names.js";
 
-const SKIP_DIRS = new Set(["node_modules", "target", "dist", ".git", ".tmp"]);
+const SKIP_DIRS = new Set(["node_modules", "target", "dist"]);
 const TEXT_EXTENSIONS = new Set([".css", ".html", ".rs", ".js", ".mjs", ".md"]);
 
 /**

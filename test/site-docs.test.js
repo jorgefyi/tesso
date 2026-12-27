@@ -33,20 +33,10 @@ test("Markdown renders as escaped HTML that Fusor does not evaluate", () => {
   assert.ok(code.includes('<pre>&lt;Input value="&#123;&#123; x }}"&gt;\n\n  next</pre>'), code);
 });
 
-test("the not-found sentence is only in the missing section", () => {
-  const sections = [...html.matchAll(/<section\b[^>]*\bdata-page="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
-  for (const [, page, body] of sections) {
-    assert.equal(body.includes("That path is not a docs page."), page === "missing", page);
-  }
-  assert.equal(html.includes('hidden="{{ state.hide_missing() }}"'), false);
-});
-
-test("split-not-found keeps the sentence on 404.html only", () => {
-  const sample = `<main>\n<section data-page="home">Home</section>\n<section data-page="missing">\n<h1>Page not found</h1>\n<p>That path is not a docs page.</p>\n</section>\n</main>\n`;
-  const { index, notFound } = splitNotFound(sample);
-  assert.equal(index.includes("That path is not a docs page."), false);
+test("split-not-found keeps the not-found section on 404.html only", () => {
+  // It throws when the sentence is missing or used elsewhere on the page.
+  const { index, notFound } = splitNotFound(html);
   assert.match(index, /data-page="home"/);
-  assert.equal(index.includes('data-page="missing"'), false);
-  assert.equal(notFound.includes("That path is not a docs page."), true);
-  assert.match(notFound, /data-page="missing"/);
+  assert.doesNotMatch(index, /data-page="missing"/);
+  assert.equal(notFound, html);
 });

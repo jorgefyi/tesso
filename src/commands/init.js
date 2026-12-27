@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { patchCargoFile, readFusorTailwind } from "../cargo.js";
 import { DEFAULT_CONFIG, PACKAGE_NAME, PACKAGE_VERSION } from "../constants.js";
-import { configPath, readConfig, writeDefaultConfig } from "../config.js";
+import { configPath, readConfig } from "../config.js";
 import { checkTokensCss } from "../css-tokens.js";
 import { migrateFtNames } from "../migrate.js";
 import { applyThemeInline } from "../names.js";
 import { renderTokensCss } from "../tokens-css.js";
 
-export async function initCommand(cwd, { stdout, stderr, migrate, force }) {
+export async function initCommand(cwd, { stdout, migrate, force }) {
   const created = [];
   const skipped = [];
   const notes = [];
@@ -21,11 +21,11 @@ export async function initCommand(cwd, { stdout, stderr, migrate, force }) {
   const configFile = configPath(cwd);
   if (fs.existsSync(configFile)) skipped.push(path.basename(configFile));
   else {
-    writeDefaultConfig(cwd, DEFAULT_CONFIG);
+    fs.writeFileSync(configFile, `${JSON.stringify(DEFAULT_CONFIG, null, 2)}\n`);
     created.push(path.basename(configFile));
   }
 
-  const config = readConfig(cwd, { warn: (message) => stderr?.write(`${message}\n`) });
+  const config = readConfig(cwd);
   const tokenFile = path.resolve(cwd, config.outFile);
   const tokenLabel = config.outFile.split(path.sep).join("/");
   if (fs.existsSync(tokenFile) && !force) {
@@ -36,7 +36,7 @@ export async function initCommand(cwd, { stdout, stderr, migrate, force }) {
   } else {
     fs.mkdirSync(path.dirname(tokenFile), { recursive: true });
     const existed = fs.existsSync(tokenFile);
-    fs.writeFileSync(tokenFile, renderTokensCss(config.prefix));
+    fs.writeFileSync(tokenFile, renderTokensCss());
     if (existed) notes.push(`replaced ${tokenLabel}`);
     else created.push(tokenLabel);
   }
