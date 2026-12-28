@@ -1,0 +1,27 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .tesso-field-label {
+    justify-self: start;
+    color: var(--foreground);
+    font-size: var(--type-sm);
+    font-weight: 500;
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-field-required {
+    color: var(--destructive);
+  }
+
+  .tesso-field-error {
+    margin: 0;
+    color: var(--destructive);
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+  }
+}

@@ -1,4 +1,6 @@
 mod live;
+mod control;
+mod field;
 mod app;
 mod button;
 mod card;

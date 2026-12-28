@@ -1,0 +1,11 @@
+{
+  "name": "tesso-editor",
+  "private": true,
+  "description": "Example Fusor app wired to tesso-ui. The file: dependency points at this repo.",
+  "scripts": {
+    "tokens:check": "tesso check"
+  },
+  "devDependencies": {
+    "tesso-ui": "file:../.."
+  }
+}

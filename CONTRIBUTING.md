@@ -18,6 +18,7 @@ node bin/tesso.js --help
 | `registry/_shared/` | Rust files that more than one component ships |
 | `site/` | tesso.fyi, a Fusor app that uses Tesso |
 | `examples/counter-themed/` | An app on the minimum Fusor version, 0.1.7 |
+| `examples/editor/` | Fusor's editor example with Tesso, on Fusor 0.1.9 |
 
 ## Change a component
 
@@ -74,4 +75,5 @@ Fusor behavior that shaped the code:
 - `fusor build` fails on a fresh machine until you run `fusor install` ([#29](https://github.com/fusor-rs/fusor/issues/29)).
 - A newer Fusor CLI refuses an older `fusor-build` pin, so CI installs 0.1.7 for the example and 0.1.9 for the site.
 - A literal component attribute is `&str`, not `String`.
+- `bind` needs an `<input>` whose `type` is written in the template. Input takes its type as an input, so it handles the events itself and follows the same rules as `bind`.
 - Set `display` on `.tesso-dialog[open]` only. On `dialog` itself it would show a closed dialog.

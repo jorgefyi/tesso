@@ -1,3 +1,4 @@
+use crate::field::Field;
 use crate::input::Input;
 use crate::label::Label;
 use crate::textarea::Textarea;
@@ -96,6 +97,18 @@ impl App {
             upload,
             advance_upload,
         }
+    }
+
+    fn email_error(&self) -> Derived<String> {
+        let email = self.email.clone();
+        derived(move || {
+            let email = email.get();
+            if email.is_empty() || email.contains('@') {
+                String::new()
+            } else {
+                "Include an @ in the address".into()
+            }
+        })
     }
 
     fn toggle_menu(&self) {

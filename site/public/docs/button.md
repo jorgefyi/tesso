@@ -27,7 +27,7 @@ Set `type_name="submit"` and handle the form's own `submit` event. Pressing Ente
 ```
 <form on:submit="{ event.prevent_default(); state.save(); }">
   <Label for_id="name">Name</Label>
-  <Input id="name" value="{{ state.name.clone() }}"></Input>
+  <Input id="name" value="{{ state.name.clone().into() }}"></Input>
   <Button type_name="submit" disabled="{{ state.saving.clone().into() }}">Save</Button>
 </form>
 ```

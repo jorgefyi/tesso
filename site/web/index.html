@@ -34,7 +34,7 @@
       })();
     </script>
     <!-- docs:titles -->
-<script>window.docsTitles = {"start":"Start","tokens":"Tokens","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","link":"Link","theme-toggle":"Theme Toggle","input":"Input","textarea":"Textarea","select":"Select","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","separator":"Separator","badge":"Badge"};</script>
+<script>window.docsTitles = {"start":"Start","tokens":"Tokens","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","separator":"Separator","badge":"Badge"};</script>
 <!-- /docs:titles -->
     <script>
       // Every page is in this one file. Show only the current one, from the first paint on.
@@ -404,11 +404,11 @@ fusor::template!("web/components/button.html");</pre>
                   <div class="specimen-column">
                     <div class="field">
                       <Label for_id="try-name">Project name</Label>
-                      <Input id="try-name" placeholder="my-app" value="{{ state.email.clone() }}"></Input>
+                      <Input id="try-name" placeholder="my-app" value="{{ state.email.clone().into() }}"></Input>
                     </div>
                     <div class="field">
                       <Label for_id="try-size">Default size</Label>
-                      <Select id="try-size" value="{{ state.plan.clone() }}">
+                      <Select id="try-size" value="{{ state.plan.clone().into() }}">
                         <option value="free">Small</option>
                         <option value="pro">Medium</option>
                         <option value="team">Large</option>
@@ -500,6 +500,7 @@ fusor::template!("web/components/button.html");</pre>
 <div>
 <h3>Forms</h3>
 <ul>
+<li><a href="/docs/field">Field</a></li>
 <li><a href="/docs/input">Input</a></li>
 <li><a href="/docs/textarea">Textarea</a></li>
 <li><a href="/docs/select">Select</a></li>
@@ -601,6 +602,7 @@ fusor::template!("web/components/button.html");</pre>
 <div class="docs-side-section">
 <p class="docs-side-label" id="nav-forms">Forms</p>
 <nav class="docs-side-nav" aria-labelledby="nav-forms">
+<a class="docs-nav-link" href="/docs/field" aria-current='{{ state.nav_current("field") }}'>Field</a>
 <a class="docs-nav-link" href="/docs/input" aria-current='{{ state.nav_current("input") }}'>Input</a>
 <a class="docs-nav-link" href="/docs/textarea" aria-current='{{ state.nav_current("textarea") }}'>Textarea</a>
 <a class="docs-nav-link" href="/docs/select" aria-current='{{ state.nav_current("select") }}'>Select</a>
@@ -1058,6 +1060,7 @@ tailwind = "web/app.css"</pre>
 <table>
 <thead><tr><th>Component</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><a href="/docs/field">Field</a></td><td>A label and an error message for one control</td></tr>
 <tr><td><a href="/docs/input">Input</a></td><td>A single-line text field</td></tr>
 <tr><td><a href="/docs/textarea">Textarea</a></td><td>A multi-line text field</td></tr>
 <tr><td><a href="/docs/select">Select</a></td><td>A native select for one choice</td></tr>
@@ -1144,7 +1147,7 @@ tailwind = "web/app.css"</pre>
 <div class="code-wrap">
 <pre>&lt;form on:submit="{ event.prevent_default(); state.save(); }"&gt;
   &lt;Label for_id="name"&gt;Name&lt;/Label&gt;
-  &lt;Input id="name" value="&#123;&#123; state.name.clone() }}"&gt;&lt;/Input&gt;
+  &lt;Input id="name" value="&#123;&#123; state.name.clone().into() }}"&gt;&lt;/Input&gt;
   &lt;Button type_name="submit" disabled="&#123;&#123; state.saving.clone().into() }}"&gt;Save&lt;/Button&gt;
 &lt;/form&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -1244,6 +1247,73 @@ tailwind = "web/app.css"</pre>
 <p>Adding it also adds <a href="/docs/button">Button</a>, for its styles.</p>
 </section>
 
+<section data-page="field">
+<div class="docs-header">
+<h1 class="docs-title">Field</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/field.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A label and an error message for one Input, Textarea, or Select.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add field input</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage field-stack">
+  <Field label="Email" error="{{ state.email_error().into() }}" required="{{ true }}">
+    <Input type_name="email" placeholder="you@example.com" value="{{ state.email.clone().into() }}"></Input>
+  </Field>
+</div>
+<div class="code-wrap">
+<pre>&lt;Field label="Email" error="&#123;&#123; state.email_error().into() }}" required="&#123;&#123; true }}"&gt;
+  &lt;Input type_name="email" value="&#123;&#123; state.email.clone().into() }}"&gt;&lt;/Input&gt;
+&lt;/Field&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="field-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the control</td></tr>
+<tr><td><code>error</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The message. While it has text, the control looks invalid</td></tr>
+<tr><td><code>required</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows a marker and sets <code>aria-required</code>. It does not check the value</td></tr>
+<tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>The control's <code>id</code>. Left empty, Field makes a unique one</td></tr>
+</tbody>
+</table>
+</div>
+<p>Field links the label and the message to the control, so leave <code>id</code> off the control and don't add a Label. Put one control in each Field.</p>
+<h2 id="field-show-an-error">Show an error</h2>
+<p><code>error</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>. Return a <code>Derived&lt;String&gt;</code> that is empty when the value is fine:</p>
+<div class="code-wrap">
+<pre>fn email_error(&amp;self) -&gt; Derived&lt;String&gt; {
+    let email = self.email.clone();
+    derived(move || {
+        let email = email.get();
+        if email.is_empty() || email.contains('@') {
+            String::new()
+        } else {
+            "Include an @ in the address".into()
+        }
+    })
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>With <code>fusor_std::forms</code>, give the control the <code>TextField</code> itself, and use its <code>message()</code> as the error. The message stays empty until the user leaves the field or submits the form. The <a href="https://github.com/jorgefyi/tesso/tree/main/examples/editor">editor example</a> does this for a whole form.</p>
+</section>
+
 <section data-page="input">
 <div class="docs-header">
 <h1 class="docs-title">Input</h1>
@@ -1263,11 +1333,11 @@ tailwind = "web/app.css"</pre>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
   <Label for_id="demo-email">Email</Label>
-  <Input id="demo-email" type_name="email" placeholder="you@example.com" value="{{ state.email.clone() }}"></Input>
+  <Input id="demo-email" type_name="email" placeholder="you@example.com" value="{{ state.email.clone().into() }}"></Input>
 </div>
 <div class="code-wrap">
 <pre>&lt;Label for_id="email"&gt;Email&lt;/Label&gt;
-&lt;Input id="email" type_name="email" value="&#123;&#123; state.email.clone() }}"&gt;&lt;/Input&gt;</pre>
+&lt;Input id="email" type_name="email" value="&#123;&#123; state.email.clone().into() }}"&gt;&lt;/Input&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
@@ -1282,15 +1352,17 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Match this with the label's <code>for_id</code></td></tr>
 <tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
 <tr><td><code>type_name</code></td><td><code>&amp;'static str</code></td><td><code>"text"</code></td><td>The native <code>type</code>, such as <code>email</code></td></tr>
+<tr><td><code>input_mode</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>The native <code>inputmode</code>, such as <code>numeric</code></td></tr>
 <tr><td><code>placeholder</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shown while the field is empty</td></tr>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
-<tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the text</td></tr>
+<tr><td><code>value</code></td><td><code>Text</code></td><td>required</td><td>The text it edits, such as a signal. See below</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
 </table>
 </div>
 <p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
+<p><code>value</code> takes a <code>Signal&lt;String&gt;</code>, a number signal such as <code>Signal&lt;u32&gt;</code>, or a <code>TextField</code> from <code>fusor_std::forms</code>. End it with <code>.into()</code>. For a label and an error message, put the control in a <a href="/docs/field">Field</a>.</p>
 </section>
 
 <section data-page="textarea">
@@ -1312,11 +1384,11 @@ tailwind = "web/app.css"</pre>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
   <Label for_id="demo-bio">Bio</Label>
-  <Textarea id="demo-bio" placeholder="A short bio" value="{{ state.bio.clone() }}"></Textarea>
+  <Textarea id="demo-bio" placeholder="A short bio" value="{{ state.bio.clone().into() }}"></Textarea>
 </div>
 <div class="code-wrap">
 <pre>&lt;Label for_id="bio"&gt;Bio&lt;/Label&gt;
-&lt;Textarea id="bio" value="&#123;&#123; state.bio.clone() }}"&gt;&lt;/Textarea&gt;</pre>
+&lt;Textarea id="bio" value="&#123;&#123; state.bio.clone().into() }}"&gt;&lt;/Textarea&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
@@ -1332,13 +1404,14 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
 <tr><td><code>placeholder</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shown while the field is empty</td></tr>
 <tr><td><code>rows</code></td><td><code>&amp;'static str</code></td><td><code>"4"</code></td><td>Visible lines. It does not grow with the text</td></tr>
-<tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the text</td></tr>
+<tr><td><code>value</code></td><td><code>Text</code></td><td>required</td><td>The text it edits, such as a signal. See below</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
 </table>
 </div>
 <p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
+<p><code>value</code> takes a <code>Signal&lt;String&gt;</code> or a <code>TextField</code> from <code>fusor_std::forms</code>. End it with <code>.into()</code>. For a label and an error message, put the control in a <a href="/docs/field">Field</a>.</p>
 </section>
 
 <section data-page="select">
@@ -1360,7 +1433,7 @@ tailwind = "web/app.css"</pre>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
   <Label for_id="demo-plan">Plan</Label>
-  <Select id="demo-plan" value="{{ state.plan.clone() }}">
+  <Select id="demo-plan" value="{{ state.plan.clone().into() }}">
     <option value="free">Free</option>
     <option value="pro">Pro</option>
     <option value="team">Team</option>
@@ -1368,7 +1441,7 @@ tailwind = "web/app.css"</pre>
 </div>
 <div class="code-wrap">
 <pre>&lt;Label for_id="plan"&gt;Plan&lt;/Label&gt;
-&lt;Select id="plan" value="&#123;&#123; state.plan.clone() }}"&gt;
+&lt;Select id="plan" value="&#123;&#123; state.plan.clone().into() }}"&gt;
   &lt;option value="free"&gt;Free&lt;/option&gt;
   &lt;option value="pro"&gt;Pro&lt;/option&gt;
   &lt;option value="team"&gt;Team&lt;/option&gt;
@@ -1387,7 +1460,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Match this with the label's <code>for_id</code></td></tr>
 <tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
-<tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the chosen option's value</td></tr>
+<tr><td><code>value</code></td><td><code>Text</code></td><td>required</td><td>The text it edits, such as a signal. See below</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
@@ -1396,6 +1469,7 @@ tailwind = "web/app.css"</pre>
 <p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
 <h2 id="select-notes">Notes</h2>
 <p>Start the signal on one of the option values. For a placeholder, start it on <code>""</code> and add <code>&lt;option value=""&gt;</code>.</p>
+<p><code>value</code> takes a <code>Signal&lt;String&gt;</code>, a signal of any type that parses from an option's value, or a <code>TextField</code> from <code>fusor_std::forms</code>. End it with <code>.into()</code>. For a label and an error message, put the control in a <a href="/docs/field">Field</a>.</p>
 </section>
 
 <section data-page="checkbox">
@@ -1574,7 +1648,7 @@ tailwind = "web/app.css"</pre>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
   <Label for_id="demo-label" required="{{ true }}">Email</Label>
-  <Input id="demo-label" type_name="email" value="{{ state.email.clone() }}"></Input>
+  <Input id="demo-label" type_name="email" value="{{ state.email.clone().into() }}"></Input>
 </div>
 <div class="code-wrap">
 <pre>&lt;Label for_id="email" required="&#123;&#123; true }}"&gt;Email&lt;/Label&gt;</pre>
@@ -1867,8 +1941,8 @@ tailwind = "web/app.css"</pre>
 <table>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Pass <code>""</code> to hide it</td></tr>
-<tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Pass <code>""</code> to hide it</td></tr>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Left out when empty</td></tr>
+<tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Left out when empty</td></tr>
 </tbody>
 </table>
 </div>

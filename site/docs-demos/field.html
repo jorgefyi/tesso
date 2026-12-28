@@ -1,0 +1,5 @@
+<div class="docs-demo-stage field-stack">
+  <Field label="Email" error="{{ state.email_error().into() }}" required="{{ true }}">
+    <Input type_name="email" placeholder="you@example.com" value="{{ state.email.clone().into() }}"></Input>
+  </Field>
+</div>

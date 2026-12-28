@@ -1,62 +1,52 @@
 //! Textarea copied by `tesso add textarea`.
 //!
-//! Controlled multi-line field. The page owns a `Signal<String>` as `value`;
-//! typing writes back into that signal. Pair with Label via matching `id` /
-//! `for_id`. Auto-resize is out of scope.
+//! Multi-line text field. `value` is what it edits: a `Signal<String>` or a
+//! `TextField<T>` from `fusor_std::forms`, followed by `.into()`. Put it in a
+//! Field for a label and an error message, or pair it with Label via matching
+//! `id` / `for_id`. Auto-resize is out of scope.
 
 use fusor::prelude::*;
 
+use crate::control::{ControlAttrs, Text, filled};
 use crate::live::Live;
 
-#[derive(FromInputs)]
-pub struct Textarea {
+#[derive(fusor::Inputs)]
+pub struct TextareaInputs {
     #[input(default = "")]
-    id: &'static str,
+    pub id: &'static str,
     #[input(default = "")]
-    name: &'static str,
+    pub name: &'static str,
     #[input(default = "")]
-    placeholder: &'static str,
+    pub placeholder: &'static str,
     #[input(default = "4")]
-    rows: &'static str,
-    #[input]
-    value: Signal<String>,
+    pub rows: &'static str,
+    pub value: Text,
     #[input(default = false.into())]
-    disabled: Live<bool>,
+    pub disabled: Live<bool>,
     #[input(default = false.into())]
-    invalid: Live<bool>,
+    pub invalid: Live<bool>,
 }
 
-impl Textarea {
-    fn id_attr(&self) -> Option<&str> {
-        if self.id.is_empty() {
-            None
-        } else {
-            Some(self.id)
-        }
-    }
+pub struct Textarea {
+    attrs: ControlAttrs,
+    placeholder: &'static str,
+    rows: &'static str,
+    value: Text,
+    disabled: Live<bool>,
+}
 
-    fn name_attr(&self) -> Option<&str> {
-        if self.name.is_empty() {
-            None
-        } else {
-            Some(self.name)
-        }
-    }
+impl fusor::FromInputs for Textarea {
+    type Inputs = TextareaInputs;
+    type Error = std::convert::Infallible;
 
-    fn placeholder_attr(&self) -> Option<&str> {
-        if self.placeholder.is_empty() {
-            None
-        } else {
-            Some(self.placeholder)
-        }
-    }
-
-    fn aria_invalid(&self) -> Option<&'static str> {
-        if self.invalid.get() {
-            Some("true")
-        } else {
-            None
-        }
+    fn from_inputs(inputs: TextareaInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
+        Ok(Self {
+            attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),
+            placeholder: inputs.placeholder,
+            rows: inputs.rows,
+            value: inputs.value,
+            disabled: inputs.disabled,
+        })
     }
 }
 

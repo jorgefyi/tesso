@@ -1,77 +1,103 @@
 //! Input copied by `tesso add input`.
 //!
-//! Controlled single-line field. The page owns a `Signal<String>` and passes it
-//! as `value`; typing writes back into that signal. `type_name` maps to the
-//! native `type` attribute (`type` is a Rust keyword). `disabled` and `invalid`
-//! are `Live<bool>`, so they can follow a signal. Pair with Label via
-//! matching `id` / `for_id`.
+//! Single-line text field. `value` is what it edits: a `Signal<String>`, a
+//! number signal, or a `TextField<T>` from `fusor_std::forms`, followed by
+//! `.into()`. `type_name` maps to the native `type` attribute (`type` is a Rust
+//! keyword). `disabled` and `invalid` are `Live<bool>`, so they can follow a
+//! signal. Put it in a Field for a label and an error message, or pair it with
+//! Label via matching `id` / `for_id`.
 
+use std::cell::{Cell, RefCell};
+
+use fusor::bind::TextValue;
 use fusor::prelude::*;
 use wasm_bindgen::JsCast;
 
+use crate::control::{ControlAttrs, Text, filled};
 use crate::live::Live;
 
-#[derive(FromInputs)]
-pub struct Input {
+#[derive(fusor::Inputs)]
+pub struct InputInputs {
     #[input(default = "")]
-    id: &'static str,
+    pub id: &'static str,
     #[input(default = "")]
-    name: &'static str,
+    pub name: &'static str,
     #[input(default = "text")]
-    type_name: &'static str,
+    pub type_name: &'static str,
     #[input(default = "")]
-    placeholder: &'static str,
+    pub input_mode: &'static str,
+    #[input(default = "")]
+    pub placeholder: &'static str,
     #[input(default = "md")]
-    size: &'static str,
-    #[input]
-    value: Signal<String>,
+    pub size: &'static str,
+    pub value: Text,
     #[input(default = false.into())]
-    disabled: Live<bool>,
+    pub disabled: Live<bool>,
     #[input(default = false.into())]
-    invalid: Live<bool>,
+    pub invalid: Live<bool>,
 }
 
+pub struct Input {
+    attrs: ControlAttrs,
+    type_name: &'static str,
+    input_mode: &'static str,
+    placeholder: &'static str,
+    size: &'static str,
+    value: Text,
+    disabled: Live<bool>,
+    /// What the user last typed. It can differ from the value's own text, such
+    /// as "1." in a number field.
+    typed: RefCell<String>,
+    composing: Cell<bool>,
+}
+
+impl fusor::FromInputs for Input {
+    type Inputs = InputInputs;
+    type Error = std::convert::Infallible;
+
+    fn from_inputs(inputs: InputInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
+        Ok(Self {
+            attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),
+            type_name: inputs.type_name,
+            input_mode: inputs.input_mode,
+            placeholder: inputs.placeholder,
+            size: inputs.size,
+            typed: RefCell::new(untrack(|| inputs.value.0.text())),
+            value: inputs.value,
+            disabled: inputs.disabled,
+            composing: Cell::new(false),
+        })
+    }
+}
+
+// Fusor's `bind` needs a type written in the template, and `type_name` is an
+// input. These handlers follow the same rules as `bind`.
 impl Input {
-    fn id_attr(&self) -> Option<&str> {
-        if self.id.is_empty() {
-            None
+    /// The value's text, or what the user typed while that stands for the same
+    /// value or an input method is still composing it.
+    fn text(&self) -> String {
+        let typed = self.typed.borrow().clone();
+        if self.value.0.shows(&typed) || self.composing.get() {
+            typed
         } else {
-            Some(self.id)
+            self.value.0.text()
         }
     }
 
-    fn name_attr(&self) -> Option<&str> {
-        if self.name.is_empty() {
-            None
-        } else {
-            Some(self.name)
-        }
-    }
-
-    fn placeholder_attr(&self) -> Option<&str> {
-        if self.placeholder.is_empty() {
-            None
-        } else {
-            Some(self.placeholder)
-        }
-    }
-
-    fn aria_invalid(&self) -> Option<&'static str> {
-        if self.invalid.get() {
-            Some("true")
-        } else {
-            None
-        }
-    }
-
-    fn on_input(&self, event: &web_sys::Event) {
-        let Some(target) = event.target() else {
+    fn edit(&self, event: &web_sys::Event) {
+        let Some(input) = event
+            .target()
+            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
+        else {
             return;
         };
-        let Ok(input) = target.dyn_into::<web_sys::HtmlInputElement>() else {
-            return;
-        };
-        self.value.set(input.value());
+        self.typed.replace(input.value());
+        self.value.0.edit(input.value());
+    }
+
+    fn compose(&self, composing: bool, event: &web_sys::Event) {
+        self.composing.set(composing);
+        self.edit(event);
     }
 }
 

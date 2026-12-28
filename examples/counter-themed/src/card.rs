@@ -8,9 +8,9 @@ use fusor::prelude::*;
 
 #[derive(FromInputs)]
 pub struct Card {
-    #[input]
+    #[input(default = "")]
     title: &'static str,
-    #[input]
+    #[input(default = "")]
     description: &'static str,
 }
 

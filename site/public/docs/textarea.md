@@ -8,7 +8,7 @@ npx tesso-ui add textarea
 
 ```
 <Label for_id="bio">Bio</Label>
-<Textarea id="bio" value="{{ state.bio.clone() }}"></Textarea>
+<Textarea id="bio" value="{{ state.bio.clone().into() }}"></Textarea>
 ```
 
 ## Inputs
@@ -19,8 +19,10 @@ npx tesso-ui add textarea
 | `name` | `&'static str` | `""` | Form field name |
 | `placeholder` | `&'static str` | `""` | Shown while the field is empty |
 | `rows` | `&'static str` | `"4"` | Visible lines. It does not grow with the text |
-| `value` | `Signal<String>` | required | Holds the text |
+| `value` | `Text` | required | The text it edits, such as a signal. See below |
 | `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
 | `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
 
 `disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change).
+
+`value` takes a `Signal<String>` or a `TextField` from `fusor_std::forms`. End it with `.into()`. For a label and an error message, put the control in a [Field](/docs/field).

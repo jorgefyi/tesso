@@ -63,3 +63,9 @@ jobs:
           fusor install
           fusor build
           node split-not-found.mjs
+      - name: Build the editor example
+        working-directory: examples/editor
+        run: |
+          npm install
+          fusor install
+          fusor build

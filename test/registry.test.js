@@ -47,7 +47,7 @@ test("select markup is a native select with invalid and focus states", () => {
   const item = load("select");
   const html = fileContent(item, "select.html");
   assert.match(html, /<select/);
-  assert.match(html, /aria-invalid="\{\{ state\.aria_invalid\(\) \}\}"/);
+  assert.match(html, /aria-invalid="\{\{ state\.attrs\.aria_invalid\(\) \}\}"/);
   assert.match(html, /disabled="\{\{ state\.disabled\.get\(\) \}\}"/);
   assert.match(item.css.content, /\.tesso-select-control:focus-visible \{\s*outline: 2px solid var\(--ring\);/);
 });

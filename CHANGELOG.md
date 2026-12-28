@@ -6,10 +6,17 @@
 
 - Button has a `disabled` input, and a `type_name` input. `type_name="submit"` submits a form, and `on_press` is now optional.
 - `Live<bool>`, an input type that can follow a signal after the component is created. `tesso add` copies it to `src/live.rs` with Button and each form control.
+- `field`, a label and an error message for one Input, Textarea, or Select. It makes the control's `id` and links both to it, so a form can be on the page twice.
+- Input, Textarea, and Select edit more than a `Signal<String>`: any value Fusor's `bind` accepts, including number signals and `TextField` from `fusor_std::forms`.
+- Input has an `input_mode` input, for the native `inputmode`.
+- `examples/editor`, Fusor's editor example rebuilt with Tesso.
 - `tesso add` tells you to run `fusor install` when it changes `Cargo.toml`.
 
 ### Changed
 
+- `value` on Input, Textarea, and Select needs `.into()`: `value="{{ state.email.clone().into() }}"`. The compiler points at each place to add it.
+- Card's `title` and `description` can be left out.
+- `tesso init` and `tesso add` use your app's `base-path` in stylesheet links.
 - `disabled` and `invalid` are `Live<bool>` on Input, Textarea, Select, Checkbox, Radio, Radio Group, and Switch, so they can change while the page is open. If you pass either one, add `.into()`: `disabled="{{ true.into() }}"`. To update a copied component, run `tesso add <component> --diff`, then `--force`.
 - CLI messages no longer use em-dashes. A passing `tesso check` now starts with `ok:`, so update any script that matches the old text.
 

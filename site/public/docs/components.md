@@ -30,6 +30,7 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 
 | Component | What it is |
 | --- | --- |
+| [Field](/docs/field) | A label and an error message for one control |
 | [Input](/docs/input) | A single-line text field |
 | [Textarea](/docs/textarea) | A multi-line text field |
 | [Select](/docs/select) | A native select for one choice |

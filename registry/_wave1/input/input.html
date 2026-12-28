@@ -4,14 +4,20 @@
     class:tesso-input-sm='state.size == "sm"'
     class:tesso-input-md='state.size == "md"'
     class:tesso-input-lg='state.size == "lg"'
-    class:tesso-input-invalid="state.invalid.get()"
-    id="{{ state.id_attr() }}"
-    name="{{ state.name_attr() }}"
+    class:tesso-input-invalid="state.attrs.invalid()"
+    id="{{ state.attrs.id() }}"
+    name="{{ state.attrs.name() }}"
     type="{{ state.type_name }}"
-    placeholder="{{ state.placeholder_attr() }}"
-    value="{{ state.value.get() }}"
+    inputmode="{{ filled(state.input_mode) }}"
+    placeholder="{{ filled(state.placeholder) }}"
+    value="{{ state.text() }}"
     disabled="{{ state.disabled.get() }}"
-    aria-invalid="{{ state.aria_invalid() }}"
-    on:input="state.on_input(&event)"
+    aria-invalid="{{ state.attrs.aria_invalid() }}"
+    aria-required="{{ state.attrs.aria_required() }}"
+    aria-describedby="{{ state.attrs.described_by() }}"
+    on:input="state.edit(&event)"
+    on:compositionstart="state.compose(true, &event)"
+    on:compositionend="state.compose(false, &event)"
+    on:blur="state.value.0.touch()"
   />
 </template>
