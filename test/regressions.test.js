@@ -72,7 +72,7 @@ test("add enables web-sys features in every form Cargo accepts", async () => {
   assert.match(table.read("Cargo.toml"), /\[dependencies\.web-sys\]\nfeatures = \["Event", .*\]\nversion = "0\.3"\n\n\[profile/);
 
   const workspace = project({ "Cargo.toml": cargo("web-sys.workspace = true") });
-  assert.match(await add(workspace, "input"), /could not edit web-sys in Cargo\.toml — enable these features yourself: Event/);
+  assert.match(await add(workspace, "input"), /could not edit web-sys in Cargo\.toml\. Enable these features yourself: Event/);
   assert.equal(workspace.read("Cargo.toml"), cargo("web-sys.workspace = true"));
 });
 

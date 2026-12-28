@@ -151,7 +151,7 @@ function ensureRust(cwd, item) {
   if (modules.length === 0) return notes;
   const lib = path.join(cwd, "src/lib.rs");
   if (!fs.existsSync(lib)) {
-    notes.push("no src/lib.rs — declare the new modules next to mod app");
+    notes.push("no src/lib.rs: declare the new modules next to mod app");
     return notes;
   }
   const libSource = fs.readFileSync(lib, "utf8");
@@ -225,7 +225,7 @@ function ensureCargoFeatures(cwd, item) {
   const features = item.cargo?.webSysFeatures ?? [];
   if (features.length === 0) return [];
   const file = path.join(cwd, "Cargo.toml");
-  if (!fs.existsSync(file)) return ["no Cargo.toml — add web-sys with the HtmlDialogElement feature for Dialog"];
+  if (!fs.existsSync(file)) return ["no Cargo.toml: add web-sys with the HtmlDialogElement feature for Dialog"];
   const source = fs.readFileSync(file, "utf8");
   let next;
   const lf = editLines(source, (text) => {
@@ -233,7 +233,7 @@ function ensureCargoFeatures(cwd, item) {
     return next ?? text;
   });
   if (next == null) {
-    return [`could not edit web-sys in Cargo.toml — enable these features yourself: ${features.join(", ")}`];
+    return [`could not edit web-sys in Cargo.toml. Enable these features yourself: ${features.join(", ")}`];
   }
   if (lf === source) return [];
   fs.writeFileSync(file, lf);

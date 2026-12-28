@@ -22,7 +22,7 @@ assets-build = ["node", "build.mjs"]
 `;
   const { text, notes } = patchCargoToml(source);
   assert.equal(text, source);
-  assert.deepEqual(notes, ['kept assets as a directory string — Fusor 0.1.6 wants assets = { "/" = "public" }']);
+  assert.deepEqual(notes, ['kept assets as a directory string. Fusor 0.1.6 wants assets = { "/" = "public" }']);
 });
 
 test("removes a retired tesso build hook and keeps the rest of the section", () => {

@@ -2,7 +2,7 @@
 
 Tesso copies component source and a CSS token file into your [Fusor](https://github.com/fusor-rs/fusor) app. After that, both are yours to edit.
 
-You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI. Your built app does not use it.
+You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI, not your built app.
 
 ## Set up the project
 
@@ -107,10 +107,3 @@ Dark values apply when `<html>` has the `dark` class. Put this script in `<head>
 ```
 
 [Theme Toggle](/docs/theme-toggle) lets people switch, and saves their choice.
-
-## Next
-
-- [Components](/docs/components) lists everything you can add.
-- [Tokens](/docs/tokens) shows what each variable controls.
-- [CLI](/docs/cli) covers updates, flags, and configuration.
-- [Tailwind](/docs/tailwind) explains the optional bridge.

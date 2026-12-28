@@ -1,6 +1,6 @@
 # Input
 
-A single-line text field. Typing writes to a signal your page owns.
+A single-line text field.
 
 ```
 npx tesso-ui add input

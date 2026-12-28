@@ -7,7 +7,7 @@ import { listCommand } from "./commands/list.js";
 import { PACKAGE_VERSION } from "./constants.js";
 import { configPath, readConfig } from "./config.js";
 
-const HELP = `tesso — plain CSS tokens and components for Fusor
+const HELP = `tesso: plain CSS tokens and components for Fusor
 
 Usage:
   tesso init [--force] [--migrate] [--no-install]

@@ -113,7 +113,7 @@ export function checkTokensCss(css, config) {
 
   return {
     errors,
-    summary: `ok — ${label} has ${TOKEN_IDS.length} tokens; foreground and background pairs meet WCAG AA ${AA}:1 on :root and .dark`,
+    summary: `ok: ${label} has ${TOKEN_IDS.length} tokens; foreground and background pairs meet WCAG AA ${AA}:1 on :root and .dark`,
   };
 }
 

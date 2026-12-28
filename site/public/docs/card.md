@@ -8,6 +8,7 @@ npx tesso-ui add card
 
 ```
 <Card title="Shift" description="A short line under the title.">
+  <p>Body text.</p>
   <template slot="footer">Footer</template>
 </Card>
 ```
