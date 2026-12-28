@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.7.0
+## 0.6.1
 
 A new site and docs, and fixes to component colors and the checkbox.
 
-An app that depends on `^0.6.0` stays on 0.6. Run `npm install --save-dev tesso-ui@latest` to update. Components still need only `tesso-ui` 0.5.0.
+The CLI behaves the same as 0.6.0. Components still need only `tesso-ui` 0.5.0. A copied component changes only when you run `tesso add <component> --force`.
 
 ### Changed
 
