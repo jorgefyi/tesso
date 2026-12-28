@@ -2,10 +2,12 @@
  * Refresh file contents, CSS, and cssVariables in registry/*.json from their sources:
  * registry/_wave1 and _wave2, or the site's own copies for button, card, and dialog.
  * live.rs, which several components ship, comes from registry/_shared.
+ * Every version's fingerprint stays in `history`, so `tesso update` knows an old copy from an edited one.
  * Everything else in the JSON (title, description, targets, ...) is edited by hand.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fingerprint } from "../src/history.js";
 import { TOKEN_IDS } from "../src/tokens-css.js";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -27,6 +29,12 @@ export function pack(file) {
     : `${read("site/public/tesso.css").split(`/* tesso:${name} */\n`)[1].split(`/* /tesso:${name} */`)[0].trim()}\n`;
   const used = new Set(item.css.content.match(/(?<=var\()--[A-Za-z0-9-]+/g));
   item.cssVariables = [...used].filter((id) => TOKEN_IDS.includes(id.slice(2))).sort();
+  const head = path.join(registry, wave ?? "", name, `${name}.head.html`);
+  if (fs.existsSync(head)) item.head.content = read(path.relative(root, head));
+  item.history ??= {};
+  for (const [key, text] of [...item.files.map(({ target, content }) => [target, content]), ["css", item.css.content]]) {
+    item.history[key] = [...new Set([...(item.history[key] ?? []), fingerprint(text)])];
+  }
   return `${JSON.stringify(item, null, 2)}\n`;
 }
 

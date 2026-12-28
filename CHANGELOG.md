@@ -1,20 +1,30 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
-Templates written for 0.7.0 still compile. A copied component changes only when you run `tesso add <component> --force`.
+Menu and Tooltip, updates that keep your edits, and setup that links the styles for you.
+
+An app that depends on `^0.7.0` stays on 0.7. Run `npm install --save-dev tesso-ui@latest`, then `npx tesso-ui update --diff` to see what would change. Templates written for 0.7.0 still compile.
 
 ### Added
 
+- `tesso update` brings copied components up to date. It replaces files you never touched and keeps the ones you edited, including copies made with 0.4.1 or newer. `--diff` shows the changes and writes nothing.
+- `menu`, a button that opens a list of actions, with arrow, Home, End, and letter keys.
+- `tooltip`, a short description of a control on hover and keyboard focus.
+- `tesso init` links `tokens.css` in `web/index.html`, before other styles.
+- `tesso add theme-toggle` adds the script that applies the saved theme before the first paint.
+- `tesso check` warns when `--input` or `--ring` has less than 3:1 contrast. It still passes.
 - Field has a `help` input for text under the control. The control's `aria-describedby` lists the help text, then the error.
 - Checkbox, Switch, and Radio Group work in a Field, with its help text, error, and required marker. They have their own label, so leave `label` off the Field.
 - Checkbox, Switch, and Radio Group have an `invalid` input.
 
 ### Changed
 
+- When `tesso add` skips a file, it says whether the file is an older version or has your edits.
 - Field's `label` can be left out. The compiler no longer reports a missing one, so check that each Input, Textarea, and Select has a label.
 - Checkbox, Switch, and Radio Group take their `id` from the Field around them. If a Field holds one of them next to another control, move it to its own Field, or both get the same `id`.
 - Radio Group has `role="radiogroup"`. A test that finds it by the `group` role needs the new name.
+- The starter `--input` is darker in the light theme (`oklch(62% 0 0)`) and lighter in the dark theme (`oklch(55% 0 0)`), so the outlines of Input, Textarea, Select, and Switch have at least 3:1 contrast (WCAG 1.4.11). An existing `tokens.css` is untouched: copy the two values into yours. If you also use `--input` or Tailwind's `bg-input` as a fill, use `--border` there to keep the old color.
 
 ## 0.7.0
 

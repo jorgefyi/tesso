@@ -79,5 +79,31 @@
       "Node",
       "NodeList"
     ]
+  },
+  "history": {
+    "web/components/tab_list.html": [
+      "3b191394c4b8"
+    ],
+    "web/components/tab.html": [
+      "8b4c263ea411"
+    ],
+    "web/components/tab_panel.html": [
+      "8df510ea9217"
+    ],
+    "src/tab_list.rs": [
+      "3f570674b2bf",
+      "5530e2cf429d"
+    ],
+    "src/tab.rs": [
+      "ce916084b9c8"
+    ],
+    "src/tab_panel.rs": [
+      "5228257d3b93"
+    ],
+    "css": [
+      "4b018e8e090f",
+      "d5ee776f1086",
+      "bebfeadd6367"
+    ]
   }
 }

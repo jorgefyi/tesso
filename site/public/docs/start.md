@@ -13,19 +13,11 @@ npm install --save-dev tesso-ui
 npx tesso-ui init
 ```
 
-`init` writes `public/tokens.css` and `tesso.config.json`, and tells Fusor to publish `public/`. If your `Cargo.toml` has `assets = "public"`, change it to the map that Fusor 0.1.7 requires:
+`init` writes `public/tokens.css` and `tesso.config.json`, links the tokens in `web/index.html`, and tells Fusor to publish `public/`. If your `Cargo.toml` has `assets = "public"`, change it to the map that Fusor 0.1.7 requires:
 
 ```
 [package.metadata.fusor]
 assets = { "/" = "public" }
-```
-
-## Link the tokens
-
-`init` does not edit your HTML. Add the token file to `<head>` in `web/index.html`, before other styles:
-
-```
-<link rel="stylesheet" href="/tokens.css" />
 ```
 
 ## Add a button
@@ -91,7 +83,7 @@ body {
 
 ## Add dark mode
 
-Dark values apply when `<html>` has the `dark` class. Put this script in `<head>`, before the stylesheets. It applies the saved choice, or the system setting, before the first paint:
+Dark values apply when `<html>` has the `dark` class. [Theme Toggle](/docs/theme-toggle) lets people switch, and saves their choice. Adding it also puts this script in your `<head>`, which applies the saved choice, or the system setting, before the first paint:
 
 ```
 <script>
@@ -108,4 +100,4 @@ Dark values apply when `<html>` has the `dark` class. Put this script in `<head>
 </script>
 ```
 
-[Theme Toggle](/docs/theme-toggle) lets people switch, and saves their choice.
+Without a toggle, add the script yourself, before the stylesheets.

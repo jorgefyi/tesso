@@ -67,5 +67,39 @@
       "module": "radio",
       "use": "use crate::radio::Radio;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/radio_group.html": [
+      "77b39273322f",
+      "07c6c9325d66",
+      "581e56e282d8"
+    ],
+    "web/components/radio.html": [
+      "554eb94b411e",
+      "57a00a01fa11"
+    ],
+    "src/radio_group.rs": [
+      "397c7f639c8f",
+      "d73804c7a9cf",
+      "20183601ac27"
+    ],
+    "src/radio.rs": [
+      "5d8aaa39176a",
+      "f0cd4f02c063"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a"
+    ],
+    "src/control.rs": [
+      "ed752debf811",
+      "d74fc27de35d"
+    ],
+    "css": [
+      "d91e58348a6e",
+      "434ad921b36d",
+      "cd9124379e30",
+      "06b814e893dd",
+      "9e1c27813ea4"
+    ]
+  }
 }

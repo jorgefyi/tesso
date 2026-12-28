@@ -16,7 +16,7 @@ Sets up a project. It writes these, and keeps any that already exist:
 - the `assets` key in `Cargo.toml`
 - the [Tailwind](/docs/tailwind) bridge, when your app uses Tailwind
 
-It does not add stylesheet links. [Start](/docs/start) shows where they go.
+It also links the tokens in `web/index.html`, before your other styles. If it cannot, it prints the link to add.
 
 ## add
 
@@ -35,21 +35,31 @@ If that changes `Cargo.toml`, `add` tells you to run `fusor install`. Fusor does
 
 It writes nothing if a name is unknown, a token the component reads is missing, or your `tesso-ui` or Fusor version is too old.
 
-## Update a component
+## update
 
-Run `add` again. A file you have changed is skipped, and the command still exits 0. Compare first:
+```
+npx tesso-ui update
+```
+
+Brings every component in your app up to date, or only the ones you name. It replaces the files you never touched and keeps the ones you edited, even if you copied them with an older Tesso.
+
+If you edited a component's HTML or Rust, all of that component stays as it is, because its files work together. If you edited only its styles, just the styles stay.
+
+To see the changes first, without writing anything:
+
+```
+npx tesso-ui update --diff
+```
+
+Inputs can change between versions, so run `fusor check` after an update.
+
+To compare a component you edited with the registry, use `add`. Lines with `-` are yours and lines with `+` are from the registry:
 
 ```
 npx tesso-ui add button --diff
 ```
 
-`--diff` writes nothing. Lines with `-` are yours and lines with `+` are from the registry. To replace your files with the registry version:
-
-```
-npx tesso-ui add button --force
-```
-
-`--force` discards your edits to those files, so commit first.
+`npx tesso-ui add button --force` replaces your files and discards your edits, so commit first.
 
 ## check
 
@@ -64,6 +74,8 @@ Reads your token file and exits non-zero if something is wrong. It never changes
 - valid lengths, numbers, times, easings, and shadows
 - 4.5:1 contrast (WCAG AA) for every [text pair](/docs/tokens), in both themes
 
+It also warns, without failing, when `--input` or `--ring` has less than 3:1 contrast with the page, cards, or popovers. Below that, control outlines and the focus ring are hard to see.
+
 ## list
 
 ```
@@ -76,10 +88,10 @@ Prints the components in the registry.
 
 | Flag | Works with | What it does |
 | --- | --- | --- |
-| `--diff` | `add` | Prints the differences and writes nothing |
+| `--diff` | `add`, `update` | Prints the differences and writes nothing |
 | `--force` | `add`, `init` | Overwrites changed component files, or resets `tokens.css` to the starter |
 | `--migrate` | `init` | Renames old `--ft-*` variables in your project to the current token names, and lists any it cannot match |
-| `--registry` | `add`, `list` | Reads components from another URL or a local folder |
+| `--registry` | `add`, `update`, `list` | Reads components from another URL or a local folder |
 | `--cwd` | all | Runs in another app root |
 | `--help` | all | Prints the commands and flags |
 | `--version` | all | Prints the CLI version |
@@ -92,6 +104,6 @@ Prints the components in the registry.
 | --- | --- | --- |
 | `outFile` | `public/tokens.css` | The token file `init` writes and `check` reads |
 | `prefix` | `""` | Must stay empty. Components read plain names such as `--primary` |
-| `registry` | `https://tesso.fyi/r/` | Where `add` and `list` look. The `--registry` flag wins |
+| `registry` | `https://tesso.fyi/r/` | Where `add`, `update`, and `list` look. The `--registry` flag wins |
 
 The registry is one JSON file per component, such as [button.json](/r/button.json).

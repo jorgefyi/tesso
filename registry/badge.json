@@ -41,5 +41,18 @@
       "module": "badge",
       "use": "use crate::badge::Badge;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/badge.html": [
+      "9447af112c89"
+    ],
+    "src/badge.rs": [
+      "bd12a15624ee"
+    ],
+    "css": [
+      "ffc57cf4f058",
+      "0bb2d99bef43",
+      "509a570dd9c0"
+    ]
+  }
 }

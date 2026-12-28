@@ -157,3 +157,17 @@ test("dialog markup is a named native modal", () => {
   assert.match(rust, /dialog_a11y::choose_opener/);
   assert.match(rust, /\.background_inert\(\)/);
 });
+
+test("menu and tooltip are native popovers with the roles and names they need", () => {
+  const menu = load("menu");
+  const html = fileContent(menu, "menu.html");
+  assert.match(html, /popovertarget="\{\{ state\.id\.as_str\(\) \}\}"\s+aria-haspopup="menu"\s+aria-expanded=/);
+  assert.match(html, /popover="auto"\s+role="menu"\s+aria-labelledby=/);
+  assert.match(fileContent(menu, "menu_item.html"), /role="menuitem"\s+tabindex="-1"/);
+  const tooltip = load("tooltip");
+  assert.match(fileContent(tooltip, "tooltip.html"), /popover="manual"\s+role="tooltip"/);
+  // A display value would show a closed popover.
+  for (const [item, name] of [[menu, "menu-list"], [tooltip, "tooltip-text"]]) {
+    assert.doesNotMatch(item.css.content, new RegExp(`\\.tesso-${name}\\s*\\{[^}]*display\\s*:`));
+  }
+});

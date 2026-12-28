@@ -1,0 +1,12 @@
+<div class="docs-demo-stage">
+  <Menu label="Actions">
+    <MenuItem on_press="{{ state.noop.clone() }}">Rename</MenuItem>
+    <MenuItem on_press="{{ state.open_dialog.clone() }}">Open dialog</MenuItem>
+    <MenuItem disabled="{{ true.into() }}" on_press="{{ state.noop.clone() }}">Archive</MenuItem>
+    <MenuItem variant="danger" on_press="{{ state.show_toast.clone() }}">Delete</MenuItem>
+  </Menu>
+  <Menu label="More actions" trigger="⋯" variant="quiet" align="end">
+    <MenuItem on_press="{{ state.noop.clone() }}">Duplicate</MenuItem>
+    <MenuItem on_press="{{ state.noop.clone() }}">Share</MenuItem>
+  </Menu>
+</div>

@@ -29,6 +29,9 @@ use crate::button::Button;
 use crate::card::Card;
 use crate::dialog::Dialog;
 use crate::theme_toggle::ThemeToggle;
+use crate::menu::Menu;
+use crate::menu_item::MenuItem;
+use crate::tooltip::Tooltip;
 
 struct App {
     route: String,

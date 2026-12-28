@@ -57,5 +57,26 @@
       "module": "select",
       "use": "use crate::select::Select;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/select.html": [
+      "1eac6c68f6da",
+      "2f79e4519790"
+    ],
+    "src/select.rs": [
+      "58c15adf8395",
+      "6a553722fa2e"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a"
+    ],
+    "src/control.rs": [
+      "ed752debf811",
+      "d74fc27de35d"
+    ],
+    "css": [
+      "7f0c1449509d",
+      "81908339448a"
+    ]
+  }
 }

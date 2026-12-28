@@ -217,5 +217,5 @@ test("stylesheet links follow the app's base-path", async () => {
   }
   assert.deepEqual(fs.readFileSync(page, "utf8").match(/href="[^"]+"/g), ['href="/editor/tokens.css"', 'href="/editor/tesso.css"']);
   assert.equal(await run(["init", "--cwd", cwd], io), 0, io.error());
-  assert.match(io.text(), /href="\/editor\/tokens\.css"/);
+  assert.equal(fs.readFileSync(page, "utf8").match(/<link/g).length, 2);
 });

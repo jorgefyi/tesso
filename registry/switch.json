@@ -59,5 +59,32 @@
       "module": "switch",
       "use": "use crate::switch::Switch;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/switch.html": [
+      "5cb1a15fe1f2",
+      "e4d17c9b1c36",
+      "7108a57dc445"
+    ],
+    "src/switch.rs": [
+      "54470fba7c13",
+      "e717bbea7b5e",
+      "ff3070553d2c"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a"
+    ],
+    "src/control.rs": [
+      "ed752debf811",
+      "d74fc27de35d"
+    ],
+    "css": [
+      "11c1586d5f2a",
+      "1ce8a7f932ad",
+      "8cd71dac1fda",
+      "2ba46fc5fbfe",
+      "8cf230e98ad6",
+      "242aa1434589"
+    ]
+  }
 }

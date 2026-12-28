@@ -47,5 +47,26 @@
       "module": "field",
       "use": "use crate::field::Field;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/field.html": [
+      "22ec00d01b12",
+      "7830f5b74bab"
+    ],
+    "src/field.rs": [
+      "2f008d1046dd",
+      "fa85dd45757e"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a"
+    ],
+    "src/control.rs": [
+      "ed752debf811",
+      "d74fc27de35d"
+    ],
+    "css": [
+      "7b711441effe",
+      "1a0acc270302"
+    ]
+  }
 }

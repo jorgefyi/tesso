@@ -4,6 +4,7 @@ import { addCommand } from "./commands/add.js";
 import { checkCommand } from "./commands/check.js";
 import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
+import { updateCommand } from "./commands/update.js";
 import { PACKAGE_VERSION } from "./constants.js";
 import { configPath, readConfig } from "./config.js";
 
@@ -13,24 +14,29 @@ Usage:
   tesso init [--force] [--migrate] [--no-install]
   tesso check
   tesso add <component...> [--registry <url-or-folder>] [--diff] [--force]
+  tesso update [component...] [--registry <url-or-folder>] [--diff]
   tesso list [--registry <url-or-folder>]
 
 Commands:
   init    Write tesso.config.json and the tokens CSS file when that file
-          is missing. The file is not overwritten unless you pass --force.
+          is missing, and link it from web/index.html. The file is not
+          overwritten unless you pass --force.
           --migrate renames matching --ft-* variables in project files.
   check   Read the tokens CSS file. Require every token, valid oklch(),
           and WCAG AA contrast for foreground and background pairs.
+          Warn when control outlines or the focus ring are hard to see.
   add     Copy components from the registry into this Fusor app.
           The default registry is https://tesso.fyi/r/. A file that already
           differs is skipped. --diff prints the diff. --force overwrites.
+  update  Bring copied components up to date. Files you edited are kept.
+          --diff shows the changes and writes nothing.
   list    Show the components in the registry
 
 Options:
   --cwd <dir>             App root (default: current directory)
   --registry <location>   Registry base URL or a local folder of component JSON
   --force                 init: replace tokens.css. add: overwrite differing files
-  --diff                  add: print diffs and do not write unless --force is set
+  --diff                  add, update: print diffs and do not write (add writes with --force)
   --migrate               init: rename matching --ft-* variables
   --no-install            Accepted. init does not install packages
   --help                  Show this help
@@ -77,6 +83,11 @@ export async function run(argv, io = {}) {
         diff: parsed.diff,
         registry: parsed.registry,
       });
+      return 0;
+    }
+    if (parsed.command === "update") {
+      if (parsed.force) throw new Error("update never overwrites your edits. Use `tesso add <component> --force` for that.");
+      await updateCommand(parsed.cwd, parsed.args, { stdout, diff: parsed.diff, registry: parsed.registry });
       return 0;
     }
     stderr.write(`Unknown command "${parsed.command ?? ""}".\n\n${HELP}`);

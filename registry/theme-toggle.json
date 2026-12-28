@@ -50,5 +50,29 @@
       "DomTokenList",
       "Storage"
     ]
+  },
+  "head": {
+    "unless": "localStorage.getItem(\"theme\")",
+    "content": "<script>\n  (function () {\n    try {\n      var stored = localStorage.getItem(\"theme\");\n      var dark =\n        stored === \"dark\" ||\n        (stored !== \"light\" &&\n          window.matchMedia(\"(prefers-color-scheme: dark)\").matches);\n      if (dark) document.documentElement.classList.add(\"dark\");\n    } catch (e) {}\n  })();\n</script>\n"
+  },
+  "history": {
+    "web/components/theme_toggle.html": [
+      "58b24b21ae44",
+      "127c993805f3"
+    ],
+    "src/theme.rs": [
+      "b2042a360641"
+    ],
+    "src/theme_toggle.rs": [
+      "0e87041e2930",
+      "e242c363f6c5",
+      "c0cf25eeefe5"
+    ],
+    "css": [
+      "5dc0c4578dbb",
+      "fd5f6142b82b",
+      "cf5ccd99a4c2",
+      "40c1115ba05b"
+    ]
   }
 }

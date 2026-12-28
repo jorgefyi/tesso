@@ -35,5 +35,17 @@
       "module": "skeleton",
       "use": "use crate::skeleton::Skeleton;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/skeleton.html": [
+      "863eb9aee8ea"
+    ],
+    "src/skeleton.rs": [
+      "8778b9bbcb05"
+    ],
+    "css": [
+      "1345b316c168",
+      "c14daf2ecbd4"
+    ]
+  }
 }

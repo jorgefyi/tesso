@@ -28,7 +28,7 @@ Edit its source in `registry/_wave1/` or `registry/_wave2/`. For `button`, `card
 node scripts/pack.mjs
 ```
 
-That fills in the file contents and CSS. Edit the other JSON fields, such as the description and minimum versions, by hand. If you changed an input, update its table in `site/public/docs/`. The tests compare the two.
+That fills in the file contents and CSS, and adds a fingerprint of each new version to `history`. `tesso update` uses it to tell an old copy from an edited one, so never remove entries. Edit the other JSON fields, such as the description and minimum versions, by hand. If you changed an input, update its table in `site/public/docs/`. The tests compare the two.
 
 Mix two colors with `color-mix(in oklab, …)`. In `oklch`, a gray counts as hue 0 and turns the result pink.
 

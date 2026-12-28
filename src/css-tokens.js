@@ -13,7 +13,11 @@ export const CONTRAST_PAIRS = [
   ["primary-foreground", "destructive"],
 ];
 
+/** Lines a person has to see: control outlines and the focus ring (WCAG 1.4.11). */
+const LINES = { input: "control outlines", ring: "the focus ring" };
+
 const AA = 4.5;
+const AA_LINE = 3;
 
 const LENGTH =
   /^(?:0|-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%|ch|ex|vw|vh|vmin|vmax|cm|mm|in|pt|pc|q|lh|rlh|cap|ic|dvh|svh|lvh|dvw|svw|lvw))$/;
@@ -38,7 +42,7 @@ const UNITLESS_IDS = ["lead-tight", "lead-normal", "disabled-opacity"];
 
 /**
  * Read `:root` and `.dark`, require every token, valid oklch (or a length for
- * radius), structural values, and WCAG AA contrast. Returns errors; does not throw.
+ * radius), structural values, and WCAG AA contrast. Returns errors and warnings; does not throw.
  */
 export function checkTokensCss(css, config) {
   const errors = [];
@@ -113,8 +117,24 @@ export function checkTokensCss(css, config) {
 
   return {
     errors,
+    warnings: lineWarnings({ ":root": rootResolved, ".dark": darkResolved }),
     summary: `ok: ${label} has ${TOKEN_IDS.length} tokens; foreground and background pairs meet WCAG AA ${AA}:1 on :root and .dark`,
   };
+}
+
+/** Warnings, not errors: a token file that passed before still passes. */
+function lineWarnings(themes) {
+  const warnings = [];
+  for (const [selector, theme] of Object.entries(themes)) {
+    for (const [id, use] of Object.entries(LINES)) {
+      const [ratio, surface] = ["background", "card", "popover"]
+        .map((name) => [contrastRatio(parseOklch(theme.get(`--${id}`)), parseOklch(theme.get(`--${name}`))), name])
+        .sort(([a], [b]) => a - b)[0];
+      if (ratio + 1e-9 >= AA_LINE) continue;
+      warnings.push(`--${id} on --${surface} in ${selector} is ${formatRatio(ratio)}:1. Use at least ${AA_LINE}:1 so people can see ${use}.`);
+    }
+  }
+  return warnings;
 }
 
 /** Custom property names declared on `:root`, without the leading dashes. */

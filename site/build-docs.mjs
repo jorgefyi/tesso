@@ -10,9 +10,9 @@ import { unifiedDiff } from "../src/diff.js";
 
 const GUIDE = ["start", "tokens", "cli", "tailwind"];
 export const GROUPS = {
-  Actions: ["button", "link", "theme-toggle"],
+  Actions: ["button", "menu", "link", "theme-toggle"],
   Forms: ["field", "input", "textarea", "select", "checkbox", "radio-group", "switch", "label"],
-  Feedback: ["alert", "toast", "progress", "spinner", "skeleton"],
+  Feedback: ["alert", "toast", "tooltip", "progress", "spinner", "skeleton"],
   Structure: ["card", "dialog", "tabs", "separator", "badge"],
 };
 const COMPONENTS = Object.values(GROUPS).flat();

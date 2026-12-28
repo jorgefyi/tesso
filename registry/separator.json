@@ -29,5 +29,18 @@
       "module": "separator",
       "use": "use crate::separator::Separator;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/separator.html": [
+      "2d2864e9f9dc"
+    ],
+    "src/separator.rs": [
+      "1ba3f359dd65"
+    ],
+    "css": [
+      "9f1cd8a40ca4",
+      "a0c6b0ddfbf2",
+      "735f0e950825"
+    ]
+  }
 }

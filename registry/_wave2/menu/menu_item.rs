@@ -1,0 +1,39 @@
+//! MenuItem copied by `tesso add menu`.
+//!
+//! One action in a Menu. Pressing it closes the menu, gives focus back to the
+//! menu's button, and then runs `on_press`, so a Dialog opened from an item
+//! returns focus to that button when it closes. Set `variant="danger"` for an
+//! action that deletes something.
+
+use std::rc::Rc;
+
+use fusor::prelude::*;
+use wasm_bindgen::JsCast;
+
+use crate::live::Live;
+
+#[derive(FromInputs)]
+pub struct MenuItem {
+    #[input]
+    on_press: Rc<dyn Fn()>,
+    #[input(default = "default")]
+    variant: &'static str,
+    #[input(default = false.into())]
+    disabled: Live<bool>,
+}
+
+impl MenuItem {
+    fn press(&self, event: &web_sys::Event) {
+        let list = event
+            .target()
+            .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+            .and_then(|target| target.closest("[role=\"menu\"]").ok().flatten())
+            .and_then(|list| list.dyn_into::<web_sys::HtmlElement>().ok());
+        if let Some(list) = list {
+            let _ = list.hide_popover();
+        }
+        (self.on_press)();
+    }
+}
+
+fusor::template!("web/components/menu_item.html");
