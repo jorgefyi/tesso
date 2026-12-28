@@ -4,10 +4,13 @@
 
 ### Changed
 
+- The site has a new landing page, with a live token editor that runs `tesso check` in the browser. The docs are reorganized into Start, Tokens, CLI, Tailwind, and a page per component with a table of its inputs. The old guide links redirect.
+- The README is shorter and links to the docs. Notes on the repo, the site, and deploys moved to `CONTRIBUTING.md`.
 - Checkbox styles its native input directly. `.tesso-checkbox-control` is gone, so move any styles you put on it to `.tesso-checkbox-input`. Run `tesso add checkbox --diff`, then `--force`, to update a copied checkbox.
 
 ### Fixed
 
+- Colors no longer shift toward pink when a component mixes a tinted color with a gray. This showed on Alert, Toast, Skeleton, and Button hover states. With the starter tokens, the warning and danger tints are slightly redder. To update a copied component, run `tesso add <component> --diff`, then `--force`.
 - The checkbox focus ring is visible in forced-colors mode.
 
 ### Removed
