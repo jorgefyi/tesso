@@ -10,7 +10,7 @@
     <meta name="theme-color" content="oklch(94.5% 0 0)" />
     <meta
       name="description"
-      content="A composable, accessible and open source component collection with a token design system, yours to edit from day one."
+      content="Tesso copies accessible components and plain CSS design tokens into your Fusor app. You own the code and edit it."
     />
     <script>
       (function () {
@@ -34,7 +34,7 @@
       })();
     </script>
     <!-- docs:titles -->
-<script>window.docsTitles = {"install":"Install","init":"Init","tokens":"Tokens","wiring":"Wiring","check":"Check","add":"Add","list":"List","button":"Button","card":"Card","dialog":"Dialog","theme-toggle":"Theme Toggle","input":"Input","label":"Label","textarea":"Textarea","checkbox":"Checkbox","switch":"Switch","badge":"Badge","alert":"Alert","separator":"Separator","spinner":"Spinner","select":"Select","radio-group":"Radio Group","tabs":"Tabs","toast":"Toast","progress":"Progress","link":"Link","skeleton":"Skeleton"};</script>
+<script>window.docsTitles = {"start":"Start","tokens":"Tokens","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","link":"Link","theme-toggle":"Theme Toggle","input":"Input","textarea":"Textarea","select":"Select","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","separator":"Separator","badge":"Badge"};</script>
 <!-- /docs:titles -->
     <script>
       // Every page is in this one file. Show only the current one, from the first paint on.
@@ -89,31 +89,22 @@
               <span class="github-icon" aria-hidden="true"></span>
               <span class="github-label">GitHub</span>
             </a>
-            <a class="tesso-button tesso-button-primary tesso-button-md" href="/docs/install">
-              <span class="docs-label-long">Documentation</span>
-              <span class="docs-label-short">Docs</span>
-            </a>
+            <a class="tesso-button tesso-button-primary tesso-button-md" href="/docs/start">Docs</a>
           </nav>
         </div>
       </header>
       <div class="frame">
         <main id="main" tabindex="-1">
-          <section data-page="home">
+          <section class="home" data-page="home">
             <div class="hero">
-              <div class="hero-main">
-                <div class="hero-copy">
-                  <p class="hero-eyebrow">Fusor components you own</p>
-                  <h1>Design system starter for Fusor.</h1>
-                  <p>
-                    A composable, accessible, and open source collection with a
-                    plain CSS token file — yours to edit from day&nbsp;one.
-                  </p>
-                </div>
+              <div class="hero-copy">
+                <h1>Components that live in your Fusor app.</h1>
+                <p class="lede">
+                  Tesso copies accessible components and plain CSS tokens into your project.
+                  You get the source, and you can change any of it.
+                </p>
                 <div class="hero-actions">
-                  <a
-                    class="tesso-button tesso-button-primary tesso-button-md"
-                    href="/docs/install"
-                  >Get started</a>
+                  <a class="tesso-button tesso-button-primary tesso-button-lg" href="/docs/start">Get started</a>
                   <div class="command">
                     <code>npx tesso-ui init</code>
                     <button
@@ -127,165 +118,505 @@
                     </button>
                   </div>
                 </div>
+                <p class="hero-note">
+                  <a href="https://github.com/fusor-rs/fusor" target="_blank" rel="noreferrer">Fusor</a>
+                  is a web framework with HTML files for the UI and Rust for state and logic.
+                </p>
               </div>
-              <div class="hero-showcase" aria-label="Live component examples">
-                <Card title="Create account" description="">
-                  <div class="hero-card-stack">
-                    <div class="hero-field">
-                      <Label for_id="hero-email">Work email</Label>
-                      <Input
-                        id="hero-email"
-                        type_name="email"
-                        placeholder="you@company.com"
-                        value="{{ state.email.clone() }}"
-                      ></Input>
-                    </div>
-                    <Checkbox checked="{{ state.tos.clone() }}">Email me product updates</Checkbox>
-                  </div>
-                  <template slot="footer">
-                    <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Create account</Button>
-                  </template>
-                </Card>
+              <div class="panel">
+                <p class="panel-command"><code>npx tesso-ui add button</code></p>
+                <div class="hero-stage">
+                  <Button size="lg" on_press="{{ state.noop.clone() }}">Primary</Button>
+                  <Button variant="secondary" size="lg" on_press="{{ state.noop.clone() }}">Secondary</Button>
+                  <Button variant="danger" size="lg" on_press="{{ state.noop.clone() }}">Danger</Button>
+                </div>
+                <div class="hero-source">
+                  <TabList label="Files added to your app">
+                    <Tab group="files" value="html" selected="{{ state.file.clone() }}">button.html</Tab>
+                    <Tab group="files" value="rust" selected="{{ state.file.clone() }}">button.rs</Tab>
+                    <Tab group="files" value="css" selected="{{ state.file.clone() }}">tesso.css</Tab>
+                  </TabList>
+<!-- docs:files -->
+<TabPanel group="files" value="html" selected="{{ state.file.clone() }}">
+<pre>&lt;template rust:component="Button"&gt;
+  &lt;button
+    type="button"
+    class="tesso-button"
+    class:tesso-button-primary='state.variant == "primary"'
+    class:tesso-button-secondary='state.variant == "secondary"'
+    class:tesso-button-quiet='state.variant == "quiet"'
+    class:tesso-button-danger='state.variant == "danger"'
+    class:tesso-button-sm='state.size == "sm"'
+    class:tesso-button-md='state.size == "md"'
+    class:tesso-button-lg='state.size == "lg"'
+    on:click="state.press()"
+  &gt;
+    &lt;Children&gt;&lt;/Children&gt;
+  &lt;/button&gt;
+&lt;/template&gt;</pre>
+</TabPanel>
+<TabPanel group="files" value="rust" selected="{{ state.file.clone() }}">
+<pre>//! Button copied by `tesso add button`.
+//!
+//! Fusor component tags do not accept `on:click` (that attribute is only for
+//! native elements, and the name is not a snake_case input). The page passes
+//! an `on_press` callback instead. `variant` and `size` are static strings.
+//! Omit them and they default to `primary` and `md`.
+//!
+//! Variants: primary, secondary, quiet, danger.
+//! Sizes: sm, md, lg.
 
-                <Card title="Notifications" description="Choose what we send after a deploy.">
-                  <div class="hero-card-stack">
-                    <div class="hero-setting">
-                      <div class="hero-setting-copy">
-                        <p class="hero-setting-title">Deploy succeeded</p>
-                        <p class="hero-setting-hint">Email when a release finishes.</p>
-                      </div>
-                      <Switch checked="{{ state.alerts.clone() }}">
-                        <span class="tesso-sr-only">Deploy succeeded</span>
-                      </Switch>
-                    </div>
-                    <div class="hero-setting">
-                      <div class="hero-setting-copy">
-                        <p class="hero-setting-title">Failed checks</p>
-                        <p class="hero-setting-hint">Ping when token check fails.</p>
-                      </div>
-                      <Badge variant="outline">Soon</Badge>
-                    </div>
-                  </div>
-                  <template slot="footer">
-                    <Button variant="primary" size="md" on_press="{{ state.show_toast.clone() }}">Save preferences</Button>
-                  </template>
-                </Card>
+use std::rc::Rc;
 
-                <Card title="Billing" description="Pro unlocks private registries.">
-                  <div class="hero-card-stack">
-                    <div class="hero-field">
-                      <Label for_id="hero-plan">Plan</Label>
-                      <Select id="hero-plan" value="{{ state.plan.clone() }}">
-                        <option value="free">Free</option>
-                        <option value="pro">Pro — $12 / seat</option>
-                        <option value="team">Team — $29 / seat</option>
-                      </Select>
-                    </div>
-                    <div class="hero-inline">
-                      <Badge variant="secondary">Active</Badge>
-                      <span class="hero-meta">Renews Apr 1</span>
-                    </div>
-                  </div>
-                  <template slot="footer">
-                    <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Update plan</Button>
-                  </template>
-                </Card>
+use fusor::prelude::*;
 
-                <Card title="Share feedback" description="Visible to your workspace after review.">
-                  <div class="hero-card-stack">
-                    <div class="hero-field">
-                      <Label for_id="hero-bio">Notes</Label>
-                      <Textarea
-                        id="hero-bio"
-                        placeholder="What should we improve next?"
-                        value="{{ state.bio.clone() }}"
-                      ></Textarea>
-                    </div>
-                  </div>
-                  <template slot="footer">
-                    <Button variant="primary" size="md" on_press="{{ state.show_toast.clone() }}">Submit feedback</Button>
-                  </template>
-                </Card>
+#[derive(FromInputs)]
+pub struct Button {
+    #[input(default = "primary")]
+    variant: &amp;'static str,
+    #[input(default = "md")]
+    size: &amp;'static str,
+    #[input]
+    on_press: Rc&lt;dyn Fn()&gt;,
+}
 
-                <Card title="Shipping" description="Delivery for this release.">
-                  <div class="hero-card-stack">
-                    <RadioGroup legend="Method">
-                      <Radio name="hero-shipping" value="standard" selected="{{ state.shipping.clone() }}">Standard — 3 to 5 days</Radio>
-                      <Radio name="hero-shipping" value="express" selected="{{ state.shipping.clone() }}">Express — overnight</Radio>
-                      <Radio name="hero-shipping" value="pickup" selected="{{ state.shipping.clone() }}">Pickup — warehouse desk</Radio>
-                    </RadioGroup>
-                  </div>
-                  <template slot="footer">
-                    <Button variant="primary" size="md" on_press="{{ state.show_toast.clone() }}">Confirm shipping</Button>
-                  </template>
-                </Card>
+impl Button {
+    fn press(&amp;self) {
+        (self.on_press)();
+    }
+}
 
-                <Card title="Deploy" description="Upload finishes before cutover.">
-                  <div class="hero-card-stack">
-                    <Alert variant="info" title="Ready to publish">Staging is in sync with main.</Alert>
-                    <Progress value="{{ state.upload.clone() }}" label="Uploading assets"></Progress>
-                  </div>
-                  <template slot="footer">
-                    <div class="tesso-card-footer-split">
-                      <Button variant="secondary" size="md" on_press="{{ state.advance_upload.clone() }}">Retry</Button>
-                      <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Deploy</Button>
-                    </div>
-                  </template>
-                </Card>
+fusor::template!("web/components/button.html");</pre>
+</TabPanel>
+<TabPanel group="files" value="css" selected="{{ state.file.clone() }}">
+<pre>@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--corner-wide);
+    background-color: var(--background);
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--border);
+    font: inherit;
+    font-size: var(--type-base);
+    font-weight: 500;
+    line-height: calc(var(--type-base) * var(--lead-tight));
+    letter-spacing: var(--track-tight);
+    cursor: pointer;
+  }
+
+  .tesso-button &gt; svg {
+    flex-shrink: 0;
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+
+  /* A lone svg child is an icon-only button: equal padding on every side. */
+  .tesso-button:has(&gt; svg:only-child) {
+    padding: var(--space-2);
+  }
+
+  .tesso-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-button:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  .tesso-button:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-button-primary,
+  .tesso-button-secondary,
+  .tesso-button-danger {
+    background-image: linear-gradient(180deg, oklch(100% 0 0 / 0.25) 0%, oklch(100% 0 0 / 0) 100%);
+    box-shadow:
+      var(--elevation),
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+
+  .tesso-button-primary:active:not(:disabled),
+  .tesso-button-danger:active:not(:disabled) {
+    box-shadow:
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+
+  .tesso-button-primary {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .tesso-button-primary:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+  }
+
+  .tesso-button-secondary {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    box-shadow:
+      var(--elevation),
+      inset 0 0 0 1px var(--border),
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+
+  .tesso-button-secondary:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--secondary) 94%, var(--foreground));
+  }
+
+  .tesso-button-secondary:active:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+
+  .tesso-button-quiet {
+    background-color: var(--muted);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+
+  .tesso-button-quiet:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--muted) 94%, var(--foreground));
+  }
+
+  /* There's no --destructive-foreground; the danger button uses --primary-foreground for its text. */
+  .tesso-button-danger {
+    background-color: var(--destructive);
+    color: var(--primary-foreground);
+  }
+
+  .tesso-button-danger:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
+  }
+
+  .tesso-button-sm {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--corner-tight);
+    font-size: var(--type-sm);
+  }
+
+  .tesso-button-sm:has(&gt; svg:only-child) {
+    padding: var(--space-1);
+  }
+
+  .tesso-button-lg {
+    gap: calc(var(--space-1) * 1.5);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--corner-wider);
+    font-size: var(--type-lg);
+    line-height: calc(var(--type-lg) * var(--lead-tight));
+  }
+
+  .tesso-button-lg &gt; svg {
+    width: var(--space-6);
+    height: var(--space-6);
+  }
+
+  .tesso-button-lg:has(&gt; svg:only-child) {
+    padding: var(--space-3);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-button {
+      transition:
+        background-color var(--duration) var(--ease),
+        box-shadow var(--duration) var(--ease),
+        transform var(--duration) var(--ease);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-button {
+      border: 1px solid ButtonText;
+    }
+  }
+}</pre>
+</TabPanel>
+<!-- /docs:files -->
+                </div>
               </div>
             </div>
+
+            <div class="step step-tokens">
+              <div class="step-copy">
+                <h2>Change a token and every component follows.</h2>
+                <p>
+                  <code>public/tokens.css</code> holds 41 CSS variables. This page reads the same
+                  file your app gets, so these sliders restyle the page too.
+                </p>
+              </div>
+              <div class="step-copy">
+                <h2>Know when a color stops being readable.</h2>
+                <p>
+                  <code>tesso check</code> fails when text drops below 4.5:1 contrast, the WCAG AA
+                  minimum. Move Lightness toward the middle to see it happen. This is the
+                  CLI’s own check, running in your browser.
+                </p>
+              </div>
+              <div class="panel editor" data-token-editor>
+                <div class="editor-controls">
+                  <div class="editor-fields">
+                    <label class="slider"><span>Lightness</span><input type="range" min="0" max="100" step="0.5" value="20.5" data-edit="l" /></label>
+                    <label class="slider"><span>Chroma</span><input type="range" min="0" max="0.3" step="0.005" value="0" data-edit="c" /></label>
+                    <label class="slider"><span>Hue</span><input type="range" min="0" max="360" step="1" value="0" data-edit="h" /></label>
+                    <label class="slider"><span>Radius</span><input type="range" min="0.125" max="1.5" step="0.0625" value="0.625" data-edit="radius" /></label>
+                  </div>
+                  <div class="code-wrap">
+                    <pre data-edit-css>--primary: oklch(20.5% 0 0);
+--radius: 0.625rem;</pre>
+                    <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+                      <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+                      <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+                    </button>
+                  </div>
+                  <button type="button" class="editor-reset tesso-button tesso-button-secondary tesso-button-sm" data-edit-reset>Reset</button>
+                </div>
+                <div class="specimens">
+                  <div class="specimen-column">
+                    <div class="field">
+                      <Label for_id="try-name">Project name</Label>
+                      <Input id="try-name" placeholder="my-app" value="{{ state.email.clone() }}"></Input>
+                    </div>
+                    <div class="field">
+                      <Label for_id="try-size">Default size</Label>
+                      <Select id="try-size" value="{{ state.plan.clone() }}">
+                        <option value="free">Small</option>
+                        <option value="pro">Medium</option>
+                        <option value="team">Large</option>
+                      </Select>
+                    </div>
+                    <Checkbox checked="{{ state.tos.clone() }}">Checkbox</Checkbox>
+                    <Switch checked="{{ state.alerts.clone() }}">Switch</Switch>
+                  </div>
+                  <div class="specimen-column">
+                    <div class="row">
+                      <Button on_press="{{ state.open_dialog.clone() }}">Open dialog</Button>
+                      <Button variant="secondary" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
+                    </div>
+                    <RadioGroup legend="Radio group" orientation="horizontal">
+                      <Radio name="try-shipping" value="standard" selected="{{ state.shipping.clone() }}">One</Radio>
+                      <Radio name="try-shipping" value="express" selected="{{ state.shipping.clone() }}">Two</Radio>
+                    </RadioGroup>
+                    <Progress value="{{ state.upload.clone() }}" label="Example progress"></Progress>
+                    <div class="row">
+                      <Badge>Default</Badge>
+                      <Badge variant="secondary">Secondary</Badge>
+                      <Badge variant="outline">Outline</Badge>
+                    </div>
+                    <Alert variant="info" title="Alert">It stays on the page.</Alert>
+                  </div>
+                </div>
+                <div class="check">
+                  <div class="check-header">
+                    <code>npx tesso-ui check</code>
+                    <span class="check-result" role="status" data-check-result>Pass</span>
+                  </div>
+                  <p class="check-sample"><span>Text on primary</span> <output data-check-ratio>17.16:1</output></p>
+                  <pre data-check-output>ok — public/tokens.css has 41 tokens; foreground and background pairs meet WCAG AA 4.5:1 on :root and .dark</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step step-split">
+              <div class="step-copy">
+                <h2>Update without losing your edits.</h2>
+                <p>
+                  Run <code>add</code> again and Tesso skips every file you changed.
+                  <code>--diff</code> shows what is different, and only <code>--force</code> overwrites it.
+                </p>
+              </div>
+              <div class="panel">
+                <p class="panel-command"><code>npx tesso-ui add button --diff</code></p>
+<!-- docs:diff -->
+<pre>  kept web/components/button.html
+  kept public/tesso.css section button
+  skipped src/button.rs (it differs from the registry; pass --force to overwrite)
+
+--- src/button.rs
++++ src/button.rs
+ …
+ #[derive(FromInputs)]
+ pub struct Button {
+     #[input(default = "primary")]
+     variant: &amp;'static str,
+<span class="diff-removed">-    #[input(default = "lg")]</span>
+<span class="diff-added">+    #[input(default = "md")]</span>
+     size: &amp;'static str,
+     #[input]
+     on_press: Rc&lt;dyn Fn()&gt;,
+ }
+ …</pre>
+<!-- /docs:diff -->
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-copy">
+                <h2>Start with the pieces most apps need.</h2>
+                <p>
+                  Where the browser already has the element, such as <code>&lt;dialog&gt;</code> or
+                  <code>&lt;select&gt;</code>, Tesso styles it instead of rebuilding it.
+                </p>
+              </div>
+              <div class="component-index">
+<!-- docs:index -->
+<div>
+<h3>Actions</h3>
+<ul>
+<li><a href="/docs/button">Button</a></li>
+<li><a href="/docs/link">Link</a></li>
+<li><a href="/docs/theme-toggle">Theme Toggle</a></li>
+</ul>
+</div>
+<div>
+<h3>Forms</h3>
+<ul>
+<li><a href="/docs/input">Input</a></li>
+<li><a href="/docs/textarea">Textarea</a></li>
+<li><a href="/docs/select">Select</a></li>
+<li><a href="/docs/checkbox">Checkbox</a></li>
+<li><a href="/docs/radio-group">Radio Group</a></li>
+<li><a href="/docs/switch">Switch</a></li>
+<li><a href="/docs/label">Label</a></li>
+</ul>
+</div>
+<div>
+<h3>Feedback</h3>
+<ul>
+<li><a href="/docs/alert">Alert</a></li>
+<li><a href="/docs/toast">Toast</a></li>
+<li><a href="/docs/progress">Progress</a></li>
+<li><a href="/docs/spinner">Spinner</a></li>
+<li><a href="/docs/skeleton">Skeleton</a></li>
+</ul>
+</div>
+<div>
+<h3>Structure</h3>
+<ul>
+<li><a href="/docs/card">Card</a></li>
+<li><a href="/docs/dialog">Dialog</a></li>
+<li><a href="/docs/tabs">Tabs</a></li>
+<li><a href="/docs/separator">Separator</a></li>
+<li><a href="/docs/badge">Badge</a></li>
+</ul>
+</div>
+<!-- /docs:index -->
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-copy">
+                <h2>What Tesso leaves out.</h2>
+              </div>
+              <dl class="leaves-out">
+                <div><dt>A token build step</dt><dd>The CSS file you edit is the file your app ships.</dd></div>
+                <div><dt>A Tailwind requirement</dt><dd>Everything is plain CSS. If you use Tailwind, <a href="/docs/tailwind">utilities can read your tokens</a>.</dd></div>
+                <div><dt>Multiple brands</dt><dd>You get one light theme and one dark theme.</dd></div>
+                <div><dt>Figma sync</dt><dd>The token file is the only source.</dd></div>
+              </dl>
+            </div>
+
+            <footer class="site-footer">
+              <p>Needs Fusor 0.1.7 or newer, and Node 20 or newer for the CLI. Fusor is not 1.0 yet, so expect changes.</p>
+              <nav aria-label="Footer">
+                <a href="/docs/start">Docs</a>
+                <a href="https://github.com/jorgefyi/tesso" target="_blank" rel="noreferrer">GitHub</a>
+                <a href="https://www.npmjs.com/package/tesso-ui" target="_blank" rel="noreferrer">npm</a>
+                <a href="https://github.com/jorgefyi/tesso/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT license</a>
+              </nav>
+            </footer>
           </section>
           <div class="docs">
             <a class="skip-link" href="#docs-content">Skip to content</a>
-            <aside class="docs-side" aria-label="Docs">
+            <aside class="docs-side" class:docs-side-open="state.menu_open.get()" aria-label="Docs">
               <div class="docs-side-header">
                 <a class="logo" href="/" aria-label="Tesso home"></a>
-                <ThemeToggle size="md"></ThemeToggle>
+                <div class="site-header-actions">
+                  <ThemeToggle size="md"></ThemeToggle>
+                  <button
+                    type="button"
+                    class="docs-menu tesso-button tesso-button-secondary tesso-button-md"
+                    aria-expanded="{{ state.menu_open.get() }}"
+                    aria-controls="docs-menu"
+                    on:click="state.toggle_menu()"
+                  >Menu</button>
+                </div>
               </div>
-              <div class="docs-side-scroll" data-at-top data-at-bottom>
+              <div class="docs-side-scroll" id="docs-menu" data-at-top data-at-bottom>
                 <div class="docs-side-fade docs-side-fade-top" aria-hidden="true"></div>
                 <div class="docs-side-top">
-                  <div class="docs-side-section">
-                    <p class="docs-side-label" id="docs-guide">Guide</p>
-                    <nav class="docs-side-nav" aria-labelledby="docs-guide">
-                      <!-- docs:guide -->
-<a class="docs-nav-link" href="/docs/install" aria-current='{{ state.nav_current("install") }}'>Install</a>
-<a class="docs-nav-link" href="/docs/init" aria-current='{{ state.nav_current("init") }}'>Init</a>
+<!-- docs:nav -->
+<div class="docs-side-section">
+<p class="docs-side-label" id="nav-guide">Guide</p>
+<nav class="docs-side-nav" aria-labelledby="nav-guide">
+<a class="docs-nav-link" href="/docs/start" aria-current='{{ state.nav_current("start") }}'>Start</a>
 <a class="docs-nav-link" href="/docs/tokens" aria-current='{{ state.nav_current("tokens") }}'>Tokens</a>
-<a class="docs-nav-link" href="/docs/wiring" aria-current='{{ state.nav_current("wiring") }}'>Wiring</a>
-<a class="docs-nav-link" href="/docs/check" aria-current='{{ state.nav_current("check") }}'>Check</a>
-<a class="docs-nav-link" href="/docs/add" aria-current='{{ state.nav_current("add") }}'>Add</a>
-<a class="docs-nav-link" href="/docs/list" aria-current='{{ state.nav_current("list") }}'>List</a>
-<!-- /docs:guide -->
-                    </nav>
-                  </div>
-                  <div class="docs-side-section">
-                    <p class="docs-side-label" id="docs-components">Components</p>
-                    <nav class="docs-side-nav" aria-labelledby="docs-components">
-                      <!-- docs:components -->
+<a class="docs-nav-link" href="/docs/cli" aria-current='{{ state.nav_current("cli") }}'>CLI</a>
+<a class="docs-nav-link" href="/docs/tailwind" aria-current='{{ state.nav_current("tailwind") }}'>Tailwind</a>
+</nav>
+</div>
+<div class="docs-side-section">
+<p class="docs-side-label" id="nav-components">Components</p>
+<nav class="docs-side-nav" aria-labelledby="nav-components">
+<a class="docs-nav-link" href="/docs/components" aria-current='{{ state.nav_current("components") }}'>Overview</a>
+</nav>
+</div>
+<div class="docs-side-section">
+<p class="docs-side-label" id="nav-actions">Actions</p>
+<nav class="docs-side-nav" aria-labelledby="nav-actions">
 <a class="docs-nav-link" href="/docs/button" aria-current='{{ state.nav_current("button") }}'>Button</a>
-<a class="docs-nav-link" href="/docs/card" aria-current='{{ state.nav_current("card") }}'>Card</a>
-<a class="docs-nav-link" href="/docs/dialog" aria-current='{{ state.nav_current("dialog") }}'>Dialog</a>
+<a class="docs-nav-link" href="/docs/link" aria-current='{{ state.nav_current("link") }}'>Link</a>
 <a class="docs-nav-link" href="/docs/theme-toggle" aria-current='{{ state.nav_current("theme-toggle") }}'>Theme Toggle</a>
+</nav>
+</div>
+<div class="docs-side-section">
+<p class="docs-side-label" id="nav-forms">Forms</p>
+<nav class="docs-side-nav" aria-labelledby="nav-forms">
 <a class="docs-nav-link" href="/docs/input" aria-current='{{ state.nav_current("input") }}'>Input</a>
-<a class="docs-nav-link" href="/docs/label" aria-current='{{ state.nav_current("label") }}'>Label</a>
 <a class="docs-nav-link" href="/docs/textarea" aria-current='{{ state.nav_current("textarea") }}'>Textarea</a>
-<a class="docs-nav-link" href="/docs/checkbox" aria-current='{{ state.nav_current("checkbox") }}'>Checkbox</a>
-<a class="docs-nav-link" href="/docs/switch" aria-current='{{ state.nav_current("switch") }}'>Switch</a>
-<a class="docs-nav-link" href="/docs/badge" aria-current='{{ state.nav_current("badge") }}'>Badge</a>
-<a class="docs-nav-link" href="/docs/alert" aria-current='{{ state.nav_current("alert") }}'>Alert</a>
-<a class="docs-nav-link" href="/docs/separator" aria-current='{{ state.nav_current("separator") }}'>Separator</a>
-<a class="docs-nav-link" href="/docs/spinner" aria-current='{{ state.nav_current("spinner") }}'>Spinner</a>
 <a class="docs-nav-link" href="/docs/select" aria-current='{{ state.nav_current("select") }}'>Select</a>
+<a class="docs-nav-link" href="/docs/checkbox" aria-current='{{ state.nav_current("checkbox") }}'>Checkbox</a>
 <a class="docs-nav-link" href="/docs/radio-group" aria-current='{{ state.nav_current("radio-group") }}'>Radio Group</a>
-<a class="docs-nav-link" href="/docs/tabs" aria-current='{{ state.nav_current("tabs") }}'>Tabs</a>
+<a class="docs-nav-link" href="/docs/switch" aria-current='{{ state.nav_current("switch") }}'>Switch</a>
+<a class="docs-nav-link" href="/docs/label" aria-current='{{ state.nav_current("label") }}'>Label</a>
+</nav>
+</div>
+<div class="docs-side-section">
+<p class="docs-side-label" id="nav-feedback">Feedback</p>
+<nav class="docs-side-nav" aria-labelledby="nav-feedback">
+<a class="docs-nav-link" href="/docs/alert" aria-current='{{ state.nav_current("alert") }}'>Alert</a>
 <a class="docs-nav-link" href="/docs/toast" aria-current='{{ state.nav_current("toast") }}'>Toast</a>
 <a class="docs-nav-link" href="/docs/progress" aria-current='{{ state.nav_current("progress") }}'>Progress</a>
-<a class="docs-nav-link" href="/docs/link" aria-current='{{ state.nav_current("link") }}'>Link</a>
+<a class="docs-nav-link" href="/docs/spinner" aria-current='{{ state.nav_current("spinner") }}'>Spinner</a>
 <a class="docs-nav-link" href="/docs/skeleton" aria-current='{{ state.nav_current("skeleton") }}'>Skeleton</a>
-<!-- /docs:components -->
-                    </nav>
-                  </div>
+</nav>
+</div>
+<div class="docs-side-section">
+<p class="docs-side-label" id="nav-structure">Structure</p>
+<nav class="docs-side-nav" aria-labelledby="nav-structure">
+<a class="docs-nav-link" href="/docs/card" aria-current='{{ state.nav_current("card") }}'>Card</a>
+<a class="docs-nav-link" href="/docs/dialog" aria-current='{{ state.nav_current("dialog") }}'>Dialog</a>
+<a class="docs-nav-link" href="/docs/tabs" aria-current='{{ state.nav_current("tabs") }}'>Tabs</a>
+<a class="docs-nav-link" href="/docs/separator" aria-current='{{ state.nav_current("separator") }}'>Separator</a>
+<a class="docs-nav-link" href="/docs/badge" aria-current='{{ state.nav_current("badge") }}'>Badge</a>
+</nav>
+</div>
+<!-- /docs:nav -->
                 </div>
                 <div class="docs-side-fade docs-side-fade-bottom" aria-hidden="true"></div>
               </div>
@@ -298,110 +629,110 @@
             </aside>
             <div class="docs-main" id="docs-content" tabindex="-1">
 <!-- docs:pages -->
-<section data-page="install">
+<section data-page="start">
 <div class="docs-header">
-<h1 class="docs-title">Install</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/install.md">
+<h1 class="docs-title">Start</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/start.md">
   <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
   View Markdown
 </a>
 </div>
-<p>Tesso copies accessible Fusor components and a plain CSS token file into your app. You own and edit that code. There is no <code>tesso build</code> step.</p>
-<p>Node 20 or newer. Fusor 0.1.7 or newer. The app stays Node-free until you opt in. Registry components need <code>tesso-ui</code> 0.5.0.</p>
+<p>Tesso copies component source and a CSS token file into your <a href="https://github.com/fusor-rs/fusor">Fusor</a> app. After that, both are yours to edit.</p>
+<p>You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI. Your built app does not use it.</p>
+<h2 id="start-set-up-the-project">Set up the project</h2>
+<p>Run this in the app root, next to <code>Cargo.toml</code>:</p>
 <div class="code-wrap">
 <pre>npm install --save-dev tesso-ui
-npx tesso-ui init
-npx tesso-ui add button
-fusor dev</pre>
+npx tesso-ui init</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p><code>npx tesso-ui</code> and <code>tesso</code> run the same binary. After init, link the stylesheets from <a href="/docs/wiring">Wiring</a>.</p>
-</section>
-
-<section data-page="init">
-<div class="docs-header">
-<h1 class="docs-title">Init</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/init.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p><code>tesso init</code> writes <code>tesso.config.json</code> and the CSS file named by <code>outFile</code> (default <code>public/tokens.css</code>) once, with the 41 starter tokens (colors, radius, and the structural ladder). If that CSS file already exists, init leaves it alone. <code>--force</code> replaces it.</p>
-<p>It records an npm devDependency on <code>tesso-ui</code> as <code>^0.6.0</code>, and when <code>assets</code> is missing it sets <code>assets = { "/" = "public" }</code>. An existing <code>assets = "public"</code> string is left as it is, but Fusor 0.1.7 rejects it, so change it to the map. When Fusor sets <code>tailwind</code>, init writes an <code>@theme inline</code> bridge so utilities such as <code>bg-primary</code> follow <code>.dark</code>. A later init replaces the block marked <code>/* tesso:theme */</code> and leaves the rest of the file alone. No <code>tailwind</code> key means the stylesheet is left alone.</p>
-<p><code>tesso init --migrate</code> only renames <code>--ft-*</code> variables that have a matching token, and lists the names it left alone. Details are in the README migrate table.</p>
-<p>Init does not call <code>fusor add</code> and does not add stylesheet links. See <a href="/docs/tokens">Tokens</a> and <a href="/docs/wiring">Wiring</a>.</p>
-</section>
-
-<section data-page="tokens">
-<div class="docs-header">
-<h1 class="docs-title">Tokens</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/tokens.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>The starter is 41 plain CSS variables with no <code>--tesso-</code> prefix: 18 semantic colors, <code>--radius</code>, and a structural ladder. Values live in the file named by <code>outFile</code> (default <code>public/tokens.css</code>). Light is <code>:root</code>. Dark is <code>.dark</code>. There is no <code>--destructive-foreground</code>. There is no token build step — edit the file and commit it.</p>
-<p><strong>Colors (on <code>:root</code> and <code>.dark</code>):</strong> <code>--background</code>, <code>--foreground</code>, <code>--card</code>, <code>--card-foreground</code>, <code>--popover</code>, <code>--popover-foreground</code>, <code>--primary</code>, <code>--primary-foreground</code>, <code>--secondary</code>, <code>--secondary-foreground</code>, <code>--muted</code>, <code>--muted-foreground</code>, <code>--accent</code>, <code>--accent-foreground</code>, <code>--destructive</code>, <code>--border</code>, <code>--input</code>, <code>--ring</code>.</p>
-<p><strong>Structure (on <code>:root</code>):</strong> <code>--radius</code>; <code>--space-1</code>…<code>--space-6</code>; <code>--type-xs</code>…<code>--type-xl</code>; <code>--lead-tight</code>, <code>--lead-normal</code>; <code>--track-tight</code>; <code>--corner-tight</code>, <code>--corner-wide</code>, <code>--corner-wider</code>; <code>--elevation</code>, <code>--elevation-lg</code>; <code>--duration</code>, <code>--ease</code>; <code>--disabled-opacity</code>. Elevation also has <code>.dark</code> values so depth stays visible on dark surfaces.</p>
-<p><code>--accent</code> is the subtle hover surface. <code>--primary</code> is the brand fill. <code>--ring</code> is a different color from <code>--primary</code>, so focus is not the same as the primary fill. Body copy uses <code>--foreground</code>; captions use <code>--muted-foreground</code>. The danger button uses <code>--primary-foreground</code> on <code>--destructive</code>.</p>
-<p>These names stay outside Tailwind theme namespaces. Components read <code>var(--space-*)</code>, <code>var(--type-*)</code>, <code>var(--corner-*)</code>, and <code>var(--elevation*)</code> so they work without Tailwind. When the app has Tailwind, the <code>@theme</code> bridge maps them onto utilities such as <code>bg-primary</code> — see <a href="/docs/wiring">Wiring</a>.</p>
-<p>Edit a value, then validate:</p>
-<div class="code-wrap">
-<pre>npx tesso-ui check</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
-<p><code>check</code> requires every token on <code>:root</code>, every color and elevation on <code>.dark</code>, <code>oklch()</code> (or a resolving <code>var()</code>) for colors, and WCAG AA 4.5:1 for these pairs in both themes:</p>
-<table>
-<thead><tr><th>foreground</th><th>background</th></tr></thead>
-<tbody>
-<tr><td><code>--foreground</code></td><td><code>--background</code></td></tr>
-<tr><td><code>--card-foreground</code></td><td><code>--card</code></td></tr>
-<tr><td><code>--popover-foreground</code></td><td><code>--popover</code></td></tr>
-<tr><td><code>--primary-foreground</code></td><td><code>--primary</code></td></tr>
-<tr><td><code>--secondary-foreground</code></td><td><code>--secondary</code></td></tr>
-<tr><td><code>--muted-foreground</code></td><td><code>--muted</code></td></tr>
-<tr><td><code>--accent-foreground</code></td><td><code>--accent</code></td></tr>
-<tr><td><code>--primary-foreground</code></td><td><code>--destructive</code></td></tr>
-</tbody>
-</table>
-</section>
-
-<section data-page="wiring">
-<div class="docs-header">
-<h1 class="docs-title">Wiring</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/wiring.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>After <code>tesso init</code>, point Fusor at <code>public/</code> and link the stylesheets. <code>init</code> writes the assets map when it is missing; it does not add the <code>&lt;link&gt;</code> tags.</p>
+<p><code>init</code> writes <code>public/tokens.css</code> and <code>tesso.config.json</code>, and tells Fusor to publish <code>public/</code>. If your <code>Cargo.toml</code> has <code>assets = "public"</code>, change it to the map that Fusor 0.1.7 requires:</p>
 <div class="code-wrap">
 <pre>[package.metadata.fusor]
-assets = { "/" = "public" }
-tailwind = "web/app.css"
-output = "dist"
-base-path = "/"</pre>
+assets = { "/" = "public" }</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p>Fusor 0.1.7 requires <code>assets</code> to be a map. Link tokens before component CSS. Fusor compiles the <code>tailwind</code> file and links the result itself, so do not add a link for it:</p>
+<h2 id="start-link-the-tokens">Link the tokens</h2>
+<p><code>init</code> does not edit your HTML. Add the token file to <code>&lt;head&gt;</code> in <code>web/index.html</code>, before other styles:</p>
 <div class="code-wrap">
-<pre>&lt;link rel="stylesheet" href="/tokens.css" /&gt;
-&lt;link rel="stylesheet" href="/tesso.css" /&gt;</pre>
+<pre>&lt;link rel="stylesheet" href="/tokens.css" /&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p>Put <code>.dark</code> on <code>&lt;html&gt;</code> in the app. <code>tokens.css</code> does not read <code>prefers-color-scheme</code>. Apply a stored choice, or the OS setting, before first paint so the first frame matches:</p>
+<h2 id="start-add-a-button">Add a button</h2>
+<div class="code-wrap">
+<pre>npx tesso-ui add button</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>This copies <code>web/components/button.html</code> and <code>src/button.rs</code>, puts the styles in <code>public/tesso.css</code>, links that stylesheet, and imports <code>Button</code> in <code>src/app.rs</code>.</p>
+<p>A component takes a callback instead of <code>on:click</code>. Create one in <code>src/app.rs</code>:</p>
+<div class="code-wrap">
+<pre>use std::rc::Rc;
+
+use fusor::prelude::*;
+use crate::button::Button;
+
+struct App {
+    count: Signal&lt;i32&gt;,
+    increment: Rc&lt;dyn Fn()&gt;,
+}
+
+impl App {
+    fn new() -&gt; Self {
+        let count = signal(0);
+        let increment = {
+            let count = count.clone();
+            Rc::new(move || count.update(|n| *n += 1)) as Rc&lt;dyn Fn()&gt;
+        };
+        Self { count, increment }
+    }
+}
+
+fusor::template!("web/index.html");</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Then use it in <code>web/index.html</code>. Component tags need a closing tag and sit inside a native element:</p>
+<div class="code-wrap">
+<pre>&lt;App state="&#123;&#123; App::new() }}"&gt;
+  &lt;main&gt;
+    &lt;p&gt;&#123;&#123; state.count.get() }}&lt;/p&gt;
+    &lt;Button on_press="&#123;&#123; state.increment.clone() }}"&gt;Add one&lt;/Button&gt;
+  &lt;/main&gt;
+&lt;/App&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Run <code>fusor dev</code> and press the button.</p>
+<h2 id="start-use-the-page-colors">Use the page colors</h2>
+<p>Components read the tokens on their own. Your page needs to ask for them:</p>
+<div class="code-wrap">
+<pre>body {
+  background: var(--background);
+  color: var(--foreground);
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<h2 id="start-add-dark-mode">Add dark mode</h2>
+<p>Dark values apply when <code>&lt;html&gt;</code> has the <code>dark</code> class. Put this script in <code>&lt;head&gt;</code>, before the stylesheets. It applies the saved choice, or the system setting, before the first paint:</p>
 <div class="code-wrap">
 <pre>&lt;script&gt;
   (function () {
@@ -420,27 +751,25 @@ base-path = "/"</pre>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p>An explicit <code>light</code> choice stays light even when the OS is dark. Use Fusor <code>class:name</code> for component state, not for the theme switch. <a href="/docs/theme-toggle">Theme Toggle</a> persists <code>theme</code> in <code>localStorage</code> and toggles <code>.dark</code>.</p>
-<p>When <code>tailwind</code> is set, <code>tesso init</code> writes a <code>/* tesso:theme */</code> <code>@theme inline</code> bridge into that stylesheet (creating the file with <code>@import "tailwindcss"</code> when it is missing). Later init replaces only that marked block. <code>--color-primary</code> points at <code>--primary</code>, which changes under <code>.dark</code>, so <code>bg-primary</code> follows the class. No <code>tailwind</code> key means the project is left alone: tokens do not depend on Tailwind.</p>
-<p><code>tesso.config.json</code> keeps <code>outFile</code> (default <code>public/tokens.css</code>) and <code>prefix</code> (must be <code>""</code>). An optional <code>registry</code> key is a base URL or local folder; omit it for <code>https://tesso.fyi/r/</code>.</p>
-<p>See <code>examples/counter-themed</code> for Cargo metadata, HTML links, a FOUC script, and a Rust ThemeToggle.</p>
+<p><a href="/docs/theme-toggle">Theme Toggle</a> lets people switch, and saves their choice.</p>
+<h2 id="start-next">Next</h2>
+<ul>
+<li><a href="/docs/components">Components</a> lists everything you can add.</li>
+<li><a href="/docs/tokens">Tokens</a> shows what each variable controls.</li>
+<li><a href="/docs/cli">CLI</a> covers updates, flags, and configuration.</li>
+<li><a href="/docs/tailwind">Tailwind</a> explains the optional bridge.</li>
+</ul>
 </section>
 
-<section data-page="check">
+<section data-page="tokens">
 <div class="docs-header">
-<h1 class="docs-title">Check</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/check.md">
+<h1 class="docs-title">Tokens</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/tokens.md">
   <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
   View Markdown
 </a>
 </div>
-<p><code>tesso check</code> reads the CSS file named by <code>outFile</code> (default <code>public/tokens.css</code>). It does not write the file. A failure names the token and the theme and exits non-zero.</p>
-<ul>
-<li>Every required token is set on <code>:root</code>, and every color on <code>.dark</code>.</li>
-<li>Colors are <code>oklch()</code> or a <code>var()</code> that resolves to one. <code>--radius</code> and the structural ladder (<code>--space-*</code>, <code>--type-*</code>, <code>--corner-*</code>, and the rest) are lengths, numbers, times, easings, or elevation shadows — see <a href="/docs/tokens">Tokens</a>.</li>
-<li>Elevation is set on <code>:root</code> and <code>.dark</code>. Other structural tokens stay on <code>:root</code>.</li>
-<li>Foreground and background pairs meet WCAG AA 4.5:1 in both themes, including <code>--primary-foreground</code> on <code>--destructive</code>.</li>
-</ul>
+<p>Tokens are 41 CSS variables in <code>public/tokens.css</code>. Components read them, so one edit changes every component that uses it. There is no build step: edit the file, run <code>check</code>, and commit it.</p>
 <div class="code-wrap">
 <pre>npx tesso-ui check</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -448,67 +777,305 @@ base-path = "/"</pre>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
+<h2 id="tokens-colors">Colors</h2>
+<p>Light values are on <code>:root</code> and dark values are on <code>.dark</code>. These are the starter values.</p>
+<div class="docs-table">
+<table>
+<thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td><code>--background</code></td><td><span class="swatch" style="background:oklch(94.5% 0 0)" aria-hidden="true"></span><code>oklch(94.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(14.5% 0 0)" aria-hidden="true"></span><code>oklch(14.5% 0 0)</code></td><td>Page</td></tr>
+<tr><td><code>--foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Body text</td></tr>
+<tr><td><code>--card</code></td><td><span class="swatch" style="background:oklch(99% 0 0)" aria-hidden="true"></span><code>oklch(99% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Cards and panels</td></tr>
+<tr><td><code>--card-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on cards</td></tr>
+<tr><td><code>--popover</code></td><td><span class="swatch" style="background:oklch(100% 0 0)" aria-hidden="true"></span><code>oklch(100% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Dialogs and toasts</td></tr>
+<tr><td><code>--popover-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on popovers</td></tr>
+<tr><td><code>--primary</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Main action</td></tr>
+<tr><td><code>--primary-foreground</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Text on primary and destructive</td></tr>
+<tr><td><code>--secondary</code></td><td><span class="swatch" style="background:oklch(96% 0 0)" aria-hidden="true"></span><code>oklch(96% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Secondary action</td></tr>
+<tr><td><code>--secondary-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on secondary</td></tr>
+<tr><td><code>--muted</code></td><td><span class="swatch" style="background:oklch(96% 0 0)" aria-hidden="true"></span><code>oklch(96% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Quiet surfaces</td></tr>
+<tr><td><code>--muted-foreground</code></td><td><span class="swatch" style="background:oklch(43.9% 0 0)" aria-hidden="true"></span><code>oklch(43.9% 0 0)</code></td><td><span class="swatch" style="background:oklch(70.8% 0 0)" aria-hidden="true"></span><code>oklch(70.8% 0 0)</code></td><td>Captions and metadata</td></tr>
+<tr><td><code>--accent</code></td><td><span class="swatch" style="background:oklch(96% 0 0)" aria-hidden="true"></span><code>oklch(96% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Hover surface for your own UI</td></tr>
+<tr><td><code>--accent-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on accent</td></tr>
+<tr><td><code>--destructive</code></td><td><span class="swatch" style="background:oklch(57.7% 0.245 27.325)" aria-hidden="true"></span><code>oklch(57.7% 0.245 27.325)</code></td><td><span class="swatch" style="background:oklch(70.4% 0.191 22.216)" aria-hidden="true"></span><code>oklch(70.4% 0.191 22.216)</code></td><td>Danger action</td></tr>
+<tr><td><code>--border</code></td><td><span class="swatch" style="background:oklch(88% 0 0)" aria-hidden="true"></span><code>oklch(88% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Lines and outlines</td></tr>
+<tr><td><code>--input</code></td><td><span class="swatch" style="background:oklch(88% 0 0)" aria-hidden="true"></span><code>oklch(88% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Field outlines</td></tr>
+<tr><td><code>--ring</code></td><td><span class="swatch" style="background:oklch(55.6% 0 0)" aria-hidden="true"></span><code>oklch(55.6% 0 0)</code></td><td><span class="swatch" style="background:oklch(55.6% 0 0)" aria-hidden="true"></span><code>oklch(55.6% 0 0)</code></td><td>Focus ring</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tokens-contrast-pairs">Contrast pairs</h2>
+<p><a href="/docs/cli">check</a> requires 4.5:1 (WCAG AA) for each of these pairs in both themes. The ratios are for the starter values.</p>
+<div class="docs-table">
+<table>
+<thead><tr><th>Text</th><th>Surface</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><code>--foreground</code></td><td><code>--background</code></td><td>15.25:1</td><td>18.96:1</td></tr>
+<tr><td><code>--card-foreground</code></td><td><code>--card</code></td><td>17.41:1</td><td>17.16:1</td></tr>
+<tr><td><code>--popover-foreground</code></td><td><code>--popover</code></td><td>17.91:1</td><td>17.16:1</td></tr>
+<tr><td><code>--primary-foreground</code></td><td><code>--primary</code></td><td>17.16:1</td><td>17.16:1</td></tr>
+<tr><td><code>--secondary-foreground</code></td><td><code>--secondary</code></td><td>15.95:1</td><td>14.48:1</td></tr>
+<tr><td><code>--muted-foreground</code></td><td><code>--muted</code></td><td>6.94:1</td><td>5.83:1</td></tr>
+<tr><td><code>--accent-foreground</code></td><td><code>--accent</code></td><td>15.95:1</td><td>14.48:1</td></tr>
+<tr><td><code>--primary-foreground</code></td><td><code>--destructive</code></td><td>4.56:1</td><td>6.19:1</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tokens-structure">Structure</h2>
+<p>These stay on <code>:root</code> and are the same in both themes.</p>
+<div class="docs-table">
+<table>
+<thead><tr><th>Token</th><th>Value</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td><code>--space-1</code></td><td><code>0.25rem</code></td><td>Gaps and padding</td></tr>
+<tr><td><code>--space-2</code></td><td><code>0.5rem</code></td><td>Gaps and padding</td></tr>
+<tr><td><code>--space-3</code></td><td><code>0.75rem</code></td><td>Gaps and padding</td></tr>
+<tr><td><code>--space-4</code></td><td><code>1rem</code></td><td>Gaps and padding</td></tr>
+<tr><td><code>--space-5</code></td><td><code>1.25rem</code></td><td>Gaps and padding</td></tr>
+<tr><td><code>--space-6</code></td><td><code>1.5rem</code></td><td>Gaps and padding</td></tr>
+<tr><td><code>--type-xs</code></td><td><code>0.75rem</code></td><td>Text size</td></tr>
+<tr><td><code>--type-sm</code></td><td><code>0.875rem</code></td><td>Text size</td></tr>
+<tr><td><code>--type-base</code></td><td><code>1rem</code></td><td>Text size</td></tr>
+<tr><td><code>--type-lg</code></td><td><code>1.125rem</code></td><td>Text size</td></tr>
+<tr><td><code>--type-xl</code></td><td><code>1.25rem</code></td><td>Text size</td></tr>
+<tr><td><code>--lead-tight</code></td><td><code>1.25</code></td><td>Line height for titles and controls</td></tr>
+<tr><td><code>--lead-normal</code></td><td><code>1.5</code></td><td>Line height for body text</td></tr>
+<tr><td><code>--track-tight</code></td><td><code>-0.005em</code></td><td>Letter spacing</td></tr>
+<tr><td><code>--radius</code></td><td><code>0.625rem</code></td><td>Cards, alerts, and dialogs. The other corners follow it</td></tr>
+<tr><td><code>--corner-tight</code></td><td><code>calc(var(--radius) - 2px)</code></td><td>Fields, badges, and small buttons</td></tr>
+<tr><td><code>--corner-wide</code></td><td><code>calc(var(--radius) + 2px)</code></td><td>Medium buttons and tab lists</td></tr>
+<tr><td><code>--corner-wider</code></td><td><code>calc(var(--radius) + 6px)</code></td><td>Large buttons</td></tr>
+<tr><td><code>--duration</code></td><td><code>150ms</code></td><td>Transition time</td></tr>
+<tr><td><code>--ease</code></td><td><code>ease-out</code></td><td>Transition easing</td></tr>
+<tr><td><code>--disabled-opacity</code></td><td><code>0.55</code></td><td>Disabled controls</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tokens-elevation">Elevation</h2>
+<p><code>--elevation</code> is the shadow on controls and cards. <code>--elevation-lg</code> is for dialogs and toasts. Both have their own <code>.dark</code> value, because a shadow does not show on a dark page.</p>
 </section>
 
-<section data-page="add">
+<section data-page="cli">
 <div class="docs-header">
-<h1 class="docs-title">Add</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/add.md">
+<h1 class="docs-title">CLI</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/cli.md">
   <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
   View Markdown
 </a>
 </div>
-<p><code>tesso add</code> reads one JSON file per component from a single base URL. The default is <code>https://tesso.fyi/r/</code>, so button is <a href="/r/button.json">/r/button.json</a>. The command prints the registry it used.</p>
-<p><code>--registry</code> takes that base URL or a local folder. CI, tests, and offline use pass a checkout, for example <code>--registry ../registry</code>. <code>tesso.config.json</code> can set the same <code>registry</code> value. The flag wins.</p>
+<p>Run these from the app root. <code>npx tesso-ui</code> and <code>tesso</code> are the same program.</p>
+<h2 id="cli-init">init</h2>
 <div class="code-wrap">
-<pre>npx tesso-ui add button card dialog
-npx tesso-ui add input label checkbox
-npx tesso-ui add select tabs toast
-npx tesso-ui add button --diff
-npx tesso-ui add button --force
-npx tesso-ui add button --registry ../registry</pre>
+<pre>npx tesso-ui init</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p>For each component, <code>add</code> copies HTML and Rust into the app, appends CSS to <code>public/tesso.css</code>, declares the module in <code>src/lib.rs</code>, and adds a <code>use</code> in <code>src/app.rs</code> when those files exist. It links <code>/tesso.css</code> after <code>/tokens.css</code> when that link is missing. Dependencies are fetched first (dialog and theme-toggle pull in button). It also enables the <code>web-sys</code> features a component needs. An unknown name writes nothing.</p>
+<p>Sets up a project. It writes these, and keeps any that already exist:</p>
 <ul>
-<li>A missing file is written. An identical file is kept.</li>
-<li>A file that already exists and differs is skipped. add says so and exits 0.</li>
-<li><code>--diff</code> prints the diff and does not write. <code>--force</code> overwrites. <code>--overwrite</code> is the same flag.</li>
-<li>If this CLI is older than the file’s minimum tesso-ui version, add writes nothing and names the version it needs.</li>
-<li>If <code>Cargo.toml</code> depends on an older <code>fusor-core</code> than the file’s minimum Fusor version, it refuses the same way.</li>
-<li>If <code>outFile</code> is missing a token the component needs, add refuses and names it.</li>
-<li>If the registry cannot be reached, add fails and names the URL.</li>
+<li><code>tesso.config.json</code></li>
+<li><code>public/tokens.css</code>, with the 41 starter <a href="/docs/tokens">tokens</a></li>
+<li>a <code>tesso-ui</code> devDependency in <code>package.json</code></li>
+<li>the <code>assets</code> key in <code>Cargo.toml</code></li>
+<li>the <a href="/docs/tailwind">Tailwind</a> bridge, when your app uses Tailwind</li>
 </ul>
-<p>Component CSS is wrapped in <code>@layer components</code>, and each file first declares <code>@layer properties, theme, base, components, utilities</code>, so Tailwind preflight cannot wipe padding and fills when <code>tesso.css</code> is linked before Tailwind. Components require an empty <code>prefix</code>, because they read variables such as <code>--primary</code>.</p>
-<p>See <a href="/docs/list">List</a> for the same registry.</p>
-</section>
-
-<section data-page="list">
-<div class="docs-header">
-<h1 class="docs-title">List</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/list.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p><code>tesso list</code> prints the components available from the same registry <code>add</code> uses. The default is <code>https://tesso.fyi/r/</code>. Against the hosted registry it reads <code>/r/index.json</code>, which names the components and does not repeat their file contents. A local folder is scanned for <code>*.json</code> instead.</p>
+<p>It does not add stylesheet links. <a href="/docs/start">Start</a> shows where they go.</p>
+<h2 id="cli-add">add</h2>
 <div class="code-wrap">
-<pre>npx tesso-ui list
-npx tesso-ui list --registry ../registry</pre>
+<pre>npx tesso-ui add button card dialog</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p><code>--registry</code> takes a base URL or a local folder. <code>tesso.config.json</code> can set the same <code>registry</code> value. The flag wins. If the registry cannot be reached, list fails and names the URL.</p>
-<p>Every component requires <code>tesso-ui</code> 0.5.0 and Fusor 0.1.7. See <a href="/docs/add">Add</a> to copy one into the app.</p>
+<p>Copies components and anything they depend on. For each one, <code>add</code>:</p>
+<ul>
+<li>writes its HTML and Rust files</li>
+<li>appends its styles to <code>public/tesso.css</code>, and links that file if needed</li>
+<li>declares the module in <code>src/lib.rs</code> and imports it in <code>src/app.rs</code></li>
+<li>enables the <code>web-sys</code> features it uses</li>
+</ul>
+<p>It writes nothing if a name is unknown, a token the component reads is missing, or your <code>tesso-ui</code> or Fusor version is too old.</p>
+<h2 id="cli-update-a-component">Update a component</h2>
+<p>Run <code>add</code> again. A file you have changed is skipped, and the command still exits 0. Compare first:</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add button --diff</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>--diff</code> writes nothing. Lines with <code>-</code> are yours and lines with <code>+</code> are from the registry. To replace your files with the registry version:</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add button --force</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>--force</code> discards your edits to those files, so commit first.</p>
+<h2 id="cli-check">check</h2>
+<div class="code-wrap">
+<pre>npx tesso-ui check</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Reads your token file and exits non-zero if something is wrong. It never changes the file, so it is safe to run in CI. It requires:</p>
+<ul>
+<li>every token on <code>:root</code>, and every color and elevation on <code>.dark</code></li>
+<li><code>oklch()</code> colors, or a <code>var()</code> that resolves to one</li>
+<li>valid lengths, numbers, times, easings, and shadows</li>
+<li>4.5:1 contrast (WCAG AA) for every <a href="/docs/tokens">text pair</a>, in both themes</li>
+</ul>
+<h2 id="cli-list">list</h2>
+<div class="code-wrap">
+<pre>npx tesso-ui list</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Prints the components in the registry.</p>
+<h2 id="cli-flags">Flags</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Flag</th><th>Works with</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--diff</code></td><td><code>add</code></td><td>Prints the differences and writes nothing</td></tr>
+<tr><td><code>--force</code></td><td><code>add</code>, <code>init</code></td><td>Overwrites changed component files, or resets <code>tokens.css</code> to the starter</td></tr>
+<tr><td><code>--registry</code></td><td><code>add</code>, <code>list</code></td><td>Reads components from another URL or a local folder</td></tr>
+<tr><td><code>--cwd</code></td><td>all</td><td>Runs in another app root</td></tr>
+<tr><td><code>--help</code></td><td>all</td><td>Prints the commands and flags</td></tr>
+<tr><td><code>--version</code></td><td>all</td><td>Prints the CLI version</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cli-configuration">Configuration</h2>
+<p><code>tesso.config.json</code> holds three keys:</p>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>outFile</code></td><td><code>public/tokens.css</code></td><td>The token file <code>init</code> writes and <code>check</code> reads</td></tr>
+<tr><td><code>prefix</code></td><td><code>""</code></td><td>Must stay empty. Components read plain names such as <code>--primary</code></td></tr>
+<tr><td><code>registry</code></td><td><code>https://tesso.fyi/r/</code></td><td>Where <code>add</code> and <code>list</code> look. The <code>--registry</code> flag wins</td></tr>
+</tbody>
+</table>
+</div>
+<p>The registry is one JSON file per component, such as <a href="/r/button.json">button.json</a>.</p>
+</section>
+
+<section data-page="tailwind">
+<div class="docs-header">
+<h1 class="docs-title">Tailwind</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/tailwind.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>Tailwind is optional. Components and tokens are plain CSS and work without it.</p>
+<p>If your app uses Tailwind, name its stylesheet in <code>Cargo.toml</code> before you run <code>init</code>:</p>
+<div class="code-wrap">
+<pre>[package.metadata.fusor]
+tailwind = "web/app.css"</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>init</code> then adds a marked block that maps the tokens to Tailwind's theme. This is part of it:</p>
+<div class="code-wrap">
+<pre>/* tesso:theme */
+@theme inline {
+  --color-primary: var(--primary);
+  --spacing-4: var(--space-4);
+  --radius-md: var(--radius);
+  --shadow-sm: var(--elevation);
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Utilities such as <code>bg-primary</code> now read your tokens and follow <code>.dark</code>. Running <code>init</code> again replaces only that block. Fusor links the compiled stylesheet, so do not add a link for it.</p>
+<h2 id="tailwind-override-a-component">Override a component</h2>
+<p>Component styles sit in Tailwind's <code>components</code> layer, so your own utilities win without <code>!important</code>.</p>
+</section>
+
+<section data-page="components">
+<div class="docs-header">
+<h1 class="docs-title">Components</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/components.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>Each component is copied into your app as an HTML file, a Rust file, and a block of CSS. Where the browser already has the element, such as <code>&lt;dialog&gt;</code>, <code>&lt;select&gt;</code>, or <code>&lt;progress&gt;</code>, Tesso styles it instead of rebuilding it.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add button input dialog</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<h2 id="components-actions">Actions</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Component</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/button">Button</a></td><td>A button that runs a callback</td></tr>
+<tr><td><a href="/docs/link">Link</a></td><td>A styled anchor for navigation</td></tr>
+<tr><td><a href="/docs/theme-toggle">Theme Toggle</a></td><td>An icon button that switches between light and dark</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="components-forms">Forms</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Component</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/input">Input</a></td><td>A single-line text field</td></tr>
+<tr><td><a href="/docs/textarea">Textarea</a></td><td>A multi-line text field</td></tr>
+<tr><td><a href="/docs/select">Select</a></td><td>A native select for one choice</td></tr>
+<tr><td><a href="/docs/checkbox">Checkbox</a></td><td>A checkbox with a label, for values submitted with a form</td></tr>
+<tr><td><a href="/docs/radio-group">Radio Group</a></td><td>A set of radios for one choice</td></tr>
+<tr><td><a href="/docs/switch">Switch</a></td><td>An on/off control for settings that apply right away</td></tr>
+<tr><td><a href="/docs/label">Label</a></td><td>Names a form control</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="components-feedback">Feedback</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Component</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/alert">Alert</a></td><td>An inline message that stays on the page</td></tr>
+<tr><td><a href="/docs/toast">Toast</a></td><td>A short message in the corner that goes away on its own</td></tr>
+<tr><td><a href="/docs/progress">Progress</a></td><td>A native progress bar</td></tr>
+<tr><td><a href="/docs/spinner">Spinner</a></td><td>A loading indicator for short waits</td></tr>
+<tr><td><a href="/docs/skeleton">Skeleton</a></td><td>A placeholder in the shape of content that is still loading</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="components-structure">Structure</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Component</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/card">Card</a></td><td>A surface with a title, a body, and a footer</td></tr>
+<tr><td><a href="/docs/dialog">Dialog</a></td><td>A modal dialog on the native <code>&lt;dialog&gt;</code> element</td></tr>
+<tr><td><a href="/docs/tabs">Tabs</a></td><td>Switches between panels in the same place</td></tr>
+<tr><td><a href="/docs/separator">Separator</a></td><td>A line between groups of content</td></tr>
+<tr><td><a href="/docs/badge">Badge</a></td><td>A small status label</td></tr>
+</tbody>
+</table>
+</div>
 </section>
 
 <section data-page="button">
-<div class="docs-intro">
 <div class="docs-header">
 <h1 class="docs-title">Button</h1>
 <a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/button.md">
@@ -516,8 +1083,13 @@ npx tesso-ui list --registry ../registry</pre>
   View Markdown
 </a>
 </div>
-<p><code>variant</code> is <code>primary</code> (the default), <code>secondary</code>, <code>quiet</code>, or <code>danger</code>. <code>size</code> is <code>sm</code>, <code>md</code> (the default), or <code>lg</code>. Omit either one and the default is used. <code>on_press</code> is the callback. Focus draws a ring from <code>--ring</code>.</p>
-<p>There’s no <code>--destructive-foreground</code>. The danger button uses <code>--primary-foreground</code> for its text.</p>
+<p>A button that runs a callback. Use <a href="/docs/link">Link</a> to go to another page.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add button</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage row">
@@ -533,74 +1105,66 @@ npx tesso-ui list --registry ../registry</pre>
 </button>
 </div>
 </div>
+<h2 id="button-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"primary"</code></td><td><code>primary</code>, <code>secondary</code>, <code>quiet</code>, or <code>danger</code></td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+<tr><td><code>on_press</code></td><td><code>Rc&lt;dyn Fn()&gt;</code></td><td>required</td><td>Runs on click, Enter, and Space</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="button-notes">Notes</h2>
+<p>Fusor component tags cannot take <code>on:click</code>, so the page passes <code>on_press</code>. The danger button uses <code>--primary-foreground</code> for its text.</p>
 </section>
 
-<section data-page="card">
-<div class="docs-intro">
+<section data-page="link">
 <div class="docs-header">
-<h1 class="docs-title">Card</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/card.md">
+<h1 class="docs-title">Link</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/link.md">
   <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
   View Markdown
 </a>
 </div>
-<p><code>title</code> and <code>description</code> are static strings. An empty string hides that line. The default slot is the body. <code>slot="footer"</code> fills the footer.</p>
+<p>A styled anchor for navigation. Use <a href="/docs/button">Button</a> for actions.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add link</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
-<div class="docs-demo-stage">
-  <Card title="Shift" description="A short line under the title.">
-    <p>Body copy stays in the default slot.</p>
-    <template slot="footer">
-      <p class="meta">Footer slot</p>
-    </template>
-  </Card>
+<div class="docs-demo-stage row">
+  <Link href="/docs/button">Button docs</Link>
+  <Link href="/docs/cli" variant="muted">CLI</Link>
+  <Link href="https://github.com/fusor-rs/fusor" external="{{ true }}">Fusor on GitHub</Link>
 </div>
 <div class="code-wrap">
-<pre>&lt;Card title="Shift" description="A short line under the title."&gt;
-  &lt;template slot="footer"&gt;Footer&lt;/template&gt;
-&lt;/Card&gt;</pre>
+<pre>&lt;Link href="/docs/button"&gt;Button docs&lt;/Link&gt;
+&lt;Link href="https://github.com/fusor-rs/fusor" external="&#123;&#123; true }}"&gt;Fusor&lt;/Link&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
 </div>
-</section>
-
-<section data-page="dialog">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Dialog</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/dialog.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>Dialog renders a native <code>&lt;dialog&gt;</code> and calls <code>showModal()</code> while <code>open</code> is true. Escape, the backdrop, and the close control set <code>open</code> back to false. The page behind is inert, and focus returns to the control that opened it.</p>
-<p><code>title</code> and <code>description</code> are static strings. An empty one hides that line and omits <code>aria-labelledby</code> or <code>aria-describedby</code>. Adding dialog also adds button, which it depends on.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage">
-  <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Open dialog</Button>
-</div>
-<div class="code-wrap">
-<pre>&lt;Dialog
-  open="&#123;&#123; state.dialog_open.clone() }}"
-  title="Reset the counter?"
-  description="This sets the count back to zero."
-&gt;
-  &lt;template slot="footer"&gt;Actions&lt;/template&gt;
-&lt;/Dialog&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
+<h2 id="link-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>href</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Where the link goes</td></tr>
+<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"default"</code></td><td><code>default</code> or <code>muted</code></td></tr>
+<tr><td><code>external</code></td><td><code>bool</code></td><td><code>false</code></td><td>Opens a new tab and tells screen readers so</td></tr>
+</tbody>
+</table>
 </div>
 </section>
 
 <section data-page="theme-toggle">
-<div class="docs-intro">
 <div class="docs-header">
 <h1 class="docs-title">Theme Toggle</h1>
 <a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/theme-toggle.md">
@@ -608,8 +1172,13 @@ npx tesso-ui list --registry ../registry</pre>
   View Markdown
 </a>
 </div>
-<p>Icon button that toggles <code>.dark</code> on <code>&lt;html&gt;</code> and writes <code>theme</code> to <code>localStorage</code>. Shows the moon in light mode and the sun in dark mode. <code>size</code> is <code>sm</code>, <code>md</code> (default), or <code>lg</code> — same scale as Button. Adding it also adds button, which it depends on for styles.</p>
-<p>Put the FOUC theme script from <a href="/docs/wiring">Wiring</a> in <code>web/index.html</code> so the first paint matches the stored or OS preference. <code>tokens.css</code> does not read <code>prefers-color-scheme</code>.</p>
+<p>An icon button that switches between light and dark.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add theme-toggle</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage">
@@ -624,10 +1193,21 @@ npx tesso-ui list --registry ../registry</pre>
 </button>
 </div>
 </div>
+<h2 id="theme-toggle-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="theme-toggle-notes">Notes</h2>
+<p>It toggles <code>.dark</code> on <code>&lt;html&gt;</code> and saves the choice as <code>theme</code> in <code>localStorage</code>. Add the script from <a href="/docs/start">Start</a> so the saved theme applies before the first paint.</p>
+<p>Adding it also adds <a href="/docs/button">Button</a>, for its styles.</p>
 </section>
 
 <section data-page="input">
-<div class="docs-intro">
 <div class="docs-header">
 <h1 class="docs-title">Input</h1>
 <a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/input.md">
@@ -635,7 +1215,13 @@ npx tesso-ui list --registry ../registry</pre>
   View Markdown
 </a>
 </div>
-<p>Controlled single-line field. The page owns a <code>Signal&lt;String&gt;</code> and passes it as <code>value</code>; typing writes back into that signal. <code>type_name</code> maps to the native <code>type</code> attribute. <code>size</code> is <code>sm</code>, <code>md</code> (the default), or <code>lg</code>. Pair with Label via matching <code>id</code> / <code>for_id</code>.</p>
+<p>A single-line text field. Typing writes to a signal your page owns.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add input</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
@@ -651,36 +1237,25 @@ npx tesso-ui list --registry ../registry</pre>
 </button>
 </div>
 </div>
-</section>
-
-<section data-page="label">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Label</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/label.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>Associates visible text with a control via <code>for_id</code> (native <code>for</code>). Set <code>required</code> to show a required marker; the control still owns native <code>required</code> / <code>aria-required</code>.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage field-stack">
-  <Label for_id="demo-label" required="{{ true }}">Email</Label>
-  <Input id="demo-label" type_name="email" value="{{ state.email.clone() }}"></Input>
-</div>
-<div class="code-wrap">
-<pre>&lt;Label for_id="email" required="&#123;&#123; true }}"&gt;Email&lt;/Label&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
+<h2 id="input-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Match this with the label's <code>for_id</code></td></tr>
+<tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
+<tr><td><code>type_name</code></td><td><code>&amp;'static str</code></td><td><code>"text"</code></td><td>The native <code>type</code>, such as <code>email</code></td></tr>
+<tr><td><code>placeholder</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shown while the field is empty</td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+<tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the text</td></tr>
+<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+</tbody>
+</table>
 </div>
 </section>
 
 <section data-page="textarea">
-<div class="docs-intro">
 <div class="docs-header">
 <h1 class="docs-title">Textarea</h1>
 <a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/textarea.md">
@@ -688,7 +1263,13 @@ npx tesso-ui list --registry ../registry</pre>
   View Markdown
 </a>
 </div>
-<p>Controlled multi-line field. The page owns a <code>Signal&lt;String&gt;</code> as <code>value</code>. <code>rows</code> defaults to <code>4</code>. Auto-resize is out of scope. Pair with Label via matching <code>id</code> / <code>for_id</code>.</p>
+<p>A multi-line text field. Typing writes to a signal your page owns.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add textarea</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
@@ -704,176 +1285,24 @@ npx tesso-ui list --registry ../registry</pre>
 </button>
 </div>
 </div>
-</section>
-
-<section data-page="checkbox">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Checkbox</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/checkbox.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>Styled checkbox with a label slot. The page owns a <code>Signal&lt;bool&gt;</code> as <code>checked</code>. Indeterminate state is out of scope.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage">
-  <Checkbox checked="{{ state.tos.clone() }}">Accept the terms</Checkbox>
-</div>
-<div class="code-wrap">
-<pre>&lt;Checkbox checked="&#123;&#123; state.tos.clone() }}"&gt;Accept the terms&lt;/Checkbox&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
-</div>
-</section>
-
-<section data-page="switch">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Switch</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/switch.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>On/off control with <code>role="switch"</code>. The page owns a <code>Signal&lt;bool&gt;</code> as <code>checked</code>. Prefer Switch for immediate settings; use Checkbox for values submitted with a form.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage">
-  <Switch checked="{{ state.alerts.clone() }}">Email alerts</Switch>
-</div>
-<div class="code-wrap">
-<pre>&lt;Switch checked="&#123;&#123; state.alerts.clone() }}"&gt;Email alerts&lt;/Switch&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
-</div>
-</section>
-
-<section data-page="badge">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Badge</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/badge.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>Compact status label. <code>variant</code> is <code>default</code> (the default), <code>secondary</code>, <code>outline</code>, or <code>danger</code>. Not interactive — use Button or a link for actions. Danger uses <code>--primary-foreground</code> for text (there is no <code>--destructive-foreground</code>).</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage row">
-  <Badge variant="default">New</Badge>
-  <Badge variant="secondary">Beta</Badge>
-  <Badge variant="outline">Draft</Badge>
-  <Badge variant="danger">Failed</Badge>
-</div>
-<div class="code-wrap">
-<pre>&lt;Badge variant="default"&gt;New&lt;/Badge&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
-</div>
-</section>
-
-<section data-page="alert">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Alert</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/alert.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>Inline status banner. <code>variant</code> is <code>info</code> (the default), <code>success</code>, <code>warning</code>, or <code>danger</code>. An empty <code>title</code> hides the title line. Danger uses <code>role="alert"</code>; the others use <code>role="status"</code>. Colors stay on the starter token set. Not dismissible and not a toast; use <a href="/docs/toast">Toast</a> for transient messages.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage field-stack">
-  <Alert variant="info" title="Note">Token check reads public/tokens.css.</Alert>
-  <Alert variant="warning" title="Heads up">A foreground/background pair failed WCAG AA.</Alert>
-</div>
-<div class="code-wrap">
-<pre>&lt;Alert variant="warning" title="Heads up"&gt;
-  &lt;p&gt;Check failed on a foreground/background pair.&lt;/p&gt;
-&lt;/Alert&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
-</div>
-</section>
-
-<section data-page="separator">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Separator</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/separator.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>Horizontal or vertical rule. <code>orientation</code> is <code>horizontal</code> (the default) or <code>vertical</code>.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage field-stack">
-  <p class="meta">Above</p>
-  <Separator></Separator>
-  <p class="meta">Below</p>
-  <div class="row">
-    <span>Left</span>
-    <Separator orientation="vertical"></Separator>
-    <span>Right</span>
-  </div>
-</div>
-<div class="code-wrap">
-<pre>&lt;Separator&gt;&lt;/Separator&gt;
-&lt;Separator orientation="vertical"&gt;&lt;/Separator&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
-</div>
-</section>
-
-<section data-page="spinner">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Spinner</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/spinner.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>CSS-only loading indicator. <code>size</code> is <code>sm</code>, <code>md</code> (the default), or <code>lg</code>. <code>label</code> is the accessible name (visually hidden, default <code>Loading</code>). Animation pauses when <code>prefers-reduced-motion: reduce</code>.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage row">
-  <Spinner size="sm" label="Loading"></Spinner>
-  <Spinner size="md" label="Loading"></Spinner>
-  <Spinner size="lg" label="Loading"></Spinner>
-</div>
-<div class="code-wrap">
-<pre>&lt;Spinner size="md" label="Loading"&gt;&lt;/Spinner&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
+<h2 id="textarea-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Match this with the label's <code>for_id</code></td></tr>
+<tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
+<tr><td><code>placeholder</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shown while the field is empty</td></tr>
+<tr><td><code>rows</code></td><td><code>&amp;'static str</code></td><td><code>"4"</code></td><td>Visible lines. It does not grow with the text</td></tr>
+<tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the text</td></tr>
+<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+</tbody>
+</table>
 </div>
 </section>
 
 <section data-page="select">
-<div class="docs-intro">
 <div class="docs-header">
 <h1 class="docs-title">Select</h1>
 <a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/select.md">
@@ -881,7 +1310,13 @@ npx tesso-ui list --registry ../registry</pre>
   View Markdown
 </a>
 </div>
-<p>Native single-choice select. The page owns a <code>Signal&lt;String&gt;</code> and passes it as <code>value</code>, with <code>&lt;option&gt;</code> elements as children. Fusor's <code>bind</code> keeps the signal and the chosen option in sync; an option without a <code>value</code> attribute stands for its text. Start the signal on one of the option values, or on <code>""</code> with a placeholder <code>&lt;option value=""&gt;</code>. <code>size</code> is <code>sm</code>, <code>md</code> (the default), or <code>lg</code>. <code>disabled</code> and <code>invalid</code> work like Input. Pair with Label via matching <code>id</code> / <code>for_id</code>.</p>
+<p>A native select for one choice. Options are its children.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add select</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
@@ -905,10 +1340,67 @@ npx tesso-ui list --registry ../registry</pre>
 </button>
 </div>
 </div>
+<h2 id="select-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Match this with the label's <code>for_id</code></td></tr>
+<tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+<tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the chosen option's value</td></tr>
+<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="select-notes">Notes</h2>
+<p>Start the signal on one of the option values. For a placeholder, start it on <code>""</code> and add <code>&lt;option value=""&gt;</code>.</p>
+</section>
+
+<section data-page="checkbox">
+<div class="docs-header">
+<h1 class="docs-title">Checkbox</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/checkbox.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A checkbox with a label, for values submitted with a form. Use <a href="/docs/switch">Switch</a> for settings that apply right away.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add checkbox</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <Checkbox checked="{{ state.tos.clone() }}">Accept the terms</Checkbox>
+</div>
+<div class="code-wrap">
+<pre>&lt;Checkbox checked="&#123;&#123; state.tos.clone() }}"&gt;Accept the terms&lt;/Checkbox&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="checkbox-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Sets the native <code>id</code></td></tr>
+<tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
+<tr><td><code>checked</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Holds the state</td></tr>
+<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+</tbody>
+</table>
+</div>
 </section>
 
 <section data-page="radio-group">
-<div class="docs-intro">
 <div class="docs-header">
 <h1 class="docs-title">Radio Group</h1>
 <a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/radio-group.md">
@@ -916,7 +1408,13 @@ npx tesso-ui list --registry ../registry</pre>
   View Markdown
 </a>
 </div>
-<p><code>add radio-group</code> copies two components. RadioGroup is a native <code>&lt;fieldset&gt;</code> whose <code>legend</code> names the set; <code>orientation</code> is <code>vertical</code> (the default) or <code>horizontal</code>, and <code>disabled</code> disables every radio inside. Radio is one native radio with a label slot. Every Radio in a group shares the same <code>name</code> and the same <code>Signal&lt;String&gt;</code> as <code>selected</code>; the radio whose <code>value</code> equals the signal is checked, and choosing one writes its <code>value</code> back. Arrow keys move between radios with the same <code>name</code>, natively.</p>
+<p>A set of radios for one choice. Adding it copies RadioGroup and Radio.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add radio-group</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage">
@@ -937,10 +1435,466 @@ npx tesso-ui list --registry ../registry</pre>
 </button>
 </div>
 </div>
+<h2 id="radio-group-radiogroup-inputs">RadioGroup inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>legend</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the group</td></tr>
+<tr><td><code>orientation</code></td><td><code>&amp;'static str</code></td><td><code>"vertical"</code></td><td><code>vertical</code> or <code>horizontal</code></td></tr>
+<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns off every radio inside</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="radio-group-radio-inputs">Radio inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Use the same name for the whole group</td></tr>
+<tr><td><code>value</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Written to the signal when chosen</td></tr>
+<tr><td><code>selected</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Share one signal across the group</td></tr>
+<tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Sets the native <code>id</code></td></tr>
+<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="radio-group-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Moves into and out of the group</td></tr>
+<tr><td><code>Arrow keys</code></td><td>Choose the next or previous radio</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section data-page="switch">
+<div class="docs-header">
+<h1 class="docs-title">Switch</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/switch.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>An on/off control for settings that apply right away. Use <a href="/docs/checkbox">Checkbox</a> for form values.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add switch</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <Switch checked="{{ state.alerts.clone() }}">Email alerts</Switch>
+</div>
+<div class="code-wrap">
+<pre>&lt;Switch checked="&#123;&#123; state.alerts.clone() }}"&gt;Email alerts&lt;/Switch&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="switch-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Sets the native <code>id</code></td></tr>
+<tr><td><code>checked</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Holds the state</td></tr>
+<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section data-page="label">
+<div class="docs-header">
+<h1 class="docs-title">Label</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/label.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>Names a form control. Clicking it focuses the control.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add label</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage field-stack">
+  <Label for_id="demo-label" required="{{ true }}">Email</Label>
+  <Input id="demo-label" type_name="email" value="{{ state.email.clone() }}"></Input>
+</div>
+<div class="code-wrap">
+<pre>&lt;Label for_id="email" required="&#123;&#123; true }}"&gt;Email&lt;/Label&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="label-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>for_id</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The <code>id</code> of the control</td></tr>
+<tr><td><code>required</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows a marker. It does not make the field required</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section data-page="alert">
+<div class="docs-header">
+<h1 class="docs-title">Alert</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/alert.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>An inline message that stays on the page. Use <a href="/docs/toast">Toast</a> for one that goes away.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add alert</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage field-stack">
+  <Alert variant="info" title="Note">Token check reads public/tokens.css.</Alert>
+  <Alert variant="warning" title="Heads up">A foreground/background pair failed WCAG AA.</Alert>
+</div>
+<div class="code-wrap">
+<pre>&lt;Alert variant="warning" title="Heads up"&gt;
+  &lt;p&gt;Check failed on a foreground/background pair.&lt;/p&gt;
+&lt;/Alert&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="alert-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"info"</code></td><td><code>info</code>, <code>success</code>, <code>warning</code>, or <code>danger</code></td></tr>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Leave empty to hide the title</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="alert-accessibility">Accessibility</h2>
+<p>Danger uses <code>role="alert"</code>, which interrupts a screen reader. The other variants use <code>role="status"</code>, which waits.</p>
+</section>
+
+<section data-page="toast">
+<div class="docs-header">
+<h1 class="docs-title">Toast</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/toast.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A short message in the corner that goes away on its own. Use <a href="/docs/alert">Alert</a> for one that stays.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add toast</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <Button variant="secondary" size="md" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
+</div>
+<div class="code-wrap">
+<pre>&lt;Toast open="&#123;&#123; state.saved.clone() }}" title="Saved" variant="success"&gt;
+  &lt;p&gt;Your settings were updated.&lt;/p&gt;
+&lt;/Toast&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="toast-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>open</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Set to true to show it. Closing sets it to false</td></tr>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Leave empty to hide the title</td></tr>
+<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"info"</code></td><td><code>info</code>, <code>success</code>, or <code>danger</code></td></tr>
+<tr><td><code>duration_ms</code></td><td><code>i32</code></td><td><code>5000</code></td><td>Milliseconds before it closes. <code>0</code> keeps it open</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="toast-accessibility">Accessibility</h2>
+<p>The timer pauses while the pointer or focus is on the toast. Escape closes it when focus is inside. Danger uses <code>role="alert"</code> and the others use <code>role="status"</code>.</p>
+<p>Keep the component on the page and change <code>open</code>. Screen readers only announce a region that was already there.</p>
+</section>
+
+<section data-page="progress">
+<div class="docs-header">
+<h1 class="docs-title">Progress</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/progress.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A native progress bar.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add progress</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage field-stack">
+  <Progress value="{{ state.upload.clone() }}" label="Upload"></Progress>
+  <Progress value="{{ state.upload.clone() }}" label="Loading" indeterminate="{{ true }}"></Progress>
+  <div class="row">
+    <Button variant="secondary" size="sm" on_press="{{ state.advance_upload.clone() }}">Advance</Button>
+  </div>
+</div>
+<div class="code-wrap">
+<pre>&lt;Progress value="&#123;&#123; state.upload.clone() }}" label="Upload"&gt;&lt;/Progress&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="progress-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>value</code></td><td><code>Signal&lt;f64&gt;</code></td><td>required</td><td>The amount done, from 0 to <code>max</code></td></tr>
+<tr><td><code>max</code></td><td><code>f64</code></td><td><code>100.0</code></td><td>The amount that counts as complete</td></tr>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td><code>"Progress"</code></td><td>The name screen readers announce</td></tr>
+<tr><td><code>indeterminate</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows activity with no known amount</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section data-page="spinner">
+<div class="docs-header">
+<h1 class="docs-title">Spinner</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/spinner.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A loading indicator for short waits.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add spinner</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage row">
+  <Spinner size="sm" label="Loading"></Spinner>
+  <Spinner size="md" label="Loading"></Spinner>
+  <Spinner size="lg" label="Loading"></Spinner>
+</div>
+<div class="code-wrap">
+<pre>&lt;Spinner size="md" label="Loading"&gt;&lt;/Spinner&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="spinner-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td><code>"Loading"</code></td><td>Read by screen readers, not shown</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section data-page="skeleton">
+<div class="docs-header">
+<h1 class="docs-title">Skeleton</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/skeleton.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A placeholder in the shape of content that is still loading.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add skeleton</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage field-stack" aria-busy="true">
+  <div class="row">
+    <Skeleton shape="circle"></Skeleton>
+    <Skeleton width="12rem"></Skeleton>
+  </div>
+  <Skeleton shape="rect"></Skeleton>
+  <Skeleton width="80%"></Skeleton>
+</div>
+<div class="code-wrap">
+<pre>&lt;Skeleton shape="circle"&gt;&lt;/Skeleton&gt;
+&lt;Skeleton width="12rem"&gt;&lt;/Skeleton&gt;
+&lt;Skeleton shape="rect"&gt;&lt;/Skeleton&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="skeleton-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>shape</code></td><td><code>&amp;'static str</code></td><td><code>"text"</code></td><td><code>text</code>, <code>rect</code>, or <code>circle</code></td></tr>
+<tr><td><code>width</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Any CSS length</td></tr>
+<tr><td><code>height</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Any CSS length</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="skeleton-accessibility">Accessibility</h2>
+<p>Screen readers skip skeletons. Put <code>aria-busy="true"</code> on the region that is loading. The pulse stops when the system asks for reduced motion.</p>
+</section>
+
+<section data-page="card">
+<div class="docs-header">
+<h1 class="docs-title">Card</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/card.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A surface with a title, a body, and a footer.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add card</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <Card title="Shift" description="A short line under the title.">
+    <p>Body copy stays in the default slot.</p>
+    <template slot="footer">
+      <p class="meta">Footer slot</p>
+    </template>
+  </Card>
+</div>
+<div class="code-wrap">
+<pre>&lt;Card title="Shift" description="A short line under the title."&gt;
+  &lt;template slot="footer"&gt;Footer&lt;/template&gt;
+&lt;/Card&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="card-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Pass <code>""</code> to hide it</td></tr>
+<tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Pass <code>""</code> to hide it</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="card-slots">Slots</h2>
+<p>Children go in the body. <code>&lt;template slot="footer"&gt;</code> fills the footer.</p>
+</section>
+
+<section data-page="dialog">
+<div class="docs-header">
+<h1 class="docs-title">Dialog</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/dialog.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A modal dialog on the native <code>&lt;dialog&gt;</code> element.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add dialog</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Open dialog</Button>
+</div>
+<div class="code-wrap">
+<pre>&lt;Dialog
+  open="&#123;&#123; state.dialog_open.clone() }}"
+  title="Reset the counter?"
+  description="This sets the count back to zero."
+&gt;
+  &lt;template slot="footer"&gt;Actions&lt;/template&gt;
+&lt;/Dialog&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="dialog-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>open</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Set to true to open it. Closing sets it to false</td></tr>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the dialog. Pass <code>""</code> to hide it</td></tr>
+<tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Pass <code>""</code> to hide it</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="dialog-slots">Slots</h2>
+<p>Children go in the body. <code>&lt;template slot="footer"&gt;</code> fills the footer.</p>
+<h2 id="dialog-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Moves through the dialog only</td></tr>
+<tr><td><code>Escape</code></td><td>Closes the top dialog</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="dialog-accessibility">Accessibility</h2>
+<p>The page behind is inert while the dialog is open. Focus returns to the control that opened it. Clicking the backdrop also closes it.</p>
+<p>Adding it also adds <a href="/docs/button">Button</a>.</p>
 </section>
 
 <section data-page="tabs">
-<div class="docs-intro">
 <div class="docs-header">
 <h1 class="docs-title">Tabs</h1>
 <a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/tabs.md">
@@ -948,8 +1902,13 @@ npx tesso-ui list --registry ../registry</pre>
   View Markdown
 </a>
 </div>
-<p><code>add tabs</code> copies TabList, Tab, and TabPanel. TabList is the <code>role="tablist"</code> container; <code>label</code> names it. Each Tab and TabPanel takes the same <code>group</code> (an id prefix, unique on the page), a <code>value</code>, and the shared <code>Signal&lt;String&gt;</code> as <code>selected</code>. The selected tab has <code>aria-selected="true"</code> and is the only tab in the tab order; its panel is shown and the others are <code>hidden</code>. <code>aria-controls</code> and <code>aria-labelledby</code> link each tab and panel.</p>
-<p>Arrow Left and Arrow Right move to the previous or next enabled tab and select it, wrapping at the ends. Home and End jump to the first and last. Start the signal on one of the values so keyboard users can reach the list. Set <code>disabled</code> on a Tab to skip it.</p>
+<p>Switches between panels in the same place. Adding it copies TabList, Tab, and TabPanel.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add tabs</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
@@ -987,122 +1946,138 @@ npx tesso-ui list --registry ../registry</pre>
 </button>
 </div>
 </div>
+<h2 id="tabs-tablist-inputs">TabList inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the set for screen readers</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tabs-tab-inputs">Tab inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>group</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Use the same id for the whole set, unique on the page</td></tr>
+<tr><td><code>value</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Identifies this tab and its panel</td></tr>
+<tr><td><code>selected</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Share one signal across the set</td></tr>
+<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the tab off, and arrow keys skip it</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tabs-tabpanel-inputs">TabPanel inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>group</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The same <code>group</code> as its tab</td></tr>
+<tr><td><code>value</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The same <code>value</code> as its tab</td></tr>
+<tr><td><code>selected</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>The same signal as its tab</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tabs-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Arrow Left</code> / <code>Arrow Right</code></td><td>Selects the previous or next tab</td></tr>
+<tr><td><code>Home</code> / <code>End</code></td><td>Selects the first or last tab</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tabs-notes">Notes</h2>
+<p>Start the signal on one of the tab values, or the keyboard cannot reach the tabs.</p>
 </section>
 
-<section data-page="toast">
-<div class="docs-intro">
+<section data-page="separator">
 <div class="docs-header">
-<h1 class="docs-title">Toast</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/toast.md">
+<h1 class="docs-title">Separator</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/separator.md">
   <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
   View Markdown
 </a>
 </div>
-<p>Transient message in a live region fixed to the bottom-right corner. The page owns a <code>Signal&lt;bool&gt;</code> and passes it as <code>open</code>: set it to true to show the toast. The Dismiss button, Escape while focus is inside, and the timer set it back to false. <code>duration_ms</code> is how long it stays open (default 5000); <code>0</code> keeps it until dismissed. The timer pauses while the pointer or keyboard focus is on the toast and restarts when it leaves.</p>
-<p>The region stays mounted, so assistive tech is already listening when the message appears. <code>variant</code> is <code>info</code> (the default), <code>success</code>, or <code>danger</code>. Danger uses <code>role="alert"</code>; the others use <code>role="status"</code>. An empty <code>title</code> hides the title line. Use Alert for an inline banner that stays on the page.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage">
-  <Button variant="secondary" size="md" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
-</div>
+<p>A line between groups of content.</p>
 <div class="code-wrap">
-<pre>&lt;Toast open="&#123;&#123; state.saved.clone() }}" title="Saved" variant="success"&gt;
-  &lt;p&gt;Your settings were updated.&lt;/p&gt;
-&lt;/Toast&gt;</pre>
+<pre>npx tesso-ui add separator</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
-</div>
-</div>
-</section>
-
-<section data-page="progress">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Progress</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/progress.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>Native <code>&lt;progress&gt;</code> bar. The page owns a <code>Signal&lt;f64&gt;</code> and passes it as <code>value</code>; it is clamped to <code>0..=max</code>. <code>max</code> defaults to <code>100</code> (pass <code>max="&#123;&#123; 1.0 }}"</code> for fractions). Set <code>indeterminate="&#123;&#123; true }}"</code> to drop the value attribute, which the browser reports as busy with no known amount; the sliding fill holds still when <code>prefers-reduced-motion: reduce</code>. <code>label</code> is the accessible name (default <code>Progress</code>).</p>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
-  <Progress value="{{ state.upload.clone() }}" label="Upload"></Progress>
-  <Progress value="{{ state.upload.clone() }}" label="Loading" indeterminate="{{ true }}"></Progress>
+  <p class="meta">Above</p>
+  <Separator></Separator>
+  <p class="meta">Below</p>
   <div class="row">
-    <Button variant="secondary" size="sm" on_press="{{ state.advance_upload.clone() }}">Advance</Button>
+    <span>Left</span>
+    <Separator orientation="vertical"></Separator>
+    <span>Right</span>
   </div>
 </div>
 <div class="code-wrap">
-<pre>&lt;Progress value="&#123;&#123; state.upload.clone() }}" label="Upload"&gt;&lt;/Progress&gt;</pre>
+<pre>&lt;Separator&gt;&lt;/Separator&gt;
+&lt;Separator orientation="vertical"&gt;&lt;/Separator&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
 </div>
+<h2 id="separator-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>orientation</code></td><td><code>&amp;'static str</code></td><td><code>"horizontal"</code></td><td><code>horizontal</code> or <code>vertical</code></td></tr>
+</tbody>
+</table>
+</div>
 </section>
 
-<section data-page="link">
-<div class="docs-intro">
+<section data-page="badge">
 <div class="docs-header">
-<h1 class="docs-title">Link</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/link.md">
+<h1 class="docs-title">Badge</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/badge.md">
   <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
   View Markdown
 </a>
 </div>
-<p>Styled anchor for navigation. <code>href</code> is required. <code>variant</code> is <code>default</code> or <code>muted</code>. Set <code>external="&#123;&#123; true }}"</code> to open in a new tab with <code>rel="noreferrer"</code> and a visually hidden "(opens in a new tab)" note. Keyboard focus draws a ring from <code>--ring</code>. Use Button for actions that do not navigate.</p>
+<p>A small status label. It is not interactive.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add badge</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage row">
-  <Link href="/docs/button">Button docs</Link>
-  <Link href="/docs/add" variant="muted">Add command</Link>
-  <Link href="https://github.com/fusor-rs/fusor" external="{{ true }}">Fusor on GitHub</Link>
+  <Badge variant="default">New</Badge>
+  <Badge variant="secondary">Beta</Badge>
+  <Badge variant="outline">Draft</Badge>
+  <Badge variant="danger">Failed</Badge>
 </div>
 <div class="code-wrap">
-<pre>&lt;Link href="/docs/button"&gt;Button docs&lt;/Link&gt;
-&lt;Link href="https://github.com/fusor-rs/fusor" external="&#123;&#123; true }}"&gt;Fusor&lt;/Link&gt;</pre>
+<pre>&lt;Badge variant="default"&gt;New&lt;/Badge&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
 </div>
-</section>
-
-<section data-page="skeleton">
-<div class="docs-intro">
-<div class="docs-header">
-<h1 class="docs-title">Skeleton</h1>
-<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/skeleton.md">
-  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
-  View Markdown
-</a>
-</div>
-<p>CSS pulse placeholder for content that is still loading. <code>shape</code> is <code>text</code> (the default, one line), <code>rect</code>, or <code>circle</code>. <code>width</code> and <code>height</code> take any CSS length and override the shape's size. Skeletons are <code>aria-hidden</code>, so mark the loading region with <code>aria-busy="true"</code> or pair it with a Spinner label. The pulse stops when <code>prefers-reduced-motion: reduce</code>.</p>
-</div>
-<div class="docs-demo">
-<div class="docs-demo-stage field-stack" aria-busy="true">
-  <div class="row">
-    <Skeleton shape="circle"></Skeleton>
-    <Skeleton width="12rem"></Skeleton>
-  </div>
-  <Skeleton shape="rect"></Skeleton>
-  <Skeleton width="80%"></Skeleton>
-</div>
-<div class="code-wrap">
-<pre>&lt;Skeleton shape="circle"&gt;&lt;/Skeleton&gt;
-&lt;Skeleton width="12rem"&gt;&lt;/Skeleton&gt;
-&lt;Skeleton shape="rect"&gt;&lt;/Skeleton&gt;</pre>
-<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
-  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
-  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
-</button>
-</div>
+<h2 id="badge-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"default"</code></td><td><code>default</code>, <code>secondary</code>, <code>outline</code>, or <code>danger</code></td></tr>
+</tbody>
+</table>
 </div>
 </section>
 <!-- /docs:pages -->
@@ -1140,6 +2115,23 @@ npx tesso-ui list --registry ../registry</pre>
       });
     </script>
     <script>
+      if (document.documentElement.dataset.route === "home") import("/token-editor.js");
+    </script>
+    <script>
+      // The app adds the page after load, so a link to a heading has to wait for it.
+      (function () {
+        var id = location.hash.slice(1);
+        if (!id) return;
+        var observer = new MutationObserver(function () {
+          var heading = document.getElementById(id);
+          if (!heading) return;
+          observer.disconnect();
+          heading.scrollIntoView();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      })();
+    </script>
+    <script>
       // Fade a sidebar edge while there is more to scroll past it.
       (function () {
         var wrap = document.querySelector(".docs-side-scroll");
@@ -1152,7 +2144,15 @@ npx tesso-ui list --registry ../registry</pre>
         scroller.addEventListener("scroll", sync, { passive: true });
         new ResizeObserver(sync).observe(scroller);
         // The app fills the sidebar in after this script runs.
-        new MutationObserver(sync).observe(document.documentElement, {
+        var placed = false;
+        new MutationObserver(function () {
+          var link = scroller.querySelector('[aria-current="page"]');
+          if (link && !placed) {
+            placed = true;
+            scroller.scrollTop = link.offsetTop - scroller.clientHeight / 2;
+          }
+          sync();
+        }).observe(document.documentElement, {
           childList: true,
           subtree: true,
         });

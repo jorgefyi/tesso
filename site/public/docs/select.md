@@ -1,6 +1,10 @@
 # Select
 
-Native single-choice select. The page owns a `Signal<String>` and passes it as `value`, with `<option>` elements as children. Fusor's `bind` keeps the signal and the chosen option in sync; an option without a `value` attribute stands for its text. Start the signal on one of the option values, or on `""` with a placeholder `<option value="">`. `size` is `sm`, `md` (the default), or `lg`. `disabled` and `invalid` work like Input. Pair with Label via matching `id` / `for_id`.
+A native select for one choice. Options are its children.
+
+```
+npx tesso-ui add select
+```
 
 ```
 <Label for_id="plan">Plan</Label>
@@ -10,3 +14,18 @@ Native single-choice select. The page owns a `Signal<String>` and passes it as `
   <option value="team">Team</option>
 </Select>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `id` | `&'static str` | `""` | Match this with the label's `for_id` |
+| `name` | `&'static str` | `""` | Form field name |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `value` | `Signal<String>` | required | Holds the chosen option's value |
+| `disabled` | `bool` | `false` | Turns the control off |
+| `invalid` | `bool` | `false` | Shows the error style and sets `aria-invalid` |
+
+## Notes
+
+Start the signal on one of the option values. For a placeholder, start it on `""` and add `<option value="">`.

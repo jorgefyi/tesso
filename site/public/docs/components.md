@@ -1,0 +1,47 @@
+# Components
+
+Each component is copied into your app as an HTML file, a Rust file, and a block of CSS. Where the browser already has the element, such as `<dialog>`, `<select>`, or `<progress>`, Tesso styles it instead of rebuilding it.
+
+```
+npx tesso-ui add button input dialog
+```
+
+## Actions
+
+| Component | What it is |
+| --- | --- |
+| [Button](/docs/button) | A button that runs a callback |
+| [Link](/docs/link) | A styled anchor for navigation |
+| [Theme Toggle](/docs/theme-toggle) | An icon button that switches between light and dark |
+
+## Forms
+
+| Component | What it is |
+| --- | --- |
+| [Input](/docs/input) | A single-line text field |
+| [Textarea](/docs/textarea) | A multi-line text field |
+| [Select](/docs/select) | A native select for one choice |
+| [Checkbox](/docs/checkbox) | A checkbox with a label, for values submitted with a form |
+| [Radio Group](/docs/radio-group) | A set of radios for one choice |
+| [Switch](/docs/switch) | An on/off control for settings that apply right away |
+| [Label](/docs/label) | Names a form control |
+
+## Feedback
+
+| Component | What it is |
+| --- | --- |
+| [Alert](/docs/alert) | An inline message that stays on the page |
+| [Toast](/docs/toast) | A short message in the corner that goes away on its own |
+| [Progress](/docs/progress) | A native progress bar |
+| [Spinner](/docs/spinner) | A loading indicator for short waits |
+| [Skeleton](/docs/skeleton) | A placeholder in the shape of content that is still loading |
+
+## Structure
+
+| Component | What it is |
+| --- | --- |
+| [Card](/docs/card) | A surface with a title, a body, and a footer |
+| [Dialog](/docs/dialog) | A modal dialog on the native `<dialog>` element |
+| [Tabs](/docs/tabs) | Switches between panels in the same place |
+| [Separator](/docs/separator) | A line between groups of content |
+| [Badge](/docs/badge) | A small status label |

@@ -2,7 +2,7 @@ import { SEMANTIC_COLOR_IDS } from "./names.js";
 import { STRUCTURAL_DARK_IDS, STRUCTURAL_IDS, TOKEN_IDS } from "./tokens-css.js";
 
 /** Text on a surface. The last pair is the danger button: it has no destructive-foreground. */
-const CONTRAST_PAIRS = [
+export const CONTRAST_PAIRS = [
   ["foreground", "background"],
   ["card-foreground", "card"],
   ["popover-foreground", "popover"],
@@ -350,7 +350,7 @@ function parseAlpha(token) {
 }
 
 /** WCAG relative luminance contrast. `oklch` values come from `parseOklch`. */
-function contrastRatio(a, b) {
+export function contrastRatio(a, b) {
   const ya = relativeLuminance(a);
   const yb = relativeLuminance(b);
   const hi = Math.max(ya, yb);

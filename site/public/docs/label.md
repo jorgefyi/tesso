@@ -1,7 +1,18 @@
 # Label
 
-Associates visible text with a control via `for_id` (native `for`). Set `required` to show a required marker; the control still owns native `required` / `aria-required`.
+Names a form control. Clicking it focuses the control.
+
+```
+npx tesso-ui add label
+```
 
 ```
 <Label for_id="email" required="{{ true }}">Email</Label>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `for_id` | `&'static str` | required | The `id` of the control |
+| `required` | `bool` | `false` | Shows a marker. It does not make the field required |

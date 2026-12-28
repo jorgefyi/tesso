@@ -1,7 +1,17 @@
 # Badge
 
-Compact status label. `variant` is `default` (the default), `secondary`, `outline`, or `danger`. Not interactive — use Button or a link for actions. Danger uses `--primary-foreground` for text (there is no `--destructive-foreground`).
+A small status label. It is not interactive.
+
+```
+npx tesso-ui add badge
+```
 
 ```
 <Badge variant="default">New</Badge>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `variant` | `&'static str` | `"default"` | `default`, `secondary`, `outline`, or `danger` |

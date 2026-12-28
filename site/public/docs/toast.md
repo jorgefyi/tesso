@@ -1,11 +1,28 @@
 # Toast
 
-Transient message in a live region fixed to the bottom-right corner. The page owns a `Signal<bool>` and passes it as `open`: set it to true to show the toast. The Dismiss button, Escape while focus is inside, and the timer set it back to false. `duration_ms` is how long it stays open (default 5000); `0` keeps it until dismissed. The timer pauses while the pointer or keyboard focus is on the toast and restarts when it leaves.
+A short message in the corner that goes away on its own. Use [Alert](/docs/alert) for one that stays.
 
-The region stays mounted, so assistive tech is already listening when the message appears. `variant` is `info` (the default), `success`, or `danger`. Danger uses `role="alert"`; the others use `role="status"`. An empty `title` hides the title line. Use Alert for an inline banner that stays on the page.
+```
+npx tesso-ui add toast
+```
 
 ```
 <Toast open="{{ state.saved.clone() }}" title="Saved" variant="success">
   <p>Your settings were updated.</p>
 </Toast>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `Signal<bool>` | required | Set to true to show it. Closing sets it to false |
+| `title` | `&'static str` | `""` | Leave empty to hide the title |
+| `variant` | `&'static str` | `"info"` | `info`, `success`, or `danger` |
+| `duration_ms` | `i32` | `5000` | Milliseconds before it closes. `0` keeps it open |
+
+## Accessibility
+
+The timer pauses while the pointer or focus is on the toast. Escape closes it when focus is inside. Danger uses `role="alert"` and the others use `role="status"`.
+
+Keep the component on the page and change `open`. Screen readers only announce a region that was already there.
