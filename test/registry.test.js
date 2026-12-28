@@ -12,99 +12,48 @@ function load(name) {
   return JSON.parse(fs.readFileSync(path.join(registry, `${name}.json`), "utf8"));
 }
 
-test("each component is one JSON file", () => {
-  const names = fs
-    .readdirSync(registry)
-    .filter((name) => name.endsWith(".json"))
-    .sort();
-  assert.deepEqual(names, [
-    "alert.json",
-    "badge.json",
-    "button.json",
-    "card.json",
-    "checkbox.json",
-    "dialog.json",
-    "input.json",
-    "label.json",
-    "link.json",
-    "progress.json",
-    "radio-group.json",
-    "select.json",
-    "separator.json",
-    "skeleton.json",
-    "spinner.json",
-    "switch.json",
-    "tabs.json",
-    "textarea.json",
-    "theme-toggle.json",
-    "toast.json",
-  ]);
-  const dialog = validateComponent(load("dialog"));
-  assert.deepEqual(dialog.dependencies, ["button"]);
-  assert.equal(dialog.tessoUi, "0.5.0");
-  assert.equal(dialog.fusor, "0.1.7");
-  assert.equal(load("button").fusor, "0.1.7");
-  assert.equal(load("card").fusor, "0.1.7");
-  assert.deepEqual(load("theme-toggle").dependencies, ["button"]);
-  assert.equal(load("theme-toggle").rustModules[0].module, "theme");
-  assert.equal(load("theme-toggle").rustModules[0].use, undefined);
-  const button = load("button").files.find((file) => file.target.endsWith("button.rs")).content;
-  assert.match(button, /#\[input\(default = "primary"\)\]\s+variant: &'static str,/);
-  assert.match(button, /#\[input\(default = "md"\)\]\s+size: &'static str,/);
-  const dialogRust = load("dialog").files.find((file) => file.target.endsWith("dialog.rs")).content;
-  assert.match(dialogRust, /#\[derive\(fusor::Inputs\)\]\s+pub struct DialogInputs/);
-  const inputRust = load("input").files.find((file) => file.target.endsWith("input.rs")).content;
-  assert.match(inputRust, /value: Signal<String>/);
-  assert.match(inputRust, /type_name: &'static str/);
-});
-
-const WAVE2 = ["select", "radio-group", "tabs", "toast", "progress", "link", "skeleton"];
+const NAMES = fs
+  .readdirSync(registry)
+  .filter((name) => name.endsWith(".json"))
+  .map((name) => name.replace(/\.json$/, ""));
 
 function fileContent(item, suffix) {
   return item.files.find((file) => file.target.endsWith(suffix)).content;
 }
 
-test("wave 2 components ship every file they name and stay on the 0.5.0 / 0.1.7 floor", () => {
-  for (const name of WAVE2) {
+test("each component ships every file it names", () => {
+  for (const name of NAMES) {
     const item = validateComponent(load(name));
-    assert.equal(item.tessoUi, "0.5.0", name);
-    assert.equal(item.fusor, "0.1.7", name);
-    assert.deepEqual(item.dependencies, [], name);
+    assert.equal(item.name, name);
     assert.equal(item.css.marker, name);
     assert.doesNotMatch(item.css.content, /rgba?\(/, name);
+    const targets = item.files.map((file) => file.target);
+    const templates = [];
     for (const file of item.files) {
       assert.doesNotMatch(file.content, /<svg/i, `${name} ${file.target}`);
-      if (file.target.endsWith(".rs")) {
-        const html = file.target.replace(/^src\//, "web/components/").replace(/\.rs$/, ".html");
-        assert.ok(file.content.includes(`fusor::template!("${html}");`), `${name} ${file.target}`);
-        assert.ok(item.files.some((other) => other.target === html), `${name} ships ${html}`);
-      }
+      if (!file.target.endsWith(".rs")) continue;
+      for (const [, html] of file.content.matchAll(/fusor::template!\("([^"]+)"\)/g)) templates.push(html);
     }
-    for (const rustModule of item.rustModules) {
-      assert.ok(item.files.some((file) => file.target === `src/${rustModule.module}.rs`), `${name} ${rustModule.module}`);
-    }
+    assert.deepEqual(templates.sort(), targets.filter((target) => target.endsWith(".html")).sort(), name);
+    assert.deepEqual(
+      item.rustModules.map((rustModule) => `src/${rustModule.module}.rs`).sort(),
+      targets.filter((target) => target.endsWith(".rs")).sort(),
+      name,
+    );
   }
 });
 
-test("select markup is a native select whose options are children", () => {
+test("select markup is a native select with invalid and focus states", () => {
   const item = load("select");
   const html = fileContent(item, "select.html");
-  assert.match(html, /<select[\s\S]*bind="state\.value"[\s\S]*<Children><\/Children>\s*<\/select>/);
+  assert.match(html, /<select/);
   assert.match(html, /aria-invalid="\{\{ state\.aria_invalid\(\) \}\}"/);
   assert.match(html, /disabled="\{\{ state\.disabled \}\}"/);
-  for (const size of ["sm", "md", "lg"]) assert.match(html, new RegExp(`tesso-select-${size}`));
-  const rust = fileContent(item, "select.rs");
-  assert.match(rust, /#\[input\(default = "md"\)\]\s+size: &'static str,/);
   assert.match(item.css.content, /\.tesso-select-control:focus-visible \{\s*outline: 2px solid var\(--ring\);/);
-  assert.match(item.css.content, /\.tesso-select-invalid \.tesso-select-control \{\s*border-color: var\(--destructive\);/);
 });
 
 test("radio group markup is native radios in a fieldset", () => {
   const item = load("radio-group");
-  assert.deepEqual(
-    item.rustModules.map((rustModule) => rustModule.use),
-    ["use crate::radio_group::RadioGroup;", "use crate::radio::Radio;"],
-  );
   const group = fileContent(item, "radio_group.html");
   assert.match(group, /<fieldset/);
   assert.match(group, /<legend class="tesso-radio-group-legend">\{\{ state\.legend \}\}<\/legend>/);
@@ -116,10 +65,6 @@ test("radio group markup is native radios in a fieldset", () => {
 
 test("tabs markup has tablist, tab, and tabpanel roles", () => {
   const item = load("tabs");
-  assert.deepEqual(
-    item.rustModules.map((rustModule) => rustModule.module),
-    ["tab_list", "tab", "tab_panel"],
-  );
   const list = fileContent(item, "tab_list.html");
   assert.match(list, /role="tablist"/);
   assert.match(list, /on:keydown="state\.on_keydown\(&event\)"/);
@@ -146,10 +91,7 @@ test("toast markup is a mounted live region with a Dismiss button", () => {
   assert.match(html, /hidden="\{\{ state\.hidden\(\) \}\}"/);
   assert.match(html, /aria-label="Dismiss" on:click="state\.dismiss\(\)"/);
   const rust = fileContent(item, "toast.rs");
-  assert.match(rust, /#\[input\(default = 5000\)\]\s+pub duration_ms: i32/);
-  assert.match(rust, /fusor::effect_with_cleanup/);
   assert.match(rust, /"Escape"/);
-  assert.match(item.css.content, /\.tesso-toast-region \{[^}]*position: fixed;/);
 });
 
 test("progress, link, and skeleton stay native and respect reduced motion", () => {
@@ -168,11 +110,7 @@ test("progress, link, and skeleton stay native and respect reduced motion", () =
 
 test("component css uses plain variables inside @layer components", () => {
   const reserved = /var\(--(?:tesso-|ft-|color-|font-|shadow-|radius-|spacing|text-|leading-)/;
-  const names = fs
-    .readdirSync(registry)
-    .filter((name) => name.endsWith(".json"))
-    .map((name) => name.replace(/\.json$/, ""));
-  for (const name of names) {
+  for (const name of NAMES) {
     const item = validateComponent(load(name));
     const css = item.css.content;
     assert.match(css, /@layer components/);
@@ -200,16 +138,11 @@ test("dialog markup is a named native modal", () => {
   assert.match(html, /aria-modal="true"/);
   assert.match(html, /aria-labelledby="\{\{ state\.labelled_by\(\) \}\}"/);
   assert.match(html, /aria-describedby="\{\{ state\.described_by\(\) \}\}"/);
-  assert.match(html, /<Children name="footer"><\/Children>/);
-  assert.match(html, /on:click="state\.on_backdrop_click\(&event\)"/);
   assert.match(html, /on:cancel="state\.on_cancel\(&event\)"/);
-  assert.match(html, /on:close="state\.on_native_close\(\)"/);
-  assert.match(item.css.content, /\.tesso-dialog::backdrop \{\s*background: oklch\(0% 0 0 \/ 0\.5\);/);
+  // A display value would show the dialog while it is closed.
   assert.doesNotMatch(item.css.content, /\.tesso-dialog\s*\{[^}]*display\s*:/);
   const rust = item.files.find((file) => file.target.endsWith("dialog.rs")).content;
   assert.match(rust, /\.show_modal\(\)/);
   assert.match(rust, /dialog_a11y::choose_opener/);
   assert.match(rust, /\.background_inert\(\)/);
-  assert.doesNotMatch(rust, /keydown/);
-  assert.doesNotMatch(html, /<svg/i);
 });

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
-import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { patchCargoToml, readFusorTailwind } from "../src/cargo.js";
@@ -9,6 +8,7 @@ import { run } from "../src/cli.js";
 import { checkTokensCss, parseOklch, rootCustomProperties } from "../src/css-tokens.js";
 import { applyThemeInline } from "../src/names.js";
 import { renderTokensCss } from "../src/tokens-css.js";
+import { tempDir } from "../test-support/helpers.js";
 
 const registry = path.resolve(import.meta.dirname, "../registry");
 const HTML = '<!doctype html>\n<html>\n  <head>\n    <link rel="stylesheet" href="/tokens.css" />\n  </head>\n</html>\n';
@@ -24,7 +24,7 @@ async function tesso(cwd, ...args) {
 }
 
 function project(files = {}) {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "tesso-regression-"));
+  const cwd = tempDir();
   const all = {
     "tesso.config.json": '{ "outFile": "public/tokens.css", "prefix": "" }',
     "public/tokens.css": renderTokensCss(),

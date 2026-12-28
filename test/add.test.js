@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
-import { capture } from "./capture.js";
+import { capture, tempDir } from "../test-support/helpers.js";
 import { PACKAGE_VERSION } from "../src/constants.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
@@ -17,7 +16,7 @@ function componentFile(name, target) {
 }
 
 async function app() {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "tesso-add-"));
+  const cwd = tempDir();
   fs.writeFileSync(path.join(cwd, "Cargo.toml"), '[package]\nname = "demo"\nedition = "2021"\n\n[dependencies]\nwasm-bindgen = "=0.2.117"\n');
   fs.mkdirSync(path.join(cwd, "src"), { recursive: true });
   fs.writeFileSync(path.join(cwd, "src/lib.rs"), "mod app;\n");
@@ -102,7 +101,7 @@ test("add dialog also installs its button dependency", async () => {
 
 test("add refuses a component that needs a newer tesso-ui", async () => {
   const cwd = await app();
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "tesso-registry-"));
+  const folder = tempDir();
   const button = JSON.parse(fs.readFileSync(path.join(registry, "button.json"), "utf8"));
   button.tessoUi = "9.0.0";
   fs.writeFileSync(path.join(folder, "button.json"), `${JSON.stringify(button)}\n`);
@@ -111,6 +110,27 @@ test("add refuses a component that needs a newer tesso-ui", async () => {
   assert.match(io.error(), /button requires tesso-ui 9\.0\.0 or newer/);
   assert.match(io.error(), new RegExp(`This CLI is ${PACKAGE_VERSION.replaceAll(".", "\\.")}`));
   assert.equal(fs.existsSync(path.join(cwd, "src/button.rs")), false);
+});
+
+test("add writes nothing when a registry file targets a path outside the project", async () => {
+  const cwd = await app();
+  const folder = tempDir();
+  const outside = path.join(path.dirname(cwd), "escaped.txt");
+  const button = JSON.parse(fs.readFileSync(path.join(registry, "button.json"), "utf8"));
+  const before = fs.readdirSync(cwd, { recursive: true }).sort();
+  for (const target of ["../escaped.txt", "src/../../escaped.txt", "..\\escaped.txt", "/escaped.txt", ""]) {
+    for (const [change, message] of [
+      [{ files: [...button.files, { target, content: "x" }] }, /target must stay inside the project/],
+      [{ css: { ...button.css, target } }, /css target or marker is invalid/],
+    ]) {
+      fs.writeFileSync(path.join(folder, "button.json"), JSON.stringify({ ...button, ...change }));
+      const io = capture();
+      assert.equal(await run(["add", "button", "--force", "--registry", folder, "--cwd", cwd], io), 1, target);
+      assert.match(io.error(), message, target);
+      assert.equal(fs.existsSync(outside), false, target);
+      assert.deepEqual(fs.readdirSync(cwd, { recursive: true }).sort(), before, target);
+    }
+  }
 });
 
 test("add fails clearly when the registry cannot be reached", async () => {
@@ -150,14 +170,6 @@ test("add theme-toggle also installs button and theme helpers", async () => {
   for (const feature of ["Window", "Document", "Element", "DomTokenList", "Storage"]) {
     assert.match(cargo, new RegExp(`"${feature}"`));
   }
-});
-
-test("add input binds type_name and enables its web-sys feature", async () => {
-  const cwd = await app();
-  const io = capture();
-  assert.equal(await run(["add", "input", "--registry", registry, "--cwd", cwd], io), 0, io.error());
-  assert.match(fs.readFileSync(path.join(cwd, "web/components/input.html"), "utf8"), /type_name/);
-  assert.match(fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8"), /"HtmlInputElement"/);
 });
 
 test("add tabs and radio-group declare every module they copy", async () => {

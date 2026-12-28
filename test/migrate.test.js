@@ -3,14 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
-import { capture } from "./capture.js";
+import { capture, tempDir } from "../test-support/helpers.js";
 import { PACKAGE_VERSION } from "../src/constants.js";
 
-const repo = path.resolve(import.meta.dirname, "..");
-fs.mkdirSync(path.join(repo, ".tmp"), { recursive: true });
-
 test("init --migrate renames matching --ft- names and lists the rest", async () => {
-  const cwd = fs.mkdtempSync(path.join(repo, ".tmp", "tesso-ft-"));
+  const cwd = tempDir();
   fs.mkdirSync(path.join(cwd, "public"), { recursive: true });
   fs.writeFileSync(
     path.join(cwd, "public/app.css"),
@@ -28,7 +25,7 @@ test("init --migrate renames matching --ft- names and lists the rest", async () 
 });
 
 test("init without --migrate leaves --ft- names alone", async () => {
-  const cwd = fs.mkdtempSync(path.join(repo, ".tmp", "tesso-ft-keep-"));
+  const cwd = tempDir();
   fs.mkdirSync(path.join(cwd, "public"), { recursive: true });
   fs.writeFileSync(path.join(cwd, "public/app.css"), "body { color: var(--ft-color-fg); }\n");
   const io = capture();

@@ -1,18 +1,16 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
-import { capture } from "./capture.js";
+import { capture, tempDir } from "../test-support/helpers.js";
 import { PACKAGE_VERSION } from "../src/constants.js";
 import { renderTokensCss } from "../src/tokens-css.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
-fs.mkdirSync(path.join(repo, ".tmp"), { recursive: true });
 
 test("init writes tokens.css once, config, and Cargo assets", async () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "tesso-init-"));
+  const cwd = tempDir();
   fs.writeFileSync(path.join(cwd, "Cargo.toml"), "[package]\nname = \"demo\"\nedition = \"2021\"\n");
   const io = capture();
   const code = await run(["init", "--no-install", "--cwd", cwd], io);
@@ -43,7 +41,7 @@ test("init writes tokens.css once, config, and Cargo assets", async () => {
 });
 
 test("check accepts the starter and rejects a broken tokens file", async () => {
-  const cwd = fs.mkdtempSync(path.join(repo, ".tmp", "check-"));
+  const cwd = tempDir();
   const initIo = capture();
   assert.equal(await run(["init", "--no-install", "--cwd", cwd], initIo), 0, initIo.error());
   const cssPath = path.join(cwd, "public/tokens.css");
@@ -79,7 +77,7 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
 });
 
 test("unknown config keys are rejected", async () => {
-  const cwd = fs.mkdtempSync(path.join(repo, ".tmp", "engine-"));
+  const cwd = tempDir();
   fs.writeFileSync(
     path.join(cwd, "tesso.config.json"),
     JSON.stringify({
@@ -102,7 +100,7 @@ test("committed example css matches the starter and passes check", async () => {
 });
 
 test("a non-empty prefix is rejected", async () => {
-  const cwd = fs.mkdtempSync(path.join(repo, ".tmp", "prefix-"));
+  const cwd = tempDir();
   fs.writeFileSync(
     path.join(cwd, "tesso.config.json"),
     `${JSON.stringify({ outFile: "public/tokens.css", prefix: "brand" }, null, 2)}\n`,
@@ -113,7 +111,7 @@ test("a non-empty prefix is rejected", async () => {
 });
 
 test("init writes the Tailwind bridge when Fusor sets tailwind", async () => {
-  const cwd = fs.mkdtempSync(path.join(repo, ".tmp", "tw-"));
+  const cwd = tempDir();
   fs.mkdirSync(path.join(cwd, "web"), { recursive: true });
   fs.writeFileSync(
     path.join(cwd, "Cargo.toml"),
@@ -143,7 +141,7 @@ test("init writes the Tailwind bridge when Fusor sets tailwind", async () => {
   assert.equal(fs.readFileSync(path.join(cwd, "web/app.css"), "utf8"), css);
   assert.match(again.text(), /kept the tesso @theme inline block/);
 
-  const plain = fs.mkdtempSync(path.join(repo, ".tmp", "notw-"));
+  const plain = tempDir();
   fs.writeFileSync(path.join(plain, "Cargo.toml"), '[package]\nname = "demo"\nedition = "2021"\n');
   assert.equal(await run(["init", "--no-install", "--cwd", plain], capture()), 0);
   assert.equal(fs.existsSync(path.join(plain, "web/app.css")), false);
