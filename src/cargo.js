@@ -22,7 +22,7 @@ function patch(text, notes) {
     if (hasAssetsTable) return text;
     const metadata = toml.tables.find((entry) => entry.name === "package.metadata");
     if (metadata && /^\s*fusor\s*[.=]/m.test(toml.text.slice(metadata.start, metadata.end))) {
-      notes.push(`kept fusor under [package.metadata] — check that it sets ${ASSETS_TOML}`);
+      notes.push(`kept fusor under [package.metadata]. Check that it sets ${ASSETS_TOML}`);
       return text;
     }
     notes.push(`added ${SECTION}`);
@@ -47,7 +47,7 @@ function patch(text, notes) {
     notes.push(`set ${ASSETS_TOML}`);
   } else if (assets && /^\s*assets\s*=\s*["']/.test(assets)) {
     notes.push(
-      'kept assets as a directory string — Fusor 0.1.6 wants assets = { "/" = "public" }',
+      'kept assets as a directory string. Fusor 0.1.6 wants assets = { "/" = "public" }',
     );
   }
   const gap = head.endsWith("\n") ? "" : "\n";
@@ -74,7 +74,7 @@ export function readFusorTailwind(source) {
 export function patchCargoFile(cwd) {
   const file = path.join(cwd, "Cargo.toml");
   if (!fs.existsSync(file)) {
-    return { file, notes: ["no Cargo.toml found — add [package.metadata.fusor] when the Fusor app exists"] };
+    return { file, notes: ["no Cargo.toml found. Add [package.metadata.fusor] when the Fusor app exists"] };
   }
   const source = fs.readFileSync(file, "utf8");
   const { text, notes } = patchCargoToml(source);

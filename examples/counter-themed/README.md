@@ -1,42 +1,22 @@
 # Shift counter
 
-A Fusor 0.1.7 app that shows how Tesso lands in a real project. Dependencies are `fusor-core`, `fusor-components`, and `fusor-build` 0.1.7 from crates.io. `Cargo.toml` sets `assets = { "/" = "public" }` and `tailwind = "web/app.css"`. The counter uses copied Button, Card, and Dialog components. Light values are on `:root`. Dark values are on `.dark`.
+A Fusor 0.1.7 app that uses Tesso tokens, the Tailwind bridge, and copies of Button, Card, Dialog, and Theme Toggle.
 
-`public/tokens.css` is the token file this app owns, and `public/tesso.css` is the copied component CSS. Both are committed. A copy of this folder still has a theme if Node is not installed.
+## Run it
 
-## What is wired
-
-`web/app.css` imports Tailwind and holds the `/* tesso:theme */` `@theme inline` block, so `bg-primary` follows `--primary` and therefore `.dark`. `web/index.html` links `/tokens.css`, `/tesso.css`, and `/app.css`. Fusor injects the compiled Tailwind stylesheet. Before first paint, a script adds `.dark` when `localStorage` says `dark`, or when nothing is stored and the OS preference is dark. `tokens.css` does not read `prefers-color-scheme`. `ThemeToggle` (`src/theme_toggle.rs`) uses `class:name` and `aria-pressed` for the pressed state. `src/theme.rs` toggles `.dark` on `<html>` and stores the choice.
-
-The page components were copied with `tesso add button card dialog`:
-
-- `web/components/button.html` and `src/button.rs`
-- `web/components/card.html` and `src/card.rs`
-- `web/components/dialog.html`, `src/dialog.rs`, and `src/dialog_a11y.rs`
-
-`src/app.rs` imports `Button`, `Card`, and `Dialog`. The card body is the default child. A `<template slot="footer">` fills `<Children name="footer">` on the card and on each dialog. Reset opens a dialog. Why, inside that dialog, opens a second one on top. Because that click opens one dialog from another, Escape closes only the top dialog. Cancel, the close button, a click outside the panel, and Escape set that dialog's signal to false. Confirm sets the count to zero and closes. Focus returns to the control that opened the dialog.
-
-Named children and the optional `aria-labelledby` / `aria-describedby` attributes need Fusor 0.1.6 or newer. Button's `variant` and `size` default to `primary` and `md`, which needs Fusor 0.1.7. Button, Card, and Dialog all build on 0.1.7.
-
-## Commands
-
-From the repo root:
+You need Rust, Node 20 or newer, and the Fusor 0.1.7 CLI. In this folder:
 
 ```bash
 npm install
-node bin/tesso.js check --cwd examples/counter-themed
-```
-
-From this folder, after `npm install` here (the `file:../..` dependency) and the Fusor 0.1.7 CLI:
-
-```bash
-npx tesso-ui check
 fusor install
 fusor dev
 ```
 
-Rust 1.95 and the `wasm32-unknown-unknown` target match `rust-toolchain.toml`.
+## Where to look
 
-## Edit a color
-
-Change a value in `public/tokens.css` and reload. Light and dark colors both live in that file. `--radius` stays on `:root`. Captions use `--muted-foreground`. `tesso check` reports a missing token, a value that is not `oklch()`, and a foreground/background pair below WCAG AA 4.5:1.
+| Path | What it shows |
+| --- | --- |
+| `public/tokens.css` | The tokens. Change a value and reload |
+| `web/index.html` | Stylesheet links, the dark mode script, footer slots, and one dialog that opens another |
+| `web/app.css` | The Tailwind bridge, which makes `bg-primary` read `--primary` |
+| `src/app.rs` | The signals and callbacks the components take |

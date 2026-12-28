@@ -1,6 +1,6 @@
 # Textarea
 
-A multi-line text field. Typing writes to a signal your page owns.
+A multi-line text field.
 
 ```
 npx tesso-ui add textarea

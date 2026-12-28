@@ -45,7 +45,7 @@
         var home = path === "/" || path === "/index.html";
         var route = docs ? "docs" : home ? "home" : "missing";
         document.documentElement.dataset.route = route;
-        document.title = docs ? docsTitles[name] + " — Tesso" : home ? "Tesso" : "Not found — Tesso";
+        document.title = docs ? docsTitles[name] + " | Tesso" : home ? "Tesso" : "Not found | Tesso";
         var style = document.createElement("style");
         style.textContent =
           '[data-page]:not([data-page="' + (docs ? name : route) + '"]),' +
@@ -427,7 +427,7 @@ fusor::template!("web/components/button.html");</pre>
                     <span class="check-result" role="status" data-check-result>Pass</span>
                   </div>
                   <p class="check-sample"><span>Text on primary</span> <output data-check-ratio>17.16:1</output></p>
-                  <pre data-check-output>ok — public/tokens.css has 41 tokens; foreground and background pairs meet WCAG AA 4.5:1 on :root and .dark</pre>
+                  <pre data-check-output>ok: public/tokens.css has 41 tokens; foreground and background pairs meet WCAG AA 4.5:1 on :root and .dark</pre>
                 </div>
               </div>
             </div>
@@ -638,7 +638,7 @@ fusor::template!("web/components/button.html");</pre>
 </a>
 </div>
 <p>Tesso copies component source and a CSS token file into your <a href="https://github.com/fusor-rs/fusor">Fusor</a> app. After that, both are yours to edit.</p>
-<p>You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI. Your built app does not use it.</p>
+<p>You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI, not your built app.</p>
 <h2 id="start-set-up-the-project">Set up the project</h2>
 <p>Run this in the app root, next to <code>Cargo.toml</code>:</p>
 <div class="code-wrap">
@@ -752,13 +752,6 @@ fusor::template!("web/index.html");</pre>
 </button>
 </div>
 <p><a href="/docs/theme-toggle">Theme Toggle</a> lets people switch, and saves their choice.</p>
-<h2 id="start-next">Next</h2>
-<ul>
-<li><a href="/docs/components">Components</a> lists everything you can add.</li>
-<li><a href="/docs/tokens">Tokens</a> shows what each variable controls.</li>
-<li><a href="/docs/cli">CLI</a> covers updates, flags, and configuration.</li>
-<li><a href="/docs/tailwind">Tailwind</a> explains the optional bridge.</li>
-</ul>
 </section>
 
 <section data-page="tokens">
@@ -946,6 +939,7 @@ fusor::template!("web/index.html");</pre>
 <tbody>
 <tr><td><code>--diff</code></td><td><code>add</code></td><td>Prints the differences and writes nothing</td></tr>
 <tr><td><code>--force</code></td><td><code>add</code>, <code>init</code></td><td>Overwrites changed component files, or resets <code>tokens.css</code> to the starter</td></tr>
+<tr><td><code>--migrate</code></td><td><code>init</code></td><td>Renames old <code>--ft-*</code> variables in your project to the current token names, and lists any it cannot match</td></tr>
 <tr><td><code>--registry</code></td><td><code>add</code>, <code>list</code></td><td>Reads components from another URL or a local folder</td></tr>
 <tr><td><code>--cwd</code></td><td>all</td><td>Runs in another app root</td></tr>
 <tr><td><code>--help</code></td><td>all</td><td>Prints the commands and flags</td></tr>
@@ -1215,7 +1209,7 @@ tailwind = "web/app.css"</pre>
   View Markdown
 </a>
 </div>
-<p>A single-line text field. Typing writes to a signal your page owns.</p>
+<p>A single-line text field.</p>
 <div class="code-wrap">
 <pre>npx tesso-ui add input</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -1263,7 +1257,7 @@ tailwind = "web/app.css"</pre>
   View Markdown
 </a>
 </div>
-<p>A multi-line text field. Typing writes to a signal your page owns.</p>
+<p>A multi-line text field.</p>
 <div class="code-wrap">
 <pre>npx tesso-ui add textarea</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -1810,6 +1804,7 @@ tailwind = "web/app.css"</pre>
 </div>
 <div class="code-wrap">
 <pre>&lt;Card title="Shift" description="A short line under the title."&gt;
+  &lt;p&gt;Body text.&lt;/p&gt;
   &lt;template slot="footer"&gt;Footer&lt;/template&gt;
 &lt;/Card&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -1858,7 +1853,9 @@ tailwind = "web/app.css"</pre>
   title="Reset the counter?"
   description="This sets the count back to zero."
 &gt;
-  &lt;template slot="footer"&gt;Actions&lt;/template&gt;
+  &lt;template slot="footer"&gt;
+    &lt;Button variant="danger" on_press="&#123;&#123; state.reset.clone() }}"&gt;Reset&lt;/Button&gt;
+  &lt;/template&gt;
 &lt;/Dialog&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
@@ -1891,7 +1888,7 @@ tailwind = "web/app.css"</pre>
 </div>
 <h2 id="dialog-accessibility">Accessibility</h2>
 <p>The page behind is inert while the dialog is open. Focus returns to the control that opened it. Clicking the backdrop also closes it.</p>
-<p>Adding it also adds <a href="/docs/button">Button</a>.</p>
+<p>Adding it also adds <a href="/docs/button">Button</a>, for the styles of its close button.</p>
 </section>
 
 <section data-page="tabs">

@@ -12,7 +12,9 @@ npx tesso-ui add dialog
   title="Reset the counter?"
   description="This sets the count back to zero."
 >
-  <template slot="footer">Actions</template>
+  <template slot="footer">
+    <Button variant="danger" on_press="{{ state.reset.clone() }}">Reset</Button>
+  </template>
 </Dialog>
 ```
 
@@ -39,4 +41,4 @@ Children go in the body. `<template slot="footer">` fills the footer.
 
 The page behind is inert while the dialog is open. Focus returns to the control that opened it. Clicking the backdrop also closes it.
 
-Adding it also adds [Button](/docs/button).
+Adding it also adds [Button](/docs/button), for the styles of its close button.

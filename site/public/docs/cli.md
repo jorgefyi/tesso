@@ -76,6 +76,7 @@ Prints the components in the registry.
 | --- | --- | --- |
 | `--diff` | `add` | Prints the differences and writes nothing |
 | `--force` | `add`, `init` | Overwrites changed component files, or resets `tokens.css` to the starter |
+| `--migrate` | `init` | Renames old `--ft-*` variables in your project to the current token names, and lists any it cannot match |
 | `--registry` | `add`, `list` | Reads components from another URL or a local folder |
 | `--cwd` | all | Runs in another app root |
 | `--help` | all | Prints the commands and flags |

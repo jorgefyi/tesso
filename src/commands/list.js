@@ -7,7 +7,7 @@ export async function listCommand(config, { stdout, cwd, registry }) {
   const width = Math.max(...items.map((item) => item.name.length));
   for (const item of items) {
     const deps = item.dependencies.length ? ` (needs ${item.dependencies.join(", ")})` : "";
-    lines.push(`  ${item.name.padEnd(width)} ${item.title} — ${item.description}${deps}`);
+    lines.push(`  ${item.name.padEnd(width)} ${item.title}: ${item.description}${deps}`);
   }
   lines.push("");
   lines.push("Add one with `tesso add <component>`. A file that already differs is left alone unless you pass --force.");

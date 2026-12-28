@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- CLI messages no longer use em-dashes. A passing `tesso check` now starts with `ok:`, so update any script that matches the old text.
+
 ## 0.6.1
 
 A new site and docs, and fixes to component colors and the checkbox.
