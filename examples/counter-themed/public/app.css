@@ -28,7 +28,7 @@ body {
 }
 
 .shell .tesso-card {
-  width: min(100%, 28rem);
+  width: min(100%, 24rem);
 }
 
 .count {
@@ -40,79 +40,20 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.row,
-.theme {
+.reading {
   display: flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
-.swatches {
+.row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
 }
 
-.swatch {
-  border-radius: calc(var(--corner-tight) - 2px);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--type-xs);
-  font-weight: 500;
-}
-
-.swatch span {
-  display: block;
-  font-family: ui-monospace, monospace;
-  font-weight: 400;
-  opacity: 0.8;
-}
-
-.swatch.primary {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-
-.swatch.accent {
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-
-.swatch.danger {
-  background: var(--destructive);
-  color: var(--primary-foreground);
-}
-
-.caption {
-  margin: 0;
-  color: var(--muted-foreground);
-}
-
-.meta {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-family: ui-monospace, monospace;
-  font-size: var(--type-xs);
-}
-
-.utility-sample {
-  align-self: start;
-}
-
-@media (max-width: 480px) {
-  .shell .tesso-card {
-    padding: var(--space-4);
-  }
-
-  .count {
-    font-size: 3.5rem;
-  }
-
-  .row,
-  .theme {
-    flex-direction: column;
-  }
-
-  .row .tesso-button,
-  .theme .tesso-button {
-    width: 100%;
-  }
+.shell .tesso-card-footer {
+  justify-content: space-between;
 }

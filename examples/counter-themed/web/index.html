@@ -23,50 +23,42 @@
   </head>
   <body>
     <App state="{{ App::new() }}">
-      <section class="shell">
-        <Card title="Shift" description="A Fusor counter styled with Tesso tokens.">
-          <p class="count" aria-live="polite">{{ state.count.get() }}</p>
+      <main class="shell">
+        <Card title="Shift counter" description="Count people as they come and go.">
+          <div class="reading">
+            <p class="count" aria-live="polite">{{ state.count.get() }}</p>
+            <p class="m-0 rounded-md bg-accent px-3 py-1 text-accent-foreground">{{ state.room_left() }}</p>
+          </div>
           <div class="row">
-            <Button variant="quiet" size="md" on_press="{{ state.decrement.clone() }}">Minus</Button>
-            <Button variant="primary" size="md" on_press="{{ state.increment.clone() }}">Plus</Button>
+            <Button variant="secondary" size="lg" disabled="{{ state.is_empty().into() }}" on_press="{{ state.decrement.clone() }}">One out</Button>
+            <Button size="lg" disabled="{{ state.is_full().into() }}" on_press="{{ state.increment.clone() }}">One in</Button>
           </div>
-          <ThemeToggle></ThemeToggle>
-          <div class="row">
-            <Button variant="secondary" size="sm" on_press="{{ state.ask_reset.clone() }}">Reset</Button>
-          </div>
-          <div class="swatches" aria-hidden="true">
-            <div class="swatch primary">Primary <span>primary</span></div>
-            <div class="swatch accent">Accent <span>accent</span></div>
-            <div class="swatch danger">Danger <span>destructive</span></div>
-          </div>
-          <p class="caption">This line uses muted-foreground.</p>
-          <span class="utility-sample bg-primary text-primary-foreground rounded-md px-2 py-1">bg-primary</span>
           <template slot="footer">
-            <p class="meta">Stored in this tab.</p>
+            <Button variant="quiet" size="sm" on_press="{{ state.ask_reset.clone() }}">Reset</Button>
+            <ThemeToggle size="sm"></ThemeToggle>
           </template>
         </Card>
         <Dialog
           open="{{ state.reset_open.clone() }}"
-          title="Reset the counter?"
-          description="This sets the count back to zero. You can keep counting after."
+          title="Reset the count?"
+          description="Do this when a new shift starts. The count goes back to zero."
         >
-          <p class="meta">The buttons below are the footer slot.</p>
           <template slot="footer">
-            <Button variant="quiet" size="md" on_press="{{ state.cancel_reset.clone() }}">Cancel</Button>
-            <Button variant="danger" size="md" on_press="{{ state.confirm_reset.clone() }}">Reset count</Button>
-            <Button variant="secondary" size="md" on_press="{{ state.ask_details.clone() }}">Why?</Button>
+            <Button variant="quiet" on_press="{{ state.cancel_reset.clone() }}">Cancel</Button>
+            <Button variant="secondary" on_press="{{ state.ask_details.clone() }}">What else changes?</Button>
+            <Button variant="danger" on_press="{{ state.confirm_reset.clone() }}">Reset count</Button>
           </template>
         </Dialog>
         <Dialog
           open="{{ state.details_open.clone() }}"
-          title="Reset is local"
-          description="This only clears the count in this tab. The rest of the page stays as it is."
+          title="Only the count changes"
+          description="Your light or dark theme stays as it is."
         >
           <template slot="footer">
-            <Button variant="primary" size="md" on_press="{{ state.close_details.clone() }}">OK</Button>
+            <Button on_press="{{ state.close_details.clone() }}">Got it</Button>
           </template>
         </Dialog>
-      </section>
+      </main>
     </App>
   </body>
 </html>

@@ -1,24 +1,22 @@
 <template rust:component="ThemeToggle">
-  <div class="theme" role="group" aria-label="Theme">
-    <button
-      type="button"
-      class="tesso-button tesso-button-sm"
-      class:tesso-button-primary='state.theme.get() == "light"'
-      class:tesso-button-quiet='state.theme.get() != "light"'
-      aria-pressed='{{ if state.theme.get() == "light" { "true" } else { "false" } }}'
-      on:click="state.set_light()"
-    >
-      Light
-    </button>
-    <button
-      type="button"
-      class="tesso-button tesso-button-sm"
-      class:tesso-button-primary='state.theme.get() == "dark"'
-      class:tesso-button-quiet='state.theme.get() != "dark"'
-      aria-pressed='{{ if state.theme.get() == "dark" { "true" } else { "false" } }}'
-      on:click="state.set_dark()"
-    >
-      Dark
-    </button>
-  </div>
+  <button
+    type="button"
+    class="tesso-button tesso-button-secondary tesso-theme-toggle"
+    class:tesso-button-sm='state.size == "sm"'
+    class:tesso-button-md='state.size == "md"'
+    class:tesso-button-lg='state.size == "lg"'
+    aria-label="{{ state.action_label() }}"
+    on:click="state.press()"
+  >
+    <span
+      class="tesso-theme-toggle-icon tesso-theme-toggle-icon-sun"
+      aria-hidden="true"
+      hidden="{{ state.hide_sun() }}"
+    ></span>
+    <span
+      class="tesso-theme-toggle-icon tesso-theme-toggle-icon-moon"
+      aria-hidden="true"
+      hidden="{{ state.hide_moon() }}"
+    ></span>
+  </button>
 </template>
