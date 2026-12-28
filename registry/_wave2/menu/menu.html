@@ -1,0 +1,35 @@
+<template rust:component="Menu">
+  <div class="tesso-menu" on:keydown="state.on_keydown(&event)">
+    <button
+      type="button"
+      class="tesso-button"
+      class:tesso-button-primary='state.variant == "primary"'
+      class:tesso-button-secondary='state.variant == "secondary"'
+      class:tesso-button-quiet='state.variant == "quiet"'
+      class:tesso-button-sm='state.size == "sm"'
+      class:tesso-button-md='state.size == "md"'
+      class:tesso-button-lg='state.size == "lg"'
+      class:tesso-menu-caret="state.trigger.is_empty()"
+      id="{{ state.trigger_id() }}"
+      popovertarget="{{ state.id.as_str() }}"
+      aria-haspopup="menu"
+      aria-expanded="{{ state.aria_expanded() }}"
+      aria-label="{{ state.label }}"
+      disabled="{{ state.disabled.get() }}"
+      style="{{ state.anchor() }}"
+      on:click="state.on_click()"
+    >{{ state.trigger_text() }}</button>
+    <div
+      class="tesso-menu-list"
+      class:tesso-menu-list-end='state.align == "end"'
+      id="{{ state.id.as_str() }}"
+      popover="auto"
+      role="menu"
+      aria-labelledby="{{ state.trigger_id() }}"
+      style="{{ state.position() }}"
+      on:toggle="state.on_toggle()"
+    >
+      <Children></Children>
+    </div>
+  </div>
+</template>

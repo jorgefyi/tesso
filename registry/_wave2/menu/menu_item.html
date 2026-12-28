@@ -1,0 +1,13 @@
+<template rust:component="MenuItem">
+  <button
+    type="button"
+    class="tesso-menu-item"
+    class:tesso-menu-item-danger='state.variant == "danger"'
+    role="menuitem"
+    tabindex="-1"
+    disabled="{{ state.disabled.get() }}"
+    on:click="state.press(&event)"
+  >
+    <Children></Children>
+  </button>
+</template>

@@ -23,6 +23,7 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | Component | What it is |
 | --- | --- |
 | [Button](/docs/button) | A button that runs a callback |
+| [Menu](/docs/menu) | A button that opens a list of actions |
 | [Link](/docs/link) | A styled anchor for navigation |
 | [Theme Toggle](/docs/theme-toggle) | An icon button that switches between light and dark |
 
@@ -45,6 +46,7 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | --- | --- |
 | [Alert](/docs/alert) | An inline message that stays on the page |
 | [Toast](/docs/toast) | A short message in the corner that goes away on its own |
+| [Tooltip](/docs/tooltip) | A short description on hover and keyboard focus |
 | [Progress](/docs/progress) | A native progress bar |
 | [Spinner](/docs/spinner) | A loading indicator for short waits |
 | [Skeleton](/docs/skeleton) | A placeholder in the shape of content that is still loading |

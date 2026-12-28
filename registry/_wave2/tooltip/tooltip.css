@@ -1,0 +1,39 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-tooltip {
+    display: inline-flex;
+  }
+
+  /* Do not set `display` here. The browser hides a closed popover with it. */
+  .tesso-tooltip-text {
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(calc(var(--space-6) * 12), calc(100vw - var(--space-4)));
+    inset: auto 0 var(--space-4);
+    margin: 0 auto;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--corner-tight);
+    background: var(--foreground);
+    color: var(--background);
+    font-size: var(--type-xs);
+    font-weight: 500;
+    line-height: var(--lead-normal);
+    text-align: start;
+    white-space: normal;
+  }
+
+  @supports (position-area: block-start) {
+    .tesso-tooltip-text {
+      inset: auto;
+      margin: var(--space-1);
+      position-area: block-start;
+      position-try-fallbacks: flip-block;
+    }
+
+    .tesso-tooltip-bottom {
+      position-area: block-end;
+    }
+  }
+}

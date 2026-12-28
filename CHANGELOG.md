@@ -1,14 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
-Update copied components without losing your edits, and set up an app without editing its `<head>`.
+Menu and Tooltip, updates that keep your edits, and setup that links the styles for you.
 
 An app that depends on `^0.7.0` stays on 0.7. Run `npm install --save-dev tesso-ui@latest`, then `npx tesso-ui update --diff` to see what would change. Templates written for 0.7.0 still compile.
 
 ### Added
 
 - `tesso update` brings copied components up to date. It replaces files you never touched and keeps the ones you edited, including copies made with 0.4.1 or newer. `--diff` shows the changes and writes nothing.
+- `menu`, a button that opens a list of actions, with arrow, Home, End, and letter keys.
+- `tooltip`, a short description of a control on hover and keyboard focus.
 - `tesso init` links `tokens.css` in `web/index.html`, before other styles.
 - `tesso add theme-toggle` adds the script that applies the saved theme before the first paint.
 - `tesso check` warns when `--input` or `--ring` has less than 3:1 contrast. It still passes.

@@ -1,0 +1,21 @@
+<template rust:component="Tooltip">
+  <span
+    class="tesso-tooltip"
+    style="{{ state.anchor() }}"
+    on:pointerenter="state.on_enter(&event)"
+    on:pointerleave="state.on_leave()"
+    on:pointerdown="state.hide()"
+    on:focusin="state.on_focus(&event)"
+    on:focusout="state.on_blur()"
+  >
+    <Children></Children>
+    <span
+      class="tesso-tooltip-text"
+      class:tesso-tooltip-bottom='state.side == "bottom"'
+      id="{{ state.id.as_str() }}"
+      popover="manual"
+      role="tooltip"
+      style="{{ state.position() }}"
+    >{{ state.text }}</span>
+  </span>
+</template>

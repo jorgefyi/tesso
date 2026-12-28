@@ -1406,3 +1406,141 @@
   }
 }
 /* /tesso:field */
+
+/* tesso:menu */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-menu {
+    display: inline-flex;
+  }
+
+  .tesso-menu-caret::after {
+    content: "";
+    flex: none;
+    width: var(--space-2);
+    height: var(--space-2);
+    margin-inline: var(--space-1);
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-25%) rotate(45deg);
+  }
+
+  /* Do not set `display` here. The browser hides a closed popover with it. */
+  .tesso-menu-list {
+    box-sizing: border-box;
+    min-width: calc(var(--space-6) * 7);
+    max-width: calc(100vw - var(--space-4));
+    max-height: calc(100vh - var(--space-4));
+    padding: var(--space-1);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--elevation-lg);
+  }
+
+  @supports (position-area: block-end) {
+    .tesso-menu-list {
+      inset: auto;
+      margin: var(--space-1) 0;
+      position-area: block-end span-inline-end;
+      /* Beside the button when there is no room above or below it. */
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, inline-end span-all, inline-start span-all;
+    }
+
+    .tesso-menu-list-end {
+      position-area: block-end span-inline-start;
+    }
+  }
+
+  .tesso-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--corner-tight);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-tight);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .tesso-menu-item:hover:not(:disabled),
+  .tesso-menu-item:focus-visible {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .tesso-menu-item:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .tesso-menu-item-danger {
+    color: var(--destructive);
+  }
+
+  /* Red text on --accent is under 4.5:1, so the colors swap instead. */
+  .tesso-menu-item-danger:hover:not(:disabled),
+  .tesso-menu-item-danger:focus-visible {
+    background: var(--destructive);
+    color: var(--primary-foreground);
+  }
+
+  .tesso-menu-item:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+}
+/* /tesso:menu */
+
+/* tesso:tooltip */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-tooltip {
+    display: inline-flex;
+  }
+
+  /* Do not set `display` here. The browser hides a closed popover with it. */
+  .tesso-tooltip-text {
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(calc(var(--space-6) * 12), calc(100vw - var(--space-4)));
+    inset: auto 0 var(--space-4);
+    margin: 0 auto;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--corner-tight);
+    background: var(--foreground);
+    color: var(--background);
+    font-size: var(--type-xs);
+    font-weight: 500;
+    line-height: var(--lead-normal);
+    text-align: start;
+    white-space: normal;
+  }
+
+  @supports (position-area: block-start) {
+    .tesso-tooltip-text {
+      inset: auto;
+      margin: var(--space-1);
+      position-area: block-start;
+      position-try-fallbacks: flip-block;
+    }
+
+    .tesso-tooltip-bottom {
+      position-area: block-end;
+    }
+  }
+}
+/* /tesso:tooltip */
