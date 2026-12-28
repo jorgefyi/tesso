@@ -54,7 +54,14 @@ The build hook, `build-registry.mjs`, publishes the registry at `/r/` and copies
 
 ## Deploy
 
-`git.deploymentEnabled` is `false` in both [`vercel.json`](vercel.json) and [`site/vercel.json`](site/vercel.json). That turns off Vercel's automatic Git deployments, so a push to main does not deploy to production. Production is a `v*` tag. Pull requests get a preview. Both use `vercel build` and `vercel deploy --prebuilt` from [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+`git.deploymentEnabled` is `false` in both [`vercel.json`](vercel.json) and [`site/vercel.json`](site/vercel.json). That turns off Vercel's automatic Git deployments, so a push to main does not deploy to production. Pull requests get a preview. Production deploys in two ways:
+
+- **Site only:** run the Deploy workflow on `main`, from the Actions tab or with `gh workflow run deploy.yml --ref main`. It needs no version or tag.
+- **Release:** push a `v*` tag. Do this when the npm package changes.
+
+The registry at `/r` ships with the site, so either one also publishes component changes on main. If the docs on main describe a new CLI feature, publish that version to npm first.
+
+All deploys use `vercel build` and `vercel deploy --prebuilt` from [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 The Vercel project root is `site`. `site/vercel.json` sets `outputDirectory` to `dist` and rewrites `/docs/*` component and guide pages to `/index.html`. Docs pages that moved redirect to their new page. A file that exists, including `/r/button.json`, is served as itself. Any other path is `404.html`. The root `vercel.json` is the same rule for an import that has not set the root directory yet, with output `site/dist`.
 
@@ -66,7 +73,7 @@ To connect the project:
 2. In Project Settings, then Git, confirm automatic deployments are off. `vercel.json` already sets `git.deploymentEnabled` to false. A push to main does not create a production deployment.
 3. Add the domain `tesso.fyi` under Project Settings, then Domains. At the registrar, point the apex at Vercel with an A record `76.76.21.21` and point `www` at `cname.vercel-dns.com`. Use the records the domain page shows if they differ.
 4. The org id and project id are in `.vercel/project.json` after `vercel link` (`orgId`, `projectId`). The same values are Project Settings, then General, Project ID, and Team Settings, then General, Team ID. Create a token under Account Settings, then Tokens.
-5. Add those three values as GitHub Actions repository secrets named `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. The next pull request deploys a preview. Pushing a `v*` tag deploys production.
+5. Add those three values as GitHub Actions repository secrets named `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. The next pull request deploys a preview. Pushing a `v*` tag, or running the workflow on `main`, deploys production.
 
 ## Fusor notes
 

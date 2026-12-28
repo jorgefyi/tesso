@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.1
+
+A new site and docs, and fixes to component colors and the checkbox.
+
+The CLI behaves the same as 0.6.0. Components still need only `tesso-ui` 0.5.0. A copied component changes only when you run `tesso add <component> --force`.
 
 ### Changed
 
