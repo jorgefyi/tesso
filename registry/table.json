@@ -1,0 +1,70 @@
+{
+  "name": "table",
+  "title": "Table",
+  "description": "A native table that scrolls on small screens, with headers people can sort by.",
+  "dependencies": [],
+  "cssVariables": [
+    "--border",
+    "--corner-tight",
+    "--foreground",
+    "--lead-normal",
+    "--muted-foreground",
+    "--ring",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--type-sm"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/table.html",
+      "content": "<template rust:component=\"Table\">\n  <div class=\"tesso-table\" role=\"region\" tabindex=\"0\" aria-label=\"{{ state.label }}\">\n    <table aria-label=\"{{ state.label }}\">\n      <Children></Children>\n    </table>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "web/components/sort_header.html",
+      "content": "<template rust:component=\"SortHeader\">\n  <th\n    class=\"tesso-sort-header\"\n    class:tesso-table-end='state.align == \"end\"'\n    scope=\"col\"\n    aria-sort=\"{{ state.aria_sort() }}\"\n  >\n    <button type=\"button\" class=\"tesso-sort\" on:click=\"state.press()\">\n      <Children></Children>\n      <span class=\"tesso-sort-icon\" aria-hidden=\"true\"></span>\n    </button>\n  </th>\n</template>\n"
+    },
+    {
+      "target": "src/table.rs",
+      "content": "//! Table copied by `tesso add table`.\n//!\n//! A native table that scrolls sideways when it is wider than its place. Put\n//! `<thead>` and `<tbody>` inside. `label` names the table, and the area that\n//! scrolls, for screen readers. That area takes focus so arrow keys can scroll\n//! it.\n//!\n//! Add the class `tesso-table-end` to the `<th>` and `<td>` of a column of\n//! numbers. For a column people can sort by, use SortHeader for its `<th>`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Table {\n    #[input]\n    label: &'static str,\n}\n\nfusor::template!(\"web/components/table.html\");\n"
+    },
+    {
+      "target": "src/sort_header.rs",
+      "content": "//! SortHeader copied by `tesso add table`.\n//!\n//! The `<th>` of a column people can sort by. Every SortHeader in a table\n//! shares one `Signal<Sort>`. Pressing one sorts by its `column`, and pressing\n//! it again turns the order around.\n//!\n//! It does not move any rows. Read the signal where you build the rows, and\n//! sort them there or ask your server for them in that order.\n\n// A table without sorting leaves this file unused.\n#![allow(dead_code)]\n\nuse std::cmp::Ordering;\n\nuse fusor::prelude::*;\n\n/// Which column the rows are sorted by.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Sort {\n    pub column: &'static str,\n    pub descending: bool,\n}\n\nimpl Sort {\n    pub fn ascending(column: &'static str) -> Self {\n        Self { column, descending: false }\n    }\n\n    pub fn descending(column: &'static str) -> Self {\n        Self { column, descending: true }\n    }\n\n    /// Turns a smallest-first comparison around when the order is descending.\n    pub fn apply(&self, ordering: Ordering) -> Ordering {\n        if self.descending { ordering.reverse() } else { ordering }\n    }\n}\n\n#[derive(FromInputs)]\npub struct SortHeader {\n    #[input]\n    column: &'static str,\n    #[input]\n    sort: Signal<Sort>,\n    #[input(default = \"start\")]\n    align: &'static str,\n}\n\nimpl SortHeader {\n    fn aria_sort(&self) -> Option<&'static str> {\n        let sort = self.sort.get();\n        (sort.column == self.column).then_some(if sort.descending { \"descending\" } else { \"ascending\" })\n    }\n\n    fn press(&self) {\n        let sort = self.sort.get();\n        self.sort.set(Sort {\n            column: self.column,\n            descending: sort.column == self.column && !sort.descending,\n        });\n    }\n}\n\nfusor::template!(\"web/components/sort_header.html\");\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "table",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-table {\n    max-width: 100%;\n    overflow-x: auto;\n    color: var(--foreground);\n  }\n\n  .tesso-table:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-table table {\n    width: 100%;\n    border-collapse: collapse;\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-table caption {\n    padding: var(--space-2) var(--space-3);\n    color: var(--muted-foreground);\n    text-align: start;\n  }\n\n  .tesso-table :is(th, td) {\n    padding: var(--space-2) var(--space-3);\n    border-bottom: 1px solid var(--border);\n    font-weight: 400;\n    text-align: start;\n    vertical-align: middle;\n  }\n\n  .tesso-table tbody tr:last-child > :is(th, td) {\n    border-bottom: 0;\n  }\n\n  .tesso-table thead th {\n    color: var(--muted-foreground);\n    font-weight: 500;\n    white-space: nowrap;\n  }\n\n  .tesso-table tfoot :is(th, td) {\n    border-top: 1px solid var(--border);\n    border-bottom: 0;\n    font-weight: 500;\n  }\n\n  .tesso-table .tesso-table-end {\n    font-variant-numeric: tabular-nums;\n    text-align: end;\n  }\n\n  /* The button fills the cell, so the whole header can be pressed. */\n  .tesso-table .tesso-sort-header {\n    padding: 0;\n  }\n\n  .tesso-sort {\n    display: flex;\n    align-items: center;\n    gap: var(--space-2);\n    box-sizing: border-box;\n    width: 100%;\n    padding: var(--space-2) var(--space-3);\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    text-align: inherit;\n    white-space: inherit;\n    cursor: pointer;\n  }\n\n  .tesso-table-end > .tesso-sort {\n    justify-content: flex-end;\n  }\n\n  .tesso-sort:hover,\n  [aria-sort] > .tesso-sort {\n    color: var(--foreground);\n  }\n\n  /* Inside the button, because the table cuts off what is outside it. */\n  .tesso-sort:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -2px;\n  }\n\n  /* Up and down arrows. A sorted column keeps only the one for its order. */\n  .tesso-sort-icon {\n    display: inline-grid;\n    flex: none;\n    gap: var(--space-1);\n  }\n\n  .tesso-sort-icon::before,\n  .tesso-sort-icon::after {\n    content: \"\";\n    width: calc(var(--space-1) * 1.25);\n    height: calc(var(--space-1) * 1.25);\n    border: solid currentColor;\n    border-width: 1.5px 0 0 1.5px;\n    transform: translateY(25%) rotate(45deg);\n  }\n\n  .tesso-sort-icon::after {\n    transform: translateY(-25%) rotate(225deg);\n  }\n\n  [aria-sort=\"ascending\"] > .tesso-sort > .tesso-sort-icon::after,\n  [aria-sort=\"descending\"] > .tesso-sort > .tesso-sort-icon::before {\n    display: none;\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "table",
+      "use": "use crate::table::Table;"
+    },
+    {
+      "module": "sort_header",
+      "use": "use crate::sort_header::{Sort, SortHeader};"
+    }
+  ],
+  "history": {
+    "web/components/table.html": [
+      "f729ddbdcf58"
+    ],
+    "web/components/sort_header.html": [
+      "1270442d7d85"
+    ],
+    "src/table.rs": [
+      "7b1c3b3fd4cc"
+    ],
+    "src/sort_header.rs": [
+      "60316c2032c3"
+    ],
+    "css": [
+      "1f127fb8fccd"
+    ]
+  }
+}

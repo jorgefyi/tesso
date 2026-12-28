@@ -171,3 +171,11 @@ test("menu and tooltip are native popovers with the roles and names they need", 
     assert.doesNotMatch(item.css.content, new RegExp(`\\.tesso-${name}\\s*\\{[^}]*display\\s*:`));
   }
 });
+
+test("table is a named native table that the keyboard can scroll and sort", () => {
+  const table = load("table");
+  assert.match(fileContent(table, "table.html"), /role="region" tabindex="0" aria-label="\{\{ state\.label \}\}"[^<]*<table aria-label="\{\{ state\.label \}\}"/);
+  const header = fileContent(table, "sort_header.html");
+  assert.match(header, /<th[^>]*scope="col"[^>]*aria-sort="\{\{ state\.aria_sort\(\) \}\}"[^>]*>\s*<button type="button"/);
+  assert.match(table.css.content, /\.tesso-table \{[^}]*overflow-x: auto/);
+});

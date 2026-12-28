@@ -32,6 +32,28 @@ use crate::theme_toggle::ThemeToggle;
 use crate::menu::Menu;
 use crate::menu_item::MenuItem;
 use crate::tooltip::Tooltip;
+use crate::sort_header::{Sort, SortHeader};
+use crate::table::Table;
+
+#[derive(Clone, PartialEq)]
+struct Invoice {
+    customer: &'static str,
+    status: &'static str,
+    cents: u32,
+}
+
+impl Invoice {
+    fn amount(&self) -> String {
+        format!("${}.{:02}", self.cents / 100, self.cents % 100)
+    }
+}
+
+const INVOICES: [Invoice; 4] = [
+    Invoice { customer: "Juniper Books", status: "Paid", cents: 24000 },
+    Invoice { customer: "Atlas Cycles", status: "Overdue", cents: 9850 },
+    Invoice { customer: "Morrow Coffee", status: "Paid", cents: 91025 },
+    Invoice { customer: "Copper & Pine", status: "Sent", cents: 47500 },
+];
 
 struct App {
     route: String,
@@ -48,6 +70,7 @@ struct App {
     plan: Signal<String>,
     shipping: Signal<String>,
     tab: Signal<String>,
+    sort: Signal<Sort>,
     toast_open: Signal<bool>,
     show_toast: Rc<dyn Fn()>,
     upload: Signal<f64>,
@@ -95,6 +118,7 @@ impl App {
             plan: signal("pro".to_owned()),
             shipping: signal("standard".to_owned()),
             tab: signal("account".to_owned()),
+            sort: signal(Sort::ascending("customer")),
             toast_open,
             show_toast,
             upload,
@@ -112,6 +136,18 @@ impl App {
                 "Include an @ in the address".into()
             }
         })
+    }
+
+    fn invoices(&self) -> Vec<Invoice> {
+        let sort = self.sort.get();
+        let mut rows = INVOICES.to_vec();
+        rows.sort_by(|a, b| {
+            sort.apply(match sort.column {
+                "amount" => a.cents.cmp(&b.cents),
+                _ => a.customer.cmp(b.customer),
+            })
+        });
+        rows
     }
 
     fn toggle_menu(&self) {

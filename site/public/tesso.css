@@ -1544,3 +1544,125 @@
   }
 }
 /* /tesso:tooltip */
+
+/* tesso:table */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-table {
+    max-width: 100%;
+    overflow-x: auto;
+    color: var(--foreground);
+  }
+
+  .tesso-table:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-table caption {
+    padding: var(--space-2) var(--space-3);
+    color: var(--muted-foreground);
+    text-align: start;
+  }
+
+  .tesso-table :is(th, td) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .tesso-table tbody tr:last-child > :is(th, td) {
+    border-bottom: 0;
+  }
+
+  .tesso-table thead th {
+    color: var(--muted-foreground);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .tesso-table tfoot :is(th, td) {
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+    font-weight: 500;
+  }
+
+  .tesso-table .tesso-table-end {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  /* The button fills the cell, so the whole header can be pressed. */
+  .tesso-table .tesso-sort-header {
+    padding: 0;
+  }
+
+  .tesso-sort {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--corner-tight);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    white-space: inherit;
+    cursor: pointer;
+  }
+
+  .tesso-table-end > .tesso-sort {
+    justify-content: flex-end;
+  }
+
+  .tesso-sort:hover,
+  [aria-sort] > .tesso-sort {
+    color: var(--foreground);
+  }
+
+  /* Inside the button, because the table cuts off what is outside it. */
+  .tesso-sort:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  /* Up and down arrows. A sorted column keeps only the one for its order. */
+  .tesso-sort-icon {
+    display: inline-grid;
+    flex: none;
+    gap: var(--space-1);
+  }
+
+  .tesso-sort-icon::before,
+  .tesso-sort-icon::after {
+    content: "";
+    width: calc(var(--space-1) * 1.25);
+    height: calc(var(--space-1) * 1.25);
+    border: solid currentColor;
+    border-width: 1.5px 0 0 1.5px;
+    transform: translateY(25%) rotate(45deg);
+  }
+
+  .tesso-sort-icon::after {
+    transform: translateY(-25%) rotate(225deg);
+  }
+
+  [aria-sort="ascending"] > .tesso-sort > .tesso-sort-icon::after,
+  [aria-sort="descending"] > .tesso-sort > .tesso-sort-icon::before {
+    display: none;
+  }
+}
+/* /tesso:table */

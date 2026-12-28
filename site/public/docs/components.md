@@ -58,5 +58,6 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | [Card](/docs/card) | A surface with a title, a body, and a footer |
 | [Dialog](/docs/dialog) | A modal dialog on the native `<dialog>` element |
 | [Tabs](/docs/tabs) | Switches between panels in the same place |
+| [Table](/docs/table) | Rows and columns, with headers people can sort by |
 | [Separator](/docs/separator) | A line between groups of content |
 | [Badge](/docs/badge) | A small status label |
