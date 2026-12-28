@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `table`, a native table that scrolls on small screens, with `SortHeader` for columns people can sort by.
+
 ### Fixed
 
 - `tesso update` names every component it updates. It left out one whose only old file is shared with another component, such as Input beside Textarea.

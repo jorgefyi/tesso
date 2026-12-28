@@ -34,7 +34,7 @@
       })();
     </script>
     <!-- docs:titles -->
-<script>window.docsTitles = {"start":"Start","tokens":"Tokens","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","separator":"Separator","badge":"Badge"};</script>
+<script>window.docsTitles = {"start":"Start","tokens":"Tokens","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","separator":"Separator","badge":"Badge"};</script>
 <!-- /docs:titles -->
     <script>
       // Every page is in this one file. Show only the current one, from the first paint on.
@@ -528,6 +528,7 @@ fusor::template!("web/components/button.html");</pre>
 <li><a href="/docs/card">Card</a></li>
 <li><a href="/docs/dialog">Dialog</a></li>
 <li><a href="/docs/tabs">Tabs</a></li>
+<li><a href="/docs/table">Table</a></li>
 <li><a href="/docs/separator">Separator</a></li>
 <li><a href="/docs/badge">Badge</a></li>
 </ul>
@@ -632,6 +633,7 @@ fusor::template!("web/components/button.html");</pre>
 <a class="docs-nav-link" href="/docs/card" aria-current='{{ state.nav_current("card") }}'>Card</a>
 <a class="docs-nav-link" href="/docs/dialog" aria-current='{{ state.nav_current("dialog") }}'>Dialog</a>
 <a class="docs-nav-link" href="/docs/tabs" aria-current='{{ state.nav_current("tabs") }}'>Tabs</a>
+<a class="docs-nav-link" href="/docs/table" aria-current='{{ state.nav_current("table") }}'>Table</a>
 <a class="docs-nav-link" href="/docs/separator" aria-current='{{ state.nav_current("separator") }}'>Separator</a>
 <a class="docs-nav-link" href="/docs/badge" aria-current='{{ state.nav_current("badge") }}'>Badge</a>
 </nav>
@@ -1100,6 +1102,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><a href="/docs/card">Card</a></td><td>A surface with a title, a body, and a footer</td></tr>
 <tr><td><a href="/docs/dialog">Dialog</a></td><td>A modal dialog on the native <code>&lt;dialog&gt;</code> element</td></tr>
 <tr><td><a href="/docs/tabs">Tabs</a></td><td>Switches between panels in the same place</td></tr>
+<tr><td><a href="/docs/table">Table</a></td><td>Rows and columns, with headers people can sort by</td></tr>
 <tr><td><a href="/docs/separator">Separator</a></td><td>A line between groups of content</td></tr>
 <tr><td><a href="/docs/badge">Badge</a></td><td>A small status label</td></tr>
 </tbody>
@@ -2275,6 +2278,118 @@ tailwind = "web/app.css"</pre>
 </div>
 <h2 id="tabs-notes">Notes</h2>
 <p>Start the signal on one of the tab values, or the keyboard cannot reach the tabs.</p>
+</section>
+
+<section data-page="table">
+<div class="docs-header">
+<h1 class="docs-title">Table</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/table.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>Rows and columns of data. It is a native <code>&lt;table&gt;</code> that scrolls sideways on small screens.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add table</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <Table label="Invoices">
+    <thead>
+      <tr>
+        <SortHeader column="customer" sort="{{ state.sort.clone() }}">Customer</SortHeader>
+        <th scope="col">Status</th>
+        <SortHeader column="amount" align="end" sort="{{ state.sort.clone() }}">Amount</SortHeader>
+      </tr>
+    </thead>
+    <tbody>
+      <ForEach items="{{ state.invoices() }}" key="{{ |invoice| invoice.customer }}" item="invoice">
+        <tr>
+          <th scope="row">{{ invoice.get().customer }}</th>
+          <td>{{ invoice.get().status }}</td>
+          <td class="tesso-table-end">{{ invoice.get().amount() }}</td>
+        </tr>
+      </ForEach>
+    </tbody>
+  </Table>
+</div>
+<div class="code-wrap">
+<pre>&lt;Table label="Invoices"&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;SortHeader column="customer" sort="&#123;&#123; state.sort.clone() }}"&gt;Customer&lt;/SortHeader&gt;
+      &lt;th scope="col"&gt;Status&lt;/th&gt;
+      &lt;SortHeader column="amount" align="end" sort="&#123;&#123; state.sort.clone() }}"&gt;Amount&lt;/SortHeader&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;ForEach items="&#123;&#123; state.invoices() }}" key="&#123;&#123; |invoice| invoice.customer }}" item="invoice"&gt;
+      &lt;tr&gt;
+        &lt;th scope="row"&gt;&#123;&#123; invoice.get().customer }}&lt;/th&gt;
+        &lt;td&gt;&#123;&#123; invoice.get().status }}&lt;/td&gt;
+        &lt;td class="tesso-table-end"&gt;&#123;&#123; invoice.get().amount() }}&lt;/td&gt;
+      &lt;/tr&gt;
+    &lt;/ForEach&gt;
+  &lt;/tbody&gt;
+&lt;/Table&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="table-table-inputs">Table inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the table for screen readers</td></tr>
+</tbody>
+</table>
+</div>
+<p>Write <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, and <code>&lt;tfoot&gt;</code> inside as you would in any table. <code>&lt;ForEach&gt;</code> has to be the only thing in its <code>&lt;tbody&gt;</code>.</p>
+<h2 id="table-sortheader-inputs">SortHeader inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>column</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The name of this column in <code>Sort</code></td></tr>
+<tr><td><code>sort</code></td><td><code>Signal&lt;Sort&gt;</code></td><td>required</td><td>The current order. Every header in the table shares it</td></tr>
+<tr><td><code>align</code></td><td><code>&amp;'static str</code></td><td><code>"start"</code></td><td><code>start</code> or <code>end</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="table-sorting">Sorting</h2>
+<p>SortHeader changes the signal. Your code sorts the rows, so the same header works when a server does it.</p>
+<div class="code-wrap">
+<pre>use crate::sort_header::{Sort, SortHeader};
+
+// In your state: sort: signal(Sort::ascending("customer"))
+fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
+    let sort = self.sort.get();
+    let mut rows = self.all.get();
+    rows.sort_by(|a, b| {
+        sort.apply(match sort.column {
+            "amount" =&gt; a.cents.cmp(&amp;b.cents),
+            _ =&gt; a.customer.cmp(&amp;b.customer),
+        })
+    });
+    rows
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>The first press sorts smallest first, and the next one turns the order around. For a table with no sorted column at first, start with <code>Sort::ascending("")</code>.</p>
+<h2 id="table-notes">Notes</h2>
+<p>Give a column of numbers the class <code>tesso-table-end</code> on each <code>&lt;td&gt;</code>, and <code>align="end"</code> on its SortHeader. It lines up the digits on the right. A plain <code>&lt;th&gt;</code> takes the class too.</p>
+<p>Use <code>&lt;th scope="row"&gt;</code> for the cell that names each row. Screen readers read it with the other cells.</p>
+<p>The table can take focus, so arrow keys scroll it when it is too wide.</p>
 </section>
 
 <section data-page="separator">

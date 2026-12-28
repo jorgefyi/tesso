@@ -30,3 +30,5 @@ mod skeleton;
 mod menu;
 mod menu_item;
 mod tooltip;
+mod table;
+mod sort_header;

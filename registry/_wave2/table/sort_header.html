@@ -1,0 +1,13 @@
+<template rust:component="SortHeader">
+  <th
+    class="tesso-sort-header"
+    class:tesso-table-end='state.align == "end"'
+    scope="col"
+    aria-sort="{{ state.aria_sort() }}"
+  >
+    <button type="button" class="tesso-sort" on:click="state.press()">
+      <Children></Children>
+      <span class="tesso-sort-icon" aria-hidden="true"></span>
+    </button>
+  </th>
+</template>

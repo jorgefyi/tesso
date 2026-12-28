@@ -975,11 +975,11 @@ pre::-webkit-scrollbar-thumb {
   overflow-x: auto;
 }
 
-.docs-main td {
+.docs-table td {
   vertical-align: top;
 }
 
-.docs-main table code {
+.docs-table code {
   font-size: var(--text-xs);
 }
 
@@ -988,7 +988,7 @@ pre::-webkit-scrollbar-thumb {
 }
 
 /* Names and values stay whole. The last column holds the prose. */
-.docs-main td:not(:last-child) {
+.docs-table td:not(:last-child) {
   white-space: nowrap;
 }
 
@@ -1003,22 +1003,22 @@ pre::-webkit-scrollbar-thumb {
   forced-color-adjust: none;
 }
 
-.docs-main table {
+.docs-table table {
   width: 100%;
   font-size: var(--text-sm);
   text-align: left;
 }
 
-.docs-main :is(th, td) {
+.docs-table :is(th, td) {
   padding: --spacing(2) --spacing(3);
   border-bottom: theme(spacing.px) solid var(--border);
 }
 
-.docs-main :is(th, td):first-child {
+.docs-table :is(th, td):first-child {
   padding-left: 0;
 }
 
-.docs-main :is(th, td):last-child {
+.docs-table :is(th, td):last-child {
   padding-right: 0;
 }
 

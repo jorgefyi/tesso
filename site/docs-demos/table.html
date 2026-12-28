@@ -1,0 +1,20 @@
+<div class="docs-demo-stage">
+  <Table label="Invoices">
+    <thead>
+      <tr>
+        <SortHeader column="customer" sort="{{ state.sort.clone() }}">Customer</SortHeader>
+        <th scope="col">Status</th>
+        <SortHeader column="amount" align="end" sort="{{ state.sort.clone() }}">Amount</SortHeader>
+      </tr>
+    </thead>
+    <tbody>
+      <ForEach items="{{ state.invoices() }}" key="{{ |invoice| invoice.customer }}" item="invoice">
+        <tr>
+          <th scope="row">{{ invoice.get().customer }}</th>
+          <td>{{ invoice.get().status }}</td>
+          <td class="tesso-table-end">{{ invoice.get().amount() }}</td>
+        </tr>
+      </ForEach>
+    </tbody>
+  </Table>
+</div>
