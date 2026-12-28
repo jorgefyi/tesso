@@ -31,12 +31,12 @@
   }
 
   .tesso-toast-success {
-    border-color: color-mix(in oklch, var(--primary) 40%, var(--border));
+    border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
   }
 
   .tesso-toast-danger {
-    border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));
-    background: color-mix(in oklch, var(--destructive) 8%, var(--popover));
+    border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+    background: color-mix(in oklab, var(--destructive) 8%, var(--popover));
   }
 
   .tesso-toast-content {

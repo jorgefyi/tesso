@@ -70,7 +70,7 @@
   }
 
   .tesso-button-primary:hover:not(:disabled) {
-    background-color: color-mix(in oklch, var(--primary) 90%, var(--foreground));
+    background-color: color-mix(in oklab, var(--primary) 90%, var(--foreground));
   }
 
   .tesso-button-secondary {
@@ -84,7 +84,7 @@
   }
 
   .tesso-button-secondary:hover:not(:disabled) {
-    background-color: color-mix(in oklch, var(--secondary) 94%, var(--foreground));
+    background-color: color-mix(in oklab, var(--secondary) 94%, var(--foreground));
   }
 
   .tesso-button-secondary:active:not(:disabled) {
@@ -101,7 +101,7 @@
   }
 
   .tesso-button-quiet:hover:not(:disabled) {
-    background-color: color-mix(in oklch, var(--muted) 94%, var(--foreground));
+    background-color: color-mix(in oklab, var(--muted) 94%, var(--foreground));
   }
 
   /* There's no --destructive-foreground; the danger button uses --primary-foreground for its text. */
@@ -111,7 +111,7 @@
   }
 
   .tesso-button-danger:hover:not(:disabled) {
-    background-color: color-mix(in oklch, var(--destructive) 90%, var(--foreground));
+    background-color: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
   }
 
   .tesso-button-sm {

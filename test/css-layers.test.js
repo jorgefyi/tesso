@@ -59,3 +59,12 @@ test("button variants and sizes come after the rules they override", () => {
     assert.ok(markup.includes(`tesso-button-${name}`), name);
   }
 });
+
+// oklch gives a gray hue 0, so a tinted color mixed with a gray turns pink.
+test("components mix two colors in oklab", () => {
+  for (const file of fs.readdirSync(registry).filter((name) => name.endsWith(".json"))) {
+    for (const [line] of load(file).css.content.matchAll(/^.*color-mix\(in oklch.*$/gm)) {
+      assert.match(line, /, transparent\)/, `${file}: ${line.trim()}`);
+    }
+  }
+});
