@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
+
+Forms that validate, save, and show errors, tested by rebuilding Fusor's editor example with Tesso.
+
+An app that depends on `^0.6.0` stays on 0.6. Run `npm install --save-dev tesso-ui@latest` for the CLI changes. Components still need only `tesso-ui` 0.5.0. A copied component changes only when you run `tesso add <component> --force`. Check `--diff` first: form controls now need `.into()` on some inputs, listed under Changed.
 
 ### Added
 
@@ -16,10 +20,13 @@
 
 - `value` on Input, Textarea, and Select needs `.into()`: `value="{{ state.email.clone().into() }}"`. The compiler points at each place to add it.
 - Card's `title` and `description` can be left out.
-- `tesso init` and `tesso add` use your app's `base-path` in stylesheet links.
-- `disabled` and `invalid` are `Live<bool>` on Input, Textarea, Select, Checkbox, Radio, Radio Group, and Switch, so they can change while the page is open. If you pass either one, add `.into()`: `disabled="{{ true.into() }}"`. To update a copied component, run `tesso add <component> --diff`, then `--force`.
+- `disabled` and `invalid` are `Live<bool>` on Input, Textarea, Select, Checkbox, Radio, Radio Group, and Switch, so they can change while the page is open. If you pass either one, add `.into()`: `disabled="{{ true.into() }}"`.
 - The site and the editor example run on Fusor 0.1.11. Components still need only 0.1.7.
 - CLI messages no longer use em-dashes. A passing `tesso check` now starts with `ok:`, so update any script that matches the old text.
+
+### Fixed
+
+- `tesso init` and `tesso add` use your app's `base-path` in stylesheet links.
 
 ## 0.6.1
 
