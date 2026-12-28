@@ -19,7 +19,7 @@ npx tesso-ui add radio-group
 | --- | --- | --- | --- |
 | `legend` | `&'static str` | required | Names the group |
 | `orientation` | `&'static str` | `"vertical"` | `vertical` or `horizontal` |
-| `disabled` | `bool` | `false` | Turns off every radio inside |
+| `disabled` | `Live<bool>` | `false.into()` | Turns off every radio inside |
 
 ## Radio inputs
 
@@ -29,7 +29,9 @@ npx tesso-ui add radio-group
 | `value` | `&'static str` | required | Written to the signal when chosen |
 | `selected` | `Signal<String>` | required | Share one signal across the group |
 | `id` | `&'static str` | `""` | Sets the native `id` |
-| `disabled` | `bool` | `false` | Turns the control off |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+
+`disabled` can [follow a signal](/docs/components#components-values-that-change).
 
 ## Keyboard
 

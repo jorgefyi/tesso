@@ -7,6 +7,8 @@
 
 use fusor::prelude::*;
 
+use crate::live::Live;
+
 #[derive(FromInputs)]
 pub struct Radio {
     #[input]
@@ -17,8 +19,8 @@ pub struct Radio {
     selected: Signal<String>,
     #[input(default = "")]
     id: &'static str,
-    #[input(default = false)]
-    disabled: bool,
+    #[input(default = false.into())]
+    disabled: Live<bool>,
 }
 
 impl Radio {
@@ -35,7 +37,7 @@ impl Radio {
     }
 
     fn choose(&self) {
-        if self.disabled {
+        if self.disabled.get() {
             return;
         }
         self.selected.set(self.value.to_owned());

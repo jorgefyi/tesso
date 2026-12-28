@@ -195,3 +195,27 @@ test("add tabs and radio-group declare every module they copy", async () => {
   assert.match(css, /\/\* tesso:radio-group \*\//);
   assert.match(fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8"), /"KeyboardEvent"/);
 });
+
+test("add copies live.rs once for the components that share it", async () => {
+  const cwd = await app();
+  const io = capture();
+  assert.equal(await run(["add", "button", "input", "--registry", registry, "--cwd", cwd], io), 0, io.error());
+  assert.equal(fs.readFileSync(path.join(cwd, "src/live.rs"), "utf8"), componentFile("input", "src/live.rs"));
+  assert.equal(fs.readFileSync(path.join(cwd, "src/lib.rs"), "utf8").match(/^mod live;$/gm).length, 1);
+  assert.doesNotMatch(io.text(), /skipped/);
+});
+
+test("stylesheet links follow the app's base-path", async () => {
+  const cwd = await app();
+  const cargo = path.join(cwd, "Cargo.toml");
+  fs.writeFileSync(cargo, fs.readFileSync(cargo, "utf8").replace("[package.metadata.fusor]\n", '[package.metadata.fusor]\nbase-path = "/editor/"\n'));
+  const page = path.join(cwd, "web/index.html");
+  fs.writeFileSync(page, fs.readFileSync(page, "utf8").replace("/tokens.css", "/editor/tokens.css"));
+  const io = capture();
+  for (const name of ["button", "input"]) {
+    assert.equal(await run(["add", name, "--registry", registry, "--cwd", cwd], io), 0, io.error());
+  }
+  assert.deepEqual(fs.readFileSync(page, "utf8").match(/href="[^"]+"/g), ['href="/editor/tokens.css"', 'href="/editor/tesso.css"']);
+  assert.equal(await run(["init", "--cwd", cwd], io), 0, io.error());
+  assert.match(io.text(), /href="\/editor\/tokens\.css"/);
+});

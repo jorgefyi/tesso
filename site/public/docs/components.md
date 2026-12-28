@@ -6,6 +6,18 @@ Each component is copied into your app as an HTML file, a Rust file, and a block
 npx tesso-ui add button input dialog
 ```
 
+## Values that change
+
+Fusor reads a component's inputs once, when it creates the component. A `Live<bool>` input can still change later. Pass it a signal, and end with `.into()`:
+
+```
+<Button disabled="{{ state.saving.clone().into() }}" on_press="{{ state.save.clone() }}">Save</Button>
+```
+
+A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `Derived`, for a value worked out from other signals.
+
+`disabled` and `invalid` are `Live<bool>` on Button and every form control. An input typed as a plain `bool`, such as a tab's `disabled`, keeps the value it started with.
+
 ## Actions
 
 | Component | What it is |
@@ -18,6 +30,7 @@ npx tesso-ui add button input dialog
 
 | Component | What it is |
 | --- | --- |
+| [Field](/docs/field) | A label and an error message for one control |
 | [Input](/docs/input) | A single-line text field |
 | [Textarea](/docs/textarea) | A multi-line text field |
 | [Select](/docs/select) | A native select for one choice |

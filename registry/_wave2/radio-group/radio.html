@@ -7,7 +7,7 @@
       name="{{ state.name }}"
       value="{{ state.value }}"
       checked="{{ state.is_checked() }}"
-      disabled="{{ state.disabled }}"
+      disabled="{{ state.disabled.get() }}"
       on:change="state.choose()"
     />
     <span class="tesso-radio-label">

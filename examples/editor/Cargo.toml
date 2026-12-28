@@ -1,0 +1,44 @@
+[package]
+name = "tesso-editor"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+description = "Fusor's editor example, rebuilt with Tesso components."
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fusor-components = { version = "=0.1.11", features = ["browser"] }
+fusor-core = { version = "=0.1.11", features = ["dom"] }
+fusor-std = { version = "=0.1.11", features = ["forms", "actions", "query", "resources", "routing", "browser"] }
+# Generated outlets reference this crate directly.
+fusor-router = { version = "=0.1.11", features = ["browser"] }
+wasm-bindgen = "=0.2.117"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["AbortSignal", "Request", "RequestInit", "Response", "Window", "Headers", "Event", "EventTarget", "HtmlInputElement"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+fusor-build = { version = "=0.1.11" }
+
+[package.metadata.fusor]
+entry = "web/index.html"
+assets = { "/" = "public" }
+output = "dist"
+base-path = "/editor/"
+history-fallback = ["/project", "/away"]
+
+[package.metadata.fusor.components]
+views = "web/views.html"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

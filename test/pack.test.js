@@ -14,12 +14,14 @@ test("registry JSON matches its sources", () => {
   }
 });
 
-test("the site and example hold the current components", () => {
+test("the site and examples hold the current components", () => {
   // The site's theme.rs also sets the theme-color meta tag.
   for (const file of registryFiles()) {
     const item = JSON.parse(read("registry", file));
-    const example = ["button", "card", "dialog"].includes(item.name);
-    for (const app of example ? ["site", "examples/counter-themed"] : ["site"]) {
+    const apps = ["site"];
+    if (["button", "card", "dialog"].includes(item.name)) apps.push("examples/counter-themed");
+    if (["button", "card", "field", "input", "textarea"].includes(item.name)) apps.push("examples/editor");
+    for (const app of apps) {
       for (const { target, content } of item.files) {
         if (target !== "src/theme.rs") assert.equal(read(app, target), content, `${app}/${target}`);
       }

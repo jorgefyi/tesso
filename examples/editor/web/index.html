@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesso · Keep editing</title><link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/editor/tokens.css" />
+  <link rel="stylesheet" href="/editor/tesso.css" />
+  <style>
+    :root { font: var(--type-base)/var(--lead-normal) system-ui, sans-serif; color: var(--foreground); background: var(--background); }
+    body { max-width: 68rem; margin: var(--space-6) auto; padding: 0 var(--space-4); }
+    nav, .actions { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+    a { color: inherit; }
+    .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-6); }
+    .fields { display: grid; gap: var(--space-4); }
+    .fields p { margin: 0; }
+    .fields p:empty { display: none; }
+    .fields .error { color: var(--destructive); }
+    .remote { padding: var(--space-3) var(--space-4); border-left: 4px solid var(--border); background: var(--muted); }
+  </style>
+  <script type="text/rust" src="../src/app.rs" rust:module="crate::app"></script>
+</head>
+<body>
+<App state="{{ App::new(owner)? }}">
+  <main>
+    <nav aria-label="Main navigation">
+      <a id="project-link" data-fusor-link href="/editor/project">Project editor</a>
+      <a id="away-link" data-fusor-link href="/editor/away">Leave this view</a>
+    </nav>
+    <h1>Keep editing.</h1>
+    <p class="intro">Save Friday, then keep typing Monday. A response confirms the submitted draft. It preserves everything you typed afterward. Both views below share one editing session.</p>
+    <aside class="remote" aria-label="Latest server observation">
+      <p id="remote">{{ state.store.remote_text() }}</p>
+      <Button variant="secondary" on_press="{{ state.store.refresh() }}">Refresh server view</Button>
+      <p>Refresh updates this observation. Loading it into your draft is an explicit decision.</p>
+    </aside>
+    <p>{{ state.store.notice.get() }}</p>
+    <div id="outlet"><Router><Route path="/"><EditorPage></EditorPage></Route><Route path="/project"><EditorPage></EditorPage></Route><Route fallback><Away></Away></Route></Router></div>
+  </main>
+</App>
+</body>
+</html>

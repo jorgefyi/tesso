@@ -6,14 +6,16 @@
 
 use fusor::prelude::*;
 
+use crate::live::Live;
+
 #[derive(FromInputs)]
 pub struct Switch {
     #[input(default = "")]
     id: &'static str,
     #[input]
     checked: Signal<bool>,
-    #[input(default = false)]
-    disabled: bool,
+    #[input(default = false.into())]
+    disabled: Live<bool>,
 }
 
 impl Switch {
@@ -26,7 +28,7 @@ impl Switch {
     }
 
     fn toggle(&self) {
-        if self.disabled {
+        if self.disabled.get() {
             return;
         }
         self.checked.set(!self.checked.get());

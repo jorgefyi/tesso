@@ -7,6 +7,8 @@
 use fusor::prelude::*;
 use wasm_bindgen::JsCast;
 
+use crate::live::Live;
+
 #[derive(FromInputs)]
 pub struct Checkbox {
     #[input(default = "")]
@@ -15,8 +17,8 @@ pub struct Checkbox {
     name: &'static str,
     #[input]
     checked: Signal<bool>,
-    #[input(default = false)]
-    disabled: bool,
+    #[input(default = false.into())]
+    disabled: Live<bool>,
 }
 
 impl Checkbox {

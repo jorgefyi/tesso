@@ -1,0 +1,330 @@
+/* tesso:button */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--corner-wide);
+    background-color: var(--background);
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--border);
+    font: inherit;
+    font-size: var(--type-base);
+    font-weight: 500;
+    line-height: calc(var(--type-base) * var(--lead-tight));
+    letter-spacing: var(--track-tight);
+    cursor: pointer;
+  }
+
+  .tesso-button > svg {
+    flex-shrink: 0;
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+
+  /* A lone svg child is an icon-only button: equal padding on every side. */
+  .tesso-button:has(> svg:only-child) {
+    padding: var(--space-2);
+  }
+
+  .tesso-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-button:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  .tesso-button:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-button-primary,
+  .tesso-button-secondary,
+  .tesso-button-danger {
+    background-image: linear-gradient(180deg, oklch(100% 0 0 / 0.25) 0%, oklch(100% 0 0 / 0) 100%);
+    box-shadow:
+      var(--elevation),
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+
+  .tesso-button-primary:active:not(:disabled),
+  .tesso-button-danger:active:not(:disabled) {
+    box-shadow:
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+
+  .tesso-button-primary {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .tesso-button-primary:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+  }
+
+  .tesso-button-secondary {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    box-shadow:
+      var(--elevation),
+      inset 0 0 0 1px var(--border),
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+
+  .tesso-button-secondary:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--secondary) 94%, var(--foreground));
+  }
+
+  .tesso-button-secondary:active:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      inset 0 1px 1px oklch(100% 0 0 / 0.12),
+      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+
+  .tesso-button-quiet {
+    background-color: var(--muted);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+
+  .tesso-button-quiet:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--muted) 94%, var(--foreground));
+  }
+
+  /* There's no --destructive-foreground; the danger button uses --primary-foreground for its text. */
+  .tesso-button-danger {
+    background-color: var(--destructive);
+    color: var(--primary-foreground);
+  }
+
+  .tesso-button-danger:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
+  }
+
+  .tesso-button-sm {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--corner-tight);
+    font-size: var(--type-sm);
+  }
+
+  .tesso-button-sm:has(> svg:only-child) {
+    padding: var(--space-1);
+  }
+
+  .tesso-button-lg {
+    gap: calc(var(--space-1) * 1.5);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--corner-wider);
+    font-size: var(--type-lg);
+    line-height: calc(var(--type-lg) * var(--lead-tight));
+  }
+
+  .tesso-button-lg > svg {
+    width: var(--space-6);
+    height: var(--space-6);
+  }
+
+  .tesso-button-lg:has(> svg:only-child) {
+    padding: var(--space-3);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-button {
+      transition:
+        background-color var(--duration) var(--ease),
+        box-shadow var(--duration) var(--ease),
+        transform var(--duration) var(--ease);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-button {
+      border: 1px solid ButtonText;
+    }
+  }
+}
+/* /tesso:button */
+
+/* tesso:field */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .tesso-field-label {
+    justify-self: start;
+    color: var(--foreground);
+    font-size: var(--type-sm);
+    font-weight: 500;
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-field-required {
+    color: var(--destructive);
+  }
+
+  .tesso-field-error {
+    margin: 0;
+    color: var(--destructive);
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+  }
+}
+/* /tesso:field */
+
+/* tesso:input */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: calc(var(--space-5) * 2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--corner-tight);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  .tesso-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .tesso-input:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-input:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-input-invalid {
+    border-color: var(--destructive);
+  }
+
+  .tesso-input-sm {
+    min-height: calc(var(--space-4) * 2);
+    padding: var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    font-size: var(--type-xs);
+  }
+
+  .tesso-input-lg {
+    min-height: calc(var(--space-6) * 2);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--type-base);
+  }
+}
+/* /tesso:input */
+
+/* tesso:textarea */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: calc(var(--space-6) * 4);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--corner-tight);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    resize: vertical;
+  }
+
+  .tesso-textarea::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .tesso-textarea:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-textarea:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-textarea-invalid {
+    border-color: var(--destructive);
+  }
+}
+/* /tesso:textarea */
+
+/* tesso:card */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--elevation);
+    padding: var(--space-6);
+  }
+
+  .tesso-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .tesso-card-title {
+    margin: 0;
+    color: var(--card-foreground);
+    font-size: var(--type-xl);
+    font-weight: 600;
+    line-height: var(--lead-tight);
+  }
+
+  .tesso-card-description {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .tesso-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .tesso-card-footer:empty {
+    display: none;
+  }
+}
+/* /tesso:card */

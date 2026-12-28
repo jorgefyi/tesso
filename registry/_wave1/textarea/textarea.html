@@ -1,13 +1,15 @@
 <template rust:component="Textarea">
   <textarea
     class="tesso-textarea"
-    class:tesso-textarea-invalid="state.invalid"
-    id="{{ state.id_attr() }}"
-    name="{{ state.name_attr() }}"
-    placeholder="{{ state.placeholder_attr() }}"
+    class:tesso-textarea-invalid="state.attrs.invalid()"
+    id="{{ state.attrs.id() }}"
+    name="{{ state.attrs.name() }}"
+    placeholder="{{ filled(state.placeholder) }}"
     rows="{{ state.rows }}"
-    bind="state.value"
-    disabled="{{ state.disabled }}"
-    aria-invalid="{{ state.aria_invalid() }}"
+    bind="state.value.0"
+    disabled="{{ state.disabled.get() }}"
+    aria-invalid="{{ state.attrs.aria_invalid() }}"
+    aria-required="{{ state.attrs.aria_required() }}"
+    aria-describedby="{{ state.attrs.described_by() }}"
   ></textarea>
 </template>

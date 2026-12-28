@@ -59,11 +59,11 @@ test("add enables web-sys features in every form Cargo accepts", async () => {
     ['web-sys = { version = "0.3", features = [\n  "Window",\n  "Event", # typing\n] }', /"Event", "EventTarget", "HtmlInputElement", # typing\n\] \}/],
   ]) {
     const app = project({ "Cargo.toml": cargo(`${before}\n${serde}`) });
-    assert.match(await add(app, "input"), /enabled web-sys features/);
+    assert.match(await add(app, "input"), /enabled web-sys features[\s\S]*Run `fusor install`/);
     assert.match(app.read("Cargo.toml"), after, before);
     assert.ok(app.read("Cargo.toml").includes(`\n${serde}\n`), before);
     const once = app.read("Cargo.toml");
-    await add(app, "input");
+    assert.doesNotMatch(await add(app, "input"), /fusor install/);
     assert.equal(app.read("Cargo.toml"), once, before);
   }
 
@@ -88,7 +88,7 @@ test("add places an import after inner docs, attributes, and existing imports", 
     const app = project({ "src/app.rs": before, "src/lib.rs": "mod app;\npub(crate) mod button;\n" });
     await add(app, "button");
     assert.equal(app.read("src/app.rs"), after ?? before);
-    assert.equal(app.read("src/lib.rs"), "mod app;\npub(crate) mod button;\n");
+    assert.equal(app.read("src/lib.rs"), "mod app;\npub(crate) mod button;\nmod live;\n");
   }
 });
 

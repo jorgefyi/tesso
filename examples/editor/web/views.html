@@ -1,0 +1,43 @@
+<script type="text/rust" src="../src/views.rs" rust:module="crate::views"></script>
+<template rust:component="EditorPage">
+  <section>
+    <h2>Project 7</h2>
+    <div class="actions">
+      <Button variant="secondary" on_press="{{ state.close() }}">Close session and discard draft</Button>
+      <Button variant="secondary" on_press="{{ state.open() }}">Open from server observation</Button>
+    </div>
+    <p>The session and its save survive leaving this route. Closing the session ends local publication; it cannot undo a server write.</p>
+    <div class="panels">
+      <div id="primary"><Editor store="{{ state.store.clone() }}" name="Primary view" rust:if="state.store.session.with(Option::is_some)"></Editor></div>
+      <div id="secondary"><Editor store="{{ state.store.clone() }}" name="Second view" rust:if="state.store.session.with(Option::is_some)"></Editor></div>
+    </div>
+  </section>
+</template>
+<template rust:component="Editor">
+  <form novalidate on:submit="{ event.prevent_default(); state.session.submit(state.store.projects.clone()); }">
+    <Card title="{{ state.name }}">
+      <div class="fields">
+        <Field label="Project title" error="{{ message(&state.session.title).into() }}">
+          <Input value="{{ state.session.title.clone().into() }}"></Input>
+        </Field>
+        <Field label="Notes" error="{{ message(&state.session.body).into() }}">
+          <Textarea value="{{ state.session.body.clone().into() }}"></Textarea>
+        </Field>
+        <Field label="Seats" error="{{ message(&state.session.seats).into() }}">
+          <Input input_mode="numeric" value="{{ state.session.seats.clone().into() }}"></Input>
+        </Field>
+        <p class="error">{{ state.session.form.validation_message() }}</p>
+        <p>Confirmed: <span class="baseline">{{ state.session.title.baseline() }}</span>, version <span class="version">{{ state.session.version.get() }}</span></p>
+        <p class="status" aria-live="polite">{{ state.session.form.submission_message() }}</p>
+        <p class="notice" aria-live="polite">{{ state.session.notice.get() }}</p>
+      </div>
+      <template slot="footer">
+        <Button type_name="submit" disabled="{{ state.cannot_save().into() }}">Save</Button>
+        <Button variant="quiet" disabled="{{ state.saving().into() }}" on_press="{{ state.reload() }}">Discard draft and load reviewed server version</Button>
+      </template>
+    </Card>
+  </form>
+</template>
+<template rust:component="Away">
+  <section><h2>Another route</h2><p>Your editing session remains in the app. An active save can finish while its HTML views are unmounted.</p></section>
+</template>

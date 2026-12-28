@@ -76,6 +76,8 @@ Then use it in `web/index.html`. Component tags need a closing tag and sit insid
 
 Run `fusor dev` and press the button.
 
+Some components, such as Input and Dialog, add a dependency to `Cargo.toml`. When `add` says so, run `fusor install` before you build again.
+
 ## Use the page colors
 
 Components read the tokens on their own. Your page needs to ask for them:

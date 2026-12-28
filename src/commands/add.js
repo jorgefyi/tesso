@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { stylesheetLink } from "../cargo.js";
 import { readConfig } from "../config.js";
 import { unifiedDiff } from "../diff.js";
 import { rootCustomProperties } from "../css-tokens.js";
@@ -45,6 +46,7 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
   const kept = [];
   const notes = [];
   const diffs = [];
+  let cargo = [];
 
   for (const item of items) {
     for (const file of item.files) {
@@ -54,9 +56,10 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
     if (item.css) collect(placeCss(cwd, item, { force, diff }), { written, skipped, kept, diffs });
     if (!diff || force) {
       notes.push(...ensureRust(cwd, item));
-      notes.push(...ensureCargoFeatures(cwd, item));
+      cargo = cargo.concat(ensureCargoFeatures(cwd, item));
     }
   }
+  notes.push(...cargo);
   if (!diff || force) notes.push(...ensureStylesheetLink(cwd));
 
   const lines = [`tesso add ${names.join(" ")}`, `  registry ${source.label}`];
@@ -70,7 +73,7 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
   }
   lines.push("");
   lines.push("Wire the pieces that were written:");
-  lines.push('  <link rel="stylesheet" href="/tesso.css" />');
+  lines.push(`  ${stylesheetLink(cwd, "tesso.css")}`);
   lines.push('  <Button on_press="{{ state.save.clone() }}">Save</Button>');
   lines.push("  variant defaults to primary and size defaults to md.");
   lines.push('  <Card title="Title" description="Supporting text."><template slot="footer">Footer</template></Card>');
@@ -79,6 +82,10 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
   lines.push("Import each component in the Rust module that owns the template (`use crate::button::Button`),");
   lines.push("and declare `mod button;` in src/lib.rs. `add` inserts those lines when the files are already there.");
   lines.push("Dialog traps focus while it is open. See examples/counter-themed for a working page.");
+  if (cargo.length) {
+    lines.push("");
+    lines.push("Dependencies changed. Run `fusor install` before `fusor dev` or `fusor build`.");
+  }
   stdout.write(`${lines.join("\n")}\n`);
 }
 
@@ -276,17 +283,17 @@ function ensureWebSysFeatures(source, features) {
 }
 
 function ensureStylesheetLink(cwd) {
-  const manual = 'add <link rel="stylesheet" href="/tesso.css" /> to the document head';
+  const link = stylesheetLink(cwd, "tesso.css");
+  const manual = `add ${link} to the document head`;
   const file = ["web/index.html", "index.html"]
     .map((relative) => path.join(cwd, relative))
     .find((candidate) => fs.existsSync(candidate));
   if (!file) return [manual];
   const source = fs.readFileSync(file, "utf8");
   const html = blank(source, /<!--[\s\S]*?-->/g);
-  if (/href\s*=\s*["']\/tesso\.css["']/.test(html)) return [];
-  const link = '<link rel="stylesheet" href="/tesso.css" />';
+  if (/href\s*=\s*["'][^"']*\/tesso\.css["']/.test(html)) return [];
   const newline = source.includes("\r\n") ? "\r\n" : "\n";
-  const tokens = /([ \t]*)<link\b[^>]*href\s*=\s*["']\/tokens\.css["'][^>]*>/i.exec(html);
+  const tokens = /([ \t]*)<link\b[^>]*href\s*=\s*["'][^"']*\/tokens\.css["'][^>]*>/i.exec(html);
   const head = html.search(/[ \t]*<\/head>/i);
   if (!tokens && head === -1) return [manual];
   const ownLine = (index) => index === 0 || source[index - 1] === "\n";

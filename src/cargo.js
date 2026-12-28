@@ -65,10 +65,21 @@ function isRetiredAssetsBuild(line) {
 
 /** The `tailwind` path in `[package.metadata.fusor]`, or null when unset. */
 export function readFusorTailwind(source) {
+  return readFusorString(source, "tailwind");
+}
+
+/** The `<link>` for a stylesheet in `public/`, under the app's `base-path`. */
+export function stylesheetLink(cwd, name) {
+  const file = path.join(cwd, "Cargo.toml");
+  const base = (fs.existsSync(file) && readFusorString(fs.readFileSync(file, "utf8"), "base-path")) || "/";
+  return `<link rel="stylesheet" href="${base.endsWith("/") ? base : `${base}/`}${name}" />`;
+}
+
+function readFusorString(source, key) {
   const { text, tables } = readToml(source);
   const table = tables.find((entry) => entry.name === NAME);
   if (!table) return null;
-  return /^\s*tailwind\s*=\s*["']([^"']+)["']/m.exec(text.slice(table.start, table.end))?.[1] ?? null;
+  return new RegExp(`^\\s*${key}\\s*=\\s*["']([^"']+)["']`, "m").exec(text.slice(table.start, table.end))?.[1] ?? null;
 }
 
 export function patchCargoFile(cwd) {

@@ -11,7 +11,7 @@ import { unifiedDiff } from "../src/diff.js";
 const GUIDE = ["start", "tokens", "cli", "tailwind"];
 export const GROUPS = {
   Actions: ["button", "link", "theme-toggle"],
-  Forms: ["input", "textarea", "select", "checkbox", "radio-group", "switch", "label"],
+  Forms: ["field", "input", "textarea", "select", "checkbox", "radio-group", "switch", "label"],
   Feedback: ["alert", "toast", "progress", "spinner", "skeleton"],
   Structure: ["card", "dialog", "tabs", "separator", "badge"],
 };

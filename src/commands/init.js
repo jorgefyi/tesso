@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { patchCargoFile, readFusorTailwind } from "../cargo.js";
+import { patchCargoFile, readFusorTailwind, stylesheetLink } from "../cargo.js";
 import { DEFAULT_CONFIG, PACKAGE_NAME, PACKAGE_VERSION } from "../constants.js";
 import { configPath, readConfig } from "../config.js";
 import { checkTokensCss } from "../css-tokens.js";
@@ -54,7 +54,7 @@ export async function initCommand(cwd, { stdout, migrate, force }) {
   if (theme) lines.push(`  ${theme}`);
   lines.push("");
   lines.push("Add this to the HTML <head>, before other styles:");
-  lines.push('  <link rel="stylesheet" href="/tokens.css" />');
+  lines.push(`  ${stylesheetLink(cwd, "tokens.css")}`);
   lines.push("");
   lines.push(`Edit ${tokenLabel}, then run tesso check.`);
   lines.push("Add components with `tesso list` and `tesso add button`.");

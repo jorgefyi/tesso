@@ -16,4 +16,6 @@ npx tesso-ui add switch
 | --- | --- | --- | --- |
 | `id` | `&'static str` | `""` | Sets the native `id` |
 | `checked` | `Signal<bool>` | required | Holds the state |
-| `disabled` | `bool` | `false` | Turns the control off |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+
+`disabled` can [follow a signal](/docs/components#components-values-that-change).

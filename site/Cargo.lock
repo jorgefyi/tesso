@@ -69,9 +69,9 @@ dependencies = [
 
 [[package]]
 name = "fusor-build"
-version = "0.1.9"
+version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "03a0ac1b30220e09d7a02dc127b359bb767b701375c46a70c1a0c2080c735fc3"
+checksum = "ec71670e14f63ad6eefef6f31f25b86c8646af37c0252d4f0c3d2b5172374c46"
 dependencies = [
  "fusor-core",
  "fusor-islands",
@@ -88,9 +88,9 @@ dependencies = [
 
 [[package]]
 name = "fusor-components"
-version = "0.1.9"
+version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30a7ae7631a59bbb79d91379b2f02bada41e170c7677dc10dc5a28dd2b267613"
+checksum = "673d0572339ed93edceb73403950aac46422c2b3300a66330772ed8a5b1a3dd3"
 dependencies = [
  "fusor-core",
  "web-sys",
@@ -98,9 +98,9 @@ dependencies = [
 
 [[package]]
 name = "fusor-core"
-version = "0.1.9"
+version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0516aa566b3ea7953fdec540874329379aaf80c8e08462d622243964970db7f1"
+checksum = "81169ee2134cc7a2bd0b9a08aabec23315f28ec2589894e1aef8f035c21fd29d"
 dependencies = [
  "fusor-macros",
  "js-sys",
@@ -110,9 +110,9 @@ dependencies = [
 
 [[package]]
 name = "fusor-islands"
-version = "0.1.9"
+version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ef0e4e81d62aba849c87171164970c11e01cc6017091e82364162cfd59f4c0e"
+checksum = "e46cfa9ca0c50fe5e8ba1a7fa5cce09d29761ba642e68ad21a52c921ff60cabd"
 dependencies = [
  "serde",
  "serde_json",
@@ -120,9 +120,9 @@ dependencies = [
 
 [[package]]
 name = "fusor-macros"
-version = "0.1.9"
+version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db24031a658526cf19330cb74d644d76be0ee78da2e91cef1a0556102e838448"
+checksum = "7f2dee60522541f7343c227a37bf61427d711c37fa461b5f28798ac6c33804f7"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -131,9 +131,9 @@ dependencies = [
 
 [[package]]
 name = "fusor-router"
-version = "0.1.9"
+version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0d15a1d7a7680548bfd7dfdcf22d47fa0b6aeacb36b1566370c75e57702ab401"
+checksum = "477935b8917559fc8633a8ca4e35d38ae43e2cccdc15b7f19d25188566c4e178"
 dependencies = [
  "form_urlencoded",
  "fusor-core",

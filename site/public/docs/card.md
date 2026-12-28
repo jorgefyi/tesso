@@ -17,8 +17,8 @@ npx tesso-ui add card
 
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `title` | `&'static str` | required | Pass `""` to hide it |
-| `description` | `&'static str` | required | Pass `""` to hide it |
+| `title` | `&'static str` | `""` | Left out when empty |
+| `description` | `&'static str` | `""` | Left out when empty |
 
 ## Slots
 

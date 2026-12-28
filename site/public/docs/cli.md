@@ -31,6 +31,8 @@ Copies components and anything they depend on. For each one, `add`:
 - declares the module in `src/lib.rs` and imports it in `src/app.rs`
 - enables the `web-sys` features it uses
 
+If that changes `Cargo.toml`, `add` tells you to run `fusor install`. Fusor does not build until you do.
+
 It writes nothing if a name is unknown, a token the component reads is missing, or your `tesso-ui` or Fusor version is too old.
 
 ## Update a component
