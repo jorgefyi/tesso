@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { contrastRatio, parseOklch } from "../src/css-tokens.js";
 import { unifiedDiff } from "../src/diff.js";
 import { DARK_COLORS, LIGHT_COLORS, renderTokensCss } from "../src/tokens-css.js";
 
@@ -35,4 +36,15 @@ test("theme-color is the starter background in each theme", () => {
   assert.ok(page.includes(`<meta name="theme-color" content="${light}" />`));
   assert.ok(page.includes(`contains("dark") ? "${dark}" : "${light}"`));
   assert.ok(read("src/theme.rs").includes(`if theme == "dark" { "${dark}" } else { "${light}" }`));
+});
+
+test("starter control outlines and the focus ring have 3:1 contrast on every surface", () => {
+  for (const colors of [LIGHT_COLORS, DARK_COLORS]) {
+    for (const line of ["input", "ring"]) {
+      for (const surface of ["background", "card", "popover", "muted"]) {
+        const ratio = contrastRatio(parseOklch(colors[line]), parseOklch(colors[surface]));
+        assert.ok(ratio >= 3, `--${line} ${colors[line]} on --${surface} is ${ratio.toFixed(2)}:1`);
+      }
+    }
+  }
 });

@@ -28,7 +28,7 @@ Light values are on `:root` and dark values are on `.dark`. These are the starte
 | `--accent-foreground` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Text on accent |
 | `--destructive` | `oklch(57.7% 0.245 27.325)` | `oklch(70.4% 0.191 22.216)` | Danger action |
 | `--border` | `oklch(88% 0 0)` | `oklch(26.9% 0 0)` | Lines and outlines |
-| `--input` | `oklch(88% 0 0)` | `oklch(26.9% 0 0)` | Field outlines |
+| `--input` | `oklch(62% 0 0)` | `oklch(55% 0 0)` | Outlines of Input, Textarea, Select, and Switch. At least 3:1 on every surface |
 | `--ring` | `oklch(55.6% 0 0)` | `oklch(55.6% 0 0)` | Focus ring |
 
 ## Contrast pairs

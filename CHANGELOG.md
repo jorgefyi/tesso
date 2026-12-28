@@ -15,6 +15,7 @@ Templates written for 0.7.0 still compile. A copied component changes only when 
 - Field's `label` can be left out. The compiler no longer reports a missing one, so check that each Input, Textarea, and Select has a label.
 - Checkbox, Switch, and Radio Group take their `id` from the Field around them. If a Field holds one of them next to another control, move it to its own Field, or both get the same `id`.
 - Radio Group has `role="radiogroup"`. A test that finds it by the `group` role needs the new name.
+- The starter `--input` is darker in the light theme (`oklch(62% 0 0)`) and lighter in the dark theme (`oklch(55% 0 0)`), so the outlines of Input, Textarea, Select, and Switch have at least 3:1 contrast (WCAG 1.4.11). An existing `tokens.css` is untouched: copy the two values into yours. If you also use `--input` or Tailwind's `bg-input` as a fill, use `--border` there to keep the old color.
 
 ## 0.7.0
 
