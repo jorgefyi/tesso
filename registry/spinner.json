@@ -33,5 +33,17 @@
       "module": "spinner",
       "use": "use crate::spinner::Spinner;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/spinner.html": [
+      "51697cdfb4a7"
+    ],
+    "src/spinner.rs": [
+      "f7f6ba04631f"
+    ],
+    "css": [
+      "67372818a997",
+      "3d63b1fb3cd8"
+    ]
+  }
 }

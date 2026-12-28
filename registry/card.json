@@ -40,5 +40,21 @@
       "module": "card",
       "use": "use crate::card::Card;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/card.html": [
+      "f12af24ba22e",
+      "067dec1327b0"
+    ],
+    "src/card.rs": [
+      "497b5070f5e6",
+      "6caec5e87793",
+      "05507ee7e779"
+    ],
+    "css": [
+      "e5eedef1de45",
+      "d1504a65f62d",
+      "6eb34177aa51"
+    ]
+  }
 }

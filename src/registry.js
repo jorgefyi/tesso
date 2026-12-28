@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DEFAULT_REGISTRY, PACKAGE_VERSION } from "./constants.js";
+import { rootCustomProperties } from "./css-tokens.js";
 import { findDependency, readToml } from "./toml.js";
 
 const NAME = /^[a-z][a-z0-9-]*$/;
@@ -47,8 +48,21 @@ export async function listComponents(registry) {
   return listRemote(registry);
 }
 
+/** Refuse before anything is written when the app cannot use these components. */
+export function assertInstallable(cwd, config, items) {
+  assertCliVersion(items);
+  const cargo = path.join(cwd, "Cargo.toml");
+  if (fs.existsSync(cargo)) assertFusorVersion(fs.readFileSync(cargo, "utf8"), items);
+  const tokens = path.resolve(cwd, config.outFile);
+  const ids = new Set(fs.existsSync(tokens) ? rootCustomProperties(fs.readFileSync(tokens, "utf8")) : []);
+  const missing = items.flatMap((item) =>
+    item.cssVariables.map((name) => name.slice(2)).filter((id) => !ids.has(id)).map((id) => `  ${item.name} needs ${id}`),
+  );
+  if (missing.length) throw new Error(`Token set is missing tokens these components use:\n${missing.join("\n")}`);
+}
+
 /** Refuse when this CLI is older than a component's minimum tesso-ui version. */
-export function assertCliVersion(items) {
+function assertCliVersion(items) {
   const problems = [];
   for (const item of items) {
     if (compareVersions(PACKAGE_VERSION, item.tessoUi) < 0) {
@@ -61,7 +75,7 @@ export function assertCliVersion(items) {
 }
 
 /** Refuse when Cargo.toml pins an older fusor-core than the component asks for. */
-export function assertFusorVersion(cargoSource, items) {
+function assertFusorVersion(cargoSource, items) {
   const found = readFusorCoreVersion(cargoSource);
   const lowest = found && lowestVersion(found);
   if (!lowest) return;
@@ -84,10 +98,6 @@ function compareVersions(left, right) {
     if (diff !== 0) return diff < 0 ? -1 : 1;
   }
   return 0;
-}
-
-export function tokenIds(item) {
-  return item.cssVariables.map((name) => name.replace(/^--/, ""));
 }
 
 async function readComponent(registry, name) {
@@ -215,6 +225,14 @@ export function validateComponent(json) {
         }
       }
     }
+  }
+  if (json.head != null) {
+    const { content, unless } = json.head;
+    if (typeof content !== "string" || typeof unless !== "string") errors.push(`${name} head needs content and unless`);
+  }
+  if (json.history != null) {
+    const lists = typeof json.history === "object" ? Object.values(json.history) : [null];
+    if (lists.some((list) => !Array.isArray(list))) errors.push(`${name} history must map targets to lists`);
   }
   if (json.cargo != null) {
     const features = json.cargo.webSysFeatures;

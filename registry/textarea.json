@@ -52,5 +52,29 @@
       "module": "textarea",
       "use": "use crate::textarea::Textarea;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/textarea.html": [
+      "86a66de2c72e",
+      "bb9baf360212",
+      "7b8ea8f6f8cc"
+    ],
+    "src/textarea.rs": [
+      "e7e8692b47e6",
+      "80320b792300",
+      "aaebe64a45ee"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a"
+    ],
+    "src/control.rs": [
+      "ed752debf811",
+      "d74fc27de35d"
+    ],
+    "css": [
+      "51a172b8cbeb",
+      "a810b49061ab",
+      "aceb76ff73b7"
+    ]
+  }
 }

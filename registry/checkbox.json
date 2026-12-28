@@ -62,5 +62,33 @@
       "EventTarget",
       "HtmlInputElement"
     ]
+  },
+  "history": {
+    "web/components/checkbox.html": [
+      "9a5b6ad09928",
+      "fa44f7083e1f",
+      "f4cb5a949a3c",
+      "b25ddb8ff91a"
+    ],
+    "src/checkbox.rs": [
+      "9a49d6603aa9",
+      "1a9edde3aab7",
+      "b29fdb3b827d"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a"
+    ],
+    "src/control.rs": [
+      "ed752debf811",
+      "d74fc27de35d"
+    ],
+    "css": [
+      "36140f76836e",
+      "4127d7040bc3",
+      "b3bed819c981",
+      "c05a0e67db5d",
+      "adc740754dd4",
+      "b64b4c2de2c1"
+    ]
   }
 }

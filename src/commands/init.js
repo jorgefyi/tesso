@@ -4,6 +4,7 @@ import { patchCargoFile, readFusorTailwind, stylesheetLink } from "../cargo.js";
 import { DEFAULT_CONFIG, PACKAGE_NAME, PACKAGE_VERSION } from "../constants.js";
 import { configPath, readConfig } from "../config.js";
 import { checkTokensCss } from "../css-tokens.js";
+import { linkTokens } from "../head.js";
 import { migrateFtNames } from "../migrate.js";
 import { applyThemeInline } from "../names.js";
 import { renderTokensCss } from "../tokens-css.js";
@@ -44,6 +45,7 @@ export async function initCommand(cwd, { stdout, migrate, force }) {
   const pkgNotes = ensurePackageJson(cwd);
   const cargo = patchCargoFile(cwd);
   const theme = writeTailwindBridge(cwd);
+  const page = linkTokens(cwd, config.outFile);
 
   const lines = ["tesso init"];
   if (created.length) lines.push(`  created ${created.join(", ")}`);
@@ -52,9 +54,12 @@ export async function initCommand(cwd, { stdout, migrate, force }) {
   for (const note of pkgNotes) lines.push(`  ${note}`);
   for (const note of cargo.notes) lines.push(`  ${note}`);
   if (theme) lines.push(`  ${theme}`);
-  lines.push("");
-  lines.push("Add this to the HTML <head>, before other styles:");
-  lines.push(`  ${stylesheetLink(cwd, "tokens.css")}`);
+  if (page.note) lines.push(`  ${page.note}`);
+  if (!page.linked) {
+    lines.push("");
+    lines.push("Add this to the HTML <head>, before other styles:");
+    lines.push(`  ${stylesheetLink(cwd, path.basename(tokenLabel))}`);
+  }
   lines.push("");
   lines.push(`Edit ${tokenLabel}, then run tesso check.`);
   lines.push("Add components with `tesso list` and `tesso add button`.");

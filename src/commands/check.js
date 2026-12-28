@@ -14,5 +14,5 @@ export async function checkCommand(cwd, { stdout }) {
   if (result.errors.length) {
     throw new Error(result.errors.join("\n"));
   }
-  stdout.write(`${result.summary}\n`);
+  stdout.write([result.summary, ...result.warnings.map((line) => `warning: ${line}`), ""].join("\n"));
 }

@@ -32,5 +32,17 @@
       "module": "progress",
       "use": "use crate::progress::Progress;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/progress.html": [
+      "55455ae6c040"
+    ],
+    "src/progress.rs": [
+      "dc7cd552432a"
+    ],
+    "css": [
+      "a9eeb157e35d",
+      "d025d583a541"
+    ]
+  }
 }

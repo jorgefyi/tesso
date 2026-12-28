@@ -32,5 +32,19 @@
       "module": "label",
       "use": "use crate::label::Label;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/label.html": [
+      "7b50b9f40678"
+    ],
+    "src/label.rs": [
+      "8f6c69318720"
+    ],
+    "css": [
+      "221d78316e3d",
+      "4bf88581ca99",
+      "53416796fccc",
+      "1b7f19fcec3a"
+    ]
+  }
 }

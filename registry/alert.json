@@ -40,5 +40,21 @@
       "module": "alert",
       "use": "use crate::alert::Alert;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/alert.html": [
+      "01cff2996ef8",
+      "b34ae5f38b3e"
+    ],
+    "src/alert.rs": [
+      "11178801f462"
+    ],
+    "css": [
+      "64df1c520f22",
+      "480970bd3d8e",
+      "5b7216878e59",
+      "d0cf240fe356",
+      "91d3f95bdb2a"
+    ]
+  }
 }

@@ -62,5 +62,25 @@
       "module": "button",
       "use": "use crate::button::Button;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/button.html": [
+      "52d894f4d3a6",
+      "d878921d564b"
+    ],
+    "src/button.rs": [
+      "a184304f8954",
+      "7c5b29523bfb"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a"
+    ],
+    "css": [
+      "da7ff5096a65",
+      "f2293300a58f",
+      "075ef1786598",
+      "c1739eba0328",
+      "fda37f170971"
+    ]
+  }
 }

@@ -58,5 +58,21 @@
       "EventTarget",
       "KeyboardEvent"
     ]
+  },
+  "history": {
+    "web/components/toast.html": [
+      "96a64606534f",
+      "0d9a4ff8fa30"
+    ],
+    "src/toast.rs": [
+      "04929f2d860a",
+      "e8e634fc5549"
+    ],
+    "css": [
+      "b08b2b649e7d",
+      "adba8b79f251",
+      "2f88150eb227",
+      "1c09e490b786"
+    ]
   }
 }

@@ -34,5 +34,17 @@
       "module": "link",
       "use": "use crate::link::Link;"
     }
-  ]
+  ],
+  "history": {
+    "web/components/link.html": [
+      "894e3ce69d24"
+    ],
+    "src/link.rs": [
+      "46f9d12eeb70"
+    ],
+    "css": [
+      "65353bc175d2",
+      "58d63e068c51"
+    ]
+  }
 }

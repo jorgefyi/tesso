@@ -63,5 +63,26 @@
       "HtmlDialogElement",
       "DomTokenList"
     ]
+  },
+  "history": {
+    "web/components/dialog.html": [
+      "7ba924d74629",
+      "e9b8526105ce"
+    ],
+    "src/dialog.rs": [
+      "89c39130628f",
+      "058dea56e76e",
+      "3019e3d320b4"
+    ],
+    "src/dialog_a11y.rs": [
+      "f003a225fb6a",
+      "39153e9074e7"
+    ],
+    "css": [
+      "fbeaec38b2be",
+      "e41fef2197f1",
+      "93a0948422e9",
+      "a7bfe126e68f"
+    ]
   }
 }

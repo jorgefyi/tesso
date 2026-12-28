@@ -64,5 +64,27 @@
       "EventTarget",
       "HtmlInputElement"
     ]
+  },
+  "history": {
+    "web/components/input.html": [
+      "9bb7e706c21b",
+      "b752e3eb3726"
+    ],
+    "src/input.rs": [
+      "65f451bb2610",
+      "a42f0957529d"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a"
+    ],
+    "src/control.rs": [
+      "ed752debf811",
+      "d74fc27de35d"
+    ],
+    "css": [
+      "d0ce56e9ef37",
+      "a1af59f41f82",
+      "222795854179"
+    ]
   }
 }

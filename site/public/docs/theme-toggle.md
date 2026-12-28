@@ -19,6 +19,6 @@ npx tesso-ui add theme-toggle
 
 ## Notes
 
-It toggles `.dark` on `<html>` and saves the choice as `theme` in `localStorage`. Add the script from [Start](/docs/start) so the saved theme applies before the first paint.
+It toggles `.dark` on `<html>` and saves the choice as `theme` in `localStorage`. `add` also puts a script in the `<head>` of `web/index.html`, so the saved theme applies before the first paint. It leaves your page alone if it already reads that key.
 
 Adding it also adds [Button](/docs/button), for its styles.
