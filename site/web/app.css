@@ -560,10 +560,12 @@ code {
   align-items: center;
   gap: --spacing(2);
   max-width: 100%;
-  padding: --spacing(1) --spacing(1) --spacing(1) --spacing(2);
+  /* Same height and corners as the large button beside it. */
+  min-height: calc(var(--space-3) * 2 + var(--type-lg) * var(--lead-tight));
+  padding-inline: --spacing(2);
   background: var(--input);
   border: theme(spacing.px) solid var(--border);
-  border-radius: --spacing(3);
+  border-radius: var(--corner-wider);
 }
 
 .command code {
