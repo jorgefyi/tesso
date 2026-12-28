@@ -16,7 +16,23 @@ npx tesso-ui add button
 | --- | --- | --- | --- |
 | `variant` | `&'static str` | `"primary"` | `primary`, `secondary`, `quiet`, or `danger` |
 | `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
-| `on_press` | `Rc<dyn Fn()>` | required | Runs on click, Enter, and Space |
+| `type_name` | `&'static str` | `"button"` | The native `type`: `button`, `submit`, or `reset` |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the button off. It can [follow a signal](/docs/components#components-values-that-change) |
+| `on_press` | `Rc<dyn Fn()>` | `no_press()` | Runs on click, Enter, and Space. Does nothing if left out |
+
+## Submit a form
+
+Set `type_name="submit"` and handle the form's own `submit` event. Pressing Enter in a field then submits too:
+
+```
+<form on:submit="{ event.prevent_default(); state.save(); }">
+  <Label for_id="name">Name</Label>
+  <Input id="name" value="{{ state.name.clone() }}"></Input>
+  <Button type_name="submit" disabled="{{ state.saving.clone().into() }}">Save</Button>
+</form>
+```
+
+While the button is disabled, Enter does not submit.
 
 ## Notes
 

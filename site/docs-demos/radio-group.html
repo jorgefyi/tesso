@@ -2,6 +2,6 @@
   <RadioGroup legend="Shipping">
     <Radio name="demo-shipping" value="standard" selected="{{ state.shipping.clone() }}">Standard</Radio>
     <Radio name="demo-shipping" value="express" selected="{{ state.shipping.clone() }}">Express</Radio>
-    <Radio name="demo-shipping" value="pickup" selected="{{ state.shipping.clone() }}" disabled="{{ true }}">Pickup (unavailable)</Radio>
+    <Radio name="demo-shipping" value="pickup" selected="{{ state.shipping.clone() }}" disabled="{{ true.into() }}">Pickup (unavailable)</Radio>
   </RadioGroup>
 </div>

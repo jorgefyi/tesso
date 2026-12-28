@@ -140,7 +140,7 @@
 <TabPanel group="files" value="html" selected="{{ state.file.clone() }}">
 <pre>&lt;template rust:component="Button"&gt;
   &lt;button
-    type="button"
+    type="&#123;&#123; state.type_name }}"
     class="tesso-button"
     class:tesso-button-primary='state.variant == "primary"'
     class:tesso-button-secondary='state.variant == "secondary"'
@@ -149,6 +149,7 @@
     class:tesso-button-sm='state.size == "sm"'
     class:tesso-button-md='state.size == "md"'
     class:tesso-button-lg='state.size == "lg"'
+    disabled="&#123;&#123; state.disabled.get() }}"
     on:click="state.press()"
   &gt;
     &lt;Children&gt;&lt;/Children&gt;
@@ -162,6 +163,9 @@
 //! native elements, and the name is not a snake_case input). The page passes
 //! an `on_press` callback instead. `variant` and `size` are static strings.
 //! Omit them and they default to `primary` and `md`.
+//! `disabled` is a `Live&lt;bool&gt;`, so it can follow a signal.
+//! `type_name` is the native `type`. Set it to `submit` to submit the form the
+//! button is in, and handle that in the form's `on:submit`.
 //!
 //! Variants: primary, secondary, quiet, danger.
 //! Sizes: sm, md, lg.
@@ -170,14 +174,24 @@ use std::rc::Rc;
 
 use fusor::prelude::*;
 
+use crate::live::Live;
+
 #[derive(FromInputs)]
 pub struct Button {
     #[input(default = "primary")]
     variant: &amp;'static str,
     #[input(default = "md")]
     size: &amp;'static str,
-    #[input]
+    #[input(default = "button")]
+    type_name: &amp;'static str,
+    #[input(default = false.into())]
+    disabled: Live&lt;bool&gt;,
+    #[input(default = no_press())]
     on_press: Rc&lt;dyn Fn()&gt;,
+}
+
+fn no_press() -&gt; Rc&lt;dyn Fn()&gt; {
+    Rc::new(|| {})
 }
 
 impl Button {
@@ -457,9 +471,9 @@ fusor::template!("web/components/button.html");</pre>
 <span class="diff-removed">-    #[input(default = "lg")]</span>
 <span class="diff-added">+    #[input(default = "md")]</span>
      size: &amp;'static str,
-     #[input]
-     on_press: Rc&lt;dyn Fn()&gt;,
- }
+     #[input(default = "button")]
+     type_name: &amp;'static str,
+     #[input(default = false.into())]
  …</pre>
 <!-- /docs:diff -->
               </div>
@@ -719,6 +733,7 @@ fusor::template!("web/index.html");</pre>
 </button>
 </div>
 <p>Run <code>fusor dev</code> and press the button.</p>
+<p>Some components, such as Input and Dialog, add a dependency to <code>Cargo.toml</code>. When <code>add</code> says so, run <code>fusor install</code> before you build again.</p>
 <h2 id="start-use-the-page-colors">Use the page colors</h2>
 <p>Components read the tokens on their own. Your page needs to ask for them:</p>
 <div class="code-wrap">
@@ -889,6 +904,7 @@ fusor::template!("web/index.html");</pre>
 <li>declares the module in <code>src/lib.rs</code> and imports it in <code>src/app.rs</code></li>
 <li>enables the <code>web-sys</code> features it uses</li>
 </ul>
+<p>If that changes <code>Cargo.toml</code>, <code>add</code> tells you to run <code>fusor install</code>. Fusor does not build until you do.</p>
 <p>It writes nothing if a name is unknown, a token the component reads is missing, or your <code>tesso-ui</code> or Fusor version is too old.</p>
 <h2 id="cli-update-a-component">Update a component</h2>
 <p>Run <code>add</code> again. A file you have changed is skipped, and the command still exits 0. Compare first:</p>
@@ -1015,6 +1031,17 @@ tailwind = "web/app.css"</pre>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
+<h2 id="components-values-that-change">Values that change</h2>
+<p>Fusor reads a component's inputs once, when it creates the component. A <code>Live&lt;bool&gt;</code> input can still change later. Pass it a signal, and end with <code>.into()</code>:</p>
+<div class="code-wrap">
+<pre>&lt;Button disabled="&#123;&#123; state.saving.clone().into() }}" on_press="&#123;&#123; state.save.clone() }}"&gt;Save&lt;/Button&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>A fixed value works too: <code>disabled="&#123;&#123; true.into() }}"</code>. So does a <code>Memo</code> or <code>Derived</code>, for a value worked out from other signals.</p>
+<p><code>disabled</code> and <code>invalid</code> are <code>Live&lt;bool&gt;</code> on Button and every form control. An input typed as a plain <code>bool</code>, such as a tab's <code>disabled</code>, keeps the value it started with.</p>
 <h2 id="components-actions">Actions</h2>
 <div class="docs-table">
 <table>
@@ -1106,10 +1133,26 @@ tailwind = "web/app.css"</pre>
 <tbody>
 <tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"primary"</code></td><td><code>primary</code>, <code>secondary</code>, <code>quiet</code>, or <code>danger</code></td></tr>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
-<tr><td><code>on_press</code></td><td><code>Rc&lt;dyn Fn()&gt;</code></td><td>required</td><td>Runs on click, Enter, and Space</td></tr>
+<tr><td><code>type_name</code></td><td><code>&amp;'static str</code></td><td><code>"button"</code></td><td>The native <code>type</code>: <code>button</code>, <code>submit</code>, or <code>reset</code></td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the button off. It can <a href="/docs/components#components-values-that-change">follow a signal</a></td></tr>
+<tr><td><code>on_press</code></td><td><code>Rc&lt;dyn Fn()&gt;</code></td><td><code>no_press()</code></td><td>Runs on click, Enter, and Space. Does nothing if left out</td></tr>
 </tbody>
 </table>
 </div>
+<h2 id="button-submit-a-form">Submit a form</h2>
+<p>Set <code>type_name="submit"</code> and handle the form's own <code>submit</code> event. Pressing Enter in a field then submits too:</p>
+<div class="code-wrap">
+<pre>&lt;form on:submit="{ event.prevent_default(); state.save(); }"&gt;
+  &lt;Label for_id="name"&gt;Name&lt;/Label&gt;
+  &lt;Input id="name" value="&#123;&#123; state.name.clone() }}"&gt;&lt;/Input&gt;
+  &lt;Button type_name="submit" disabled="&#123;&#123; state.saving.clone().into() }}"&gt;Save&lt;/Button&gt;
+&lt;/form&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>While the button is disabled, Enter does not submit.</p>
 <h2 id="button-notes">Notes</h2>
 <p>Fusor component tags cannot take <code>on:click</code>, so the page passes <code>on_press</code>. The danger button uses <code>--primary-foreground</code> for its text.</p>
 </section>
@@ -1242,11 +1285,12 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>placeholder</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shown while the field is empty</td></tr>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
 <tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the text</td></tr>
-<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
-<tr><td><code>invalid</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
 </table>
 </div>
+<p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
 </section>
 
 <section data-page="textarea">
@@ -1289,11 +1333,12 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>placeholder</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shown while the field is empty</td></tr>
 <tr><td><code>rows</code></td><td><code>&amp;'static str</code></td><td><code>"4"</code></td><td>Visible lines. It does not grow with the text</td></tr>
 <tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the text</td></tr>
-<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
-<tr><td><code>invalid</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
 </table>
 </div>
+<p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
 </section>
 
 <section data-page="select">
@@ -1343,11 +1388,12 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
 <tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Holds the chosen option's value</td></tr>
-<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
-<tr><td><code>invalid</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
 </table>
 </div>
+<p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
 <h2 id="select-notes">Notes</h2>
 <p>Start the signal on one of the option values. For a placeholder, start it on <code>""</code> and add <code>&lt;option value=""&gt;</code>.</p>
 </section>
@@ -1388,10 +1434,11 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Sets the native <code>id</code></td></tr>
 <tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
 <tr><td><code>checked</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Holds the state</td></tr>
-<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 </tbody>
 </table>
 </div>
+<p><code>disabled</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
 </section>
 
 <section data-page="radio-group">
@@ -1415,7 +1462,7 @@ tailwind = "web/app.css"</pre>
   <RadioGroup legend="Shipping">
     <Radio name="demo-shipping" value="standard" selected="{{ state.shipping.clone() }}">Standard</Radio>
     <Radio name="demo-shipping" value="express" selected="{{ state.shipping.clone() }}">Express</Radio>
-    <Radio name="demo-shipping" value="pickup" selected="{{ state.shipping.clone() }}" disabled="{{ true }}">Pickup (unavailable)</Radio>
+    <Radio name="demo-shipping" value="pickup" selected="{{ state.shipping.clone() }}" disabled="{{ true.into() }}">Pickup (unavailable)</Radio>
   </RadioGroup>
 </div>
 <div class="code-wrap">
@@ -1436,7 +1483,7 @@ tailwind = "web/app.css"</pre>
 <tbody>
 <tr><td><code>legend</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the group</td></tr>
 <tr><td><code>orientation</code></td><td><code>&amp;'static str</code></td><td><code>"vertical"</code></td><td><code>vertical</code> or <code>horizontal</code></td></tr>
-<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns off every radio inside</td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns off every radio inside</td></tr>
 </tbody>
 </table>
 </div>
@@ -1449,10 +1496,11 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>value</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Written to the signal when chosen</td></tr>
 <tr><td><code>selected</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Share one signal across the group</td></tr>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Sets the native <code>id</code></td></tr>
-<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 </tbody>
 </table>
 </div>
+<p><code>disabled</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
 <h2 id="radio-group-keyboard">Keyboard</h2>
 <div class="docs-table">
 <table>
@@ -1500,10 +1548,11 @@ tailwind = "web/app.css"</pre>
 <tbody>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Sets the native <code>id</code></td></tr>
 <tr><td><code>checked</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Holds the state</td></tr>
-<tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the control off</td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 </tbody>
 </table>
 </div>
+<p><code>disabled</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
 </section>
 
 <section data-page="label">

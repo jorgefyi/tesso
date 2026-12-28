@@ -21,5 +21,7 @@ npx tesso-ui add input
 | `placeholder` | `&'static str` | `""` | Shown while the field is empty |
 | `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
 | `value` | `Signal<String>` | required | Holds the text |
-| `disabled` | `bool` | `false` | Turns the control off |
-| `invalid` | `bool` | `false` | Shows the error style and sets `aria-invalid` |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change).

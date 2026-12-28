@@ -4,13 +4,13 @@
     class:tesso-input-sm='state.size == "sm"'
     class:tesso-input-md='state.size == "md"'
     class:tesso-input-lg='state.size == "lg"'
-    class:tesso-input-invalid="state.invalid"
+    class:tesso-input-invalid="state.invalid.get()"
     id="{{ state.id_attr() }}"
     name="{{ state.name_attr() }}"
     type="{{ state.type_name }}"
     placeholder="{{ state.placeholder_attr() }}"
     value="{{ state.value.get() }}"
-    disabled="{{ state.disabled }}"
+    disabled="{{ state.disabled.get() }}"
     aria-invalid="{{ state.aria_invalid() }}"
     on:input="state.on_input(&event)"
   />

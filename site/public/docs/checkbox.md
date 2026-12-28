@@ -17,4 +17,6 @@ npx tesso-ui add checkbox
 | `id` | `&'static str` | `""` | Sets the native `id` |
 | `name` | `&'static str` | `""` | Form field name |
 | `checked` | `Signal<bool>` | required | Holds the state |
-| `disabled` | `bool` | `false` | Turns the control off |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+
+`disabled` can [follow a signal](/docs/components#components-values-that-change).

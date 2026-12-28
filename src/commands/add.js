@@ -45,6 +45,7 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
   const kept = [];
   const notes = [];
   const diffs = [];
+  let cargo = [];
 
   for (const item of items) {
     for (const file of item.files) {
@@ -54,9 +55,10 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
     if (item.css) collect(placeCss(cwd, item, { force, diff }), { written, skipped, kept, diffs });
     if (!diff || force) {
       notes.push(...ensureRust(cwd, item));
-      notes.push(...ensureCargoFeatures(cwd, item));
+      cargo = cargo.concat(ensureCargoFeatures(cwd, item));
     }
   }
+  notes.push(...cargo);
   if (!diff || force) notes.push(...ensureStylesheetLink(cwd));
 
   const lines = [`tesso add ${names.join(" ")}`, `  registry ${source.label}`];
@@ -79,6 +81,10 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
   lines.push("Import each component in the Rust module that owns the template (`use crate::button::Button`),");
   lines.push("and declare `mod button;` in src/lib.rs. `add` inserts those lines when the files are already there.");
   lines.push("Dialog traps focus while it is open. See examples/counter-themed for a working page.");
+  if (cargo.length) {
+    lines.push("");
+    lines.push("Dependencies changed. Run `fusor install` before `fusor dev` or `fusor build`.");
+  }
   stdout.write(`${lines.join("\n")}\n`);
 }
 

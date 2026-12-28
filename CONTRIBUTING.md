@@ -15,6 +15,7 @@ node bin/tesso.js --help
 | `src/`, `bin/` | The CLI |
 | `registry/*.json` | The components `tesso add` reads |
 | `registry/_wave1/`, `registry/_wave2/` | Component sources |
+| `registry/_shared/` | Rust files that more than one component ships |
 | `site/` | tesso.fyi, a Fusor app that uses Tesso |
 | `examples/counter-themed/` | An app on the minimum Fusor version, 0.1.7 |
 

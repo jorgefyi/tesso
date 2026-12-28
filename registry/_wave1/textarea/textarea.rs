@@ -6,6 +6,8 @@
 
 use fusor::prelude::*;
 
+use crate::live::Live;
+
 #[derive(FromInputs)]
 pub struct Textarea {
     #[input(default = "")]
@@ -18,10 +20,10 @@ pub struct Textarea {
     rows: &'static str,
     #[input]
     value: Signal<String>,
-    #[input(default = false)]
-    disabled: bool,
-    #[input(default = false)]
-    invalid: bool,
+    #[input(default = false.into())]
+    disabled: Live<bool>,
+    #[input(default = false.into())]
+    invalid: Live<bool>,
 }
 
 impl Textarea {
@@ -50,7 +52,7 @@ impl Textarea {
     }
 
     fn aria_invalid(&self) -> Option<&'static str> {
-        if self.invalid {
+        if self.invalid.get() {
             Some("true")
         } else {
             None

@@ -20,5 +20,7 @@ npx tesso-ui add textarea
 | `placeholder` | `&'static str` | `""` | Shown while the field is empty |
 | `rows` | `&'static str` | `"4"` | Visible lines. It does not grow with the text |
 | `value` | `Signal<String>` | required | Holds the text |
-| `disabled` | `bool` | `false` | Turns the control off |
-| `invalid` | `bool` | `false` | Shows the error style and sets `aria-invalid` |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change).

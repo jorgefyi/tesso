@@ -2,11 +2,14 @@
 //!
 //! Controlled single-line field. The page owns a `Signal<String>` and passes it
 //! as `value`; typing writes back into that signal. `type_name` maps to the
-//! native `type` attribute (`type` is a Rust keyword). Pair with Label via
+//! native `type` attribute (`type` is a Rust keyword). `disabled` and `invalid`
+//! are `Live<bool>`, so they can follow a signal. Pair with Label via
 //! matching `id` / `for_id`.
 
 use fusor::prelude::*;
 use wasm_bindgen::JsCast;
+
+use crate::live::Live;
 
 #[derive(FromInputs)]
 pub struct Input {
@@ -22,10 +25,10 @@ pub struct Input {
     size: &'static str,
     #[input]
     value: Signal<String>,
-    #[input(default = false)]
-    disabled: bool,
-    #[input(default = false)]
-    invalid: bool,
+    #[input(default = false.into())]
+    disabled: Live<bool>,
+    #[input(default = false.into())]
+    invalid: Live<bool>,
 }
 
 impl Input {
@@ -54,7 +57,7 @@ impl Input {
     }
 
     fn aria_invalid(&self) -> Option<&'static str> {
-        if self.invalid {
+        if self.invalid.get() {
             Some("true")
         } else {
             None

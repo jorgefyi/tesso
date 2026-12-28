@@ -39,6 +39,14 @@ test("moved docs pages redirect to pages that exist", () => {
   }
 });
 
+test("links to a docs heading point at one that exists", () => {
+  for (const name of PAGES) {
+    for (const [link, id] of doc(name).matchAll(/\]\(\/docs\/[\w-]+#([\w-]+)\)/g)) {
+      assert.ok(html.includes(`<h2 id="${id}">`), `${name}: ${link}`);
+    }
+  }
+});
+
 test("every registry component is in the docs and on the components page", () => {
   const names = fs.readdirSync(path.join(site, "../registry")).filter((file) => file.endsWith(".json")).map((file) => path.basename(file, ".json"));
   assert.deepEqual(Object.values(GROUPS).flat().sort(), names.sort());

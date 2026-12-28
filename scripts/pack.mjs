@@ -1,6 +1,7 @@
 /**
  * Refresh file contents, CSS, and cssVariables in registry/*.json from their sources:
  * registry/_wave1 and _wave2, or the site's own copies for button, card, and dialog.
+ * live.rs, which several components ship, comes from registry/_shared.
  * Everything else in the JSON (title, description, targets, ...) is edited by hand.
  */
 import fs from "node:fs";
@@ -17,7 +18,9 @@ export function pack(file) {
   const { name } = item;
   const wave = ["_wave1", "_wave2"].find((dir) => fs.existsSync(path.join(registry, dir, name)));
   for (const entry of item.files) {
-    entry.content = wave ? read("registry", wave, name, path.basename(entry.target)) : read("site", entry.target);
+    const base = path.basename(entry.target);
+    if (fs.existsSync(path.join(registry, "_shared", base))) entry.content = read("registry", "_shared", base);
+    else entry.content = wave ? read("registry", wave, name, base) : read("site", entry.target);
   }
   item.css.content = wave
     ? read("registry", wave, name, `${name}.css`)

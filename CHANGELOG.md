@@ -2,8 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Button has a `disabled` input, and a `type_name` input. `type_name="submit"` submits a form, and `on_press` is now optional.
+- `Live<bool>`, an input type that can follow a signal after the component is created. `tesso add` copies it to `src/live.rs` with Button and each form control.
+- `tesso add` tells you to run `fusor install` when it changes `Cargo.toml`.
+
 ### Changed
 
+- `disabled` and `invalid` are `Live<bool>` on Input, Textarea, Select, Checkbox, Radio, Radio Group, and Switch, so they can change while the page is open. If you pass either one, add `.into()`: `disabled="{{ true.into() }}"`. To update a copied component, run `tesso add <component> --diff`, then `--force`.
 - CLI messages no longer use em-dashes. A passing `tesso check` now starts with `ok:`, so update any script that matches the old text.
 
 ## 0.6.1

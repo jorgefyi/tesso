@@ -7,7 +7,7 @@
       id="{{ state.id_attr() }}"
       role="switch"
       aria-checked="{{ state.checked.get() }}"
-      disabled="{{ state.disabled }}"
+      disabled="{{ state.disabled.get() }}"
       on:click="state.toggle()"
     >
       <span class="tesso-switch-thumb" aria-hidden="true"></span>

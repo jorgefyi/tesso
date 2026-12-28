@@ -9,6 +9,8 @@
 
 use fusor::prelude::*;
 
+use crate::live::Live;
+
 #[derive(FromInputs)]
 pub struct Select {
     #[input(default = "")]
@@ -19,10 +21,10 @@ pub struct Select {
     size: &'static str,
     #[input]
     value: Signal<String>,
-    #[input(default = false)]
-    disabled: bool,
-    #[input(default = false)]
-    invalid: bool,
+    #[input(default = false.into())]
+    disabled: Live<bool>,
+    #[input(default = false.into())]
+    invalid: Live<bool>,
 }
 
 impl Select {
@@ -43,7 +45,7 @@ impl Select {
     }
 
     fn aria_invalid(&self) -> Option<&'static str> {
-        if self.invalid {
+        if self.invalid.get() {
             Some("true")
         } else {
             None
