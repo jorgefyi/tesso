@@ -1,10 +1,10 @@
 # Editor
 
-[Fusor's editor example](https://github.com/fusor-rs/fusor/tree/main/examples/editor), rebuilt with Tesso's Field, Input, Textarea, Button, and Card. Two views edit one draft, saves run in the background, and the server can reject a field. It runs on Fusor 0.1.9 and uses `fusor-std` for the form.
+[Fusor's editor example](https://github.com/fusor-rs/fusor/tree/main/examples/editor), rebuilt with Tesso's Field, Input, Textarea, Button, and Card. Two views edit one draft, saves run in the background, and the server can reject a field. It runs on Fusor 0.1.11 and uses `fusor-std` for the form.
 
 ## Run it
 
-You need Rust, Node 20.11 or newer, and the Fusor 0.1.9 CLI. In this folder:
+You need Rust, Node 20.11 or newer, and the Fusor 0.1.11 CLI. In this folder:
 
 ```bash
 npm install

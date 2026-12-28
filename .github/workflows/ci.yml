@@ -18,7 +18,7 @@ jobs:
 
   # Stated minimum. The example pins fusor-build 0.1.7. A newer CLI refuses
   # that pin, so this job installs CLI 0.1.7 itself and builds only the
-  # example. The site pins 0.1.9, so it is not built here.
+  # example. The site pins 0.1.11, so it is not built here.
   fusor-0-1-7:
     runs-on: ubuntu-latest
     steps:
@@ -40,7 +40,7 @@ jobs:
           fusor install
           fusor build
 
-  # Site pin. Builds the site on fusor-build 0.1.9 with the matching CLI, as deploy does.
+  # Site pin. Builds the site on fusor-build 0.1.11 with the matching CLI, as deploy does.
   # Job id stays fusor-main for existing required checks.
   fusor-main:
     runs-on: ubuntu-latest
@@ -52,9 +52,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.95.0
         with:
           targets: wasm32-unknown-unknown
-      - name: Install Fusor CLI 0.1.9
+      - name: Install Fusor CLI 0.1.11
         run: |
-          curl -fsSL https://fusor.build/install.sh | sh -s -- v0.1.9
+          curl -fsSL https://fusor.build/install.sh | sh -s -- v0.1.11
           echo "$HOME/.fusor/bin" >> "$GITHUB_PATH"
       - name: Build the site
         working-directory: site

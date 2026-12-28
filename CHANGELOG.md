@@ -18,6 +18,7 @@
 - Card's `title` and `description` can be left out.
 - `tesso init` and `tesso add` use your app's `base-path` in stylesheet links.
 - `disabled` and `invalid` are `Live<bool>` on Input, Textarea, Select, Checkbox, Radio, Radio Group, and Switch, so they can change while the page is open. If you pass either one, add `.into()`: `disabled="{{ true.into() }}"`. To update a copied component, run `tesso add <component> --diff`, then `--force`.
+- The site and the editor example run on Fusor 0.1.11. Components still need only 0.1.7.
 - CLI messages no longer use em-dashes. A passing `tesso check` now starts with `ok:`, so update any script that matches the old text.
 
 ## 0.6.1
