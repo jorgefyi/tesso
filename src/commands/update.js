@@ -29,6 +29,7 @@ export async function updateCommand(cwd, names, { stdout, diff, registry }) {
   const out = { written: [], skipped: [], kept: [], diffs: [] };
   const options = diff ? { diff: true } : { force: true };
   const current = [];
+  const updated = [];
   const edited = [];
   const cargo = [];
   const notes = [];
@@ -57,6 +58,8 @@ export async function updateCommand(cwd, names, { stdout, diff, registry }) {
       if (css === "current") current.push(item.name);
       continue;
     }
+    // Named even when its only old file is a shared one that another component already placed.
+    updated.push(item.name);
     for (const { file } of stale) {
       if (placed.has(file.target)) continue;
       placed.add(file.target);
@@ -72,8 +75,10 @@ export async function updateCommand(cwd, names, { stdout, diff, registry }) {
     cargo.push(...ensureCargoFeatures(cwd, item));
   }
 
-  if (out.written.length) lines.push(`  updated ${out.written.join(", ")}`);
-  if (would.length) lines.push(`  would update ${would.join(", ")}`);
+  if (updated.length) {
+    lines.push(`  ${diff ? "would update" : "updated"}: ${updated.join(", ")}`);
+    lines.push(`  ${diff ? "would write" : "wrote"} ${(diff ? would : out.written).join(", ")}`);
+  }
   for (const note of new Set([...notes, ...cargo])) lines.push(`  ${note}`);
   if (current.length) lines.push(`  up to date: ${current.join(", ")}`);
   for (const { item, what } of edited) {
