@@ -1,19 +1,23 @@
 <template rust:component="Switch">
-  <label class="tesso-switch">
+  <label class="tesso-switch" class:tesso-switch-invalid="state.attrs.invalid()">
     <button
       type="button"
       class="tesso-switch-control"
       class:tesso-switch-checked="state.checked.get()"
-      id="{{ state.id_attr() }}"
+      id="{{ state.attrs.id() }}"
       role="switch"
       aria-checked="{{ state.checked.get() }}"
       disabled="{{ state.disabled.get() }}"
+      aria-invalid="{{ state.attrs.aria_invalid() }}"
+      aria-required="{{ state.attrs.aria_required() }}"
+      aria-describedby="{{ state.attrs.described_by() }}"
       on:click="state.toggle()"
     >
       <span class="tesso-switch-thumb" aria-hidden="true"></span>
     </button>
     <span class="tesso-switch-label">
       <Children></Children>
+      <span class="tesso-field-required" aria-hidden="true" hidden="{{ state.attrs.aria_required().is_none() }}">*</span>
     </span>
   </label>
 </template>

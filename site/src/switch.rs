@@ -2,31 +2,45 @@
 //!
 //! On/off control with `role="switch"`. The page owns a `Signal<bool>` as
 //! `checked`; pressing the control toggles that signal. Prefer Switch for
-//! immediate settings; use Checkbox for values submitted with a form.
+//! immediate settings; use Checkbox for values submitted with a form. Put it in a
+//! Field for help text and an error message.
 
 use fusor::prelude::*;
 
+use crate::control::ControlAttrs;
 use crate::live::Live;
 
-#[derive(FromInputs)]
-pub struct Switch {
+#[derive(fusor::Inputs)]
+pub struct SwitchInputs {
     #[input(default = "")]
-    id: &'static str,
-    #[input]
-    checked: Signal<bool>,
+    pub id: &'static str,
+    pub checked: Signal<bool>,
     #[input(default = false.into())]
+    pub disabled: Live<bool>,
+    #[input(default = false.into())]
+    pub invalid: Live<bool>,
+}
+
+pub struct Switch {
+    attrs: ControlAttrs,
+    checked: Signal<bool>,
     disabled: Live<bool>,
 }
 
-impl Switch {
-    fn id_attr(&self) -> Option<&str> {
-        if self.id.is_empty() {
-            None
-        } else {
-            Some(self.id)
-        }
-    }
+impl fusor::FromInputs for Switch {
+    type Inputs = SwitchInputs;
+    type Error = std::convert::Infallible;
 
+    fn from_inputs(inputs: SwitchInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
+        Ok(Self {
+            attrs: ControlAttrs::new(&owner, inputs.id, "", inputs.invalid),
+            checked: inputs.checked,
+            disabled: inputs.disabled,
+        })
+    }
+}
+
+impl Switch {
     fn toggle(&self) {
         if self.disabled.get() {
             return;

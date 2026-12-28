@@ -56,11 +56,22 @@ test("radio group markup is native radios in a fieldset", () => {
   const item = load("radio-group");
   const group = fileContent(item, "radio_group.html");
   assert.match(group, /<fieldset/);
-  assert.match(group, /<legend class="tesso-radio-group-legend">\{\{ state\.legend \}\}<\/legend>/);
+  assert.match(group, /<legend class="tesso-radio-group-legend">\s*\{\{ state\.legend \}\}/);
   const radio = fileContent(item, "radio.html");
   assert.match(radio, /type="radio"/);
   assert.match(radio, /name="\{\{ state\.name \}\}"/);
   assert.match(radio, /checked="\{\{ state\.is_checked\(\) \}\}"/);
+});
+
+test("every form control takes its id, error, and description from Field", () => {
+  for (const name of ["input", "textarea", "select", "checkbox", "switch", "radio_group"]) {
+    const html = fileContent(load(name.replace("_", "-")), `${name}.html`);
+    for (const [attribute, method] of [["id", "id"], ["aria-invalid", "aria_invalid"], ["aria-required", "aria_required"], ["aria-describedby", "described_by"]]) {
+      assert.ok(html.includes(` ${attribute}="{{ state.attrs.${method}() }}"`), `${name} ${attribute}`);
+    }
+  }
+  // A plain fieldset is a group, which cannot be invalid or required.
+  assert.match(fileContent(load("radio-group"), "radio_group.html"), /role="radiogroup"/);
 });
 
 test("tabs markup has tablist, tab, and tabpanel roles", () => {

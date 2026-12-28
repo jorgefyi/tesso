@@ -1,5 +1,8 @@
 <div class="docs-demo-stage field-stack">
-  <Field label="Email" error="{{ state.email_error().into() }}" required="{{ true }}">
+  <Field label="Email" help="We only use it to sign you in." error="{{ state.email_error().into() }}" required="{{ true }}">
     <Input type_name="email" placeholder="you@example.com" value="{{ state.email.clone().into() }}"></Input>
+  </Field>
+  <Field help="You can read them later." required="{{ true }}">
+    <Checkbox checked="{{ state.tos.clone() }}">Accept the terms</Checkbox>
   </Field>
 </div>

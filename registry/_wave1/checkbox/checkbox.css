@@ -48,6 +48,10 @@
     content: "";
   }
 
+  .tesso-checkbox-invalid .tesso-checkbox-input {
+    border-color: var(--destructive);
+  }
+
   .tesso-checkbox-input:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

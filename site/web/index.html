@@ -1060,7 +1060,7 @@ tailwind = "web/app.css"</pre>
 <table>
 <thead><tr><th>Component</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><a href="/docs/field">Field</a></td><td>A label and an error message for one control</td></tr>
+<tr><td><a href="/docs/field">Field</a></td><td>A label, help text, and an error message for one control</td></tr>
 <tr><td><a href="/docs/input">Input</a></td><td>A single-line text field</td></tr>
 <tr><td><a href="/docs/textarea">Textarea</a></td><td>A multi-line text field</td></tr>
 <tr><td><a href="/docs/select">Select</a></td><td>A native select for one choice</td></tr>
@@ -1255,7 +1255,7 @@ tailwind = "web/app.css"</pre>
   View Markdown
 </a>
 </div>
-<p>A label and an error message for one Input, Textarea, or Select.</p>
+<p>A label, help text, and an error message for one form control.</p>
 <div class="code-wrap">
 <pre>npx tesso-ui add field input</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -1265,12 +1265,15 @@ tailwind = "web/app.css"</pre>
 </div>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
-  <Field label="Email" error="{{ state.email_error().into() }}" required="{{ true }}">
+  <Field label="Email" help="We only use it to sign you in." error="{{ state.email_error().into() }}" required="{{ true }}">
     <Input type_name="email" placeholder="you@example.com" value="{{ state.email.clone().into() }}"></Input>
+  </Field>
+  <Field help="You can read them later." required="{{ true }}">
+    <Checkbox checked="{{ state.tos.clone() }}">Accept the terms</Checkbox>
   </Field>
 </div>
 <div class="code-wrap">
-<pre>&lt;Field label="Email" error="&#123;&#123; state.email_error().into() }}" required="&#123;&#123; true }}"&gt;
+<pre>&lt;Field label="Email" help="We only use it to sign you in." error="&#123;&#123; state.email_error().into() }}" required="&#123;&#123; true }}"&gt;
   &lt;Input type_name="email" value="&#123;&#123; state.email.clone().into() }}"&gt;&lt;/Input&gt;
 &lt;/Field&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -1284,14 +1287,27 @@ tailwind = "web/app.css"</pre>
 <table>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the control</td></tr>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Names the control. Input, Textarea, and Select need it</td></tr>
+<tr><td><code>help</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Text under the control. It stays the same while the page is open</td></tr>
 <tr><td><code>error</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The message. While it has text, the control looks invalid</td></tr>
 <tr><td><code>required</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows a marker and sets <code>aria-required</code>. It does not check the value</td></tr>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>The control's <code>id</code>. Left empty, Field makes a unique one</td></tr>
 </tbody>
 </table>
 </div>
-<p>Field links the label and the message to the control, so leave <code>id</code> off the control and don't add a Label. Put one control in each Field.</p>
+<p>Field links the label, the help text, and the message to the control, so leave <code>id</code> off the control and don't add a Label. Put one control in each Field. A second one would get the same <code>id</code>.</p>
+<h2 id="field-controls-with-their-own-label">Controls with their own label</h2>
+<p>Checkbox, Switch, and Radio Group already have a label or a legend. Leave <code>label</code> off the Field:</p>
+<div class="code-wrap">
+<pre>&lt;Field help="You can read them later." error="&#123;&#123; state.tos_error().into() }}" required="&#123;&#123; true }}"&gt;
+  &lt;Checkbox checked="&#123;&#123; state.tos.clone() }}"&gt;Accept the terms&lt;/Checkbox&gt;
+&lt;/Field&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>With <code>required</code>, the marker goes next to the control's own label.</p>
 <h2 id="field-show-an-error">Show an error</h2>
 <p><code>error</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>. Return a <code>Derived&lt;String&gt;</code> that is empty when the value is fine:</p>
 <div class="code-wrap">
@@ -1509,10 +1525,11 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
 <tr><td><code>checked</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Holds the state</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
 </table>
 </div>
-<p><code>disabled</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
+<p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>. For help text and an error message, put the control in a <a href="/docs/field#field-controls-with-their-own-label">Field</a>.</p>
 </section>
 
 <section data-page="radio-group">
@@ -1558,6 +1575,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>legend</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the group</td></tr>
 <tr><td><code>orientation</code></td><td><code>&amp;'static str</code></td><td><code>"vertical"</code></td><td><code>vertical</code> or <code>horizontal</code></td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns off every radio inside</td></tr>
+<tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
 </table>
 </div>
@@ -1574,7 +1592,7 @@ tailwind = "web/app.css"</pre>
 </tbody>
 </table>
 </div>
-<p><code>disabled</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
+<p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>. For help text and an error message, put the group in a <a href="/docs/field#field-controls-with-their-own-label">Field</a>.</p>
 <h2 id="radio-group-keyboard">Keyboard</h2>
 <div class="docs-table">
 <table>
@@ -1623,10 +1641,11 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Sets the native <code>id</code></td></tr>
 <tr><td><code>checked</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Holds the state</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 </tbody>
 </table>
 </div>
-<p><code>disabled</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
+<p><code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>. For help text and an error message, put the control in a <a href="/docs/field#field-controls-with-their-own-label">Field</a>.</p>
 </section>
 
 <section data-page="label">

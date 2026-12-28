@@ -20,6 +20,7 @@ npx tesso-ui add radio-group
 | `legend` | `&'static str` | required | Names the group |
 | `orientation` | `&'static str` | `"vertical"` | `vertical` or `horizontal` |
 | `disabled` | `Live<bool>` | `false.into()` | Turns off every radio inside |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
 
 ## Radio inputs
 
@@ -31,7 +32,7 @@ npx tesso-ui add radio-group
 | `id` | `&'static str` | `""` | Sets the native `id` |
 | `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
 
-`disabled` can [follow a signal](/docs/components#components-values-that-change).
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change). For help text and an error message, put the group in a [Field](/docs/field#field-controls-with-their-own-label).
 
 ## Keyboard
 

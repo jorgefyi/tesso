@@ -1,9 +1,10 @@
 //! Field copied by `tesso add field`.
 //!
-//! A label, one Input, Textarea, or Select as the child, and an error message.
-//! Field gives the control its `id`, so the label and error stay linked to it
-//! even when the same form is on the page twice. The control looks invalid
-//! while `error` has text. `required` shows a marker and sets `aria-required`;
+//! A label, help text, and an error message for one form control, the child.
+//! Field gives the control its `id`, so they all stay linked to it even when the
+//! same form is on the page twice. Checkbox, Switch, and RadioGroup have a label
+//! of their own, so leave `label` off for those. The control looks invalid while
+//! `error` has text. `required` shows a marker and sets `aria-required`;
 //! checking the value is still up to the form.
 
 use std::cell::Cell;
@@ -15,7 +16,10 @@ use crate::live::Live;
 
 #[derive(fusor::Inputs)]
 pub struct FieldInputs {
+    #[input(default = "")]
     pub label: &'static str,
+    #[input(default = "")]
+    pub help: &'static str,
     #[input(default = String::new().into())]
     pub error: Live<String>,
     #[input(default = false)]
@@ -26,6 +30,9 @@ pub struct FieldInputs {
 
 pub struct Field {
     label: &'static str,
+    help: &'static str,
+    help_id: String,
+    error_id: String,
     info: FieldInfo,
 }
 
@@ -43,8 +50,14 @@ impl fusor::FromInputs for Field {
         } else {
             inputs.id.to_owned()
         };
+        let help_id = format!("{id}-help");
+        let error_id = format!("{id}-error");
         let info = FieldInfo {
-            error_id: format!("{id}-error"),
+            error_id: if inputs.help.is_empty() {
+                error_id.clone()
+            } else {
+                format!("{help_id} {error_id}")
+            },
             id,
             error: inputs.error,
             required: inputs.required,
@@ -54,8 +67,18 @@ impl fusor::FromInputs for Field {
             .map_err(|error| error.to_string())?;
         Ok(Self {
             label: inputs.label,
+            help: inputs.help,
+            help_id,
+            error_id,
             info,
         })
+    }
+}
+
+impl Field {
+    /// Left off without a label, because the control has its own.
+    fn label_for(&self) -> Option<&str> {
+        (!self.label.is_empty()).then_some(self.info.id.as_str())
     }
 }
 
