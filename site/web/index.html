@@ -900,10 +900,11 @@ fusor::template!("web/index.html");</pre>
 <ul>
 <li>writes its HTML and Rust files</li>
 <li>appends its styles to <code>public/tesso.css</code>, and links that file if needed</li>
-<li>declares the module in <code>src/lib.rs</code> and imports it in <code>src/app.rs</code></li>
+<li>declares the module in <code>src/lib.rs</code> and imports it in <code>src/app.rs</code>. If another file owns the template, move the import there</li>
 <li>enables the <code>web-sys</code> features it uses</li>
 </ul>
 <p>If that changes <code>Cargo.toml</code>, <code>add</code> tells you to run <code>fusor install</code>. Fusor does not build until you do.</p>
+<p>It ends with a link to the docs of each component, and prints any step it could not do for you.</p>
 <p>It writes nothing if a name is unknown, a token the component reads is missing, or your <code>tesso-ui</code> or Fusor version is too old.</p>
 <h2 id="cli-update">update</h2>
 <div class="code-wrap">

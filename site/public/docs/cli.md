@@ -28,10 +28,12 @@ Copies components and anything they depend on. For each one, `add`:
 
 - writes its HTML and Rust files
 - appends its styles to `public/tesso.css`, and links that file if needed
-- declares the module in `src/lib.rs` and imports it in `src/app.rs`
+- declares the module in `src/lib.rs` and imports it in `src/app.rs`. If another file owns the template, move the import there
 - enables the `web-sys` features it uses
 
 If that changes `Cargo.toml`, `add` tells you to run `fusor install`. Fusor does not build until you do.
+
+It ends with a link to the docs of each component, and prints any step it could not do for you.
 
 It writes nothing if a name is unknown, a token the component reads is missing, or your `tesso-ui` or Fusor version is too old.
 

@@ -1,4 +1,4 @@
-export const PACKAGE_VERSION = "0.8.0";
+export const PACKAGE_VERSION = "0.8.1";
 /** Registry `tesso add` uses when no --registry flag or config value is set. */
 export const DEFAULT_REGISTRY = "https://tesso.fyi/r/";
 export const PACKAGE_NAME = "tesso-ui";
