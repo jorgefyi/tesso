@@ -2,20 +2,45 @@
 //!
 //! Native `<fieldset>` whose `<legend>` names a set of Radio children.
 //! `orientation` is `vertical` (default) or `horizontal`. `disabled` disables
-//! every radio inside through the fieldset.
+//! every radio inside through the fieldset. Put the group in a Field for help text
+//! and an error message. The role is `radiogroup` because a plain fieldset cannot
+//! be marked invalid or required.
 
 use fusor::prelude::*;
 
+use crate::control::ControlAttrs;
 use crate::live::Live;
 
-#[derive(FromInputs)]
-pub struct RadioGroup {
-    #[input]
-    legend: &'static str,
+#[derive(fusor::Inputs)]
+pub struct RadioGroupInputs {
+    pub legend: &'static str,
     #[input(default = "vertical")]
-    orientation: &'static str,
+    pub orientation: &'static str,
     #[input(default = false.into())]
+    pub disabled: Live<bool>,
+    #[input(default = false.into())]
+    pub invalid: Live<bool>,
+}
+
+pub struct RadioGroup {
+    attrs: ControlAttrs,
+    legend: &'static str,
+    orientation: &'static str,
     disabled: Live<bool>,
+}
+
+impl fusor::FromInputs for RadioGroup {
+    type Inputs = RadioGroupInputs;
+    type Error = std::convert::Infallible;
+
+    fn from_inputs(inputs: RadioGroupInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
+        Ok(Self {
+            attrs: ControlAttrs::new(&owner, "", "", inputs.invalid),
+            legend: inputs.legend,
+            orientation: inputs.orientation,
+            disabled: inputs.disabled,
+        })
+    }
 }
 
 fusor::template!("web/components/radio_group.html");

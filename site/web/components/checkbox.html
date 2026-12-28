@@ -1,16 +1,20 @@
 <template rust:component="Checkbox">
-  <label class="tesso-checkbox">
+  <label class="tesso-checkbox" class:tesso-checkbox-invalid="state.attrs.invalid()">
     <input
       type="checkbox"
       class="tesso-checkbox-input"
-      id="{{ state.id_attr() }}"
-      name="{{ state.name_attr() }}"
+      id="{{ state.attrs.id() }}"
+      name="{{ state.attrs.name() }}"
       checked="{{ state.checked.get() }}"
       disabled="{{ state.disabled.get() }}"
+      aria-invalid="{{ state.attrs.aria_invalid() }}"
+      aria-required="{{ state.attrs.aria_required() }}"
+      aria-describedby="{{ state.attrs.described_by() }}"
       on:change="state.on_change(&event)"
     />
     <span class="tesso-checkbox-label">
       <Children></Children>
+      <span class="tesso-field-required" aria-hidden="true" hidden="{{ state.attrs.aria_required().is_none() }}">*</span>
     </span>
   </label>
 </template>

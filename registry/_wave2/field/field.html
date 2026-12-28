@@ -1,10 +1,11 @@
 <template rust:component="Field">
   <div class="tesso-field">
-    <label class="tesso-field-label" for="{{ &state.info.id }}">
+    <label class="tesso-field-label" for="{{ state.label_for() }}" hidden="{{ state.label.is_empty() }}">
       {{ state.label }}
       <span class="tesso-field-required" aria-hidden="true" hidden="{{ !state.info.required }}">*</span>
     </label>
     <Children></Children>
-    <p class="tesso-field-error" id="{{ &state.info.error_id }}" hidden="{{ state.info.error.get().is_empty() }}">{{ state.info.error.get() }}</p>
+    <p class="tesso-field-help" id="{{ &state.help_id }}" hidden="{{ state.help.is_empty() }}">{{ state.help }}</p>
+    <p class="tesso-field-error" id="{{ &state.error_id }}" hidden="{{ state.info.error.get().is_empty() }}">{{ state.info.error.get() }}</p>
   </div>
 </template>

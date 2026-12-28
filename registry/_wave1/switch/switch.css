@@ -30,6 +30,10 @@
     border-color: transparent;
   }
 
+  .tesso-switch-invalid .tesso-switch-control {
+    border-color: var(--destructive);
+  }
+
   .tesso-switch-thumb {
     position: absolute;
     top: calc(var(--space-1) / 2);

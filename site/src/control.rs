@@ -1,4 +1,7 @@
-//! What the text controls and Field share, copied by `tesso add`.
+//! What the form controls and Field share, copied by `tesso add`.
+
+// Each control uses only part of this file.
+#![allow(dead_code)]
 
 use fusor::bind::TextValue;
 use fusor::prelude::*;
@@ -65,6 +68,8 @@ impl TextValue for BoundText {
 #[derive(Clone)]
 pub struct FieldInfo {
     pub id: String,
+    /// The ids that describe the control, for `aria-describedby`: the help text,
+    /// if there is any, then the error.
     pub error_id: String,
     pub error: Live<String>,
     pub required: bool,

@@ -471,6 +471,10 @@
     content: "";
   }
 
+  .tesso-checkbox-invalid .tesso-checkbox-input {
+    border-color: var(--destructive);
+  }
+
   .tesso-checkbox-input:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -536,6 +540,10 @@
   .tesso-switch-checked {
     background: var(--primary);
     border-color: transparent;
+  }
+
+  .tesso-switch-invalid .tesso-switch-control {
+    border-color: var(--destructive);
   }
 
   .tesso-switch-thumb {
@@ -915,6 +923,10 @@
 
   .tesso-radio-input:checked::before {
     transform: scale(1);
+  }
+
+  .tesso-radio-group-invalid .tesso-radio-input {
+    border-color: var(--destructive);
   }
 
   .tesso-radio-input:focus-visible {
@@ -1377,6 +1389,13 @@
 
   .tesso-field-required {
     color: var(--destructive);
+  }
+
+  .tesso-field-help {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
   }
 
   .tesso-field-error {

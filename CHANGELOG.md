@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+Templates written for 0.7.0 still compile. A copied component changes only when you run `tesso add <component> --force`.
+
+### Added
+
+- Field has a `help` input for text under the control. The control's `aria-describedby` lists the help text, then the error.
+- Checkbox, Switch, and Radio Group work in a Field, with its help text, error, and required marker. They have their own label, so leave `label` off the Field.
+- Checkbox, Switch, and Radio Group have an `invalid` input.
+
+### Changed
+
+- Field's `label` can be left out. The compiler no longer reports a missing one, so check that each Input, Textarea, and Select has a label.
+- Checkbox, Switch, and Radio Group take their `id` from the Field around them. If a Field holds one of them next to another control, move it to its own Field, or both get the same `id`.
+- Radio Group has `role="radiogroup"`. A test that finds it by the `group` role needs the new name.
+
 ## 0.7.0
 
 Forms that validate, save, and show errors, tested by rebuilding Fusor's editor example with Tesso.
