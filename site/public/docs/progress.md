@@ -1,7 +1,20 @@
 # Progress
 
-Native `<progress>` bar. The page owns a `Signal<f64>` and passes it as `value`; it is clamped to `0..=max`. `max` defaults to `100` (pass `max="{{ 1.0 }}"` for fractions). Set `indeterminate="{{ true }}"` to drop the value attribute, which the browser reports as busy with no known amount; the sliding fill holds still when `prefers-reduced-motion: reduce`. `label` is the accessible name (default `Progress`).
+A native progress bar.
+
+```
+npx tesso-ui add progress
+```
 
 ```
 <Progress value="{{ state.upload.clone() }}" label="Upload"></Progress>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `Signal<f64>` | required | The amount done, from 0 to `max` |
+| `max` | `f64` | `100.0` | The amount that counts as complete |
+| `label` | `&'static str` | `"Progress"` | The name screen readers announce |
+| `indeterminate` | `bool` | `false` | Shows activity with no known amount |

@@ -1,17 +1,22 @@
 /**
- * Render public/docs/*.md into web/index.html: the page sections, the sidebar links,
- * and the titles map. Live demos come from docs-demos/<page>.html.
- * Run `npm run docs` after you edit any of them.
+ * Fill the generated parts of web/index.html: the docs pages and sidebar from
+ * public/docs/*.md and docs-demos/<page>.html, and the button source, diff, and
+ * component index on the landing page.
+ * Run `npm run docs` after you edit a page, a demo, or the button component.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { unifiedDiff } from "../src/diff.js";
 
-const GUIDE = ["install", "init", "tokens", "wiring", "check", "add", "list"];
-const COMPONENTS = [
-  "button", "card", "dialog", "theme-toggle", "input", "label", "textarea", "checkbox", "switch", "badge",
-  "alert", "separator", "spinner", "select", "radio-group", "tabs", "toast", "progress", "link", "skeleton",
-];
-export const PAGES = [...GUIDE, ...COMPONENTS];
+const GUIDE = ["start", "tokens", "cli", "tailwind"];
+export const GROUPS = {
+  Actions: ["button", "link", "theme-toggle"],
+  Forms: ["input", "textarea", "select", "checkbox", "radio-group", "switch", "label"],
+  Feedback: ["alert", "toast", "progress", "spinner", "skeleton"],
+  Structure: ["card", "dialog", "tabs", "separator", "badge"],
+};
+const COMPONENTS = Object.values(GROUPS).flat();
+export const PAGES = [...GUIDE, "components", ...COMPONENTS];
 
 const site = import.meta.dirname;
 const indexPath = path.join(site, "web/index.html");
@@ -21,12 +26,15 @@ const read = (...parts) => fs.readFileSync(path.join(site, ...parts), "utf8").re
 const escape = (text) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\{\{/g, "&#123;&#123;");
 
+/** A sample beside every color value. */
+const swatch = (code) => (/^oklch\([^()]+\)$/.test(code) ? `<span class="swatch" style="background:${code}" aria-hidden="true"></span>` : "");
+
 const inline = (text) =>
   text
     .split(/(`[^`]+`)/)
     .map((part) =>
       /^`.+`$/.test(part)
-        ? `<code>${escape(part.slice(1, -1))}</code>`
+        ? `${swatch(part.slice(1, -1))}<code>${escape(part.slice(1, -1))}</code>`
         : escape(part).replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>'),
     )
     .join("")
@@ -43,14 +51,19 @@ const codeBlock = (code) => `<div class="code-wrap">
 function table(lines) {
   const [head, , ...rows] = lines.map((line) => line.slice(1, -1).split("|").map((cell) => inline(cell.trim())));
   const row = (cells, tag) => `<tr>${cells.map((cell) => `<${tag}>${cell}</${tag}>`).join("")}</tr>`;
-  return `<table>\n<thead>${row(head, "th")}</thead>\n<tbody>\n${rows.map((cells) => row(cells, "td")).join("\n")}\n</tbody>\n</table>`;
+  return `<div class="docs-table">\n<table>\n<thead>${row(head, "th")}</thead>\n<tbody>\n${rows.map((cells) => row(cells, "td")).join("\n")}\n</tbody>\n</table>\n</div>`;
 }
 
-/** The Markdown the docs use: paragraphs, bullets, tables, and code fences. */
-export function render(markdown) {
+/** The Markdown the docs use: headings, paragraphs, bullets, tables, and code fences. */
+export function render(markdown, page) {
   const blocks = markdown.trim().match(/^```\n[\s\S]*?\n```$|^(?!```).+(?:\n(?!```).+)*/gm);
   return blocks.map((block) => {
     if (block.startsWith("```")) return codeBlock(block.slice(4, -4));
+    if (block.startsWith("## ")) {
+      const text = block.slice(3);
+      // Every page is in one document, so the page name keeps ids unique.
+      return `<h2 id="${page}-${text.toLowerCase().replace(/[^a-z0-9]+/g, "-")}">${inline(text)}</h2>`;
+    }
     const lines = block.split("\n");
     if (block.startsWith("|")) return table(lines);
     if (block.startsWith("- ")) return `<ul>\n${lines.map((line) => `<li>${inline(line.slice(2))}</li>`).join("\n")}\n</ul>`;
@@ -71,20 +84,25 @@ function section({ name, title, body }) {
   View Markdown
 </a>
 </div>`;
-  const blocks = render(body);
+  const blocks = render(body, name);
   let content = [header, ...blocks].join("\n");
   if (COMPONENTS.includes(name)) {
-    const code = blocks.pop();
+    // The last code block before the first heading is the source of the demo.
+    const heading = blocks.findIndex((block) => block.startsWith("<h2"));
+    const intro = blocks.slice(0, heading);
+    const code = intro.pop();
     const demo = read("docs-demos", `${name}.html`).trim();
-    content = `<div class="docs-intro">\n${[header, ...blocks].join("\n")}\n</div>\n<div class="docs-demo">\n${demo}\n${code}\n</div>`;
+    content = [header, ...intro, `<div class="docs-demo">\n${demo}\n${code}\n</div>`, ...blocks.slice(heading)].join("\n");
   }
   return `<section data-page="${name}">\n${content}\n</section>`;
 }
 
-const nav = (pages) =>
-  pages
-    .map(({ name, title }) => `<a class="docs-nav-link" href="/docs/${name}" aria-current='{{ state.nav_current("${name}") }}'>${title}</a>`)
-    .join("\n");
+const navSection = (label, names, titles) => `<div class="docs-side-section">
+<p class="docs-side-label" id="nav-${label.toLowerCase()}">${label}</p>
+<nav class="docs-side-nav" aria-labelledby="nav-${label.toLowerCase()}">
+${names.map((name) => `<a class="docs-nav-link" href="/docs/${name}" aria-current='{{ state.nav_current("${name}") }}'>${titles[name]}</a>`).join("\n")}
+</nav>
+</div>`;
 
 function fill(html, name, content) {
   const [open, close] = [`<!-- docs:${name} -->`, `<!-- /docs:${name} -->`];
@@ -94,16 +112,67 @@ function fill(html, name, content) {
   return `${html.slice(0, start + open.length)}\n${content}\n${html.slice(end)}`;
 }
 
+/** The files `tesso add button` writes, one tab panel each. */
+function buttonFiles() {
+  const { files, css } = JSON.parse(read("../registry/button.json"));
+  const sources = {
+    html: files.find(({ target }) => target.endsWith(".html")).content,
+    rust: files.find(({ target }) => target.endsWith(".rs")).content,
+    css: css.content,
+  };
+  return Object.entries(sources)
+    .map(
+      ([value, source]) => `<TabPanel group="files" value="${value}" selected="{{ state.file.clone() }}">
+<pre>${escape(source.trim())}</pre>
+</TabPanel>`,
+    )
+    .join("\n");
+}
+
+/** What `tesso add button --diff` prints for a copy whose default size was changed. */
+function buttonDiff() {
+  const { files } = JSON.parse(read("../registry/button.json"));
+  const { target, content } = files.find((file) => file.target.endsWith(".rs"));
+  const edited = content.replace('default = "md"', 'default = "lg"');
+  if (edited === content) throw new Error("the button source has no md default to change");
+  const lines = unifiedDiff(target, edited, content).split("\n");
+  const change = lines.findIndex((line) => line.includes('default = "lg"'));
+  const kind = (line) => (line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "");
+  const row = (line) => (kind(line) ? `<span class="diff-${kind(line)}">${escape(line)}</span>` : escape(line));
+  const shown = [" …", ...lines.slice(change - 4, change + 6), " …"].map(row);
+  return `<pre>  kept web/components/button.html
+  kept public/tesso.css section button
+  skipped ${target} (it differs from the registry; pass --force to overwrite)
+
+${[...lines.slice(0, 2), ...shown].join("\n")}</pre>`;
+}
+
+const componentIndex = (titles) =>
+  Object.entries(GROUPS)
+    .map(
+      ([group, names]) => `<div>
+<h3>${group}</h3>
+<ul>
+${names.map((name) => `<li><a href="/docs/${name}">${titles[name]}</a></li>`).join("\n")}
+</ul>
+</div>`,
+    )
+    .join("\n");
+
 /** web/index.html with every generated part refreshed. */
 export function buildDocs(html = read("web/index.html")) {
-  const guide = GUIDE.map(loadPage);
-  const components = COMPONENTS.map(loadPage);
-  const pages = [...guide, ...components];
+  const pages = PAGES.map(loadPage);
   const titles = Object.fromEntries(pages.map(({ name, title }) => [name, title]));
   const parts = {
     titles: `<script>window.docsTitles = ${JSON.stringify(titles)};</script>`,
-    guide: nav(guide),
-    components: nav(components),
+    files: buttonFiles(),
+    diff: buttonDiff(),
+    index: componentIndex(titles),
+    nav: [
+      navSection("Guide", GUIDE, titles),
+      navSection("Components", ["components"], { components: "Overview" }),
+      ...Object.entries(GROUPS).map(([group, names]) => navSection(group, names, titles)),
+    ].join("\n"),
     pages: pages.map(section).join("\n\n"),
   };
   return Object.entries(parts).reduce((text, [name, content]) => fill(text, name, content), html);

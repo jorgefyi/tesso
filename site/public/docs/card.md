@@ -1,9 +1,24 @@
 # Card
 
-`title` and `description` are static strings. An empty string hides that line. The default slot is the body. `slot="footer"` fills the footer.
+A surface with a title, a body, and a footer.
+
+```
+npx tesso-ui add card
+```
 
 ```
 <Card title="Shift" description="A short line under the title.">
   <template slot="footer">Footer</template>
 </Card>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `title` | `&'static str` | required | Pass `""` to hide it |
+| `description` | `&'static str` | required | Pass `""` to hide it |
+
+## Slots
+
+Children go in the body. `<template slot="footer">` fills the footer.

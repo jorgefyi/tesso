@@ -1,10 +1,24 @@
 # Theme Toggle
 
-Icon button that toggles `.dark` on `<html>` and writes `theme` to `localStorage`. Shows the moon in light mode and the sun in dark mode. `size` is `sm`, `md` (default), or `lg` — same scale as Button. Adding it also adds button, which it depends on for styles.
+An icon button that switches between light and dark.
 
-Put the FOUC theme script from [Wiring](/docs/wiring) in `web/index.html` so the first paint matches the stored or OS preference. `tokens.css` does not read `prefers-color-scheme`.
+```
+npx tesso-ui add theme-toggle
+```
 
 ```
 <ThemeToggle></ThemeToggle>
 <ThemeToggle size="sm"></ThemeToggle>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+
+## Notes
+
+It toggles `.dark` on `<html>` and saves the choice as `theme` in `localStorage`. Add the script from [Start](/docs/start) so the saved theme applies before the first paint.
+
+Adding it also adds [Button](/docs/button), for its styles.

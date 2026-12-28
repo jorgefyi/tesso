@@ -6,8 +6,22 @@
   "git": {
     "deploymentEnabled": false
   },
+  "redirects": [
+    { "source": "/docs/install", "destination": "/docs/start", "permanent": true },
+    { "source": "/docs/install.md", "destination": "/docs/start.md", "permanent": true },
+    { "source": "/docs/wiring", "destination": "/docs/start", "permanent": true },
+    { "source": "/docs/wiring.md", "destination": "/docs/start.md", "permanent": true },
+    { "source": "/docs/init", "destination": "/docs/cli#cli-init", "permanent": true },
+    { "source": "/docs/init.md", "destination": "/docs/cli.md", "permanent": true },
+    { "source": "/docs/add", "destination": "/docs/cli#cli-add", "permanent": true },
+    { "source": "/docs/add.md", "destination": "/docs/cli.md", "permanent": true },
+    { "source": "/docs/check", "destination": "/docs/cli#cli-check", "permanent": true },
+    { "source": "/docs/check.md", "destination": "/docs/cli.md", "permanent": true },
+    { "source": "/docs/list", "destination": "/docs/cli#cli-list", "permanent": true },
+    { "source": "/docs/list.md", "destination": "/docs/cli.md", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/docs/:page(install|init|tokens|wiring|check|add|list|button|card|dialog|theme-toggle|input|label|textarea|checkbox|switch|badge|alert|separator|spinner|select|radio-group|tabs|toast|progress|link|skeleton)", "destination": "/index.html" },
-    { "source": "/docs/:page(install|init|tokens|wiring|check|add|list|button|card|dialog|theme-toggle|input|label|textarea|checkbox|switch|badge|alert|separator|spinner|select|radio-group|tabs|toast|progress|link|skeleton)/", "destination": "/index.html" }
+    { "source": "/docs/:page(start|tokens|cli|tailwind|components|button|link|theme-toggle|input|textarea|select|checkbox|radio-group|switch|label|alert|toast|progress|spinner|skeleton|card|dialog|tabs|separator|badge)", "destination": "/index.html" },
+    { "source": "/docs/:page(start|tokens|cli|tailwind|components|button|link|theme-toggle|input|textarea|select|checkbox|radio-group|switch|label|alert|toast|progress|spinner|skeleton|card|dialog|tabs|separator|badge)/", "destination": "/index.html" }
   ]
 }

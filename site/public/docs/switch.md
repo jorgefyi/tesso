@@ -1,7 +1,19 @@
 # Switch
 
-On/off control with `role="switch"`. The page owns a `Signal<bool>` as `checked`. Prefer Switch for immediate settings; use Checkbox for values submitted with a form.
+An on/off control for settings that apply right away. Use [Checkbox](/docs/checkbox) for form values.
+
+```
+npx tesso-ui add switch
+```
 
 ```
 <Switch checked="{{ state.alerts.clone() }}">Email alerts</Switch>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `id` | `&'static str` | `""` | Sets the native `id` |
+| `checked` | `Signal<bool>` | required | Holds the state |
+| `disabled` | `bool` | `false` | Turns the control off |

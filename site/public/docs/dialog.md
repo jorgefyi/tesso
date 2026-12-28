@@ -1,8 +1,10 @@
 # Dialog
 
-Dialog renders a native `<dialog>` and calls `showModal()` while `open` is true. Escape, the backdrop, and the close control set `open` back to false. The page behind is inert, and focus returns to the control that opened it.
+A modal dialog on the native `<dialog>` element.
 
-`title` and `description` are static strings. An empty one hides that line and omits `aria-labelledby` or `aria-describedby`. Adding dialog also adds button, which it depends on.
+```
+npx tesso-ui add dialog
+```
 
 ```
 <Dialog
@@ -13,3 +15,28 @@ Dialog renders a native `<dialog>` and calls `showModal()` while `open` is true.
   <template slot="footer">Actions</template>
 </Dialog>
 ```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `Signal<bool>` | required | Set to true to open it. Closing sets it to false |
+| `title` | `&'static str` | required | Names the dialog. Pass `""` to hide it |
+| `description` | `&'static str` | required | Pass `""` to hide it |
+
+## Slots
+
+Children go in the body. `<template slot="footer">` fills the footer.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Moves through the dialog only |
+| `Escape` | Closes the top dialog |
+
+## Accessibility
+
+The page behind is inert while the dialog is open. Focus returns to the control that opened it. Clicking the backdrop also closes it.
+
+Adding it also adds [Button](/docs/button).

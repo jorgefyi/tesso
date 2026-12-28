@@ -31,6 +31,8 @@ use crate::theme_toggle::ThemeToggle;
 
 struct App {
     route: String,
+    menu_open: Signal<bool>,
+    file: Signal<String>,
     dialog_open: Signal<bool>,
     open_dialog: Rc<dyn Fn()>,
     close_dialog: Rc<dyn Fn()>,
@@ -76,6 +78,8 @@ impl App {
         };
         Self {
             route: current_path(),
+            menu_open: signal(false),
+            file: signal("html".to_owned()),
             dialog_open,
             open_dialog,
             close_dialog,
@@ -92,6 +96,10 @@ impl App {
             upload,
             advance_upload,
         }
+    }
+
+    fn toggle_menu(&self) {
+        self.menu_open.update(|open| *open = !*open);
     }
 
     fn nav_current(&self, page: &str) -> Option<&'static str> {

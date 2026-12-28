@@ -1,6 +1,10 @@
 # Radio Group
 
-`add radio-group` copies two components. RadioGroup is a native `<fieldset>` whose `legend` names the set; `orientation` is `vertical` (the default) or `horizontal`, and `disabled` disables every radio inside. Radio is one native radio with a label slot. Every Radio in a group shares the same `name` and the same `Signal<String>` as `selected`; the radio whose `value` equals the signal is checked, and choosing one writes its `value` back. Arrow keys move between radios with the same `name`, natively.
+A set of radios for one choice. Adding it copies RadioGroup and Radio.
+
+```
+npx tesso-ui add radio-group
+```
 
 ```
 <RadioGroup legend="Shipping">
@@ -8,3 +12,28 @@
   <Radio name="shipping" value="express" selected="{{ state.shipping.clone() }}">Express</Radio>
 </RadioGroup>
 ```
+
+## RadioGroup inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `legend` | `&'static str` | required | Names the group |
+| `orientation` | `&'static str` | `"vertical"` | `vertical` or `horizontal` |
+| `disabled` | `bool` | `false` | Turns off every radio inside |
+
+## Radio inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | `&'static str` | required | Use the same name for the whole group |
+| `value` | `&'static str` | required | Written to the signal when chosen |
+| `selected` | `Signal<String>` | required | Share one signal across the group |
+| `id` | `&'static str` | `""` | Sets the native `id` |
+| `disabled` | `bool` | `false` | Turns the control off |
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Moves into and out of the group |
+| `Arrow keys` | Choose the next or previous radio |

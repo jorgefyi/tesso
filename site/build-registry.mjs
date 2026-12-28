@@ -30,3 +30,10 @@ const index = {
   components,
 };
 fs.writeFileSync(path.join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
+
+// The landing page runs the CLI's own token check. These modules use no Node APIs.
+const checkDir = path.join(siteDir, "public", "check");
+fs.mkdirSync(checkDir, { recursive: true });
+for (const file of ["css-tokens.js", "names.js", "text.js", "tokens-css.js"]) {
+  fs.copyFileSync(path.join(siteDir, "../src", file), path.join(checkDir, file));
+}
