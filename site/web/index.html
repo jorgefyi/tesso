@@ -34,7 +34,7 @@
       })();
     </script>
     <!-- docs:titles -->
-<script>window.docsTitles = {"start":"Start","tokens":"Tokens","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","separator":"Separator","badge":"Badge"};</script>
+<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","separator":"Separator","badge":"Badge"};</script>
 <!-- /docs:titles -->
     <script>
       // Every page is in this one file. Show only the current one, from the first paint on.
@@ -141,16 +141,11 @@
 <pre>&lt;template rust:component="Button"&gt;
   &lt;button
     type="&#123;&#123; state.type_name }}"
-    class="tesso-button"
-    class:tesso-button-primary='state.variant == "primary"'
-    class:tesso-button-secondary='state.variant == "secondary"'
-    class:tesso-button-quiet='state.variant == "quiet"'
-    class:tesso-button-danger='state.variant == "danger"'
-    class:tesso-button-sm='state.size == "sm"'
-    class:tesso-button-md='state.size == "md"'
-    class:tesso-button-lg='state.size == "lg"'
+    class="&#123;&#123; state.classes() }}"
     disabled="&#123;&#123; state.disabled.get() }}"
-    on:click="state.press()"
+    aria-busy="&#123;&#123; state.aria_busy() }}"
+    aria-disabled="&#123;&#123; state.aria_disabled() }}"
+    on:click="state.press(&amp;event)"
   &gt;
     &lt;Children&gt;&lt;/Children&gt;
   &lt;/button&gt;
@@ -166,6 +161,9 @@
 //! `disabled` is a `Live&lt;bool&gt;`, so it can follow a signal.
 //! `type_name` is the native `type`. Set it to `submit` to submit the form the
 //! button is in, and handle that in the form's `on:submit`.
+//! `loading` is a `Live&lt;bool&gt;` too. It shows a spinner and ignores presses,
+//! including form submits, but the button keeps keyboard focus.
+//! `class` adds your own classes to the button.
 //!
 //! Variants: primary, secondary, quiet, danger.
 //! Sizes: sm, md, lg.
@@ -186,6 +184,10 @@ pub struct Button {
     type_name: &amp;'static str,
     #[input(default = false.into())]
     disabled: Live&lt;bool&gt;,
+    #[input(default = false.into())]
+    loading: Live&lt;bool&gt;,
+    #[input(default = "")]
+    class: &amp;'static str,
     #[input(default = no_press())]
     on_press: Rc&lt;dyn Fn()&gt;,
 }
@@ -195,7 +197,43 @@ fn no_press() -&gt; Rc&lt;dyn Fn()&gt; {
 }
 
 impl Button {
-    fn press(&amp;self) {
+    fn classes(&amp;self) -&gt; String {
+        let mut out = String::from("tesso-button");
+        match self.variant {
+            "primary" =&gt; out.push_str(" tesso-button-primary"),
+            "secondary" =&gt; out.push_str(" tesso-button-secondary"),
+            "quiet" =&gt; out.push_str(" tesso-button-quiet"),
+            "danger" =&gt; out.push_str(" tesso-button-danger"),
+            _ =&gt; {}
+        }
+        match self.size {
+            "sm" =&gt; out.push_str(" tesso-button-sm"),
+            "md" =&gt; out.push_str(" tesso-button-md"),
+            "lg" =&gt; out.push_str(" tesso-button-lg"),
+            _ =&gt; {}
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
+    fn aria_busy(&amp;self) -&gt; Option&lt;&amp;'static str&gt; {
+        self.loading.get().then_some("true")
+    }
+
+    fn aria_disabled(&amp;self) -&gt; Option&lt;&amp;'static str&gt; {
+        self.loading.get().then_some("true")
+    }
+
+    /// A loading button is not natively disabled, so its click has to be
+    /// canceled or a submit button would still submit the form.
+    fn press(&amp;self, event: &amp;web_sys::Event) {
+        if self.disabled.get() || self.loading.get() {
+            event.prevent_default();
+            return;
+        }
         (self.on_press)();
     }
 }
@@ -244,6 +282,27 @@ fusor::template!("web/components/button.html");</pre>
 
   .tesso-button:active:not(:disabled) {
     transform: translateY(0.5px);
+  }
+
+  .tesso-button[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .tesso-button[aria-busy="true"]::before {
+    content: "";
+    box-sizing: border-box;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+  }
+
+  /* The spinner takes the icon's place, so an icon-only button stays square. */
+  .tesso-button[aria-busy="true"]:has(&gt; svg:only-child) &gt; svg {
+    display: none;
   }
 
   .tesso-button:disabled {
@@ -352,6 +411,16 @@ fusor::template!("web/components/button.html");</pre>
         box-shadow var(--duration) var(--ease),
         transform var(--duration) var(--ease);
     }
+
+    .tesso-button[aria-busy="true"]::before {
+      animation: tesso-button-spin 0.8s linear infinite;
+    }
+  }
+
+  @keyframes tesso-button-spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   @media (forced-colors: active) {
@@ -370,7 +439,7 @@ fusor::template!("web/components/button.html");</pre>
               <div class="step-copy">
                 <h2>Change a token and every component follows.</h2>
                 <p>
-                  <code>public/tokens.css</code> holds 41 CSS variables. This page reads the same
+                  <code>public/tokens.css</code> holds 44 CSS variables. This page reads the same
                   file your app gets, so these sliders restyle the page too.
                 </p>
               </div>
@@ -441,7 +510,7 @@ fusor::template!("web/components/button.html");</pre>
                     <span class="check-result" role="status" data-check-result>Pass</span>
                   </div>
                   <p class="check-sample"><span>Text on primary</span> <output data-check-ratio>17.16:1</output></p>
-                  <pre data-check-output>ok: public/tokens.css has 41 tokens; foreground and background pairs meet WCAG AA 4.5:1 on :root and .dark</pre>
+                  <pre data-check-output>ok: public/tokens.css has 44 tokens; foreground and background pairs meet WCAG AA 4.5:1 on :root and .dark</pre>
                 </div>
               </div>
             </div>
@@ -505,6 +574,7 @@ fusor::template!("web/components/button.html");</pre>
 <li><a href="/docs/input">Input</a></li>
 <li><a href="/docs/textarea">Textarea</a></li>
 <li><a href="/docs/select">Select</a></li>
+<li><a href="/docs/combobox">Combobox</a></li>
 <li><a href="/docs/checkbox">Checkbox</a></li>
 <li><a href="/docs/radio-group">Radio Group</a></li>
 <li><a href="/docs/switch">Switch</a></li>
@@ -584,6 +654,8 @@ fusor::template!("web/components/button.html");</pre>
 <nav class="docs-side-nav" aria-labelledby="nav-guide">
 <a class="docs-nav-link" href="/docs/start" aria-current='{{ state.nav_current("start") }}'>Start</a>
 <a class="docs-nav-link" href="/docs/tokens" aria-current='{{ state.nav_current("tokens") }}'>Tokens</a>
+<a class="docs-nav-link" href="/docs/forms" aria-current='{{ state.nav_current("forms") }}'>Forms</a>
+<a class="docs-nav-link" href="/docs/routing" aria-current='{{ state.nav_current("routing") }}'>Routing</a>
 <a class="docs-nav-link" href="/docs/cli" aria-current='{{ state.nav_current("cli") }}'>CLI</a>
 <a class="docs-nav-link" href="/docs/tailwind" aria-current='{{ state.nav_current("tailwind") }}'>Tailwind</a>
 </nav>
@@ -610,6 +682,7 @@ fusor::template!("web/components/button.html");</pre>
 <a class="docs-nav-link" href="/docs/input" aria-current='{{ state.nav_current("input") }}'>Input</a>
 <a class="docs-nav-link" href="/docs/textarea" aria-current='{{ state.nav_current("textarea") }}'>Textarea</a>
 <a class="docs-nav-link" href="/docs/select" aria-current='{{ state.nav_current("select") }}'>Select</a>
+<a class="docs-nav-link" href="/docs/combobox" aria-current='{{ state.nav_current("combobox") }}'>Combobox</a>
 <a class="docs-nav-link" href="/docs/checkbox" aria-current='{{ state.nav_current("checkbox") }}'>Checkbox</a>
 <a class="docs-nav-link" href="/docs/radio-group" aria-current='{{ state.nav_current("radio-group") }}'>Radio Group</a>
 <a class="docs-nav-link" href="/docs/switch" aria-current='{{ state.nav_current("switch") }}'>Switch</a>
@@ -776,7 +849,7 @@ fusor::template!("web/index.html");</pre>
   View Markdown
 </a>
 </div>
-<p>Tokens are 41 CSS variables in <code>public/tokens.css</code>. Components read them, so one edit changes every component that uses it. There is no build step: edit the file, run <code>check</code>, and commit it.</p>
+<p>Tokens are 44 CSS variables in <code>public/tokens.css</code>. Components read them, so one edit changes every component that uses it. There is no build step: edit the file, run <code>check</code>, and commit it.</p>
 <div class="code-wrap">
 <pre>npx tesso-ui check</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -797,7 +870,7 @@ fusor::template!("web/index.html");</pre>
 <tr><td><code>--popover</code></td><td><span class="swatch" style="background:oklch(100% 0 0)" aria-hidden="true"></span><code>oklch(100% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Dialogs and toasts</td></tr>
 <tr><td><code>--popover-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on popovers</td></tr>
 <tr><td><code>--primary</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Main action</td></tr>
-<tr><td><code>--primary-foreground</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Text on primary and destructive</td></tr>
+<tr><td><code>--primary-foreground</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Text on primary, destructive, and the status colors</td></tr>
 <tr><td><code>--secondary</code></td><td><span class="swatch" style="background:oklch(96% 0 0)" aria-hidden="true"></span><code>oklch(96% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Secondary action</td></tr>
 <tr><td><code>--secondary-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on secondary</td></tr>
 <tr><td><code>--muted</code></td><td><span class="swatch" style="background:oklch(96% 0 0)" aria-hidden="true"></span><code>oklch(96% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Quiet surfaces</td></tr>
@@ -808,6 +881,9 @@ fusor::template!("web/index.html");</pre>
 <tr><td><code>--border</code></td><td><span class="swatch" style="background:oklch(88% 0 0)" aria-hidden="true"></span><code>oklch(88% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Lines and outlines</td></tr>
 <tr><td><code>--input</code></td><td><span class="swatch" style="background:oklch(62% 0 0)" aria-hidden="true"></span><code>oklch(62% 0 0)</code></td><td><span class="swatch" style="background:oklch(55% 0 0)" aria-hidden="true"></span><code>oklch(55% 0 0)</code></td><td>Outlines of Input, Textarea, Select, and Switch. At least 3:1 on every surface</td></tr>
 <tr><td><code>--ring</code></td><td><span class="swatch" style="background:oklch(55.6% 0 0)" aria-hidden="true"></span><code>oklch(55.6% 0 0)</code></td><td><span class="swatch" style="background:oklch(55.6% 0 0)" aria-hidden="true"></span><code>oklch(55.6% 0 0)</code></td><td>Focus ring</td></tr>
+<tr><td><code>--success</code></td><td><span class="swatch" style="background:oklch(50.8% 0.118 165.612)" aria-hidden="true"></span><code>oklch(50.8% 0.118 165.612)</code></td><td><span class="swatch" style="background:oklch(76.5% 0.177 163.223)" aria-hidden="true"></span><code>oklch(76.5% 0.177 163.223)</code></td><td>Something worked</td></tr>
+<tr><td><code>--warning</code></td><td><span class="swatch" style="background:oklch(55.5% 0.163 48.998)" aria-hidden="true"></span><code>oklch(55.5% 0.163 48.998)</code></td><td><span class="swatch" style="background:oklch(82.8% 0.189 84.429)" aria-hidden="true"></span><code>oklch(82.8% 0.189 84.429)</code></td><td>Something needs care</td></tr>
+<tr><td><code>--info</code></td><td><span class="swatch" style="background:oklch(54.6% 0.245 262.881)" aria-hidden="true"></span><code>oklch(54.6% 0.245 262.881)</code></td><td><span class="swatch" style="background:oklch(70.7% 0.165 254.624)" aria-hidden="true"></span><code>oklch(70.7% 0.165 254.624)</code></td><td>Neutral notice</td></tr>
 </tbody>
 </table>
 </div>
@@ -825,6 +901,17 @@ fusor::template!("web/index.html");</pre>
 <tr><td><code>--muted-foreground</code></td><td><code>--muted</code></td><td>6.94:1</td><td>5.83:1</td></tr>
 <tr><td><code>--accent-foreground</code></td><td><code>--accent</code></td><td>15.95:1</td><td>14.48:1</td></tr>
 <tr><td><code>--primary-foreground</code></td><td><code>--destructive</code></td><td>4.56:1</td><td>6.19:1</td></tr>
+</tbody>
+</table>
+</div>
+<p>For the status colors, <code>check</code> warns instead of failing. It also warns when your file does not have them, because they are new in 0.9.0.</p>
+<div class="docs-table">
+<table>
+<thead><tr><th>Text</th><th>Surface</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><code>--primary-foreground</code></td><td><code>--success</code></td><td>5.14:1</td><td>9.27:1</td></tr>
+<tr><td><code>--primary-foreground</code></td><td><code>--warning</code></td><td>4.84:1</td><td>10.43:1</td></tr>
+<tr><td><code>--primary-foreground</code></td><td><code>--info</code></td><td>5.03:1</td><td>6.79:1</td></tr>
 </tbody>
 </table>
 </div>
@@ -862,6 +949,412 @@ fusor::template!("web/index.html");</pre>
 <p><code>--elevation</code> is the shadow on controls and cards. <code>--elevation-lg</code> is for dialogs and toasts. Both have their own <code>.dark</code> value, because a shadow does not show on a dark page.</p>
 </section>
 
+<section data-page="forms">
+<div class="docs-header">
+<h1 class="docs-title">Forms</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/forms.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>Build a form that checks its fields, saves once, and says what happened. Tesso draws the controls. <code>fusor_std</code> holds the values and runs the save.</p>
+<div class="code-wrap">
+<pre>fusor add forms
+fusor add actions
+npx tesso-ui add field input textarea button toast</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<h2 id="forms-hold-the-values">Hold the values</h2>
+<p>Give each text value a <code>TextField</code>, with a check if it needs one. A <code>Form</code> turns the fields into one command, and an <code>Action</code> sends it:</p>
+<div class="code-wrap">
+<pre>use fusor::prelude::*;
+use fusor_std::actions::{Action, browser::action};
+use fusor_std::forms::{Form, SubmissionStatus, TextField};
+
+type ProfileForm = Form&lt;(TextField&lt;String&gt;, TextField&lt;String&gt;), SaveProfile&gt;;
+
+pub struct ProfilePage {
+    name: TextField&lt;String&gt;,
+    bio: TextField&lt;String&gt;,
+    form: ProfileForm,
+    save: Action&lt;SaveProfile, Profile, SaveError&gt;,
+    _announce: Effect,
+}
+
+// Where you create the page, with its `owner: OwnerHandle`:
+let name = TextField::new(String::new()).validate(|value| {
+    if value.trim().is_empty() {
+        Err("Enter your name".into())
+    } else {
+        Ok(())
+    }
+});
+let bio = TextField::new(String::new());
+let form = Form::new(&amp;owner, "profile", (name.clone(), bio.clone()), |(name, bio)| {
+    SaveProfile { name, bio }
+})?;
+let save = action(&amp;owner, send);</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>SaveProfile</code>, <code>Profile</code>, and <code>SaveError</code> are your own types. A <code>TextField</code> holds any type that parses from text, so a number of seats can be a <code>TextField&lt;u32&gt;</code>.</p>
+<p><code>send</code> is your request. It takes the command and returns an <code>Outcome</code>:</p>
+<div class="code-wrap">
+<pre>async fn send(command: Rc&lt;SaveProfile&gt;, cancel: CancellationToken) -&gt; Outcome&lt;Profile, SaveError&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-table">
+<table>
+<thead><tr><th>Outcome</th><th>When to return it</th></tr></thead>
+<tbody>
+<tr><td><code>Accepted(value)</code></td><td>The server saved it</td></tr>
+<tr><td><code>Rejected(error)</code></td><td>The server refused it, for example because a name is taken</td></tr>
+<tr><td><code>Conflict(error)</code></td><td>Someone else changed it first</td></tr>
+<tr><td><code>Unknown(error)</code></td><td>The connection failed, so the save may or may not have happened</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="forms-bind-the-controls">Bind the controls</h2>
+<p>Pass the <code>TextField</code> itself as the <code>value</code>, and end it with <code>.into()</code>. This works for Input, Textarea, and Select. Use its <code>message()</code> as the Field's <code>error</code>:</p>
+<div class="code-wrap">
+<pre>/// The field's error, once it should be visible.
+fn message&lt;T: 'static&gt;(field: &amp;TextField&lt;T&gt;) -&gt; Derived&lt;String&gt; {
+    let field = field.clone();
+    derived(move || field.message())
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="code-wrap">
+<pre>&lt;form novalidate on:submit="{ event.prevent_default(); state.submit(); }"&gt;
+  &lt;Field label="Name" error="&#123;&#123; message(&amp;state.name).into() }}" required="&#123;&#123; true }}"&gt;
+    &lt;Input value="&#123;&#123; state.name.clone().into() }}"&gt;&lt;/Input&gt;
+  &lt;/Field&gt;
+  &lt;Field label="Bio" error="&#123;&#123; message(&amp;state.bio).into() }}"&gt;
+    &lt;Textarea value="&#123;&#123; state.bio.clone().into() }}"&gt;&lt;/Textarea&gt;
+  &lt;/Field&gt;
+  &lt;p role="alert"&gt;&#123;&#123; state.form.validation_message() }}&lt;/p&gt;
+  &lt;Button type_name="submit" loading="&#123;&#123; state.saving().into() }}"&gt;Save&lt;/Button&gt;
+&lt;/form&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>The message stays empty until the user leaves the field or submits the form. While it has text, <a href="/docs/field">Field</a> marks the control invalid and links the message to it. <code>novalidate</code> turns off the browser's own messages.</p>
+<h2 id="forms-submit">Submit</h2>
+<p><code>prepare()</code> checks every field and shows the messages. If all is well, <code>submit_with</code> sends the command. The first closure takes the saved values, and the second puts a server error on its field:</p>
+<div class="code-wrap">
+<pre>fn submit(&amp;self) {
+    let Ok(snapshot) = self.form.prepare() else {
+        return;
+    };
+    let (name, bio, invalid_name) = (self.name.clone(), self.bio.clone(), self.name.clone());
+    let _ = self.form.submit_with(
+        &amp;self.save,
+        snapshot,
+        move |ack, saved| {
+            ack.field(&amp;name, saved.name.clone());
+            ack.field(&amp;bio, saved.bio.clone());
+        },
+        move |errors, error| match error.field.as_deref() {
+            Some("name") =&gt; errors.field(&amp;invalid_name, &amp;error.message),
+            _ =&gt; errors.form(&amp;error.message),
+        },
+    );
+}
+
+fn saving(&amp;self) -&gt; Derived&lt;bool&gt; {
+    let save = self.save.clone();
+    derived(move || save.pending())
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>If the user keeps typing during a save, their newer text stays.</p>
+<p>A <a href="/docs/button">Button</a> with <code>loading</code> ignores clicks, and Enter in a field does not submit either, so the form cannot be sent twice. Do not use <code>disabled</code> for this. A disabled button loses keyboard focus, and a loading one keeps it.</p>
+<h2 id="forms-say-what-happened">Say what happened</h2>
+<p>Put one <a href="/docs/toast#toast-toaster">Toaster</a> on the page and pass its <code>ToastQueue</code> to the form. Then watch the form's status:</p>
+<div class="code-wrap">
+<pre>fn announce(form: &amp;ProfileForm, toasts: ToastQueue) -&gt; Effect {
+    let status = memo({
+        let form = form.clone();
+        move || form.status()
+    });
+    effect(move || match status.get() {
+        SubmissionStatus::Accepted =&gt; {
+            toasts.success("Profile saved", "");
+        }
+        SubmissionStatus::Rejected =&gt; {
+            toasts.danger("Profile not saved", "Check the fields and try again.");
+        }
+        SubmissionStatus::Conflict
+        | SubmissionStatus::Unknown
+        | SubmissionStatus::PublicationFailed =&gt; {
+            toasts.push("Could not confirm the save", "Reload the page before you try again.", "danger", Some(0));
+        }
+        _ =&gt; {}
+    })
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Keep the returned <code>Effect</code> in your state, as <code>_announce</code> above, or it stops. The <code>memo</code> makes each result show one toast. <code>Some(0)</code> keeps the last one open until someone closes it.</p>
+<p>After a <code>Conflict</code> or <code>Unknown</code>, the form refuses to save again until you load the server's version and call <code>form.reconcile(&amp;save)</code>. The <a href="https://github.com/jorgefyi/tesso/tree/main/examples/editor">editor example</a> shows how.</p>
+<p>A toast goes away, so keep the errors people must fix on their fields.</p>
+<h2 id="forms-checkboxes-and-choices">Checkboxes and choices</h2>
+<p>Checkbox, Switch, Radio Group, and Combobox take a plain signal, not a <code>TextField</code>. Read it when the form builds the command:</p>
+<div class="code-wrap">
+<pre>let form = Form::new(&amp;owner, "profile", (name.clone(), bio.clone()), {
+    let (alerts, framework) = (alerts.clone(), framework.clone());
+    move |(name, bio)| SaveProfile {
+        name,
+        bio,
+        alerts: alerts.get_untracked(),
+        framework: framework.get_untracked(),
+    }
+})?;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Checkbox, Switch, and Radio Group have their own label or legend, so leave <code>label</code> off the Field:</p>
+<div class="code-wrap">
+<pre>&lt;Field help="We send at most one a day."&gt;
+  &lt;Switch checked="&#123;&#123; state.alerts.clone() }}"&gt;Email alerts&lt;/Switch&gt;
+&lt;/Field&gt;
+&lt;Field help="Express arrives the next day."&gt;
+  &lt;RadioGroup legend="Shipping"&gt;
+    &lt;Radio name="shipping" value="standard" selected="&#123;&#123; state.shipping.clone() }}"&gt;Standard&lt;/Radio&gt;
+    &lt;Radio name="shipping" value="express" selected="&#123;&#123; state.shipping.clone() }}"&gt;Express&lt;/Radio&gt;
+  &lt;/RadioGroup&gt;
+&lt;/Field&gt;
+&lt;Field error="&#123;&#123; state.terms_error().into() }}" required="&#123;&#123; true }}"&gt;
+  &lt;Checkbox checked="&#123;&#123; state.terms.clone() }}"&gt;Accept the terms&lt;/Checkbox&gt;
+&lt;/Field&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><a href="/docs/combobox">Combobox</a> has no label of its own, so its Field needs one. Wrap <code>&lt;ForEach&gt;</code> in a <code>&lt;div role="presentation"&gt;</code>:</p>
+<div class="code-wrap">
+<pre>&lt;Field label="Framework"&gt;
+  &lt;Combobox value="&#123;&#123; state.framework.clone() }}" placeholder="Search frameworks..."&gt;
+    &lt;div role="presentation"&gt;
+      &lt;ForEach items="&#123;&#123; state.frameworks() }}" key="&#123;&#123; |item| item.0 }}" item="item"&gt;
+        &lt;ComboboxOption value="&#123;&#123; item.get().0.into() }}" label="&#123;&#123; item.get().1.into() }}"&gt;&#123;&#123; item.get().1 }}&lt;/ComboboxOption&gt;
+      &lt;/ForEach&gt;
+    &lt;/div&gt;
+  &lt;/Combobox&gt;
+&lt;/Field&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Fusor needs a native element around <code>&lt;ForEach&gt;</code>, and <code>role="presentation"</code> tells screen readers to skip it.</p>
+<p><code>prepare()</code> does not check these controls, so check them yourself. This error waits for the first submit:</p>
+<div class="code-wrap">
+<pre>fn terms_error(&amp;self) -&gt; Derived&lt;String&gt; {
+    let (terms, attempted) = (self.terms.clone(), self.attempted.clone());
+    derived(move || {
+        if attempted.get() &amp;&amp; !terms.get() {
+            "Accept the terms to continue".into()
+        } else {
+            String::new()
+        }
+    })
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>In <code>submit</code>, set <code>attempted</code> to true first, and return after <code>prepare()</code> if <code>terms</code> is false.</p>
+</section>
+
+<section data-page="routing">
+<div class="docs-header">
+<h1 class="docs-title">Routing</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/routing.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>Use Tesso with the Fusor router: links that do not reload the page, a current link in the navigation, and toasts that stay while the page changes.</p>
+<div class="code-wrap">
+<pre>fusor add router
+npx tesso-ui add link toast dialog</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<h2 id="routing-link-to-a-page">Link to a page</h2>
+<p>Set <code>router</code> on a <a href="/docs/link">Link</a>, and <code>current</code> on the one for the page the reader is on:</p>
+<div class="code-wrap">
+<pre>&lt;Link href="/projects" router="&#123;&#123; true }}" current="&#123;&#123; state.is_projects().into() }}"&gt;Projects&lt;/Link&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>router</code> adds <code>data-fusor-link</code>, so the router opens the page without a full load. <code>current</code> adds <code>aria-current="page"</code> and the current style.</p>
+<p>For an address with a value in it, use <code>live_href</code>:</p>
+<div class="code-wrap">
+<pre>&lt;Link live_href="&#123;&#123; state.project_href().into() }}" router="&#123;&#123; true }}"&gt;Open project&lt;/Link&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="code-wrap">
+<pre>fn project_href(&amp;self) -&gt; Derived&lt;String&gt; {
+    let id = self.id.clone();
+    derived(move || format!("/projects/{}", id.get()))
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Here <code>id</code> is a <code>Signal&lt;u32&gt;</code>. If the value is text that may contain a slash or a space, pass it through <code>fusor_router::encode_segment</code> first.</p>
+<h2 id="routing-link-to-another-site">Link to another site</h2>
+<div class="code-wrap">
+<pre>&lt;Link href="https://github.com/fusor-rs/fusor" external="&#123;&#123; true }}"&gt;Fusor&lt;/Link&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>external</code> opens a new tab and tells screen readers so. It leaves out <code>data-fusor-link</code>, even if <code>router</code> is set, so the browser handles the link.</p>
+<h2 id="routing-lay-out-the-app">Lay out the app</h2>
+<p>Only a component inside a <code>Route</code> can read the router's location. Put the navigation in a component of its own, under a route that matches every path:</p>
+<div class="code-wrap">
+<pre>&lt;App state="&#123;&#123; App::new() }}"&gt;
+  &lt;div&gt;
+    &lt;Router&gt;
+      &lt;Route path="/*"&gt;&lt;Shell&gt;&lt;/Shell&gt;&lt;/Route&gt;
+    &lt;/Router&gt;
+    &lt;Toaster queue="&#123;&#123; state.toasts.clone() }}"&gt;&lt;/Toaster&gt;
+    &lt;Dialog open="&#123;&#123; state.help_open.clone() }}" title="Help"&gt;
+      &lt;p&gt;Write to us at any time.&lt;/p&gt;
+    &lt;/Dialog&gt;
+  &lt;/div&gt;
+&lt;/App&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>Shell</code> holds the links and a second <code>Router</code> for the pages. It stays on the page while they change:</p>
+<div class="code-wrap">
+<pre>&lt;template rust:component="Shell"&gt;
+  &lt;div&gt;
+    &lt;nav aria-label="Main"&gt;
+      &lt;Link href="/projects" router="&#123;&#123; true }}" current="&#123;&#123; state.is_projects().into() }}"&gt;Projects&lt;/Link&gt;
+      &lt;Link href="/profile" router="&#123;&#123; true }}" current="&#123;&#123; state.is_profile().into() }}"&gt;Profile&lt;/Link&gt;
+    &lt;/nav&gt;
+    &lt;main&gt;
+      &lt;Router&gt;
+        &lt;Route path="/projects"&gt;&lt;ProjectsPage&gt;&lt;/ProjectsPage&gt;&lt;/Route&gt;
+        &lt;Route path="/projects/:id" let="params"&gt;&lt;ProjectPage id="&#123;&#123; params.id.clone() }}"&gt;&lt;/ProjectPage&gt;&lt;/Route&gt;
+        &lt;Route path="/profile"&gt;&lt;ProfilePage&gt;&lt;/ProfilePage&gt;&lt;/Route&gt;
+        &lt;Route fallback&gt;&lt;h1&gt;Page not found&lt;/h1&gt;&lt;/Route&gt;
+      &lt;/Router&gt;
+    &lt;/main&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>:id</code> names a part of the path, and <code>let="params"</code> gives it to the page as a <code>String</code>.</p>
+<h2 id="routing-mark-the-current-page">Mark the current page</h2>
+<p><code>Shell</code> gets the location from its owner:</p>
+<div class="code-wrap">
+<pre>use fusor::prelude::*;
+use fusor_router::AppUrl;
+use fusor_router::browser::declarative::Navigation;
+use wasm_bindgen::JsValue;
+
+#[derive(fusor::Inputs)]
+pub struct ShellInputs {}
+
+pub struct Shell {
+    location: Derived&lt;AppUrl&gt;,
+}
+
+impl fusor::FromInputs for Shell {
+    type Inputs = ShellInputs;
+    type Error = JsValue;
+
+    fn from_inputs(_: Self::Inputs, owner: OwnerHandle) -&gt; Result&lt;Self, JsValue&gt; {
+        let navigation = Navigation::from_owner(&amp;owner)
+            .ok_or_else(|| JsValue::from_str("Shell must be inside a Route"))?;
+        Ok(Self { location: navigation.location() })
+    }
+}
+
+impl Shell {
+    fn is_projects(&amp;self) -&gt; Derived&lt;bool&gt; {
+        let location = self.location.clone();
+        derived(move || {
+            let url = location.get();
+            url.path() == "/projects" || url.path().starts_with("/projects/")
+        })
+    }
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>This also marks Projects on <code>/projects/7</code>. Write <code>is_profile</code> the same way.</p>
+<h2 id="routing-keep-toasts-and-dialogs-open">Keep toasts and dialogs open</h2>
+<p>The router removes a page when the reader leaves it, along with everything inside. Put <a href="/docs/toast#toast-toaster">Toaster</a> and any <a href="/docs/dialog">Dialog</a> the whole app uses outside <code>&lt;Router&gt;</code>, as above. A "Saved" toast then stays while the next page opens.</p>
+<p>Pass clones of the <code>ToastQueue</code> and the dialog's signal down to the pages that need them. A dialog for one page can stay in that page.</p>
+<h2 id="routing-serve-the-app-under-a-path">Serve the app under a path</h2>
+<p>If the app is not at the root of its domain, set <code>base-path</code> in <code>Cargo.toml</code>. It starts and ends with a slash:</p>
+<div class="code-wrap">
+<pre>[package.metadata.fusor]
+base-path = "/shop/"
+history-fallback = ["/projects", "/profile"]</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>tesso init</code> and <code>tesso add</code> read <code>base-path</code> for the stylesheet links they write, such as <code>/shop/tokens.css</code>. If you change it later, update those links in <code>web/index.html</code>.</p>
+<p>Write the base path in every <code>href</code>, but not in a <code>Route</code> or in what <code>url.path()</code> returns:</p>
+<div class="code-wrap">
+<pre>&lt;Link href="/shop/projects" router="&#123;&#123; true }}"&gt;Projects&lt;/Link&gt;
+&lt;Route path="/projects"&gt;&lt;ProjectsPage&gt;&lt;/ProjectsPage&gt;&lt;/Route&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>history-fallback</code> lists the routes that <code>fusor dev</code> and <code>fusor preview</code> open directly, without the base path. Your host needs the same rule, so that reloading <code>/shop/projects/7</code> serves <code>index.html</code>.</p>
+</section>
+
 <section data-page="cli">
 <div class="docs-header">
 <h1 class="docs-title">CLI</h1>
@@ -882,7 +1375,7 @@ fusor::template!("web/index.html");</pre>
 <p>Sets up a project. It writes these, and keeps any that already exist:</p>
 <ul>
 <li><code>tesso.config.json</code></li>
-<li><code>public/tokens.css</code>, with the 41 starter <a href="/docs/tokens">tokens</a></li>
+<li><code>public/tokens.css</code>, with the 44 starter <a href="/docs/tokens">tokens</a></li>
 <li>a <code>tesso-ui</code> devDependency in <code>package.json</code></li>
 <li>the <code>assets</code> key in <code>Cargo.toml</code></li>
 <li>the <a href="/docs/tailwind">Tailwind</a> bridge, when your app uses Tailwind</li>
@@ -905,6 +1398,7 @@ fusor::template!("web/index.html");</pre>
 </ul>
 <p>If that changes <code>Cargo.toml</code>, <code>add</code> tells you to run <code>fusor install</code>. Fusor does not build until you do.</p>
 <p>It ends with a link to the docs of each component, and prints any step it could not do for you.</p>
+<p>If a file already differs from the registry, <code>add</code> skips it. The exception is a file several components share, <code>src/live.rs</code>, <code>src/control.rs</code>, or <code>src/dialog_a11y.rs</code>: <code>add</code> updates an older copy that you have not edited, because new components may need it.</p>
 <p>It writes nothing if a name is unknown, a token the component reads is missing, or your <code>tesso-ui</code> or Fusor version is too old.</p>
 <h2 id="cli-update">update</h2>
 <div class="code-wrap">
@@ -934,6 +1428,24 @@ fusor::template!("web/index.html");</pre>
 </button>
 </div>
 <p><code>npx tesso-ui add button --force</code> replaces your files and discards your edits, so commit first.</p>
+<h2 id="cli-remove">remove</h2>
+<div class="code-wrap">
+<pre>npx tesso-ui remove card dialog</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Deletes components: their HTML and Rust files, their styles in <code>public/tesso.css</code>, their modules in <code>src/lib.rs</code>, and their imports in <code>src/app.rs</code>. Shared files stay while anything else needs them.</p>
+<p>It stops and removes nothing when your app still uses a component, another component needs it, or you edited its files. It tells you which. To remove it anyway, and lose your edits:</p>
+<div class="code-wrap">
+<pre>npx tesso-ui remove card --force</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>The <code>web-sys</code> features stay in <code>Cargo.toml</code>, in case other code uses them.</p>
 <h2 id="cli-check">check</h2>
 <div class="code-wrap">
 <pre>npx tesso-ui check</pre>
@@ -944,12 +1456,29 @@ fusor::template!("web/index.html");</pre>
 </div>
 <p>Reads your token file and exits non-zero if something is wrong. It never changes the file, so it is safe to run in CI. It requires:</p>
 <ul>
-<li>every token on <code>:root</code>, and every color and elevation on <code>.dark</code></li>
+<li>every token on <code>:root</code>, and every color and elevation on <code>.dark</code>, except the status colors <code>--success</code>, <code>--warning</code>, and <code>--info</code></li>
 <li><code>oklch()</code> colors, or a <code>var()</code> that resolves to one</li>
 <li>valid lengths, numbers, times, easings, and shadows</li>
 <li>4.5:1 contrast (WCAG AA) for every <a href="/docs/tokens">text pair</a>, in both themes</li>
 </ul>
-<p>It also warns, without failing, when <code>--input</code> or <code>--ring</code> has less than 3:1 contrast with the page, cards, or popovers. Below that, control outlines and the focus ring are hard to see.</p>
+<p>It also warns, without failing, when <code>--input</code> or <code>--ring</code> has less than 3:1 contrast with the page, cards, or popovers. Below that, control outlines and the focus ring are hard to see. It warns the same way when a status color is missing, is not <code>oklch()</code>, or has less than 4.5:1 contrast with <code>--primary-foreground</code>.</p>
+<h2 id="cli-doctor">doctor</h2>
+<div class="code-wrap">
+<pre>npx tesso-ui doctor</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Looks over the whole app and lists errors, warnings, and what is fine. It writes nothing, and exits non-zero when it finds an error. It looks at:</p>
+<ul>
+<li><code>tesso.config.json</code>, and the tokens, with the same rules as <code>check</code></li>
+<li>the Fusor version, the <code>assets</code> key, and the <code>web-sys</code> features in <code>Cargo.toml</code></li>
+<li>the stylesheet links and scripts in the page head</li>
+<li>the <a href="/docs/tailwind">Tailwind</a> bridge, when your app uses Tailwind</li>
+<li>each component: up to date, old, edited, or missing files</li>
+</ul>
+<p>To compare with another registry, pass <code>--registry</code> with a URL or a local folder.</p>
 <h2 id="cli-list">list</h2>
 <div class="code-wrap">
 <pre>npx tesso-ui list</pre>
@@ -965,9 +1494,9 @@ fusor::template!("web/index.html");</pre>
 <thead><tr><th>Flag</th><th>Works with</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>--diff</code></td><td><code>add</code>, <code>update</code></td><td>Prints the differences and writes nothing</td></tr>
-<tr><td><code>--force</code></td><td><code>add</code>, <code>init</code></td><td>Overwrites changed component files, or resets <code>tokens.css</code> to the starter</td></tr>
+<tr><td><code>--force</code></td><td><code>add</code>, <code>init</code>, <code>remove</code></td><td>Overwrites changed component files, resets <code>tokens.css</code> to the starter, or removes components that are used or edited</td></tr>
 <tr><td><code>--migrate</code></td><td><code>init</code></td><td>Renames old <code>--ft-*</code> variables in your project to the current token names, and lists any it cannot match</td></tr>
-<tr><td><code>--registry</code></td><td><code>add</code>, <code>update</code>, <code>list</code></td><td>Reads components from another URL or a local folder</td></tr>
+<tr><td><code>--registry</code></td><td><code>add</code>, <code>update</code>, <code>remove</code>, <code>doctor</code>, <code>list</code></td><td>Reads components from another URL or a local folder</td></tr>
 <tr><td><code>--cwd</code></td><td>all</td><td>Runs in another app root</td></tr>
 <tr><td><code>--help</code></td><td>all</td><td>Prints the commands and flags</td></tr>
 <tr><td><code>--version</code></td><td>all</td><td>Prints the CLI version</td></tr>
@@ -982,7 +1511,7 @@ fusor::template!("web/index.html");</pre>
 <tbody>
 <tr><td><code>outFile</code></td><td><code>public/tokens.css</code></td><td>The token file <code>init</code> writes and <code>check</code> reads</td></tr>
 <tr><td><code>prefix</code></td><td><code>""</code></td><td>Must stay empty. Components read plain names such as <code>--primary</code></td></tr>
-<tr><td><code>registry</code></td><td><code>https://tesso.fyi/r/</code></td><td>Where <code>add</code>, <code>update</code>, and <code>list</code> look. The <code>--registry</code> flag wins</td></tr>
+<tr><td><code>registry</code></td><td><code>https://tesso.fyi/r/</code></td><td>Where <code>add</code>, <code>update</code>, <code>remove</code>, <code>doctor</code>, and <code>list</code> look. The <code>--registry</code> flag wins</td></tr>
 </tbody>
 </table>
 </div>
@@ -1074,6 +1603,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><a href="/docs/input">Input</a></td><td>A single-line text field</td></tr>
 <tr><td><a href="/docs/textarea">Textarea</a></td><td>A multi-line text field</td></tr>
 <tr><td><a href="/docs/select">Select</a></td><td>A native select for one choice</td></tr>
+<tr><td><a href="/docs/combobox">Combobox</a></td><td>A text field that filters a list of options</td></tr>
 <tr><td><a href="/docs/checkbox">Checkbox</a></td><td>A checkbox with a label, for values submitted with a form</td></tr>
 <tr><td><a href="/docs/radio-group">Radio Group</a></td><td>A set of radios for one choice</td></tr>
 <tr><td><a href="/docs/switch">Switch</a></td><td>An on/off control for settings that apply right away</td></tr>
@@ -1150,7 +1680,9 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
 <tr><td><code>type_name</code></td><td><code>&amp;'static str</code></td><td><code>"button"</code></td><td>The native <code>type</code>: <code>button</code>, <code>submit</code>, or <code>reset</code></td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the button off. It can <a href="/docs/components#components-values-that-change">follow a signal</a></td></tr>
+<tr><td><code>loading</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows a spinner and ignores presses. The button keeps focus</td></tr>
 <tr><td><code>on_press</code></td><td><code>Rc&lt;dyn Fn()&gt;</code></td><td><code>no_press()</code></td><td>Runs on click, Enter, and Space. Does nothing if left out</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1168,6 +1700,16 @@ tailwind = "web/app.css"</pre>
 </button>
 </div>
 <p>While the button is disabled, Enter does not submit.</p>
+<h2 id="button-show-that-it-is-working">Show that it is working</h2>
+<p>Set <code>loading</code> while the action runs. It takes a signal too:</p>
+<div class="code-wrap">
+<pre>&lt;Button loading="&#123;&#123; state.saving.clone().into() }}" on_press="&#123;&#123; state.save.clone() }}"&gt;Save&lt;/Button&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>A loading button ignores clicks and does not submit its form. Unlike <code>disabled</code>, it keeps keyboard focus, so people do not lose their place. It sets <code>aria-busy</code> and <code>aria-disabled</code> for screen readers.</p>
 <h2 id="button-notes">Notes</h2>
 <p>Fusor component tags cannot take <code>on:click</code>, so the page passes <code>on_press</code>. The danger button uses <code>--primary-foreground</code> for its text.</p>
 </section>
@@ -1226,6 +1768,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td>The button's size: <code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
 <tr><td><code>align</code></td><td><code>&amp;'static str</code></td><td><code>"start"</code></td><td>Lines the list up with the <code>start</code> or <code>end</code> of the button</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the button off</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1237,6 +1780,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>on_press</code></td><td><code>Rc&lt;dyn Fn()&gt;</code></td><td>required</td><td>Runs after the menu closes</td></tr>
 <tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"default"</code></td><td><code>danger</code> for an action that deletes something</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the item off, and arrow keys skip it</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1297,12 +1841,17 @@ tailwind = "web/app.css"</pre>
 <table>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>href</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Where the link goes</td></tr>
+<tr><td><code>href</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Where the link goes</td></tr>
+<tr><td><code>live_href</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>An address that can <a href="/docs/components#components-values-that-change">follow a signal</a>. Replaces <code>href</code> unless it is empty</td></tr>
 <tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"default"</code></td><td><code>default</code> or <code>muted</code></td></tr>
 <tr><td><code>external</code></td><td><code>bool</code></td><td><code>false</code></td><td>Opens a new tab and tells screen readers so</td></tr>
+<tr><td><code>router</code></td><td><code>bool</code></td><td><code>false</code></td><td>Lets the Fusor router open the page without a full load. It sets <code>data-fusor-link</code>, and <code>external</code> links ignore it</td></tr>
+<tr><td><code>current</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Marks the link to the page the reader is on, with <code>aria-current="page"</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
+<p>To use it with the Fusor router, and to mark the current page, see <a href="/docs/routing">Routing</a>.</p>
 </section>
 
 <section data-page="theme-toggle">
@@ -1340,6 +1889,7 @@ tailwind = "web/app.css"</pre>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1393,6 +1943,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>error</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The message. While it has text, the control looks invalid</td></tr>
 <tr><td><code>required</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows a marker and sets <code>aria-required</code>. It does not check the value</td></tr>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>The control's <code>id</code>. Left empty, Field makes a unique one</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1428,7 +1979,7 @@ tailwind = "web/app.css"</pre>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p>With <code>fusor_std::forms</code>, give the control the <code>TextField</code> itself, and use its <code>message()</code> as the error. The message stays empty until the user leaves the field or submits the form. The <a href="https://github.com/jorgefyi/tesso/tree/main/examples/editor">editor example</a> does this for a whole form.</p>
+<p>With <code>fusor_std::forms</code>, give the control the <code>TextField</code> itself, and use its <code>message()</code> as the error. The message stays empty until the user leaves the field or submits the form. <a href="/docs/forms">Forms</a> builds a whole form this way, with a save and its messages.</p>
 </section>
 
 <section data-page="input">
@@ -1475,6 +2026,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>value</code></td><td><code>Text</code></td><td>required</td><td>The text it edits, such as a signal. See below</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1524,6 +2076,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>value</code></td><td><code>Text</code></td><td>required</td><td>The text it edits, such as a signal. See below</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1580,6 +2133,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>value</code></td><td><code>Text</code></td><td>required</td><td>The text it edits, such as a signal. See below</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1587,6 +2141,115 @@ tailwind = "web/app.css"</pre>
 <h2 id="select-notes">Notes</h2>
 <p>Start the signal on one of the option values. For a placeholder, start it on <code>""</code> and add <code>&lt;option value=""&gt;</code>.</p>
 <p><code>value</code> takes a <code>Signal&lt;String&gt;</code>, a signal of any type that parses from an option's value, or a <code>TextField</code> from <code>fusor_std::forms</code>. End it with <code>.into()</code>. For a label and an error message, put the control in a <a href="/docs/field">Field</a>.</p>
+<h2 id="select-options-from-a-list">Options from a list</h2>
+<p>Fusor cannot render <code>&lt;ForEach&gt;</code> inside a native <code>&lt;select&gt;</code> yet (<a href="https://github.com/fusor-rs/fusor/issues/75">fusor-rs/fusor#75</a>), so write each <code>&lt;option&gt;</code> by hand. When the options come from data, use <a href="/docs/combobox">Combobox</a>.</p>
+</section>
+
+<section data-page="combobox">
+<div class="docs-header">
+<h1 class="docs-title">Combobox</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/combobox.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A text field that filters a list of options. Use <a href="/docs/select">Select</a> for a short, fixed list. Adding it copies Combobox and ComboboxOption.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add combobox</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage field-stack">
+  <Field label="Framework">
+    <Combobox value="{{ state.framework.clone() }}" placeholder="Search frameworks...">
+      <div role="presentation">
+        <ForEach items="{{ state.frameworks() }}" key="{{ |item| item.0 }}" item="item">
+          <ComboboxOption value="{{ item.get().0.into() }}" label="{{ item.get().1.into() }}">{{ item.get().1 }}</ComboboxOption>
+        </ForEach>
+      </div>
+    </Combobox>
+  </Field>
+</div>
+<div class="code-wrap">
+<pre>&lt;Field label="Framework"&gt;
+  &lt;Combobox value="&#123;&#123; state.framework.clone() }}" placeholder="Search frameworks..."&gt;
+    &lt;div role="presentation"&gt;
+      &lt;ForEach items="&#123;&#123; state.frameworks() }}" key="&#123;&#123; |item| item.0 }}" item="item"&gt;
+        &lt;ComboboxOption value="&#123;&#123; item.get().0.into() }}" label="&#123;&#123; item.get().1.into() }}"&gt;&#123;&#123; item.get().1 }}&lt;/ComboboxOption&gt;
+      &lt;/ForEach&gt;
+    &lt;/div&gt;
+  &lt;/Combobox&gt;
+&lt;/Field&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="combobox-options-from-a-list">Options from a list</h2>
+<p>Here <code>frameworks()</code> returns pairs of a value and a label:</p>
+<div class="code-wrap">
+<pre>fn frameworks(&amp;self) -&gt; Vec&lt;(&amp;'static str, &amp;'static str)&gt; {
+    vec![("fusor", "Fusor"), ("leptos", "Leptos"), ("yew", "Yew")]
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Fusor needs a native HTML element around <code>&lt;ForEach&gt;</code>, so it cannot go directly inside <code>&lt;Combobox&gt;</code>. Wrap it in a <code>&lt;div&gt;</code>. <code>role="presentation"</code> tells screen readers to skip that element, so the options still belong to the list.</p>
+<p>Options you write by hand need no wrapper.</p>
+<h2 id="combobox-combobox-inputs">Combobox inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>value</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>The <code>value</code> of the chosen option</td></tr>
+<tr><td><code>query</code></td><td><code>Signal&lt;String&gt;</code></td><td><code>signal(String::new())</code></td><td>The text in the field. Pass your own signal to load options while people type</td></tr>
+<tr><td><code>placeholder</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shown while the field is empty</td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
+<tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Match this with the label's <code>for_id</code></td></tr>
+<tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name. The form submits <code>value</code>, not the text</td></tr>
+<tr><td><code>empty_text</code></td><td><code>&amp;'static str</code></td><td><code>"No matches"</code></td><td>Shown when no option matches</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="combobox-comboboxoption-inputs">ComboboxOption inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>value</code></td><td><code>Live&lt;String&gt;</code></td><td>required</td><td>Written to the signal when chosen</td></tr>
+<tr><td><code>label</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The text the field shows and filters by. Left empty, that is <code>value</code></td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the option off, and arrow keys skip it</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<p>The children are what the list shows. <code>disabled</code> and <code>invalid</code> can <a href="/docs/components#components-values-that-change">follow a signal</a>.</p>
+<h2 id="combobox-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Arrow Down</code> / <code>Arrow Up</code></td><td>Opens the list and moves between options, wrapping at the ends</td></tr>
+<tr><td><code>Enter</code></td><td>Chooses the highlighted option</td></tr>
+<tr><td><code>Escape</code></td><td>Closes the list and puts the chosen label back</td></tr>
+<tr><td><code>Tab</code></td><td>Closes the list and moves on</td></tr>
+<tr><td><code>Home</code> / <code>End</code></td><td>Moves the caret in the text, not the highlight</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="combobox-notes">Notes</h2>
+<p>Put it in a <a href="/docs/field">Field</a> for a label, help text, and an error message. Field links them to the text field, so leave <code>id</code> off. Without a Field, use a <a href="/docs/label">Label</a> and match its <code>for_id</code> with <code>id</code>.</p>
+<p>Typing only filters. The value changes when someone chooses an option, and leaving without choosing puts the old label back.</p>
+<p>The list is a native popover, so nothing on the page can cut it off. It follows the field with CSS anchor positioning. In a browser without that, the list opens in the middle of the window.</p>
 </section>
 
 <section data-page="checkbox">
@@ -1627,6 +2290,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>checked</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Holds the state</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1677,6 +2341,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>orientation</code></td><td><code>&amp;'static str</code></td><td><code>"vertical"</code></td><td><code>vertical</code> or <code>horizontal</code></td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns off every radio inside</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1690,6 +2355,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>selected</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Share one signal across the group</td></tr>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Sets the native <code>id</code></td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1743,6 +2409,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>checked</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Holds the state</td></tr>
 <tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the control off</td></tr>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1785,6 +2452,7 @@ tailwind = "web/app.css"</pre>
 <tbody>
 <tr><td><code>for_id</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The <code>id</code> of the control</td></tr>
 <tr><td><code>required</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows a marker. It does not make the field required</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1828,9 +2496,12 @@ tailwind = "web/app.css"</pre>
 <tbody>
 <tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"info"</code></td><td><code>info</code>, <code>success</code>, <code>warning</code>, or <code>danger</code></td></tr>
 <tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Leave empty to hide the title</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
+<h2 id="alert-colors">Colors</h2>
+<p>Each variant tints its border and background with one <a href="/docs/tokens">token</a>: <code>--info</code>, <code>--success</code>, <code>--warning</code>, or <code>--destructive</code> for <code>danger</code>. If your token file has no status colors, <code>info</code> and <code>success</code> use <code>--primary</code>, and <code>warning</code> uses <code>--destructive</code>.</p>
 <h2 id="alert-accessibility">Accessibility</h2>
 <p>Danger uses <code>role="alert"</code>, which interrupts a screen reader. The other variants use <code>role="status"</code>, which waits.</p>
 </section>
@@ -1843,7 +2514,7 @@ tailwind = "web/app.css"</pre>
   View Markdown
 </a>
 </div>
-<p>A short message in the corner that goes away on its own. Use <a href="/docs/alert">Alert</a> for one that stays.</p>
+<p>A short message in the corner that goes away on its own. Use <a href="/docs/alert">Alert</a> for one that stays. Adding it copies Toast, for one message, and Toaster, for several at once.</p>
 <div class="code-wrap">
 <pre>npx tesso-ui add toast</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -1852,34 +2523,83 @@ tailwind = "web/app.css"</pre>
 </button>
 </div>
 <div class="docs-demo">
-<div class="docs-demo-stage">
-  <Button variant="secondary" size="md" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
+<div class="docs-demo-stage row">
+  <Button variant="primary" size="md" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.push_toast_info()">Info</button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.push_toast_success()">Success</button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.push_toast_warning()">Warning</button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.push_toast_danger()">Danger</button>
 </div>
 <div class="code-wrap">
 <pre>&lt;Toast open="&#123;&#123; state.saved.clone() }}" title="Saved" variant="success"&gt;
   &lt;p&gt;Your settings were updated.&lt;/p&gt;
-&lt;/Toast&gt;</pre>
+&lt;/Toast&gt;
+&lt;Toaster queue="&#123;&#123; state.toasts.clone() }}" position="top-end"&gt;&lt;/Toaster&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
 </div>
-<h2 id="toast-inputs">Inputs</h2>
+<h2 id="toast-toast-inputs">Toast inputs</h2>
 <div class="docs-table">
 <table>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>open</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Set to true to show it. Closing sets it to false</td></tr>
 <tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Leave empty to hide the title</td></tr>
-<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"info"</code></td><td><code>info</code>, <code>success</code>, or <code>danger</code></td></tr>
+<tr><td><code>live_title</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A title that can <a href="/docs/components#components-values-that-change">follow a signal</a>. Replaces <code>title</code> unless it is empty</td></tr>
+<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"info"</code></td><td><code>info</code>, <code>success</code>, <code>warning</code>, or <code>danger</code></td></tr>
 <tr><td><code>duration_ms</code></td><td><code>i32</code></td><td><code>5000</code></td><td>Milliseconds before it closes. <code>0</code> keeps it open</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
+<h2 id="toast-toaster">Toaster</h2>
+<p>Toaster stacks any number of toasts in one corner. Make one <code>ToastQueue</code>, keep it in your state, and put one <code>&lt;Toaster&gt;</code> on the page. Clones share the same queue, so you can pass it to any code that has something to say:</p>
+<div class="code-wrap">
+<pre>use crate::toaster::{ToastQueue, Toaster};
+
+// In your state: toasts: ToastQueue::new()
+fn save(&amp;self) {
+    self.toasts.success("Changes saved", "Your profile is up to date.");
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-table">
+<table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>info(title, body)</code></td><td>Adds an info toast</td></tr>
+<tr><td><code>success(title, body)</code></td><td>Adds a success toast</td></tr>
+<tr><td><code>warning(title, body)</code></td><td>Adds a warning toast</td></tr>
+<tr><td><code>danger(title, body)</code></td><td>Adds a danger toast</td></tr>
+<tr><td><code>push(title, body, variant, duration_ms)</code></td><td>Adds a toast with its own time. <code>None</code> uses the Toaster's, and <code>Some(0)</code> keeps it open</td></tr>
+<tr><td><code>dismiss(id)</code></td><td>Removes one toast</td></tr>
+<tr><td><code>clear()</code></td><td>Removes them all</td></tr>
+</tbody>
+</table>
+</div>
+<p>The methods that add a toast return its id, for <code>dismiss</code>. Pass <code>""</code> to leave out the title or the body.</p>
+<h2 id="toast-toaster-inputs">Toaster inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>queue</code></td><td><code>ToastQueue</code></td><td>required</td><td>The toasts to show</td></tr>
+<tr><td><code>position</code></td><td><code>&amp;'static str</code></td><td><code>"bottom-end"</code></td><td><code>bottom-end</code>, <code>top-end</code>, <code>bottom-start</code>, or <code>top-start</code></td></tr>
+<tr><td><code>duration_ms</code></td><td><code>i32</code></td><td><code>5000</code></td><td>Milliseconds before each toast closes. <code>0</code> keeps them open</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<p>Toast is always in the bottom right corner. If a page uses both, give Toaster another <code>position</code> so they do not overlap.</p>
 <h2 id="toast-accessibility">Accessibility</h2>
 <p>The timer pauses while the pointer or focus is on the toast. Escape closes it when focus is inside. Danger uses <code>role="alert"</code> and the others use <code>role="status"</code>.</p>
-<p>Keep the component on the page and change <code>open</code>. Screen readers only announce a region that was already there.</p>
+<p>Keep Toast and Toaster on the page, and change <code>open</code> or the queue. Screen readers only announce a region that was already there.</p>
 </section>
 
 <section data-page="tooltip">
@@ -1920,7 +2640,8 @@ tailwind = "web/app.css"</pre>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>text</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The description</td></tr>
-<tr><td><code>side</code></td><td><code>&amp;'static str</code></td><td><code>"top"</code></td><td><code>top</code> or <code>bottom</code>. It flips when there is no room</td></tr>
+<tr><td><code>side</code></td><td><code>&amp;'static str</code></td><td><code>"top"</code></td><td><code>top</code>, <code>bottom</code>, <code>left</code>, or <code>right</code>. It flips when there is no room</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -1972,6 +2693,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>max</code></td><td><code>f64</code></td><td><code>100.0</code></td><td>The amount that counts as complete</td></tr>
 <tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td><code>"Progress"</code></td><td>The name screen readers announce</td></tr>
 <tr><td><code>indeterminate</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows activity with no known amount</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2014,6 +2736,7 @@ tailwind = "web/app.css"</pre>
 <tbody>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
 <tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td><code>"Loading"</code></td><td>Read by screen readers, not shown</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2062,6 +2785,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>shape</code></td><td><code>&amp;'static str</code></td><td><code>"text"</code></td><td><code>text</code>, <code>rect</code>, or <code>circle</code></td></tr>
 <tr><td><code>width</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Any CSS length</td></tr>
 <tr><td><code>height</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Any CSS length</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2112,6 +2836,7 @@ tailwind = "web/app.css"</pre>
 <tbody>
 <tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Left out when empty</td></tr>
 <tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Left out when empty</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2161,8 +2886,13 @@ tailwind = "web/app.css"</pre>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>open</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Set to true to open it. Closing sets it to false</td></tr>
-<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the dialog. Pass <code>""</code> to hide it</td></tr>
-<tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Pass <code>""</code> to hide it</td></tr>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Names the dialog. Leave empty to hide it</td></tr>
+<tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Text under the title. Leave empty to hide it</td></tr>
+<tr><td><code>live_title</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A title that can <a href="/docs/components#components-values-that-change">follow a signal</a>. Replaces <code>title</code> unless it is empty</td></tr>
+<tr><td><code>live_description</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The same for <code>description</code></td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+<tr><td><code>dismissible</code></td><td><code>bool</code></td><td><code>true</code></td><td>Pass <code>false</code> to keep it open on Escape and backdrop clicks</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2174,12 +2904,13 @@ tailwind = "web/app.css"</pre>
 <thead><tr><th>Key</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>Tab</code></td><td>Moves through the dialog only</td></tr>
-<tr><td><code>Escape</code></td><td>Closes the top dialog</td></tr>
+<tr><td><code>Escape</code></td><td>Closes the top dialog, unless <code>dismissible</code> is <code>false</code></td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="dialog-accessibility">Accessibility</h2>
-<p>The page behind is inert while the dialog is open. Focus returns to the control that opened it. Clicking the backdrop also closes it.</p>
+<p>The page behind is inert while the dialog is open. Focus returns to the control that opened it. Clicking the backdrop also closes it, unless <code>dismissible</code> is <code>false</code>. The close button always works.</p>
+<p>Give every dialog a <code>title</code> or a <code>live_title</code>. Screen readers use it as the dialog's name.</p>
 <p>Adding it also adds <a href="/docs/button">Button</a>, for the styles of its close button.</p>
 </section>
 
@@ -2241,6 +2972,7 @@ tailwind = "web/app.css"</pre>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the set for screen readers</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2253,6 +2985,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>value</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Identifies this tab and its panel</td></tr>
 <tr><td><code>selected</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>Share one signal across the set</td></tr>
 <tr><td><code>disabled</code></td><td><code>bool</code></td><td><code>false</code></td><td>Turns the tab off, and arrow keys skip it</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2264,6 +2997,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>group</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The same <code>group</code> as its tab</td></tr>
 <tr><td><code>value</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The same <code>value</code> as its tab</td></tr>
 <tr><td><code>selected</code></td><td><code>Signal&lt;String&gt;</code></td><td>required</td><td>The same signal as its tab</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2349,6 +3083,7 @@ tailwind = "web/app.css"</pre>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>Names the table for screen readers</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2361,6 +3096,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>column</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The name of this column in <code>Sort</code></td></tr>
 <tr><td><code>sort</code></td><td><code>Signal&lt;Sort&gt;</code></td><td>required</td><td>The current order. Every header in the table shares it</td></tr>
 <tr><td><code>align</code></td><td><code>&amp;'static str</code></td><td><code>"start"</code></td><td><code>start</code> or <code>end</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2435,6 +3171,7 @@ fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>orientation</code></td><td><code>&amp;'static str</code></td><td><code>"horizontal"</code></td><td><code>horizontal</code> or <code>vertical</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
@@ -2476,10 +3213,14 @@ fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
 <table>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"default"</code></td><td><code>default</code>, <code>secondary</code>, <code>outline</code>, or <code>danger</code></td></tr>
+<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"default"</code></td><td><code>default</code>, <code>secondary</code>, <code>outline</code>, <code>success</code>, <code>warning</code>, <code>info</code>, or <code>danger</code></td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
+<h2 id="badge-status-colors">Status colors</h2>
+<p><code>success</code>, <code>warning</code>, <code>info</code>, and <code>danger</code> are solid. They use the <code>--success</code>, <code>--warning</code>, <code>--info</code>, and <code>--destructive</code> <a href="/docs/tokens">tokens</a>, with <code>--primary-foreground</code> for the text. If your token file has no status colors, <code>success</code> and <code>info</code> use <code>--primary</code>, and <code>warning</code> uses <code>--destructive</code>.</p>
+<p>Color alone does not reach everyone, so say the status in the text too.</p>
 </section>
 <!-- /docs:pages -->
             </div>
@@ -2506,6 +3247,7 @@ fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
         <Toast open="{{ state.toast_open.clone() }}" title="Saved" variant="success">
           <p>Your settings were updated.</p>
         </Toast>
+        <Toaster queue="{{ state.toasts.clone() }}" position="top-end"></Toaster>
       </div>
       </div>
     </App>

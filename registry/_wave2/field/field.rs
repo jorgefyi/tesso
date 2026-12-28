@@ -26,6 +26,9 @@ pub struct FieldInputs {
     pub required: bool,
     #[input(default = "")]
     pub id: &'static str,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    pub class: &'static str,
 }
 
 pub struct Field {
@@ -34,6 +37,7 @@ pub struct Field {
     help_id: String,
     error_id: String,
     info: FieldInfo,
+    class: &'static str,
 }
 
 thread_local! {
@@ -66,6 +70,7 @@ impl fusor::FromInputs for Field {
             .provide::<FieldInfo>(info.clone())
             .map_err(|error| error.to_string())?;
         Ok(Self {
+            class: inputs.class,
             label: inputs.label,
             help: inputs.help,
             help_id,
@@ -76,6 +81,15 @@ impl fusor::FromInputs for Field {
 }
 
 impl Field {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-field");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     /// Left off without a label, because the control has its own.
     fn label_for(&self) -> Option<&str> {
         (!self.label.is_empty()).then_some(self.info.id.as_str())

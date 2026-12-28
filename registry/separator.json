@@ -12,11 +12,11 @@
   "files": [
     {
       "target": "web/components/separator.html",
-      "content": "<template rust:component=\"Separator\">\n  <div\n    class=\"tesso-separator\"\n    class:tesso-separator-horizontal='state.orientation != \"vertical\"'\n    class:tesso-separator-vertical='state.orientation == \"vertical\"'\n    role=\"separator\"\n    aria-orientation=\"{{ state.aria_orientation() }}\"\n  ></div>\n</template>\n"
+      "content": "<template rust:component=\"Separator\">\n  <div\n    class=\"{{ state.classes() }}\"\n    role=\"separator\"\n    aria-orientation=\"{{ state.aria_orientation() }}\"\n  ></div>\n</template>\n"
     },
     {
       "target": "src/separator.rs",
-      "content": "//! Separator copied by `tesso add separator`.\n//!\n//! Horizontal or vertical rule for grouping content. `orientation` is\n//! `horizontal` (default) or `vertical`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Separator {\n    #[input(default = \"horizontal\")]\n    orientation: &'static str,\n}\n\nimpl Separator {\n    fn aria_orientation(&self) -> &'static str {\n        if self.orientation == \"vertical\" {\n            \"vertical\"\n        } else {\n            \"horizontal\"\n        }\n    }\n}\n\nfusor::template!(\"web/components/separator.html\");\n"
+      "content": "//! Separator copied by `tesso add separator`.\n//!\n//! Horizontal or vertical rule for grouping content. `orientation` is\n//! `horizontal` (default) or `vertical`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Separator {\n    #[input(default = \"horizontal\")]\n    orientation: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Separator {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-separator\");\n        match self.orientation {\n            \"vertical\" => out.push_str(\" tesso-separator-vertical\"),\n            _ => out.push_str(\" tesso-separator-horizontal\"),\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn aria_orientation(&self) -> &'static str {\n        if self.orientation == \"vertical\" {\n            \"vertical\"\n        } else {\n            \"horizontal\"\n        }\n    }\n}\n\nfusor::template!(\"web/components/separator.html\");\n"
     }
   ],
   "css": {
@@ -32,10 +32,12 @@
   ],
   "history": {
     "web/components/separator.html": [
-      "2d2864e9f9dc"
+      "2d2864e9f9dc",
+      "6b32a84a53a3"
     ],
     "src/separator.rs": [
-      "1ba3f359dd65"
+      "1ba3f359dd65",
+      "1c2d0121fae4"
     ],
     "css": [
       "9f1cd8a40ca4",

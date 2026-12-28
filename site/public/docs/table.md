@@ -32,6 +32,7 @@ npx tesso-ui add table
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `label` | `&'static str` | required | Names the table for screen readers |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 Write `<thead>`, `<tbody>`, and `<tfoot>` inside as you would in any table. `<ForEach>` has to be the only thing in its `<tbody>`.
 
@@ -42,6 +43,7 @@ Write `<thead>`, `<tbody>`, and `<tfoot>` inside as you would in any table. `<Fo
 | `column` | `&'static str` | required | The name of this column in `Sort` |
 | `sort` | `Signal<Sort>` | required | The current order. Every header in the table shares it |
 | `align` | `&'static str` | `"start"` | `start` or `end` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Sorting
 

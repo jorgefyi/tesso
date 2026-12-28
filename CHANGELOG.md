@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.9.0
+
+Combobox, stacked toasts, status colors, and commands to remove components and check your setup.
+
+An app that depends on `^0.8.0` stays on 0.8. Run `npm install --save-dev tesso-ui@latest`, then `npx tesso-ui update --diff` to see what would change.
+
+Release order: publish `tesso-ui@0.9.0` to npm before pushing the `v0.9.0` tag. The tag deploys the site, and its docs describe the new commands.
+
+### Added
+
+- `combobox`, a text field that filters a list of options. `ComboboxOption` works inside `<ForEach>`, and Combobox works in a Field.
+- `Toaster`, which stacks several toasts, and `ToastQueue` to add them from any code. `tesso add toast` copies it next to Toast.
+- Toast has a `live_title` input and a `warning` variant.
+- Button has a `loading` input. It shows a spinner and ignores presses, and the button keeps focus.
+- Dialog has `size`, `dismissible`, `live_title`, and `live_description` inputs. `title` and `description` can be left out.
+- Link has a `router` input that sets `data-fusor-link`, a `current` input that sets `aria-current="page"`, and a `live_href` input that can follow a signal.
+- Badge has `success`, `warning`, and `info` variants.
+- Tooltip can go on the `left` or `right`, and works on an element with `role="button"`.
+- Every component has a `class` input for your own classes.
+- `--success`, `--warning`, and `--info`, so the starter has 44 tokens. An existing `tokens.css` is untouched. `tesso check` warns that the three are missing and still passes, and components fall back to `--primary` or `--destructive` until you add them.
+- `tesso remove` deletes components with their styles, modules, and imports. It stops if your app still uses one or you edited it. `--force` removes it anyway.
+- `tesso doctor` checks the config, tokens, `Cargo.toml`, page head, Tailwind bridge, and components. It writes nothing.
+- [Forms](https://tesso.fyi/docs/forms) and [Routing](https://tesso.fyi/docs/routing) guides.
+- `/llms.txt` and `/llms-full.txt`, the docs for language models.
+
+### Changed
+
+- `tesso add` updates an older `live.rs`, `control.rs`, or `dialog_a11y.rs` if you have not edited it, because a new component may need the new version.
+- `tesso add --diff` also shows what it would change in `Cargo.toml`, the Rust files, and the page head.
+- Alert uses the status colors for `info`, `success`, and `warning`, and Toast does too.
+- Code samples in the docs name their language, and `/r/index.json` says more about each component.
+
+### Fixed
+
+- Field's error text has at least 4.5:1 contrast in the light theme (WCAG AA). It had 4.07:1.
+- Dialog's panel fits narrow screens in an app without a CSS reset. Its padding and border now count toward its width, so without a reset it is slightly narrower than before.
+- `tesso add` links `tesso.css` after your tokens when `outFile` has another name.
+- Components no longer panic when they are created outside a browser, such as in a native server render.
+- When `web-sys` comes from the workspace, `tesso add` says so and lists the features to enable.
+
 ## 0.8.1
 
 Table, and clearer messages from `tesso add` and `tesso update`.

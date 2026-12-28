@@ -27,27 +27,27 @@
   "files": [
     {
       "target": "web/components/tab_list.html",
-      "content": "<template rust:component=\"TabList\">\n  <div\n    class=\"tesso-tab-list\"\n    role=\"tablist\"\n    aria-label=\"{{ state.label }}\"\n    aria-orientation=\"horizontal\"\n    on:keydown=\"state.on_keydown(&event)\"\n  >\n    <Children></Children>\n  </div>\n</template>\n"
+      "content": "<template rust:component=\"TabList\">\n  <div\n    class=\"{{ state.classes() }}\"\n    role=\"tablist\"\n    aria-label=\"{{ state.label }}\"\n    aria-orientation=\"horizontal\"\n    on:keydown=\"state.on_keydown(&event)\"\n  >\n    <Children></Children>\n  </div>\n</template>\n"
     },
     {
       "target": "web/components/tab.html",
-      "content": "<template rust:component=\"Tab\">\n  <button\n    type=\"button\"\n    class=\"tesso-tab\"\n    class:tesso-tab-selected=\"state.is_selected()\"\n    role=\"tab\"\n    id=\"{{ state.tab_id() }}\"\n    aria-controls=\"{{ state.panel_id() }}\"\n    aria-selected=\"{{ state.aria_selected() }}\"\n    tabindex=\"{{ state.tab_index() }}\"\n    disabled=\"{{ state.disabled }}\"\n    on:click=\"state.select()\"\n  >\n    <Children></Children>\n  </button>\n</template>\n"
+      "content": "<template rust:component=\"Tab\">\n  <button\n    type=\"button\"\n    class=\"{{ state.classes() }}\"\n    role=\"tab\"\n    id=\"{{ state.tab_id() }}\"\n    aria-controls=\"{{ state.panel_id() }}\"\n    aria-selected=\"{{ state.aria_selected() }}\"\n    tabindex=\"{{ state.tab_index() }}\"\n    disabled=\"{{ state.disabled }}\"\n    on:click=\"state.select()\"\n  >\n    <Children></Children>\n  </button>\n</template>\n"
     },
     {
       "target": "web/components/tab_panel.html",
-      "content": "<template rust:component=\"TabPanel\">\n  <div\n    class=\"tesso-tab-panel\"\n    role=\"tabpanel\"\n    id=\"{{ state.panel_id() }}\"\n    aria-labelledby=\"{{ state.tab_id() }}\"\n    tabindex=\"0\"\n    hidden=\"{{ state.hidden() }}\"\n  >\n    <Children></Children>\n  </div>\n</template>\n"
+      "content": "<template rust:component=\"TabPanel\">\n  <div\n    class=\"{{ state.classes() }}\"\n    role=\"tabpanel\"\n    id=\"{{ state.panel_id() }}\"\n    aria-labelledby=\"{{ state.tab_id() }}\"\n    tabindex=\"0\"\n    hidden=\"{{ state.hidden() }}\"\n  >\n    <Children></Children>\n  </div>\n</template>\n"
     },
     {
       "target": "src/tab_list.rs",
-      "content": "//! TabList copied by `tesso add tabs`.\n//!\n//! `role=\"tablist\"` container for Tab children. `label` names the list.\n//! Arrow Left and Arrow Right move to the previous or next enabled tab and\n//! select it, wrapping at the ends; Home and End jump to the first and last.\n//!\n//! Fusor has no element ref, so the handler finds the tabs from the event\n//! target's closest `[role=\"tablist\"]`.\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\n\n#[derive(FromInputs)]\npub struct TabList {\n    #[input]\n    label: &'static str,\n}\n\nimpl TabList {\n    fn on_keydown(&self, event: &web_sys::Event) {\n        let Some(key_event) = event.dyn_ref::<web_sys::KeyboardEvent>() else {\n            return;\n        };\n        // Alt+Left, Ctrl+Home, and the like belong to the browser.\n        if key_event.ctrl_key() || key_event.alt_key() || key_event.meta_key() {\n            return;\n        }\n        let Some(target) = event\n            .target()\n            .and_then(|target| target.dyn_into::<web_sys::Element>().ok())\n        else {\n            return;\n        };\n        let Ok(Some(list)) = target.closest(\"[role=\\\"tablist\\\"]\") else {\n            return;\n        };\n        let Ok(nodes) = list.query_selector_all(\":scope > [role=\\\"tab\\\"]:not(:disabled)\") else {\n            return;\n        };\n        let tabs: Vec<web_sys::HtmlElement> = (0..nodes.length())\n            .filter_map(|index| nodes.item(index))\n            .filter_map(|node| node.dyn_into().ok())\n            .collect();\n        let target: &web_sys::Node = target.as_ref();\n        let Some(current) = tabs.iter().position(|tab| {\n            let tab: &web_sys::Node = tab.as_ref();\n            tab.contains(Some(target))\n        }) else {\n            return;\n        };\n        let Some(next) = next_index(&key_event.key(), current, tabs.len()) else {\n            return;\n        };\n        event.prevent_default();\n        let _ = tabs[next].focus();\n        tabs[next].click();\n    }\n}\n\nfn next_index(key: &str, current: usize, count: usize) -> Option<usize> {\n    match key {\n        \"ArrowRight\" => Some((current + 1) % count),\n        \"ArrowLeft\" => Some((current + count - 1) % count),\n        \"Home\" => Some(0),\n        \"End\" => Some(count - 1),\n        _ => None,\n    }\n}\n\nfusor::template!(\"web/components/tab_list.html\");\n"
+      "content": "//! TabList copied by `tesso add tabs`.\n//!\n//! `role=\"tablist\"` container for Tab children. `label` names the list.\n//! Arrow Left and Arrow Right move to the previous or next enabled tab and\n//! select it, wrapping at the ends; Home and End jump to the first and last.\n//! `class` adds your own classes to the list.\n//!\n//! Fusor has no element ref, so the handler finds the tabs from the event\n//! target's closest `[role=\"tablist\"]`.\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\n\n#[derive(FromInputs)]\npub struct TabList {\n    #[input]\n    label: &'static str,\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl TabList {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-tab-list\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn on_keydown(&self, event: &web_sys::Event) {\n        let Some(key_event) = event.dyn_ref::<web_sys::KeyboardEvent>() else {\n            return;\n        };\n        // Alt+Left, Ctrl+Home, and the like belong to the browser.\n        if key_event.ctrl_key() || key_event.alt_key() || key_event.meta_key() {\n            return;\n        }\n        let Some(target) = event\n            .target()\n            .and_then(|target| target.dyn_into::<web_sys::Element>().ok())\n        else {\n            return;\n        };\n        let Ok(Some(list)) = target.closest(\"[role=\\\"tablist\\\"]\") else {\n            return;\n        };\n        let Ok(nodes) = list.query_selector_all(\":scope > [role=\\\"tab\\\"]:not(:disabled)\") else {\n            return;\n        };\n        let tabs: Vec<web_sys::HtmlElement> = (0..nodes.length())\n            .filter_map(|index| nodes.item(index))\n            .filter_map(|node| node.dyn_into().ok())\n            .collect();\n        let target: &web_sys::Node = target.as_ref();\n        let Some(current) = tabs.iter().position(|tab| {\n            let tab: &web_sys::Node = tab.as_ref();\n            tab.contains(Some(target))\n        }) else {\n            return;\n        };\n        let Some(next) = next_index(&key_event.key(), current, tabs.len()) else {\n            return;\n        };\n        event.prevent_default();\n        let _ = tabs[next].focus();\n        tabs[next].click();\n    }\n}\n\nfn next_index(key: &str, current: usize, count: usize) -> Option<usize> {\n    match key {\n        \"ArrowRight\" => Some((current + 1) % count),\n        \"ArrowLeft\" => Some((current + count - 1) % count),\n        \"Home\" => Some(0),\n        \"End\" => Some(count - 1),\n        _ => None,\n    }\n}\n\nfusor::template!(\"web/components/tab_list.html\");\n"
     },
     {
       "target": "src/tab.rs",
-      "content": "//! Tab copied by `tesso add tabs`.\n//!\n//! One `role=\"tab\"` button. Every Tab and TabPanel in a set shares the same\n//! `group` (an id prefix) and the same `Signal<String>` as `selected`. The tab\n//! whose `value` equals the signal is selected and is the only one in the tab\n//! order; pressing a tab writes its `value`. Start the signal on one of the\n//! values so keyboard users can reach the list.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Tab {\n    #[input]\n    group: &'static str,\n    #[input]\n    value: &'static str,\n    #[input]\n    selected: Signal<String>,\n    #[input(default = false)]\n    disabled: bool,\n}\n\nimpl Tab {\n    fn is_selected(&self) -> bool {\n        self.selected.get() == self.value\n    }\n\n    fn aria_selected(&self) -> &'static str {\n        if self.is_selected() { \"true\" } else { \"false\" }\n    }\n\n    fn tab_index(&self) -> &'static str {\n        if self.is_selected() { \"0\" } else { \"-1\" }\n    }\n\n    fn tab_id(&self) -> String {\n        format!(\"{}-tab-{}\", self.group, self.value)\n    }\n\n    fn panel_id(&self) -> String {\n        format!(\"{}-panel-{}\", self.group, self.value)\n    }\n\n    fn select(&self) {\n        if self.disabled {\n            return;\n        }\n        self.selected.set(self.value.to_owned());\n    }\n}\n\nfusor::template!(\"web/components/tab.html\");\n"
+      "content": "//! Tab copied by `tesso add tabs`.\n//!\n//! One `role=\"tab\"` button. Every Tab and TabPanel in a set shares the same\n//! `group` (an id prefix) and the same `Signal<String>` as `selected`. The tab\n//! whose `value` equals the signal is selected and is the only one in the tab\n//! order; pressing a tab writes its `value`. Start the signal on one of the\n//! values so keyboard users can reach the list. `class` adds your own classes\n//! to the tab.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Tab {\n    #[input]\n    group: &'static str,\n    #[input]\n    value: &'static str,\n    #[input]\n    selected: Signal<String>,\n    #[input(default = false)]\n    disabled: bool,\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Tab {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-tab\");\n        if self.is_selected() {\n            out.push_str(\" tesso-tab-selected\");\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn is_selected(&self) -> bool {\n        self.selected.get() == self.value\n    }\n\n    fn aria_selected(&self) -> &'static str {\n        if self.is_selected() { \"true\" } else { \"false\" }\n    }\n\n    fn tab_index(&self) -> &'static str {\n        if self.is_selected() { \"0\" } else { \"-1\" }\n    }\n\n    fn tab_id(&self) -> String {\n        format!(\"{}-tab-{}\", self.group, self.value)\n    }\n\n    fn panel_id(&self) -> String {\n        format!(\"{}-panel-{}\", self.group, self.value)\n    }\n\n    fn select(&self) {\n        if self.disabled {\n            return;\n        }\n        self.selected.set(self.value.to_owned());\n    }\n}\n\nfusor::template!(\"web/components/tab.html\");\n"
     },
     {
       "target": "src/tab_panel.rs",
-      "content": "//! TabPanel copied by `tesso add tabs`.\n//!\n//! `role=\"tabpanel\"` region shown while `selected` equals its `value`. Use the\n//! same `group` and `value` as its Tab so `aria-controls` and\n//! `aria-labelledby` point at each other.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct TabPanel {\n    #[input]\n    group: &'static str,\n    #[input]\n    value: &'static str,\n    #[input]\n    selected: Signal<String>,\n}\n\nimpl TabPanel {\n    fn hidden(&self) -> bool {\n        self.selected.get() != self.value\n    }\n\n    fn tab_id(&self) -> String {\n        format!(\"{}-tab-{}\", self.group, self.value)\n    }\n\n    fn panel_id(&self) -> String {\n        format!(\"{}-panel-{}\", self.group, self.value)\n    }\n}\n\nfusor::template!(\"web/components/tab_panel.html\");\n"
+      "content": "//! TabPanel copied by `tesso add tabs`.\n//!\n//! `role=\"tabpanel\"` region shown while `selected` equals its `value`. Use the\n//! same `group` and `value` as its Tab so `aria-controls` and\n//! `aria-labelledby` point at each other. `class` adds your own classes to the panel.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct TabPanel {\n    #[input]\n    group: &'static str,\n    #[input]\n    value: &'static str,\n    #[input]\n    selected: Signal<String>,\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl TabPanel {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-tab-panel\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn hidden(&self) -> bool {\n        self.selected.get() != self.value\n    }\n\n    fn tab_id(&self) -> String {\n        format!(\"{}-tab-{}\", self.group, self.value)\n    }\n\n    fn panel_id(&self) -> String {\n        format!(\"{}-panel-{}\", self.group, self.value)\n    }\n}\n\nfusor::template!(\"web/components/tab_panel.html\");\n"
     }
   ],
   "css": {
@@ -82,23 +82,29 @@
   },
   "history": {
     "web/components/tab_list.html": [
-      "3b191394c4b8"
+      "3b191394c4b8",
+      "405c118238e4"
     ],
     "web/components/tab.html": [
-      "8b4c263ea411"
+      "8b4c263ea411",
+      "71bdd7477b5a"
     ],
     "web/components/tab_panel.html": [
-      "8df510ea9217"
+      "8df510ea9217",
+      "c807dd455bdf"
     ],
     "src/tab_list.rs": [
       "3f570674b2bf",
-      "5530e2cf429d"
+      "5530e2cf429d",
+      "69ffbd4a0a0c"
     ],
     "src/tab.rs": [
-      "ce916084b9c8"
+      "ce916084b9c8",
+      "625173b70370"
     ],
     "src/tab_panel.rs": [
-      "5228257d3b93"
+      "5228257d3b93",
+      "5d08cb8cd3f1"
     ],
     "css": [
       "4b018e8e090f",

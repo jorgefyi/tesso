@@ -14,11 +14,15 @@ jobs:
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - run: npm test
+      - name: Lint dialog-a11y
+        run: cargo clippy --manifest-path crates/dialog-a11y/Cargo.toml --all-targets -- -D warnings
 
   # Stated minimum. The example pins fusor-build 0.1.7. A newer CLI refuses
-  # that pin, so this job installs CLI 0.1.7 itself and builds only the
-  # example. The site pins 0.1.11, so it is not built here.
+  # that pin, so this job installs CLI 0.1.7 itself and builds the example,
+  # then a new app with every component. The site pins 0.1.11, so it is not built here.
   fusor-0-1-7:
     runs-on: ubuntu-latest
     steps:
@@ -39,8 +43,11 @@ jobs:
           npm install
           fusor install
           fusor build
+      - name: Add and build every component on Fusor 0.1.7
+        run: node scripts/smoke-e2e.mjs --fusor 0.1.7
 
-  # Site pin. Builds the site on fusor-build 0.1.11 with the matching CLI, as deploy does.
+  # Site pin. Builds the site on fusor-build 0.1.11 with the matching CLI, as deploy does,
+  # and tests the build in a browser.
   # Job id stays fusor-main for existing required checks.
   fusor-main:
     runs-on: ubuntu-latest
@@ -56,6 +63,10 @@ jobs:
         run: |
           curl -fsSL https://fusor.build/install.sh | sh -s -- v0.1.11
           echo "$HOME/.fusor/bin" >> "$GITHUB_PATH"
+      - name: Test the components' Rust
+        run: cargo test --manifest-path site/Cargo.toml --lib
+      - name: Add and build every component on Fusor 0.1.11
+        run: node scripts/smoke-e2e.mjs --fusor 0.1.11
       - name: Build the site
         working-directory: site
         run: |
@@ -63,6 +74,12 @@ jobs:
           fusor install
           fusor build
           node split-not-found.mjs
+      - name: Test the site in a browser, with axe
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
       - name: Build the editor example
         working-directory: examples/editor
         run: |

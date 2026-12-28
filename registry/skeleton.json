@@ -18,11 +18,11 @@
   "files": [
     {
       "target": "web/components/skeleton.html",
-      "content": "<template rust:component=\"Skeleton\">\n  <span\n    class=\"tesso-skeleton\"\n    class:tesso-skeleton-text='state.shape == \"text\"'\n    class:tesso-skeleton-rect='state.shape == \"rect\"'\n    class:tesso-skeleton-circle='state.shape == \"circle\"'\n    style=\"{{ state.style() }}\"\n    aria-hidden=\"true\"\n  ></span>\n</template>\n"
+      "content": "<template rust:component=\"Skeleton\">\n  <span\n    class=\"{{ state.classes() }}\"\n    style=\"{{ state.style() }}\"\n    aria-hidden=\"true\"\n  ></span>\n</template>\n"
     },
     {
       "target": "src/skeleton.rs",
-      "content": "//! Skeleton copied by `tesso add skeleton`.\n//!\n//! CSS pulse placeholder for content that is still loading. `shape` is `text`\n//! (default, one line), `rect`, or `circle`. `width` and `height` take any CSS\n//! length and override the shape's size. Skeletons are `aria-hidden`; mark the\n//! loading region with `aria-busy=\"true\"` or pair it with a Spinner label. The\n//! pulse stops when `prefers-reduced-motion: reduce`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Skeleton {\n    #[input(default = \"text\")]\n    shape: &'static str,\n    #[input(default = \"\")]\n    width: &'static str,\n    #[input(default = \"\")]\n    height: &'static str,\n}\n\nimpl Skeleton {\n    fn style(&self) -> Option<String> {\n        let mut parts = Vec::new();\n        if !self.width.is_empty() {\n            parts.push(format!(\"width: {}\", self.width));\n        }\n        if !self.height.is_empty() {\n            parts.push(format!(\"height: {}\", self.height));\n        }\n        if parts.is_empty() {\n            None\n        } else {\n            Some(parts.join(\"; \"))\n        }\n    }\n}\n\nfusor::template!(\"web/components/skeleton.html\");\n"
+      "content": "//! Skeleton copied by `tesso add skeleton`.\n//!\n//! CSS pulse placeholder for content that is still loading. `shape` is `text`\n//! (default, one line), `rect`, or `circle`. `width` and `height` take any CSS\n//! length and override the shape's size. Skeletons are `aria-hidden`; mark the\n//! loading region with `aria-busy=\"true\"` or pair it with a Spinner label. The\n//! pulse stops when `prefers-reduced-motion: reduce`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Skeleton {\n    #[input(default = \"text\")]\n    shape: &'static str,\n    #[input(default = \"\")]\n    width: &'static str,\n    #[input(default = \"\")]\n    height: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Skeleton {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-skeleton\");\n        match self.shape {\n            \"text\" => out.push_str(\" tesso-skeleton-text\"),\n            \"rect\" => out.push_str(\" tesso-skeleton-rect\"),\n            \"circle\" => out.push_str(\" tesso-skeleton-circle\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn style(&self) -> Option<String> {\n        let mut parts = Vec::new();\n        if !self.width.is_empty() {\n            parts.push(format!(\"width: {}\", self.width));\n        }\n        if !self.height.is_empty() {\n            parts.push(format!(\"height: {}\", self.height));\n        }\n        if parts.is_empty() {\n            None\n        } else {\n            Some(parts.join(\"; \"))\n        }\n    }\n}\n\nfusor::template!(\"web/components/skeleton.html\");\n"
     }
   ],
   "css": {
@@ -38,10 +38,12 @@
   ],
   "history": {
     "web/components/skeleton.html": [
-      "863eb9aee8ea"
+      "863eb9aee8ea",
+      "5717cbd86399"
     ],
     "src/skeleton.rs": [
-      "8778b9bbcb05"
+      "8778b9bbcb05",
+      "02e7b34ea0aa"
     ],
     "css": [
       "1345b316c168",

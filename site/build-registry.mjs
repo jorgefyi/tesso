@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { GROUPS } from "./build-docs.mjs";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const registryDir = path.resolve(siteDir, "../registry");
@@ -12,6 +13,8 @@ const names = fs
   .filter((name) => name.endsWith(".json") && name !== "index.json")
   .sort();
 
+const groupOf = (name) => Object.keys(GROUPS).find((group) => GROUPS[group].includes(name));
+
 const components = [];
 for (const filename of names) {
   const source = path.join(registryDir, filename);
@@ -22,6 +25,11 @@ for (const filename of names) {
     title: json.title,
     description: json.description,
     dependencies: json.dependencies ?? [],
+    group: groupOf(json.name),
+    fusor: json.fusor,
+    tessoUi: json.tessoUi,
+    webSysFeatures: json.cargo?.webSysFeatures ?? [],
+    docsUrl: `https://tesso.fyi/docs/${json.name}`,
   });
 }
 

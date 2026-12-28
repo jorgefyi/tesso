@@ -12,9 +12,28 @@ pub struct Alert {
     variant: &'static str,
     #[input(default = "")]
     title: &'static str,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    class: &'static str,
 }
 
 impl Alert {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-alert");
+        match self.variant {
+            "info" => out.push_str(" tesso-alert-info"),
+            "success" => out.push_str(" tesso-alert-success"),
+            "warning" => out.push_str(" tesso-alert-warning"),
+            "danger" => out.push_str(" tesso-alert-danger"),
+            _ => {}
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn role(&self) -> &'static str {
         if self.variant == "danger" {
             "alert"

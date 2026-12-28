@@ -18,3 +18,4 @@ npx tesso-ui add progress
 | `max` | `f64` | `100.0` | The amount that counts as complete |
 | `label` | `&'static str` | `"Progress"` | The name screen readers announce |
 | `indeterminate` | `bool` | `false` | Shows activity with no known amount |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |

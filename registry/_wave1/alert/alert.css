@@ -32,18 +32,18 @@
   }
 
   .tesso-alert-info {
-    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
-    background: color-mix(in oklab, var(--primary) 8%, var(--background));
+    border-color: color-mix(in oklab, var(--info, var(--primary)) 40%, var(--border));
+    background: color-mix(in oklab, var(--info, var(--primary)) 8%, var(--background));
   }
 
   .tesso-alert-success {
-    border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
-    background: color-mix(in oklab, var(--muted) 70%, var(--background));
+    border-color: color-mix(in oklab, var(--success, var(--primary)) 40%, var(--border));
+    background: color-mix(in oklab, var(--success, var(--primary)) 8%, var(--background));
   }
 
   .tesso-alert-warning {
-    border-color: color-mix(in oklab, var(--destructive) 25%, var(--border));
-    background: color-mix(in oklab, var(--destructive) 6%, var(--background));
+    border-color: color-mix(in oklab, var(--warning, var(--destructive)) 40%, var(--border));
+    background: color-mix(in oklab, var(--warning, var(--destructive)) 8%, var(--background));
   }
 
   .tesso-alert-danger {

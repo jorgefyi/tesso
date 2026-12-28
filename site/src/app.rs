@@ -9,12 +9,15 @@ use crate::alert::Alert;
 use crate::separator::Separator;
 use crate::spinner::Spinner;
 use crate::select::Select;
+use crate::combobox::Combobox;
+use crate::combobox_option::ComboboxOption;
 use crate::radio_group::RadioGroup;
 use crate::radio::Radio;
 use crate::tab_list::TabList;
 use crate::tab::Tab;
 use crate::tab_panel::TabPanel;
 use crate::toast::Toast;
+use crate::toaster::{ToastQueue, Toaster};
 use crate::progress::Progress;
 use crate::link::Link;
 use crate::skeleton::Skeleton;
@@ -55,6 +58,15 @@ const INVOICES: [Invoice; 4] = [
     Invoice { customer: "Copper & Pine", status: "Sent", cents: 47500 },
 ];
 
+/// Each framework's value and label, for the Combobox demo.
+const FRAMEWORKS: [(&str, &str); 5] = [
+    ("fusor", "Fusor"),
+    ("leptos", "Leptos"),
+    ("dioxus", "Dioxus"),
+    ("yew", "Yew"),
+    ("sycamore", "Sycamore"),
+];
+
 struct App {
     route: String,
     menu_open: Signal<bool>,
@@ -68,11 +80,13 @@ struct App {
     tos: Signal<bool>,
     alerts: Signal<bool>,
     plan: Signal<String>,
+    framework: Signal<String>,
     shipping: Signal<String>,
     tab: Signal<String>,
     sort: Signal<Sort>,
     toast_open: Signal<bool>,
     show_toast: Rc<dyn Fn()>,
+    toasts: ToastQueue,
     upload: Signal<f64>,
     advance_upload: Rc<dyn Fn()>,
 }
@@ -116,11 +130,13 @@ impl App {
             tos: signal(false),
             alerts: signal(true),
             plan: signal("pro".to_owned()),
+            framework: signal("fusor".to_owned()),
             shipping: signal("standard".to_owned()),
             tab: signal("account".to_owned()),
             sort: signal(Sort::ascending("customer")),
             toast_open,
             show_toast,
+            toasts: ToastQueue::new(),
             upload,
             advance_upload,
         }
@@ -148,6 +164,26 @@ impl App {
             })
         });
         rows
+    }
+
+    fn frameworks(&self) -> Vec<(&'static str, &'static str)> {
+        FRAMEWORKS.to_vec()
+    }
+
+    fn push_toast_info(&self) {
+        self.toasts.info("Update available", "Version 0.9.0 is ready to install.");
+    }
+
+    fn push_toast_success(&self) {
+        self.toasts.success("Changes saved", "Your profile is up to date.");
+    }
+
+    fn push_toast_warning(&self) {
+        self.toasts.warning("Storage almost full", "You have used 90% of your space.");
+    }
+
+    fn push_toast_danger(&self) {
+        self.toasts.danger("Upload failed", "Check your connection and try again.");
     }
 
     fn toggle_menu(&self) {

@@ -16,3 +16,4 @@ npx tesso-ui add spinner
 | --- | --- | --- | --- |
 | `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
 | `label` | `&'static str` | `"Loading"` | Read by screen readers, not shown |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |

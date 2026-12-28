@@ -23,17 +23,17 @@
   "files": [
     {
       "target": "web/components/alert.html",
-      "content": "<template rust:component=\"Alert\">\n  <div\n    class=\"tesso-alert\"\n    class:tesso-alert-info='state.variant == \"info\"'\n    class:tesso-alert-success='state.variant == \"success\"'\n    class:tesso-alert-warning='state.variant == \"warning\"'\n    class:tesso-alert-danger='state.variant == \"danger\"'\n    role=\"{{ state.role() }}\"\n  >\n    <div class=\"tesso-alert-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.title }}</div>\n    <div class=\"tesso-alert-body\"><Children></Children></div>\n  </div>\n</template>\n"
+      "content": "<template rust:component=\"Alert\">\n  <div\n    class=\"{{ state.classes() }}\"\n    role=\"{{ state.role() }}\"\n  >\n    <div class=\"tesso-alert-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.title }}</div>\n    <div class=\"tesso-alert-body\"><Children></Children></div>\n  </div>\n</template>\n"
     },
     {
       "target": "src/alert.rs",
-      "content": "//! Alert copied by `tesso add alert`.\n//!\n//! Inline status banner. Variants: `info`, `success`, `warning`, `danger`.\n//! `danger` uses `role=\"alert\"`; the others use `role=\"status\"`. An empty\n//! `title` hides the title line. Not dismissible and not a toast.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Alert {\n    #[input(default = \"info\")]\n    variant: &'static str,\n    #[input(default = \"\")]\n    title: &'static str,\n}\n\nimpl Alert {\n    fn role(&self) -> &'static str {\n        if self.variant == \"danger\" {\n            \"alert\"\n        } else {\n            \"status\"\n        }\n    }\n}\n\nfusor::template!(\"web/components/alert.html\");\n"
+      "content": "//! Alert copied by `tesso add alert`.\n//!\n//! Inline status banner. Variants: `info`, `success`, `warning`, `danger`.\n//! `danger` uses `role=\"alert\"`; the others use `role=\"status\"`. An empty\n//! `title` hides the title line. Not dismissible and not a toast.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Alert {\n    #[input(default = \"info\")]\n    variant: &'static str,\n    #[input(default = \"\")]\n    title: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Alert {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-alert\");\n        match self.variant {\n            \"info\" => out.push_str(\" tesso-alert-info\"),\n            \"success\" => out.push_str(\" tesso-alert-success\"),\n            \"warning\" => out.push_str(\" tesso-alert-warning\"),\n            \"danger\" => out.push_str(\" tesso-alert-danger\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn role(&self) -> &'static str {\n        if self.variant == \"danger\" {\n            \"alert\"\n        } else {\n            \"status\"\n        }\n    }\n}\n\nfusor::template!(\"web/components/alert.html\");\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "alert",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-alert {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-1);\n    padding: calc(var(--space-3) + var(--space-1) / 2) var(--space-4);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--muted);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-alert-title {\n    margin: 0;\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-alert-body {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-1);\n  }\n\n  .tesso-alert-body:empty {\n    display: none;\n  }\n\n  .tesso-alert-info {\n    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));\n    background: color-mix(in oklab, var(--primary) 8%, var(--background));\n  }\n\n  .tesso-alert-success {\n    border-color: color-mix(in oklab, var(--primary) 40%, var(--border));\n    background: color-mix(in oklab, var(--muted) 70%, var(--background));\n  }\n\n  .tesso-alert-warning {\n    border-color: color-mix(in oklab, var(--destructive) 25%, var(--border));\n    background: color-mix(in oklab, var(--destructive) 6%, var(--background));\n  }\n\n  .tesso-alert-danger {\n    border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));\n    background: color-mix(in oklab, var(--destructive) 10%, var(--background));\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-alert {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-1);\n    padding: calc(var(--space-3) + var(--space-1) / 2) var(--space-4);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--muted);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-alert-title {\n    margin: 0;\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-alert-body {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-1);\n  }\n\n  .tesso-alert-body:empty {\n    display: none;\n  }\n\n  .tesso-alert-info {\n    border-color: color-mix(in oklab, var(--info, var(--primary)) 40%, var(--border));\n    background: color-mix(in oklab, var(--info, var(--primary)) 8%, var(--background));\n  }\n\n  .tesso-alert-success {\n    border-color: color-mix(in oklab, var(--success, var(--primary)) 40%, var(--border));\n    background: color-mix(in oklab, var(--success, var(--primary)) 8%, var(--background));\n  }\n\n  .tesso-alert-warning {\n    border-color: color-mix(in oklab, var(--warning, var(--destructive)) 40%, var(--border));\n    background: color-mix(in oklab, var(--warning, var(--destructive)) 8%, var(--background));\n  }\n\n  .tesso-alert-danger {\n    border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));\n    background: color-mix(in oklab, var(--destructive) 10%, var(--background));\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -44,17 +44,20 @@
   "history": {
     "web/components/alert.html": [
       "01cff2996ef8",
-      "b34ae5f38b3e"
+      "b34ae5f38b3e",
+      "4f6e7010d55b"
     ],
     "src/alert.rs": [
-      "11178801f462"
+      "11178801f462",
+      "3836e61a305d"
     ],
     "css": [
       "64df1c520f22",
       "480970bd3d8e",
       "5b7216878e59",
       "d0cf240fe356",
-      "91d3f95bdb2a"
+      "91d3f95bdb2a",
+      "d4e337a5e263"
     ]
   }
 }

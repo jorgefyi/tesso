@@ -5,6 +5,10 @@
 //! while the pointer is on the control or the text, and Escape hides it.
 //! Touch has no hover, so never put anything here that people must read.
 //!
+//! `side` is `top` (default), `bottom`, `left`, or `right`, and the text flips
+//! when there is no room there. `class` adds your own classes to the element
+//! around the control.
+//!
 //! The text describes the control through `aria-describedby`. It is not a
 //! name: a button that shows only an icon still needs its own.
 //!
@@ -29,6 +33,8 @@ pub struct Tooltip {
     text: &'static str,
     #[input(default = "top")]
     side: &'static str,
+    #[input(default = "")]
+    class: &'static str,
     #[local(init = next_id())]
     id: String,
     #[local(init = false.into())]
@@ -41,6 +47,15 @@ pub struct Tooltip {
 }
 
 impl Tooltip {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-tooltip");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn anchor(&self) -> String {
         format!("anchor-name: --{}", self.id)
     }
@@ -110,8 +125,20 @@ impl Tooltip {
     }
 }
 
+/// The window, or `None` when the page renders on a server.
+fn browser_window() -> Option<web_sys::Window> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        None
+    }
+}
+
 fn find(id: &str) -> Option<web_sys::HtmlElement> {
-    web_sys::window()?.document()?.get_element_by_id(id)?.dyn_into().ok()
+    browser_window()?.document()?.get_element_by_id(id)?.dyn_into().ok()
 }
 
 fn show(id: &str) {
@@ -130,9 +157,10 @@ fn hide(id: &str) {
 
 /// Adds the text to the control's `aria-describedby`, beside what is there.
 fn describe(id: &str) {
+    let controls = "a[href], button, input, select, textarea, [role=\"button\"], [tabindex]";
     let Some(control) = find(id)
         .and_then(|text| text.parent_element())
-        .and_then(|wrap| wrap.query_selector("a[href], button, input, select, textarea, [tabindex]").ok().flatten())
+        .and_then(|wrap| wrap.query_selector(controls).ok().flatten())
     else {
         return;
     };
@@ -143,7 +171,7 @@ fn describe(id: &str) {
 }
 
 fn timeout(delay: i32, action: impl FnOnce() + 'static) {
-    if let Some(window) = web_sys::window() {
+    if let Some(window) = browser_window() {
         let callback = Closure::once_into_js(action);
         let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(callback.unchecked_ref(), delay);
     }
@@ -166,7 +194,7 @@ fn next_id() -> String {
 
 /// Escape hides the text wherever focus is. It stops there, so a dialog around it stays open.
 fn install_escape() {
-    let Some(document) = web_sys::window().and_then(|window| window.document()) else {
+    let Some(document) = browser_window().and_then(|window| window.document()) else {
         return;
     };
     let page = document.clone();

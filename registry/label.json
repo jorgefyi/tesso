@@ -15,11 +15,11 @@
   "files": [
     {
       "target": "web/components/label.html",
-      "content": "<template rust:component=\"Label\">\n  <label class=\"tesso-label\" for=\"{{ state.for_id }}\">\n    <Children></Children>\n    <span class=\"tesso-label-required\" aria-hidden=\"true\" hidden=\"{{ state.hide_required() }}\">*</span>\n    <span class=\"tesso-sr-only\" hidden=\"{{ state.hide_required() }}\"> (required)</span>\n  </label>\n</template>\n"
+      "content": "<template rust:component=\"Label\">\n  <label class=\"{{ state.classes() }}\" for=\"{{ state.for_id }}\">\n    <Children></Children>\n    <span class=\"tesso-label-required\" aria-hidden=\"true\" hidden=\"{{ state.hide_required() }}\">*</span>\n    <span class=\"tesso-sr-only\" hidden=\"{{ state.hide_required() }}\"> (required)</span>\n  </label>\n</template>\n"
     },
     {
       "target": "src/label.rs",
-      "content": "//! Label copied by `tesso add label`.\n//!\n//! Associates visible text with a control via `for_id` (native `for`). Set\n//! `required` to show a required marker; the control still owns the native\n//! `required` / `aria-required` attributes.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Label {\n    #[input]\n    for_id: &'static str,\n    #[input(default = false)]\n    required: bool,\n}\n\nimpl Label {\n    fn hide_required(&self) -> bool {\n        !self.required\n    }\n}\n\nfusor::template!(\"web/components/label.html\");\n"
+      "content": "//! Label copied by `tesso add label`.\n//!\n//! Associates visible text with a control via `for_id` (native `for`). Set\n//! `required` to show a required marker; the control still owns the native\n//! `required` / `aria-required` attributes.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Label {\n    #[input]\n    for_id: &'static str,\n    #[input(default = false)]\n    required: bool,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Label {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-label\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn hide_required(&self) -> bool {\n        !self.required\n    }\n}\n\nfusor::template!(\"web/components/label.html\");\n"
     }
   ],
   "css": {
@@ -35,10 +35,12 @@
   ],
   "history": {
     "web/components/label.html": [
-      "7b50b9f40678"
+      "7b50b9f40678",
+      "f9b72ca82591"
     ],
     "src/label.rs": [
-      "8f6c69318720"
+      "8f6c69318720",
+      "e6a558f2a9c1"
     ],
     "css": [
       "221d78316e3d",

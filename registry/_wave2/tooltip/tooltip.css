@@ -35,5 +35,17 @@
     .tesso-tooltip-bottom {
       position-area: block-end;
     }
+
+    .tesso-tooltip-left {
+      position-area: left;
+      margin-inline-end: var(--space-2);
+      position-try-fallbacks: flip-inline;
+    }
+
+    .tesso-tooltip-right {
+      position-area: right;
+      margin-inline-start: var(--space-2);
+      position-try-fallbacks: flip-inline;
+    }
   }
 }

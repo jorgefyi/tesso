@@ -26,6 +26,7 @@ npx tesso-ui add menu
 | `size` | `&'static str` | `"md"` | The button's size: `sm`, `md`, or `lg` |
 | `align` | `&'static str` | `"start"` | Lines the list up with the `start` or `end` of the button |
 | `disabled` | `Live<bool>` | `false.into()` | Turns the button off |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## MenuItem inputs
 
@@ -34,6 +35,7 @@ npx tesso-ui add menu
 | `on_press` | `Rc<dyn Fn()>` | required | Runs after the menu closes |
 | `variant` | `&'static str` | `"default"` | `danger` for an action that deletes something |
 | `disabled` | `Live<bool>` | `false.into()` | Turns the item off, and arrow keys skip it |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Keyboard
 

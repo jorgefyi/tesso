@@ -1,0 +1,38 @@
+<template rust:component="Combobox">
+  <div class="{{ state.classes() }}" id="{{ state.root_id() }}" on:focusout="state.on_focusout(&event)">
+    <div class="tesso-combobox-control" style="{{ state.anchor() }}">
+      <input
+        class="tesso-combobox-input"
+        id="{{ state.attrs.id() }}"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        aria-expanded="{{ state.aria_expanded() }}"
+        aria-controls="{{ state.listbox_id() }}"
+        aria-autocomplete="list"
+        aria-activedescendant="{{ state.active_descendant() }}"
+        aria-invalid="{{ state.attrs.aria_invalid() }}"
+        aria-required="{{ state.attrs.aria_required() }}"
+        aria-describedby="{{ state.attrs.described_by() }}"
+        placeholder="{{ state.placeholder }}"
+        disabled="{{ state.disabled.get() }}"
+        value="{{ state.query.get() }}"
+        on:input="state.on_input(&event)"
+        on:keydown="state.on_keydown(&event)"
+        on:click="state.on_input_click()"
+      />
+    </div>
+    <input type="hidden" name="{{ state.hidden_name() }}" value="{{ state.value.get() }}" disabled="{{ state.disabled.get() }}" />
+    <div
+      class="tesso-combobox-popover"
+      id="{{ state.popover_id() }}"
+      popover="manual"
+      style="{{ state.position() }}"
+      on:mousedown="state.keep_focus(&event)"
+      on:mousemove="state.on_mousemove(&event)"
+    >
+      <div class="tesso-combobox-listbox" id="{{ state.listbox_id() }}" role="listbox" aria-label="Options"><Children></Children></div>
+      <p class="tesso-combobox-empty">{{ state.empty_text }}</p>
+    </div>
+  </div>
+</template>

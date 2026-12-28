@@ -29,17 +29,17 @@ The [Start guide](https://tesso.fyi/docs/start) has the full example, including 
 | | |
 | --- | --- |
 | Actions | Button, Menu, Link, Theme Toggle |
-| Forms | Field, Input, Textarea, Select, Checkbox, Radio Group, Switch, Label |
+| Forms | Field, Input, Textarea, Select, Combobox, Checkbox, Radio Group, Switch, Label |
 | Feedback | Alert, Toast, Tooltip, Progress, Spinner, Skeleton |
 | Structure | Card, Dialog, Tabs, Table, Separator, Badge |
 
-Each one is an HTML file, a Rust file, and a block of CSS. `npx tesso-ui update` brings them up to date and keeps the files you edited.
+Each one is an HTML file, a Rust file, and a block of CSS. `npx tesso-ui update` brings them up to date and keeps the files you edited. `npx tesso-ui remove` deletes the ones you no longer need, and `npx tesso-ui doctor` checks the whole setup.
 
 ## Tokens
 
-`public/tokens.css` holds 41 CSS variables for color, space, type, corners, elevation, and motion, with light and dark values. There is no build step, and Tailwind is optional.
+`public/tokens.css` holds 44 CSS variables for color, space, type, corners, elevation, and motion, with light and dark values. The colors include `--success`, `--warning`, and `--info` for status. There is no build step, and Tailwind is optional.
 
-`npx tesso-ui check` fails if a token is missing or invalid, or if a text pair has less than 4.5:1 contrast (WCAG AA) in either theme. It warns when control outlines or the focus ring are hard to see. It never changes the file, so you can run it in CI.
+`npx tesso-ui check` fails if a token is missing or invalid, or if a text pair has less than 4.5:1 contrast (WCAG AA) in either theme. It warns when control outlines or the focus ring are hard to see, or a status color is missing or hard to read. It never changes the file, so you can run it in CI.
 
 ## Contributing
 

@@ -1,0 +1,13 @@
+{
+  "name": "tesso-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser and accessibility tests for the built site. Separate, so tesso-ui keeps no dependencies.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.52.0"
+  }
+}

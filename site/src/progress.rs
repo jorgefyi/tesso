@@ -17,9 +17,21 @@ pub struct Progress {
     label: &'static str,
     #[input(default = false)]
     indeterminate: bool,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    class: &'static str,
 }
 
 impl Progress {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-progress");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn value_attr(&self) -> Option<String> {
         if self.indeterminate {
             None

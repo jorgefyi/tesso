@@ -21,6 +21,7 @@ npx tesso-ui add field input
 | `error` | `Live<String>` | `String::new().into()` | The message. While it has text, the control looks invalid |
 | `required` | `bool` | `false` | Shows a marker and sets `aria-required`. It does not check the value |
 | `id` | `&'static str` | `""` | The control's `id`. Left empty, Field makes a unique one |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 Field links the label, the help text, and the message to the control, so leave `id` off the control and don't add a Label. Put one control in each Field. A second one would get the same `id`.
 
@@ -54,4 +55,4 @@ fn email_error(&self) -> Derived<String> {
 }
 ```
 
-With `fusor_std::forms`, give the control the `TextField` itself, and use its `message()` as the error. The message stays empty until the user leaves the field or submits the form. The [editor example](https://github.com/jorgefyi/tesso/tree/main/examples/editor) does this for a whole form.
+With `fusor_std::forms`, give the control the `TextField` itself, and use its `message()` as the error. The message stays empty until the user leaves the field or submits the form. [Forms](/docs/forms) builds a whole form this way, with a save and its messages.

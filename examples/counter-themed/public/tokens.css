@@ -17,6 +17,7 @@
   --elevation: 0 1px 1px color-mix(in oklch, var(--foreground) 8%, transparent), 0 4px 2px color-mix(in oklch, var(--foreground) 6%, transparent);
   --elevation-lg: 0 0.75rem 2rem color-mix(in oklch, var(--foreground) 18%, transparent);
   --foreground: oklch(20.5% 0 0);
+  --info: oklch(54.6% 0.245 262.881);
   --input: oklch(62% 0 0);
   --lead-normal: 1.5;
   --lead-tight: 1.25;
@@ -36,12 +37,14 @@
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
+  --success: oklch(50.8% 0.118 165.612);
   --track-tight: -0.005em;
   --type-base: 1rem;
   --type-lg: 1.125rem;
   --type-sm: 0.875rem;
   --type-xl: 1.25rem;
   --type-xs: 0.75rem;
+  --warning: oklch(55.5% 0.163 48.998);
 }
 
 .dark {
@@ -55,6 +58,7 @@
   --elevation: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
   --elevation-lg: 0 0 0 1px color-mix(in oklch, var(--foreground) 14%, transparent);
   --foreground: oklch(98.5% 0 0);
+  --info: oklch(70.7% 0.165 254.624);
   --input: oklch(55% 0 0);
   --muted: oklch(26.9% 0 0);
   --muted-foreground: oklch(70.8% 0 0);
@@ -65,4 +69,6 @@
   --ring: oklch(55.6% 0 0);
   --secondary: oklch(26.9% 0 0);
   --secondary-foreground: oklch(98.5% 0 0);
+  --success: oklch(76.5% 0.177 163.223);
+  --warning: oklch(82.8% 0.189 84.429);
 }

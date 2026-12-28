@@ -3,6 +3,7 @@
 //! `role="tablist"` container for Tab children. `label` names the list.
 //! Arrow Left and Arrow Right move to the previous or next enabled tab and
 //! select it, wrapping at the ends; Home and End jump to the first and last.
+//! `class` adds your own classes to the list.
 //!
 //! Fusor has no element ref, so the handler finds the tabs from the event
 //! target's closest `[role="tablist"]`.
@@ -14,9 +15,20 @@ use wasm_bindgen::JsCast;
 pub struct TabList {
     #[input]
     label: &'static str,
+    #[input(default = "")]
+    class: &'static str,
 }
 
 impl TabList {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-tab-list");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn on_keydown(&self, event: &web_sys::Event) {
         let Some(key_event) = event.dyn_ref::<web_sys::KeyboardEvent>() else {
             return;

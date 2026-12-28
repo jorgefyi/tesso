@@ -1,21 +1,41 @@
 import fs from "node:fs";
 import path from "node:path";
 import { stylesheetLink } from "./cargo.js";
+import { escapeRegExp } from "./names.js";
 import { blank } from "./text.js";
 
 /** Edits to the <head> of the app's page. */
 
 const STYLES = /<link\b[^>]*rel\s*=\s*["']?stylesheet\b[^>]*>|<style\b/i;
 
-function readPage(cwd) {
+function readPage(cwd, { dryRun = false } = {}) {
   const label = ["web/index.html", "index.html"].find((relative) => fs.existsSync(path.join(cwd, relative)));
   if (!label) return null;
   const file = path.join(cwd, label);
   const source = fs.readFileSync(file, "utf8");
-  return { file, label, source, html: blank(source, /<!--[\s\S]*?-->/g) };
+  return { file, label, source, dryRun, html: blank(source, /<!--[\s\S]*?-->/g) };
 }
 
-const linkTo = (name) => new RegExp(`<link\\b[^>]*href\\s*=\\s*["'](?:[^"']*/)?${name.replaceAll(".", "\\.")}(?:[?#][^"']*)?["'][^>]*>`, "i");
+const linkTo = (name) => new RegExp(`<link\\b[^>]*href\\s*=\\s*["'](?:[^"']*/)?${escapeRegExp(name)}(?:[?#][^"']*)?["'][^>]*>`, "i");
+
+const baseName = (file) => path.posix.basename(file.split(path.sep).join("/"));
+
+/** Quote style does not matter when looking for a component's markup. */
+const hasMarkup = (page, item) => {
+  const quotes = (text) => text.replaceAll("'", '"');
+  return quotes(page.html).includes(quotes(item.head.unless));
+};
+
+/** What the page links and holds, for commands that only read it. Null when there is no page. */
+export function inspectHead(cwd) {
+  const page = readPage(cwd);
+  if (!page) return null;
+  return {
+    label: page.label,
+    links: (file) => linkTo(baseName(file)).test(page.html),
+    has: (item) => hasMarkup(page, item),
+  };
+}
 
 /** Link the token file ahead of every other style. Returns a note, and whether the page has the link now. */
 export function linkTokens(cwd, outFile) {
@@ -29,29 +49,28 @@ export function linkTokens(cwd, outFile) {
   return { linked: true, note: `linked ${name} from ${page.label}` };
 }
 
-/** Link tesso.css right after the tokens it reads. */
-export function linkComponentStyles(cwd) {
+/** Link tesso.css right after the tokens it reads. `dryRun` only says what it would do. */
+export function linkComponentStyles(cwd, outFile = "public/tokens.css", { dryRun = false } = {}) {
   const link = stylesheetLink(cwd, "tesso.css");
   const manual = [`add ${link} to the document head`];
-  const page = readPage(cwd);
+  const page = readPage(cwd, { dryRun });
   if (!page) return manual;
   if (linkTo("tesso.css").test(page.html)) return [];
-  const tokens = linkTo("tokens.css").exec(page.html);
+  const tokens = linkTo(baseName(outFile)).exec(page.html);
   if (tokens) insertAfter(page, tokens.index, tokens[0].length, link);
   else if (!insertBeforeEnd(page, link)) return manual;
-  return [`linked /tesso.css from ${page.label}`];
+  return [dryRun ? `would add a link to /tesso.css to ${page.label}` : `linked /tesso.css from ${page.label}`];
 }
 
 /** Markup a component needs in the head, such as the script that applies the saved theme. */
-export function addToHead(cwd, item) {
+export function addToHead(cwd, item, { dryRun = false } = {}) {
   if (!item.head) return [];
-  const page = readPage(cwd);
-  const quotes = (text) => text.replaceAll("'", '"');
-  if (page && quotes(page.html).includes(quotes(item.head.unless))) return [];
+  const page = readPage(cwd, { dryRun });
+  if (page && hasMarkup(page, item)) return [];
   if (!page || !insertBeforeStyles(page, item.head.content.trim())) {
     return [`${item.name} needs markup in the document head. See https://tesso.fyi/docs/${item.name}`];
   }
-  return [`added the ${item.name} script to ${page.label}`];
+  return [`${dryRun ? "would add" : "added"} the ${item.name} script to ${page.label}`];
 }
 
 function insertBeforeStyles(page, text) {
@@ -90,5 +109,6 @@ function indentAt(source, index) {
 }
 
 function write(page, at, text) {
+  if (page.dryRun) return;
   fs.writeFileSync(page.file, `${page.source.slice(0, at)}${text}${page.source.slice(at)}`);
 }

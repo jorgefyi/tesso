@@ -14,6 +14,20 @@ use fusor::prelude::*;
 pub struct Table {
     #[input]
     label: &'static str,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    class: &'static str,
+}
+
+impl Table {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-table");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
 }
 
 fusor::template!("web/components/table.html");

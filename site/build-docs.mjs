@@ -1,17 +1,18 @@
 /**
  * Fill the generated parts of web/index.html: the docs pages and sidebar from
  * public/docs/*.md and docs-demos/<page>.html, and the button source, diff, and
- * component index on the landing page.
+ * component index on the landing page. It also writes public/llms.txt and
+ * public/llms-full.txt.
  * Run `npm run docs` after you edit a page, a demo, or the button component.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { unifiedDiff } from "../src/diff.js";
 
-const GUIDE = ["start", "tokens", "cli", "tailwind"];
+const GUIDE = ["start", "tokens", "forms", "routing", "cli", "tailwind"];
 export const GROUPS = {
   Actions: ["button", "menu", "link", "theme-toggle"],
-  Forms: ["field", "input", "textarea", "select", "checkbox", "radio-group", "switch", "label"],
+  Forms: ["field", "input", "textarea", "select", "combobox", "checkbox", "radio-group", "switch", "label"],
   Feedback: ["alert", "toast", "tooltip", "progress", "spinner", "skeleton"],
   Structure: ["card", "dialog", "tabs", "table", "separator", "badge"],
 };
@@ -56,9 +57,9 @@ function table(lines) {
 
 /** The Markdown the docs use: headings, paragraphs, bullets, tables, and code fences. */
 export function render(markdown, page) {
-  const blocks = markdown.trim().match(/^```\n[\s\S]*?\n```$|^(?!```).+(?:\n(?!```).+)*/gm);
+  const blocks = markdown.trim().match(/^```[a-z0-9_-]*\n[\s\S]*?\n```$|^(?!```).+(?:\n(?!```).+)*/gm);
   return blocks.map((block) => {
-    if (block.startsWith("```")) return codeBlock(block.slice(4, -4));
+    if (block.startsWith("```")) return codeBlock(block.slice(block.indexOf("\n") + 1, -4));
     if (block.startsWith("## ")) {
       const text = block.slice(3);
       // Every page is in one document, so the page name keeps ids unique.
@@ -178,4 +179,43 @@ export function buildDocs(html = read("web/index.html")) {
   return Object.entries(parts).reduce((text, [name, content]) => fill(text, name, content), html);
 }
 
-if (process.argv[1] === import.meta.filename) fs.writeFileSync(indexPath, buildDocs());
+const ORIGIN = "https://tesso.fyi";
+
+/** An index of the docs for language models, in the llms.txt format. */
+export function buildLlmsTxt() {
+  const link = (name) => `- [${loadPage(name).title}](${ORIGIN}/docs/${name}.md)`;
+  const component = (name) => {
+    const { description } = JSON.parse(read("../registry", `${name}.json`));
+    return `${link(name)}: ${description} (Registry: ${ORIGIN}/r/${name}.json)`;
+  };
+  const groups = Object.entries(GROUPS).map(([group, names]) => `### ${group}\n\n${names.map(component).join("\n")}`);
+  return `# Tesso
+
+> Plain CSS design tokens and accessible components for Fusor apps. The CLI copies each component's HTML, Rust, and CSS into your app, and the source is yours to edit. ${ORIGIN}
+
+## Guides
+
+${[...GUIDE, "components"].map(link).join("\n")}
+
+## Components
+
+${groups.join("\n\n")}
+
+## Registry
+
+- [Component index](${ORIGIN}/r/index.json)
+- [All docs in one file](${ORIGIN}/llms-full.txt)
+`;
+}
+
+/** Every docs page in one Markdown file. */
+export function buildLlmsFullTxt() {
+  const pages = PAGES.map((name) => read("public/docs", `${name}.md`).trim());
+  return `${["# Tesso Documentation", ...pages].join("\n\n---\n\n")}\n`;
+}
+
+if (process.argv[1] === import.meta.filename) {
+  fs.writeFileSync(indexPath, buildDocs());
+  fs.writeFileSync(path.join(site, "public/llms.txt"), buildLlmsTxt());
+  fs.writeFileSync(path.join(site, "public/llms-full.txt"), buildLlmsFullTxt());
+}

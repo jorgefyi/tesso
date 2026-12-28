@@ -12,9 +12,21 @@ pub struct Label {
     for_id: &'static str,
     #[input(default = false)]
     required: bool,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    class: &'static str,
 }
 
 impl Label {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-label");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn hide_required(&self) -> bool {
         !self.required
     }

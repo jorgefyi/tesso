@@ -4,7 +4,8 @@
 //! `group` (an id prefix) and the same `Signal<String>` as `selected`. The tab
 //! whose `value` equals the signal is selected and is the only one in the tab
 //! order; pressing a tab writes its `value`. Start the signal on one of the
-//! values so keyboard users can reach the list.
+//! values so keyboard users can reach the list. `class` adds your own classes
+//! to the tab.
 
 use fusor::prelude::*;
 
@@ -18,9 +19,23 @@ pub struct Tab {
     selected: Signal<String>,
     #[input(default = false)]
     disabled: bool,
+    #[input(default = "")]
+    class: &'static str,
 }
 
 impl Tab {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-tab");
+        if self.is_selected() {
+            out.push_str(" tesso-tab-selected");
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn is_selected(&self) -> bool {
         self.selected.get() == self.value
     }

@@ -19,6 +19,7 @@ npx tesso-ui add card
 | --- | --- | --- | --- |
 | `title` | `&'static str` | `""` | Left out when empty |
 | `description` | `&'static str` | `""` | Left out when empty |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Slots
 

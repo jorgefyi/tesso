@@ -16,9 +16,27 @@ pub struct Skeleton {
     width: &'static str,
     #[input(default = "")]
     height: &'static str,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    class: &'static str,
 }
 
 impl Skeleton {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-skeleton");
+        match self.shape {
+            "text" => out.push_str(" tesso-skeleton-text"),
+            "rect" => out.push_str(" tesso-skeleton-rect"),
+            "circle" => out.push_str(" tesso-skeleton-circle"),
+            _ => {}
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn style(&self) -> Option<String> {
         let mut parts = Vec::new();
         if !self.width.is_empty() {

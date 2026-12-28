@@ -1,5 +1,5 @@
 <template rust:component="Field">
-  <div class="tesso-field">
+  <div class="{{ state.classes() }}">
     <label class="tesso-field-label" for="{{ state.label_for() }}" hidden="{{ state.label.is_empty() }}">
       {{ state.label }}
       <span class="tesso-field-required" aria-hidden="true" hidden="{{ !state.info.required }}">*</span>

@@ -23,11 +23,11 @@
   "files": [
     {
       "target": "web/components/card.html",
-      "content": "<template rust:component=\"Card\">\n  <article class=\"tesso-card\">\n    <header class=\"tesso-card-header\">\n      <h2 class=\"tesso-card-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.title }}</h2>\n      <p class=\"tesso-card-description\" hidden=\"{{ state.description.is_empty() }}\">{{ state.description }}</p>\n    </header>\n    <div class=\"tesso-card-body\">\n      <Children></Children>\n    </div>\n    <footer class=\"tesso-card-footer\"><Children name=\"footer\"></Children></footer>\n  </article>\n</template>\n"
+      "content": "<template rust:component=\"Card\">\n  <article class=\"{{ state.classes() }}\">\n    <header class=\"tesso-card-header\">\n      <h2 class=\"tesso-card-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.title }}</h2>\n      <p class=\"tesso-card-description\" hidden=\"{{ state.description.is_empty() }}\">{{ state.description }}</p>\n    </header>\n    <div class=\"tesso-card-body\">\n      <Children></Children>\n    </div>\n    <footer class=\"tesso-card-footer\"><Children name=\"footer\"></Children></footer>\n  </article>\n</template>\n"
     },
     {
       "target": "src/card.rs",
-      "content": "//! Card copied by `tesso add card`.\n//!\n//! `title` and `description` are static strings (`title=\"Shift\"`). An empty\n//! string hides that line. The body is the default `<Children>` slot. A\n//! `<template slot=\"footer\">` fills `<Children name=\"footer\">`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Card {\n    #[input(default = \"\")]\n    title: &'static str,\n    #[input(default = \"\")]\n    description: &'static str,\n}\n\nfusor::template!(\"web/components/card.html\");\n"
+      "content": "//! Card copied by `tesso add card`.\n//!\n//! `title` and `description` are static strings (`title=\"Shift\"`). An empty\n//! string hides that line. The body is the default `<Children>` slot. A\n//! `<template slot=\"footer\">` fills `<Children name=\"footer\">`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Card {\n    #[input(default = \"\")]\n    title: &'static str,\n    #[input(default = \"\")]\n    description: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Card {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-card\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n}\n\nfusor::template!(\"web/components/card.html\");\n"
     }
   ],
   "css": {
@@ -44,12 +44,14 @@
   "history": {
     "web/components/card.html": [
       "f12af24ba22e",
-      "067dec1327b0"
+      "067dec1327b0",
+      "3df5b2c7476f"
     ],
     "src/card.rs": [
       "497b5070f5e6",
       "6caec5e87793",
-      "05507ee7e779"
+      "05507ee7e779",
+      "c96f74a6130c"
     ],
     "css": [
       "e5eedef1de45",

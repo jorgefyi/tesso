@@ -1,5 +1,5 @@
 <template rust:component="Card">
-  <article class="tesso-card">
+  <article class="{{ state.classes() }}">
     <header class="tesso-card-header">
       <h2 class="tesso-card-title" hidden="{{ state.title.is_empty() }}">{{ state.title }}</h2>
       <p class="tesso-card-description" hidden="{{ state.description.is_empty() }}">{{ state.description }}</p>

@@ -31,6 +31,21 @@
     border-color: var(--border);
   }
 
+  .tesso-badge-success {
+    background: var(--success, var(--primary));
+    color: var(--primary-foreground);
+  }
+
+  .tesso-badge-warning {
+    background: var(--warning, var(--destructive));
+    color: var(--primary-foreground);
+  }
+
+  .tesso-badge-info {
+    background: var(--info, var(--primary));
+    color: var(--primary-foreground);
+  }
+
   .tesso-badge-danger {
     background: var(--destructive);
     color: var(--primary-foreground);

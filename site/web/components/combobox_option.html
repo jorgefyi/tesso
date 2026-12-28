@@ -1,0 +1,15 @@
+<template rust:component="ComboboxOption">
+  <div
+    class="{{ state.classes() }}"
+    id="{{ state.id.as_str() }}"
+    role="option"
+    data-value="{{ state.value.get() }}"
+    data-label="{{ state.resolved_label() }}"
+    aria-selected="{{ state.aria_selected() }}"
+    aria-disabled="{{ state.aria_disabled() }}"
+    hidden="{{ state.hidden() }}"
+    on:pointerdown="state.on_pointerdown(&event)"
+    on:click="state.on_click()"
+    on:mouseenter="state.on_mouseenter()"
+  ><Children></Children></div>
+</template>

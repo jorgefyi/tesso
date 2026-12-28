@@ -17,15 +17,15 @@
   "files": [
     {
       "target": "web/components/theme_toggle.html",
-      "content": "<template rust:component=\"ThemeToggle\">\n  <button\n    type=\"button\"\n    class=\"tesso-button tesso-button-secondary tesso-theme-toggle\"\n    class:tesso-button-sm='state.size == \"sm\"'\n    class:tesso-button-md='state.size == \"md\"'\n    class:tesso-button-lg='state.size == \"lg\"'\n    aria-label=\"{{ state.action_label() }}\"\n    on:click=\"state.press()\"\n  >\n    <span\n      class=\"tesso-theme-toggle-icon tesso-theme-toggle-icon-sun\"\n      aria-hidden=\"true\"\n      hidden=\"{{ state.hide_sun() }}\"\n    ></span>\n    <span\n      class=\"tesso-theme-toggle-icon tesso-theme-toggle-icon-moon\"\n      aria-hidden=\"true\"\n      hidden=\"{{ state.hide_moon() }}\"\n    ></span>\n  </button>\n</template>\n"
+      "content": "<template rust:component=\"ThemeToggle\">\n  <button\n    type=\"button\"\n    class=\"{{ state.classes() }}\"\n    aria-label=\"{{ state.action_label() }}\"\n    on:click=\"state.press()\"\n  >\n    <span\n      class=\"tesso-theme-toggle-icon tesso-theme-toggle-icon-sun\"\n      aria-hidden=\"true\"\n      hidden=\"{{ state.hide_sun() }}\"\n    ></span>\n    <span\n      class=\"tesso-theme-toggle-icon tesso-theme-toggle-icon-moon\"\n      aria-hidden=\"true\"\n      hidden=\"{{ state.hide_moon() }}\"\n    ></span>\n  </button>\n</template>\n"
     },
     {
       "target": "src/theme.rs",
-      "content": "//! Theme helpers copied by `tesso add theme-toggle`.\n//!\n//! Theme is a `.dark` class on `<html>`, persisted in `localStorage`.\n//! `web/index.html` should apply the stored choice (or the OS preference) before\n//! first paint. `tokens.css` does not read `prefers-color-scheme`.\n\nfn root() -> Option<web_sys::Element> {\n    web_sys::window()?.document()?.document_element()\n}\n\n/// The theme currently on `<html>`.\npub fn current_theme() -> &'static str {\n    match root() {\n        Some(el) if el.class_list().contains(\"dark\") => \"dark\",\n        _ => \"light\",\n    }\n}\n\npub fn set_theme(theme: &str) {\n    let Some(el) = root() else {\n        return;\n    };\n    let classes = el.class_list();\n    let _ = if theme == \"dark\" {\n        classes.add_1(\"dark\")\n    } else {\n        classes.remove_1(\"dark\")\n    };\n    if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {\n        let _ = storage.set_item(\"theme\", theme);\n    }\n}\n"
+      "content": "//! Theme helpers copied by `tesso add theme-toggle`.\n//!\n//! Theme is a `.dark` class on `<html>`, persisted in `localStorage`.\n//! `web/index.html` should apply the stored choice (or the OS preference) before\n//! first paint. `tokens.css` does not read `prefers-color-scheme`.\n\n/// The window, or `None` when the page renders on a server.\nfn browser_window() -> Option<web_sys::Window> {\n    #[cfg(target_arch = \"wasm32\")]\n    {\n        web_sys::window()\n    }\n    #[cfg(not(target_arch = \"wasm32\"))]\n    {\n        None\n    }\n}\n\nfn root() -> Option<web_sys::Element> {\n    browser_window()?.document()?.document_element()\n}\n\n/// The theme currently on `<html>`.\npub fn current_theme() -> &'static str {\n    match root() {\n        Some(el) if el.class_list().contains(\"dark\") => \"dark\",\n        _ => \"light\",\n    }\n}\n\npub fn set_theme(theme: &str) {\n    let Some(el) = root() else {\n        return;\n    };\n    let classes = el.class_list();\n    let _ = if theme == \"dark\" {\n        classes.add_1(\"dark\")\n    } else {\n        classes.remove_1(\"dark\")\n    };\n    if let Some(storage) = browser_window().and_then(|w| w.local_storage().ok().flatten()) {\n        let _ = storage.set_item(\"theme\", theme);\n    }\n}\n"
     },
     {
       "target": "src/theme_toggle.rs",
-      "content": "//! ThemeToggle copied by `tesso add theme-toggle`.\n//!\n//! Icon button that toggles `.dark` on `<html>` and persists the choice in\n//! `localStorage`. Shows the moon in light mode and the sun in dark mode.\n//! `size` is a static string: `sm`, `md` (default), or `lg` — same scale as\n//! Button. Depends on Button styles (`tesso add` pulls `button` first). Put\n//! the FOUC theme script in `web/index.html` so the first paint matches the\n//! stored or OS preference.\n\nuse crate::theme;\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct ThemeToggle {\n    #[input(default = \"md\")]\n    size: &'static str,\n    #[local(init = shared_theme())]\n    theme: Signal<String>,\n}\n\n/// One signal for every toggle, so they all show the same theme.\nfn shared_theme() -> Signal<String> {\n    thread_local! {\n        static THEME: Signal<String> = signal(theme::current_theme().to_owned());\n    }\n    THEME.with(Clone::clone)\n}\n\nimpl ThemeToggle {\n    fn press(&self) {\n        let next = if theme::current_theme() == \"dark\" { \"light\" } else { \"dark\" };\n        theme::set_theme(next);\n        self.theme.set(next.to_owned());\n    }\n\n    fn action_label(&self) -> &'static str {\n        if self.theme.get() == \"dark\" {\n            \"Switch to light\"\n        } else {\n            \"Switch to dark\"\n        }\n    }\n\n    fn hide_sun(&self) -> bool {\n        self.theme.get() != \"dark\"\n    }\n\n    fn hide_moon(&self) -> bool {\n        self.theme.get() == \"dark\"\n    }\n}\n\nfusor::template!(\"web/components/theme_toggle.html\");\n"
+      "content": "//! ThemeToggle copied by `tesso add theme-toggle`.\n//!\n//! Icon button that toggles `.dark` on `<html>` and persists the choice in\n//! `localStorage`. Shows the moon in light mode and the sun in dark mode.\n//! `size` is a static string: `sm`, `md` (default), or `lg` — same scale as\n//! Button. Depends on Button styles (`tesso add` pulls `button` first). Put\n//! the FOUC theme script in `web/index.html` so the first paint matches the\n//! stored or OS preference. `class` adds your own classes to the button.\n\nuse crate::theme;\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct ThemeToggle {\n    #[input(default = \"md\")]\n    size: &'static str,\n    #[input(default = \"\")]\n    class: &'static str,\n    #[local(init = shared_theme())]\n    theme: Signal<String>,\n}\n\n/// One signal for every toggle, so they all show the same theme.\nfn shared_theme() -> Signal<String> {\n    thread_local! {\n        static THEME: Signal<String> = signal(theme::current_theme().to_owned());\n    }\n    THEME.with(Clone::clone)\n}\n\nimpl ThemeToggle {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-button tesso-button-secondary tesso-theme-toggle\");\n        match self.size {\n            \"sm\" => out.push_str(\" tesso-button-sm\"),\n            \"md\" => out.push_str(\" tesso-button-md\"),\n            \"lg\" => out.push_str(\" tesso-button-lg\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn press(&self) {\n        let next = if theme::current_theme() == \"dark\" { \"light\" } else { \"dark\" };\n        theme::set_theme(next);\n        self.theme.set(next.to_owned());\n    }\n\n    fn action_label(&self) -> &'static str {\n        if self.theme.get() == \"dark\" {\n            \"Switch to light\"\n        } else {\n            \"Switch to dark\"\n        }\n    }\n\n    fn hide_sun(&self) -> bool {\n        self.theme.get() != \"dark\"\n    }\n\n    fn hide_moon(&self) -> bool {\n        self.theme.get() == \"dark\"\n    }\n}\n\nfusor::template!(\"web/components/theme_toggle.html\");\n"
     }
   ],
   "css": {
@@ -58,15 +58,18 @@
   "history": {
     "web/components/theme_toggle.html": [
       "58b24b21ae44",
-      "127c993805f3"
+      "127c993805f3",
+      "7186b3373420"
     ],
     "src/theme.rs": [
-      "b2042a360641"
+      "b2042a360641",
+      "aded3887847c"
     ],
     "src/theme_toggle.rs": [
       "0e87041e2930",
       "e242c363f6c5",
-      "c0cf25eeefe5"
+      "c0cf25eeefe5",
+      "caf8492dec3f"
     ],
     "css": [
       "5dc0c4578dbb",

@@ -35,6 +35,9 @@ pub struct InputInputs {
     pub disabled: Live<bool>,
     #[input(default = false.into())]
     pub invalid: Live<bool>,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    pub class: &'static str,
 }
 
 pub struct Input {
@@ -49,6 +52,7 @@ pub struct Input {
     /// as "1." in a number field.
     typed: RefCell<String>,
     composing: Cell<bool>,
+    class: &'static str,
 }
 
 impl fusor::FromInputs for Input {
@@ -57,6 +61,7 @@ impl fusor::FromInputs for Input {
 
     fn from_inputs(inputs: InputInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
         Ok(Self {
+            class: inputs.class,
             attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),
             type_name: inputs.type_name,
             input_mode: inputs.input_mode,
@@ -73,6 +78,24 @@ impl fusor::FromInputs for Input {
 // Fusor's `bind` needs a type written in the template, and `type_name` is an
 // input. These handlers follow the same rules as `bind`.
 impl Input {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-input");
+        match self.size {
+            "sm" => out.push_str(" tesso-input-sm"),
+            "md" => out.push_str(" tesso-input-md"),
+            "lg" => out.push_str(" tesso-input-lg"),
+            _ => {}
+        }
+        if self.attrs.invalid() {
+            out.push_str(" tesso-input-invalid");
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     /// The value's text, or what the user typed while that stands for the same
     /// value or an input method is still composing it.
     fn text(&self) -> String {

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
+import { fingerprint } from "../src/history.js";
 import { capture, tempDir } from "../test-support/helpers.js";
 import { PACKAGE_VERSION } from "../src/constants.js";
 
@@ -235,4 +236,60 @@ test("add ends with the docs of what was added, for the Tesso registry only", as
   assert.equal(text.match(/updated src\/lib\.rs/g).length, 1);
   assert.match(await add("menu"), /docs\/menu\n\nDependencies changed\. Run `fusor install`/);
   assert.doesNotMatch(await add("table", "--registry", registry), /tesso\.fyi\/docs/);
+});
+
+test("add brings an old shared file up to date, but not an edited one", async () => {
+  const cwd = await app();
+  const folder = tempDir();
+  const live = componentFile("button", "src/live.rs");
+  const old = "// live.rs as an earlier version shipped it\n";
+  for (const name of ["button", "link"]) {
+    const item = JSON.parse(fs.readFileSync(path.join(registry, `${name}.json`), "utf8"));
+    item.files.find((file) => file.target === "src/live.rs").content = live;
+    item.history["src/live.rs"] = [fingerprint(old), fingerprint(live)];
+    fs.writeFileSync(path.join(folder, `${name}.json`), JSON.stringify(item));
+  }
+  const add = async (...args) => {
+    const io = capture();
+    assert.equal(await run(["add", ...args, "--registry", folder, "--cwd", cwd], io), 0, io.error());
+    return io.text();
+  };
+  const file = path.join(cwd, "src/live.rs");
+  await add("button");
+  fs.writeFileSync(file, old);
+
+  const preview = await add("link", "--diff");
+  assert.match(preview, /would update src\/live\.rs/);
+  assert.match(preview, /^-\/\/ live\.rs as an earlier version/m);
+  assert.equal(fs.readFileSync(file, "utf8"), old);
+
+  assert.match(await add("link"), /wrote [^\n]*src\/live\.rs/);
+  assert.equal(fs.readFileSync(file, "utf8"), live);
+
+  fs.writeFileSync(file, "// mine\n");
+  assert.match(await add("link"), /skipped src\/live\.rs \(it differs/);
+  assert.equal(fs.readFileSync(file, "utf8"), "// mine\n");
+});
+
+test("add --diff names every file it would change and writes nothing", async () => {
+  const cwd = await app();
+  const snapshot = () =>
+    fs.readdirSync(cwd, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath ?? entry.path, entry.name))
+      .sort()
+      .map((file) => [file, fs.readFileSync(file, "utf8")]);
+  const before = snapshot();
+  const io = capture();
+  assert.equal(await run(["add", "theme-toggle", "input", "--diff", "--registry", registry, "--cwd", cwd], io), 0, io.error());
+  for (const line of [
+    /^ {2}would update src\/lib\.rs$/m,
+    /^ {2}would update src\/app\.rs$/m,
+    /^ {2}would enable web-sys features: .*Storage/m,
+    /^ {2}would add the theme-toggle script to web\/index\.html$/m,
+    /^ {2}would add a link to \/tesso\.css to web\/index\.html$/m,
+  ]) assert.match(io.text(), line);
+  assert.doesNotMatch(io.text(), /Dependencies changed/);
+  assert.equal(io.text().match(/would write src\/live\.rs/g).length, 1);
+  assert.deepEqual(snapshot(), before);
 });

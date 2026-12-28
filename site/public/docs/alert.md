@@ -18,6 +18,11 @@ npx tesso-ui add alert
 | --- | --- | --- | --- |
 | `variant` | `&'static str` | `"info"` | `info`, `success`, `warning`, or `danger` |
 | `title` | `&'static str` | `""` | Leave empty to hide the title |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Colors
+
+Each variant tints its border and background with one [token](/docs/tokens): `--info`, `--success`, `--warning`, or `--destructive` for `danger`. If your token file has no status colors, `info` and `success` use `--primary`, and `warning` uses `--destructive`.
 
 ## Accessibility
 

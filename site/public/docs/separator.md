@@ -16,3 +16,4 @@ npx tesso-ui add separator
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `orientation` | `&'static str` | `"horizontal"` | `horizontal` or `vertical` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |

@@ -16,11 +16,11 @@
   "files": [
     {
       "target": "web/components/spinner.html",
-      "content": "<template rust:component=\"Spinner\">\n  <span\n    class=\"tesso-spinner\"\n    class:tesso-spinner-sm='state.size == \"sm\"'\n    class:tesso-spinner-md='state.size == \"md\"'\n    class:tesso-spinner-lg='state.size == \"lg\"'\n    role=\"status\"\n    aria-label=\"{{ state.label }}\"\n  >\n    <span class=\"tesso-spinner-disc\" aria-hidden=\"true\"></span>\n    <span class=\"tesso-sr-only\">{{ state.label }}</span>\n  </span>\n</template>\n"
+      "content": "<template rust:component=\"Spinner\">\n  <span\n    class=\"{{ state.classes() }}\"\n    role=\"status\"\n    aria-label=\"{{ state.label }}\"\n  >\n    <span class=\"tesso-spinner-disc\" aria-hidden=\"true\"></span>\n    <span class=\"tesso-sr-only\">{{ state.label }}</span>\n  </span>\n</template>\n"
     },
     {
       "target": "src/spinner.rs",
-      "content": "//! Spinner copied by `tesso add spinner`.\n//!\n//! CSS-only loading indicator. `size` is `sm`, `md` (default), or `lg`.\n//! `label` is the accessible name (visually hidden). Animation pauses when\n//! `prefers-reduced-motion: reduce`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Spinner {\n    #[input(default = \"md\")]\n    size: &'static str,\n    #[input(default = \"Loading\")]\n    label: &'static str,\n}\n\nfusor::template!(\"web/components/spinner.html\");\n"
+      "content": "//! Spinner copied by `tesso add spinner`.\n//!\n//! CSS-only loading indicator. `size` is `sm`, `md` (default), or `lg`.\n//! `label` is the accessible name (visually hidden). Animation pauses when\n//! `prefers-reduced-motion: reduce`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Spinner {\n    #[input(default = \"md\")]\n    size: &'static str,\n    #[input(default = \"Loading\")]\n    label: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Spinner {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-spinner\");\n        match self.size {\n            \"sm\" => out.push_str(\" tesso-spinner-sm\"),\n            \"md\" => out.push_str(\" tesso-spinner-md\"),\n            \"lg\" => out.push_str(\" tesso-spinner-lg\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n}\n\nfusor::template!(\"web/components/spinner.html\");\n"
     }
   ],
   "css": {
@@ -36,10 +36,12 @@
   ],
   "history": {
     "web/components/spinner.html": [
-      "51697cdfb4a7"
+      "51697cdfb4a7",
+      "756325514f93"
     ],
     "src/spinner.rs": [
-      "f7f6ba04631f"
+      "f7f6ba04631f",
+      "afeba1231188"
     ],
     "css": [
       "67372818a997",

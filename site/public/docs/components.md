@@ -35,6 +35,7 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | [Input](/docs/input) | A single-line text field |
 | [Textarea](/docs/textarea) | A multi-line text field |
 | [Select](/docs/select) | A native select for one choice |
+| [Combobox](/docs/combobox) | A text field that filters a list of options |
 | [Checkbox](/docs/checkbox) | A checkbox with a label, for values submitted with a form |
 | [Radio Group](/docs/radio-group) | A set of radios for one choice |
 | [Switch](/docs/switch) | An on/off control for settings that apply right away |

@@ -22,12 +22,16 @@ pub struct CheckboxInputs {
     pub disabled: Live<bool>,
     #[input(default = false.into())]
     pub invalid: Live<bool>,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    pub class: &'static str,
 }
 
 pub struct Checkbox {
     attrs: ControlAttrs,
     checked: Signal<bool>,
     disabled: Live<bool>,
+    class: &'static str,
 }
 
 impl fusor::FromInputs for Checkbox {
@@ -36,6 +40,7 @@ impl fusor::FromInputs for Checkbox {
 
     fn from_inputs(inputs: CheckboxInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
         Ok(Self {
+            class: inputs.class,
             attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),
             checked: inputs.checked,
             disabled: inputs.disabled,
@@ -44,6 +49,18 @@ impl fusor::FromInputs for Checkbox {
 }
 
 impl Checkbox {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-checkbox");
+        if self.attrs.invalid() {
+            out.push_str(" tesso-checkbox-invalid");
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn on_change(&self, event: &web_sys::Event) {
         let Some(target) = event.target() else {
             return;

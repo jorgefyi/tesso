@@ -5,7 +5,7 @@
 //! `size` is a static string: `sm`, `md` (default), or `lg` — same scale as
 //! Button. Depends on Button styles (`tesso add` pulls `button` first). Put
 //! the FOUC theme script in `web/index.html` so the first paint matches the
-//! stored or OS preference.
+//! stored or OS preference. `class` adds your own classes to the button.
 
 use crate::theme;
 use fusor::prelude::*;
@@ -14,6 +14,8 @@ use fusor::prelude::*;
 pub struct ThemeToggle {
     #[input(default = "md")]
     size: &'static str,
+    #[input(default = "")]
+    class: &'static str,
     #[local(init = shared_theme())]
     theme: Signal<String>,
 }
@@ -27,6 +29,21 @@ fn shared_theme() -> Signal<String> {
 }
 
 impl ThemeToggle {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-button tesso-button-secondary tesso-theme-toggle");
+        match self.size {
+            "sm" => out.push_str(" tesso-button-sm"),
+            "md" => out.push_str(" tesso-button-md"),
+            "lg" => out.push_str(" tesso-button-lg"),
+            _ => {}
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn press(&self) {
         let next = if theme::current_theme() == "dark" { "light" } else { "dark" };
         theme::set_theme(next);

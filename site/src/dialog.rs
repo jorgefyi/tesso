@@ -22,23 +22,49 @@ use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 
 use crate::dialog_a11y::{self, OpenerChoice, OpenerFacts};
+use crate::live::Live;
 
 #[derive(fusor::Inputs)]
 pub struct DialogInputs {
     pub open: Signal<bool>,
+    #[input(default = "")]
     pub title: &'static str,
+    #[input(default = "")]
     pub description: &'static str,
+    /// Replaces `title` while it is not empty.
+    #[input(default = String::new().into())]
+    pub live_title: Live<String>,
+    /// Replaces `description` while it is not empty.
+    #[input(default = String::new().into())]
+    pub live_description: Live<String>,
+    /// `"sm"`, `"md"`, or `"lg"`.
+    #[input(default = "md")]
+    pub size: &'static str,
+    /// `false` keeps the dialog open on Escape and on a backdrop click. The
+    /// Close button and `<form method="dialog">` still close it.
+    #[input(default = true)]
+    pub dismissible: bool,
+    /// Extra classes for the `<dialog>` element.
+    #[input(default = "")]
+    pub class: &'static str,
 }
 
 pub struct Dialog {
     open: Signal<bool>,
     title: &'static str,
     description: &'static str,
+    live_title: Live<String>,
+    live_description: Live<String>,
+    size: &'static str,
+    dismissible: bool,
+    class: &'static str,
     instance_id: String,
     title_id: String,
     description_id: String,
     /// Whether the last press began on the backdrop.
     backdrop_press: Cell<bool>,
+    /// Whether the browser is closing a dialog that is not dismissible.
+    reopen_on_cancel: Cell<bool>,
     _effect: fusor::CleanupEffect,
 }
 
@@ -87,10 +113,16 @@ impl fusor::FromInputs for Dialog {
             open,
             title: inputs.title,
             description: inputs.description,
+            live_title: inputs.live_title,
+            live_description: inputs.live_description,
+            size: inputs.size,
+            dismissible: inputs.dismissible,
+            class: inputs.class,
             instance_id,
             title_id,
             description_id,
             backdrop_press: Cell::new(false),
+            reopen_on_cancel: Cell::new(false),
             _effect: effect,
         })
     }
@@ -101,22 +133,55 @@ impl Dialog {
         self.open.set(false);
     }
 
+    fn classes(&self) -> String {
+        let mut classes = String::from("tesso-dialog");
+        match self.size {
+            "sm" => classes.push_str(" tesso-dialog-sm"),
+            "md" => classes.push_str(" tesso-dialog-md"),
+            "lg" => classes.push_str(" tesso-dialog-lg"),
+            _ => {}
+        }
+        if !self.class.is_empty() {
+            classes.push(' ');
+            classes.push_str(self.class);
+        }
+        classes
+    }
+
+    fn shown_title(&self) -> String {
+        let live = self.live_title.get();
+        if live.is_empty() {
+            self.title.to_owned()
+        } else {
+            live
+        }
+    }
+
+    fn shown_description(&self) -> String {
+        let live = self.live_description.get();
+        if live.is_empty() {
+            self.description.to_owned()
+        } else {
+            live
+        }
+    }
+
+    fn title_hidden(&self) -> bool {
+        self.shown_title().is_empty()
+    }
+
+    fn description_hidden(&self) -> bool {
+        self.shown_description().is_empty()
+    }
+
     /// `None` removes `aria-labelledby`. An empty title has no heading to name.
     fn labelled_by(&self) -> Option<&str> {
-        if self.title.is_empty() {
-            None
-        } else {
-            Some(self.title_id.as_str())
-        }
+        (!self.title_hidden()).then_some(self.title_id.as_str())
     }
 
     /// `None` removes `aria-describedby`.
     fn described_by(&self) -> Option<&str> {
-        if self.description.is_empty() {
-            None
-        } else {
-            Some(self.description_id.as_str())
-        }
+        (!self.description_hidden()).then_some(self.description_id.as_str())
     }
 
     /// A click on the dialog box, outside the panel, is the backdrop.
@@ -135,6 +200,10 @@ impl Dialog {
     /// Selecting text and releasing outside the panel also clicks the dialog,
     /// so the press has to begin on the backdrop too.
     fn on_backdrop_click(&self, event: &web_sys::Event) {
+        if !self.dismissible {
+            self.backdrop_press.set(false);
+            return;
+        }
         if self.backdrop_press.replace(false) && self.targets_dialog(event) {
             self.close();
         }
@@ -147,19 +216,33 @@ impl Dialog {
     ///
     /// Dialogs created with no new user activation share a close-watcher group.
     /// Escape then closes the whole group and `cancel` is not cancelable.
-    /// Reopening the lower dialogs would undo that, so this handler does not.
+    /// Reopening the lower dialogs would undo that, so this handler does not,
+    /// except for a dialog that is not dismissible: `on_native_close` reopens it.
     ///
     /// A file input in the dialog fires its own `cancel`, which bubbles here.
     fn on_cancel(&self, event: &web_sys::Event) {
         if !self.targets_dialog(event) {
             return;
         }
-        let _ = event.prevent_default();
+        event.prevent_default();
+        if !self.dismissible {
+            // Only when the browser closes it anyway. After a prevented cancel no
+            // `close` follows, and a flag left behind would reopen the dialog
+            // when a `<form method="dialog">` closes it later.
+            self.reopen_on_cancel.set(!event.default_prevented());
+            return;
+        }
         self.close();
     }
 
     /// `close` arrives late, so the dialog can already be open again.
     fn on_native_close(&self) {
+        if self.reopen_on_cancel.replace(false) && !self.dismissible && self.open.get() {
+            if let Some(dialog) = find_dialog(&self.instance_id) {
+                let _ = dialog.show_modal();
+            }
+            return;
+        }
         if !dialog_is_open(&self.instance_id) {
             self.close();
         }
@@ -242,6 +325,18 @@ fn dismiss(id: &str, opener: &RefCell<Option<web_sys::Element>>) {
     sync_scroll_lock();
 }
 
+/// `None` outside the browser, where calling `web_sys::window()` panics.
+fn browser_window() -> Option<web_sys::Window> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        None
+    }
+}
+
 fn dialog_is_open(id: &str) -> bool {
     find_dialog(id).is_some_and(|dialog| dialog.open())
 }
@@ -267,7 +362,7 @@ fn with_stack<T>(apply: impl FnOnce(&mut dialog_a11y::ModalStack) -> T) -> T {
 
 fn sync_scroll_lock() {
     let inert = with_stack(|stack| stack.background_inert());
-    let Some(root) = web_sys::window()
+    let Some(root) = browser_window()
         .and_then(|window| window.document())
         .and_then(|document| document.document_element())
     else {
@@ -292,7 +387,7 @@ fn install_pointer_tracker() {
     if INSTALLED.with(|installed| installed.replace(true)) {
         return;
     }
-    let Some(document) = web_sys::window().and_then(|window| window.document()) else {
+    let Some(document) = browser_window().and_then(|window| window.document()) else {
         INSTALLED.with(|installed| installed.set(false));
         return;
     };
@@ -387,7 +482,7 @@ fn restore_focus(slot: &RefCell<Option<web_sys::Element>>) {
 }
 
 fn find_dialog(id: &str) -> Option<web_sys::HtmlDialogElement> {
-    let element = web_sys::window()?
+    let element = browser_window()?
         .document()?
         .query_selector(&format!("[data-tesso-dialog=\"{id}\"]"))
         .ok()
@@ -396,7 +491,7 @@ fn find_dialog(id: &str) -> Option<web_sys::HtmlDialogElement> {
 }
 
 fn active_element() -> Option<web_sys::Element> {
-    web_sys::window()?.document()?.active_element()
+    browser_window()?.document()?.active_element()
 }
 
 fn event_element(event: &web_sys::Event) -> Option<web_sys::Element> {
@@ -414,7 +509,7 @@ fn same_element(left: &web_sys::Element, right: &web_sys::Element) -> bool {
 }
 
 fn defer(work: impl FnOnce() + 'static) {
-    let Some(window) = web_sys::window() else {
+    let Some(window) = browser_window() else {
         return;
     };
     let closure = Closure::once(work);

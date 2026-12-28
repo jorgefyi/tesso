@@ -1,8 +1,7 @@
 <template rust:component="Tab">
   <button
     type="button"
-    class="tesso-tab"
-    class:tesso-tab-selected="state.is_selected()"
+    class="{{ state.classes() }}"
     role="tab"
     id="{{ state.tab_id() }}"
     aria-controls="{{ state.panel_id() }}"

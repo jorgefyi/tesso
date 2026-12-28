@@ -24,6 +24,7 @@ npx tesso-ui add tabs
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `label` | `&'static str` | required | Names the set for screen readers |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Tab inputs
 
@@ -33,6 +34,7 @@ npx tesso-ui add tabs
 | `value` | `&'static str` | required | Identifies this tab and its panel |
 | `selected` | `Signal<String>` | required | Share one signal across the set |
 | `disabled` | `bool` | `false` | Turns the tab off, and arrow keys skip it |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## TabPanel inputs
 
@@ -41,6 +43,7 @@ npx tesso-ui add tabs
 | `group` | `&'static str` | required | The same `group` as its tab |
 | `value` | `&'static str` | required | The same `value` as its tab |
 | `selected` | `Signal<String>` | required | The same signal as its tab |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Keyboard
 

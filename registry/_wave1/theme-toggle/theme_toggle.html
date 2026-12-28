@@ -1,10 +1,7 @@
 <template rust:component="ThemeToggle">
   <button
     type="button"
-    class="tesso-button tesso-button-secondary tesso-theme-toggle"
-    class:tesso-button-sm='state.size == "sm"'
-    class:tesso-button-md='state.size == "md"'
-    class:tesso-button-lg='state.size == "lg"'
+    class="{{ state.classes() }}"
     aria-label="{{ state.action_label() }}"
     on:click="state.press()"
   >

@@ -1,0 +1,1847 @@
+# Tesso Documentation
+
+---
+
+# Start
+
+Tesso copies component source and a CSS token file into your [Fusor](https://github.com/fusor-rs/fusor) app. After that, both are yours to edit.
+
+You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI, not your built app.
+
+## Set up the project
+
+Run this in the app root, next to `Cargo.toml`:
+
+```
+npm install --save-dev tesso-ui
+npx tesso-ui init
+```
+
+`init` writes `public/tokens.css` and `tesso.config.json`, links the tokens in `web/index.html`, and tells Fusor to publish `public/`. If your `Cargo.toml` has `assets = "public"`, change it to the map that Fusor 0.1.7 requires:
+
+```
+[package.metadata.fusor]
+assets = { "/" = "public" }
+```
+
+## Add a button
+
+```
+npx tesso-ui add button
+```
+
+This copies `web/components/button.html` and `src/button.rs`, puts the styles in `public/tesso.css`, links that stylesheet, and imports `Button` in `src/app.rs`.
+
+A component takes a callback instead of `on:click`. Create one in `src/app.rs`:
+
+```
+use std::rc::Rc;
+
+use fusor::prelude::*;
+use crate::button::Button;
+
+struct App {
+    count: Signal<i32>,
+    increment: Rc<dyn Fn()>,
+}
+
+impl App {
+    fn new() -> Self {
+        let count = signal(0);
+        let increment = {
+            let count = count.clone();
+            Rc::new(move || count.update(|n| *n += 1)) as Rc<dyn Fn()>
+        };
+        Self { count, increment }
+    }
+}
+
+fusor::template!("web/index.html");
+```
+
+Then use it in `web/index.html`. Component tags need a closing tag and sit inside a native element:
+
+```
+<App state="{{ App::new() }}">
+  <main>
+    <p>{{ state.count.get() }}</p>
+    <Button on_press="{{ state.increment.clone() }}">Add one</Button>
+  </main>
+</App>
+```
+
+Run `fusor dev` and press the button.
+
+Some components, such as Input and Dialog, add a dependency to `Cargo.toml`. When `add` says so, run `fusor install` before you build again.
+
+## Use the page colors
+
+Components read the tokens on their own. Your page needs to ask for them:
+
+```
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+```
+
+## Add dark mode
+
+Dark values apply when `<html>` has the `dark` class. [Theme Toggle](/docs/theme-toggle) lets people switch, and saves their choice. Adding it also puts this script in your `<head>`, which applies the saved choice, or the system setting, before the first paint:
+
+```
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem("theme");
+      var dark =
+        stored === "dark" ||
+        (stored !== "light" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      if (dark) document.documentElement.classList.add("dark");
+    } catch (e) {}
+  })();
+</script>
+```
+
+Without a toggle, add the script yourself, before the stylesheets.
+
+---
+
+# Tokens
+
+Tokens are 44 CSS variables in `public/tokens.css`. Components read them, so one edit changes every component that uses it. There is no build step: edit the file, run `check`, and commit it.
+
+```
+npx tesso-ui check
+```
+
+## Colors
+
+Light values are on `:root` and dark values are on `.dark`. These are the starter values.
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--background` | `oklch(94.5% 0 0)` | `oklch(14.5% 0 0)` | Page |
+| `--foreground` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Body text |
+| `--card` | `oklch(99% 0 0)` | `oklch(20.5% 0 0)` | Cards and panels |
+| `--card-foreground` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Text on cards |
+| `--popover` | `oklch(100% 0 0)` | `oklch(20.5% 0 0)` | Dialogs and toasts |
+| `--popover-foreground` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Text on popovers |
+| `--primary` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Main action |
+| `--primary-foreground` | `oklch(98.5% 0 0)` | `oklch(20.5% 0 0)` | Text on primary, destructive, and the status colors |
+| `--secondary` | `oklch(96% 0 0)` | `oklch(26.9% 0 0)` | Secondary action |
+| `--secondary-foreground` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Text on secondary |
+| `--muted` | `oklch(96% 0 0)` | `oklch(26.9% 0 0)` | Quiet surfaces |
+| `--muted-foreground` | `oklch(43.9% 0 0)` | `oklch(70.8% 0 0)` | Captions and metadata |
+| `--accent` | `oklch(96% 0 0)` | `oklch(26.9% 0 0)` | Hover surface for your own UI |
+| `--accent-foreground` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Text on accent |
+| `--destructive` | `oklch(57.7% 0.245 27.325)` | `oklch(70.4% 0.191 22.216)` | Danger action |
+| `--border` | `oklch(88% 0 0)` | `oklch(26.9% 0 0)` | Lines and outlines |
+| `--input` | `oklch(62% 0 0)` | `oklch(55% 0 0)` | Outlines of Input, Textarea, Select, and Switch. At least 3:1 on every surface |
+| `--ring` | `oklch(55.6% 0 0)` | `oklch(55.6% 0 0)` | Focus ring |
+| `--success` | `oklch(50.8% 0.118 165.612)` | `oklch(76.5% 0.177 163.223)` | Something worked |
+| `--warning` | `oklch(55.5% 0.163 48.998)` | `oklch(82.8% 0.189 84.429)` | Something needs care |
+| `--info` | `oklch(54.6% 0.245 262.881)` | `oklch(70.7% 0.165 254.624)` | Neutral notice |
+
+## Contrast pairs
+
+[check](/docs/cli) requires 4.5:1 (WCAG AA) for each of these pairs in both themes. The ratios are for the starter values.
+
+| Text | Surface | Light | Dark |
+| --- | --- | --- | --- |
+| `--foreground` | `--background` | 15.25:1 | 18.96:1 |
+| `--card-foreground` | `--card` | 17.41:1 | 17.16:1 |
+| `--popover-foreground` | `--popover` | 17.91:1 | 17.16:1 |
+| `--primary-foreground` | `--primary` | 17.16:1 | 17.16:1 |
+| `--secondary-foreground` | `--secondary` | 15.95:1 | 14.48:1 |
+| `--muted-foreground` | `--muted` | 6.94:1 | 5.83:1 |
+| `--accent-foreground` | `--accent` | 15.95:1 | 14.48:1 |
+| `--primary-foreground` | `--destructive` | 4.56:1 | 6.19:1 |
+
+For the status colors, `check` warns instead of failing. It also warns when your file does not have them, because they are new in 0.9.0.
+
+| Text | Surface | Light | Dark |
+| --- | --- | --- | --- |
+| `--primary-foreground` | `--success` | 5.14:1 | 9.27:1 |
+| `--primary-foreground` | `--warning` | 4.84:1 | 10.43:1 |
+| `--primary-foreground` | `--info` | 5.03:1 | 6.79:1 |
+
+## Structure
+
+These stay on `:root` and are the same in both themes.
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `--space-1` | `0.25rem` | Gaps and padding |
+| `--space-2` | `0.5rem` | Gaps and padding |
+| `--space-3` | `0.75rem` | Gaps and padding |
+| `--space-4` | `1rem` | Gaps and padding |
+| `--space-5` | `1.25rem` | Gaps and padding |
+| `--space-6` | `1.5rem` | Gaps and padding |
+| `--type-xs` | `0.75rem` | Text size |
+| `--type-sm` | `0.875rem` | Text size |
+| `--type-base` | `1rem` | Text size |
+| `--type-lg` | `1.125rem` | Text size |
+| `--type-xl` | `1.25rem` | Text size |
+| `--lead-tight` | `1.25` | Line height for titles and controls |
+| `--lead-normal` | `1.5` | Line height for body text |
+| `--track-tight` | `-0.005em` | Letter spacing |
+| `--radius` | `0.625rem` | Cards, alerts, and dialogs. The other corners follow it |
+| `--corner-tight` | `calc(var(--radius) - 2px)` | Fields, badges, and small buttons |
+| `--corner-wide` | `calc(var(--radius) + 2px)` | Medium buttons and tab lists |
+| `--corner-wider` | `calc(var(--radius) + 6px)` | Large buttons |
+| `--duration` | `150ms` | Transition time |
+| `--ease` | `ease-out` | Transition easing |
+| `--disabled-opacity` | `0.55` | Disabled controls |
+
+## Elevation
+
+`--elevation` is the shadow on controls and cards. `--elevation-lg` is for dialogs and toasts. Both have their own `.dark` value, because a shadow does not show on a dark page.
+
+---
+
+# Forms
+
+Build a form that checks its fields, saves once, and says what happened. Tesso draws the controls. `fusor_std` holds the values and runs the save.
+
+```sh
+fusor add forms
+fusor add actions
+npx tesso-ui add field input textarea button toast
+```
+
+## Hold the values
+
+Give each text value a `TextField`, with a check if it needs one. A `Form` turns the fields into one command, and an `Action` sends it:
+
+```rust
+use fusor::prelude::*;
+use fusor_std::actions::{Action, browser::action};
+use fusor_std::forms::{Form, SubmissionStatus, TextField};
+
+type ProfileForm = Form<(TextField<String>, TextField<String>), SaveProfile>;
+
+pub struct ProfilePage {
+    name: TextField<String>,
+    bio: TextField<String>,
+    form: ProfileForm,
+    save: Action<SaveProfile, Profile, SaveError>,
+    _announce: Effect,
+}
+
+// Where you create the page, with its `owner: OwnerHandle`:
+let name = TextField::new(String::new()).validate(|value| {
+    if value.trim().is_empty() {
+        Err("Enter your name".into())
+    } else {
+        Ok(())
+    }
+});
+let bio = TextField::new(String::new());
+let form = Form::new(&owner, "profile", (name.clone(), bio.clone()), |(name, bio)| {
+    SaveProfile { name, bio }
+})?;
+let save = action(&owner, send);
+```
+
+`SaveProfile`, `Profile`, and `SaveError` are your own types. A `TextField` holds any type that parses from text, so a number of seats can be a `TextField<u32>`.
+
+`send` is your request. It takes the command and returns an `Outcome`:
+
+```rust
+async fn send(command: Rc<SaveProfile>, cancel: CancellationToken) -> Outcome<Profile, SaveError>
+```
+
+| Outcome | When to return it |
+| --- | --- |
+| `Accepted(value)` | The server saved it |
+| `Rejected(error)` | The server refused it, for example because a name is taken |
+| `Conflict(error)` | Someone else changed it first |
+| `Unknown(error)` | The connection failed, so the save may or may not have happened |
+
+## Bind the controls
+
+Pass the `TextField` itself as the `value`, and end it with `.into()`. This works for Input, Textarea, and Select. Use its `message()` as the Field's `error`:
+
+```rust
+/// The field's error, once it should be visible.
+fn message<T: 'static>(field: &TextField<T>) -> Derived<String> {
+    let field = field.clone();
+    derived(move || field.message())
+}
+```
+
+```html
+<form novalidate on:submit="{ event.prevent_default(); state.submit(); }">
+  <Field label="Name" error="{{ message(&state.name).into() }}" required="{{ true }}">
+    <Input value="{{ state.name.clone().into() }}"></Input>
+  </Field>
+  <Field label="Bio" error="{{ message(&state.bio).into() }}">
+    <Textarea value="{{ state.bio.clone().into() }}"></Textarea>
+  </Field>
+  <p role="alert">{{ state.form.validation_message() }}</p>
+  <Button type_name="submit" loading="{{ state.saving().into() }}">Save</Button>
+</form>
+```
+
+The message stays empty until the user leaves the field or submits the form. While it has text, [Field](/docs/field) marks the control invalid and links the message to it. `novalidate` turns off the browser's own messages.
+
+## Submit
+
+`prepare()` checks every field and shows the messages. If all is well, `submit_with` sends the command. The first closure takes the saved values, and the second puts a server error on its field:
+
+```rust
+fn submit(&self) {
+    let Ok(snapshot) = self.form.prepare() else {
+        return;
+    };
+    let (name, bio, invalid_name) = (self.name.clone(), self.bio.clone(), self.name.clone());
+    let _ = self.form.submit_with(
+        &self.save,
+        snapshot,
+        move |ack, saved| {
+            ack.field(&name, saved.name.clone());
+            ack.field(&bio, saved.bio.clone());
+        },
+        move |errors, error| match error.field.as_deref() {
+            Some("name") => errors.field(&invalid_name, &error.message),
+            _ => errors.form(&error.message),
+        },
+    );
+}
+
+fn saving(&self) -> Derived<bool> {
+    let save = self.save.clone();
+    derived(move || save.pending())
+}
+```
+
+If the user keeps typing during a save, their newer text stays.
+
+A [Button](/docs/button) with `loading` ignores clicks, and Enter in a field does not submit either, so the form cannot be sent twice. Do not use `disabled` for this. A disabled button loses keyboard focus, and a loading one keeps it.
+
+## Say what happened
+
+Put one [Toaster](/docs/toast#toast-toaster) on the page and pass its `ToastQueue` to the form. Then watch the form's status:
+
+```rust
+fn announce(form: &ProfileForm, toasts: ToastQueue) -> Effect {
+    let status = memo({
+        let form = form.clone();
+        move || form.status()
+    });
+    effect(move || match status.get() {
+        SubmissionStatus::Accepted => {
+            toasts.success("Profile saved", "");
+        }
+        SubmissionStatus::Rejected => {
+            toasts.danger("Profile not saved", "Check the fields and try again.");
+        }
+        SubmissionStatus::Conflict
+        | SubmissionStatus::Unknown
+        | SubmissionStatus::PublicationFailed => {
+            toasts.push("Could not confirm the save", "Reload the page before you try again.", "danger", Some(0));
+        }
+        _ => {}
+    })
+}
+```
+
+Keep the returned `Effect` in your state, as `_announce` above, or it stops. The `memo` makes each result show one toast. `Some(0)` keeps the last one open until someone closes it.
+
+After a `Conflict` or `Unknown`, the form refuses to save again until you load the server's version and call `form.reconcile(&save)`. The [editor example](https://github.com/jorgefyi/tesso/tree/main/examples/editor) shows how.
+
+A toast goes away, so keep the errors people must fix on their fields.
+
+## Checkboxes and choices
+
+Checkbox, Switch, Radio Group, and Combobox take a plain signal, not a `TextField`. Read it when the form builds the command:
+
+```rust
+let form = Form::new(&owner, "profile", (name.clone(), bio.clone()), {
+    let (alerts, framework) = (alerts.clone(), framework.clone());
+    move |(name, bio)| SaveProfile {
+        name,
+        bio,
+        alerts: alerts.get_untracked(),
+        framework: framework.get_untracked(),
+    }
+})?;
+```
+
+Checkbox, Switch, and Radio Group have their own label or legend, so leave `label` off the Field:
+
+```html
+<Field help="We send at most one a day.">
+  <Switch checked="{{ state.alerts.clone() }}">Email alerts</Switch>
+</Field>
+<Field help="Express arrives the next day.">
+  <RadioGroup legend="Shipping">
+    <Radio name="shipping" value="standard" selected="{{ state.shipping.clone() }}">Standard</Radio>
+    <Radio name="shipping" value="express" selected="{{ state.shipping.clone() }}">Express</Radio>
+  </RadioGroup>
+</Field>
+<Field error="{{ state.terms_error().into() }}" required="{{ true }}">
+  <Checkbox checked="{{ state.terms.clone() }}">Accept the terms</Checkbox>
+</Field>
+```
+
+[Combobox](/docs/combobox) has no label of its own, so its Field needs one. Wrap `<ForEach>` in a `<div role="presentation">`:
+
+```html
+<Field label="Framework">
+  <Combobox value="{{ state.framework.clone() }}" placeholder="Search frameworks...">
+    <div role="presentation">
+      <ForEach items="{{ state.frameworks() }}" key="{{ |item| item.0 }}" item="item">
+        <ComboboxOption value="{{ item.get().0.into() }}" label="{{ item.get().1.into() }}">{{ item.get().1 }}</ComboboxOption>
+      </ForEach>
+    </div>
+  </Combobox>
+</Field>
+```
+
+Fusor needs a native element around `<ForEach>`, and `role="presentation"` tells screen readers to skip it.
+
+`prepare()` does not check these controls, so check them yourself. This error waits for the first submit:
+
+```rust
+fn terms_error(&self) -> Derived<String> {
+    let (terms, attempted) = (self.terms.clone(), self.attempted.clone());
+    derived(move || {
+        if attempted.get() && !terms.get() {
+            "Accept the terms to continue".into()
+        } else {
+            String::new()
+        }
+    })
+}
+```
+
+In `submit`, set `attempted` to true first, and return after `prepare()` if `terms` is false.
+
+---
+
+# Routing
+
+Use Tesso with the Fusor router: links that do not reload the page, a current link in the navigation, and toasts that stay while the page changes.
+
+```sh
+fusor add router
+npx tesso-ui add link toast dialog
+```
+
+## Link to a page
+
+Set `router` on a [Link](/docs/link), and `current` on the one for the page the reader is on:
+
+```html
+<Link href="/projects" router="{{ true }}" current="{{ state.is_projects().into() }}">Projects</Link>
+```
+
+`router` adds `data-fusor-link`, so the router opens the page without a full load. `current` adds `aria-current="page"` and the current style.
+
+For an address with a value in it, use `live_href`:
+
+```html
+<Link live_href="{{ state.project_href().into() }}" router="{{ true }}">Open project</Link>
+```
+
+```rust
+fn project_href(&self) -> Derived<String> {
+    let id = self.id.clone();
+    derived(move || format!("/projects/{}", id.get()))
+}
+```
+
+Here `id` is a `Signal<u32>`. If the value is text that may contain a slash or a space, pass it through `fusor_router::encode_segment` first.
+
+## Link to another site
+
+```html
+<Link href="https://github.com/fusor-rs/fusor" external="{{ true }}">Fusor</Link>
+```
+
+`external` opens a new tab and tells screen readers so. It leaves out `data-fusor-link`, even if `router` is set, so the browser handles the link.
+
+## Lay out the app
+
+Only a component inside a `Route` can read the router's location. Put the navigation in a component of its own, under a route that matches every path:
+
+```html
+<App state="{{ App::new() }}">
+  <div>
+    <Router>
+      <Route path="/*"><Shell></Shell></Route>
+    </Router>
+    <Toaster queue="{{ state.toasts.clone() }}"></Toaster>
+    <Dialog open="{{ state.help_open.clone() }}" title="Help">
+      <p>Write to us at any time.</p>
+    </Dialog>
+  </div>
+</App>
+```
+
+`Shell` holds the links and a second `Router` for the pages. It stays on the page while they change:
+
+```html
+<template rust:component="Shell">
+  <div>
+    <nav aria-label="Main">
+      <Link href="/projects" router="{{ true }}" current="{{ state.is_projects().into() }}">Projects</Link>
+      <Link href="/profile" router="{{ true }}" current="{{ state.is_profile().into() }}">Profile</Link>
+    </nav>
+    <main>
+      <Router>
+        <Route path="/projects"><ProjectsPage></ProjectsPage></Route>
+        <Route path="/projects/:id" let="params"><ProjectPage id="{{ params.id.clone() }}"></ProjectPage></Route>
+        <Route path="/profile"><ProfilePage></ProfilePage></Route>
+        <Route fallback><h1>Page not found</h1></Route>
+      </Router>
+    </main>
+  </div>
+</template>
+```
+
+`:id` names a part of the path, and `let="params"` gives it to the page as a `String`.
+
+## Mark the current page
+
+`Shell` gets the location from its owner:
+
+```rust
+use fusor::prelude::*;
+use fusor_router::AppUrl;
+use fusor_router::browser::declarative::Navigation;
+use wasm_bindgen::JsValue;
+
+#[derive(fusor::Inputs)]
+pub struct ShellInputs {}
+
+pub struct Shell {
+    location: Derived<AppUrl>,
+}
+
+impl fusor::FromInputs for Shell {
+    type Inputs = ShellInputs;
+    type Error = JsValue;
+
+    fn from_inputs(_: Self::Inputs, owner: OwnerHandle) -> Result<Self, JsValue> {
+        let navigation = Navigation::from_owner(&owner)
+            .ok_or_else(|| JsValue::from_str("Shell must be inside a Route"))?;
+        Ok(Self { location: navigation.location() })
+    }
+}
+
+impl Shell {
+    fn is_projects(&self) -> Derived<bool> {
+        let location = self.location.clone();
+        derived(move || {
+            let url = location.get();
+            url.path() == "/projects" || url.path().starts_with("/projects/")
+        })
+    }
+}
+```
+
+This also marks Projects on `/projects/7`. Write `is_profile` the same way.
+
+## Keep toasts and dialogs open
+
+The router removes a page when the reader leaves it, along with everything inside. Put [Toaster](/docs/toast#toast-toaster) and any [Dialog](/docs/dialog) the whole app uses outside `<Router>`, as above. A "Saved" toast then stays while the next page opens.
+
+Pass clones of the `ToastQueue` and the dialog's signal down to the pages that need them. A dialog for one page can stay in that page.
+
+## Serve the app under a path
+
+If the app is not at the root of its domain, set `base-path` in `Cargo.toml`. It starts and ends with a slash:
+
+```toml
+[package.metadata.fusor]
+base-path = "/shop/"
+history-fallback = ["/projects", "/profile"]
+```
+
+`tesso init` and `tesso add` read `base-path` for the stylesheet links they write, such as `/shop/tokens.css`. If you change it later, update those links in `web/index.html`.
+
+Write the base path in every `href`, but not in a `Route` or in what `url.path()` returns:
+
+```html
+<Link href="/shop/projects" router="{{ true }}">Projects</Link>
+<Route path="/projects"><ProjectsPage></ProjectsPage></Route>
+```
+
+`history-fallback` lists the routes that `fusor dev` and `fusor preview` open directly, without the base path. Your host needs the same rule, so that reloading `/shop/projects/7` serves `index.html`.
+
+---
+
+# CLI
+
+Run these from the app root. `npx tesso-ui` and `tesso` are the same program.
+
+## init
+
+```
+npx tesso-ui init
+```
+
+Sets up a project. It writes these, and keeps any that already exist:
+
+- `tesso.config.json`
+- `public/tokens.css`, with the 44 starter [tokens](/docs/tokens)
+- a `tesso-ui` devDependency in `package.json`
+- the `assets` key in `Cargo.toml`
+- the [Tailwind](/docs/tailwind) bridge, when your app uses Tailwind
+
+It also links the tokens in `web/index.html`, before your other styles. If it cannot, it prints the link to add.
+
+## add
+
+```
+npx tesso-ui add button card dialog
+```
+
+Copies components and anything they depend on. For each one, `add`:
+
+- writes its HTML and Rust files
+- appends its styles to `public/tesso.css`, and links that file if needed
+- declares the module in `src/lib.rs` and imports it in `src/app.rs`. If another file owns the template, move the import there
+- enables the `web-sys` features it uses
+
+If that changes `Cargo.toml`, `add` tells you to run `fusor install`. Fusor does not build until you do.
+
+It ends with a link to the docs of each component, and prints any step it could not do for you.
+
+If a file already differs from the registry, `add` skips it. The exception is a file several components share, `src/live.rs`, `src/control.rs`, or `src/dialog_a11y.rs`: `add` updates an older copy that you have not edited, because new components may need it.
+
+It writes nothing if a name is unknown, a token the component reads is missing, or your `tesso-ui` or Fusor version is too old.
+
+## update
+
+```
+npx tesso-ui update
+```
+
+Brings every component in your app up to date, or only the ones you name. It replaces the files you never touched and keeps the ones you edited, even if you copied them with an older Tesso.
+
+If you edited a component's HTML or Rust, all of that component stays as it is, because its files work together. If you edited only its styles, just the styles stay.
+
+To see the changes first, without writing anything:
+
+```
+npx tesso-ui update --diff
+```
+
+Inputs can change between versions, so run `fusor check` after an update.
+
+To compare a component you edited with the registry, use `add`. Lines with `-` are yours and lines with `+` are from the registry:
+
+```
+npx tesso-ui add button --diff
+```
+
+`npx tesso-ui add button --force` replaces your files and discards your edits, so commit first.
+
+## remove
+
+```
+npx tesso-ui remove card dialog
+```
+
+Deletes components: their HTML and Rust files, their styles in `public/tesso.css`, their modules in `src/lib.rs`, and their imports in `src/app.rs`. Shared files stay while anything else needs them.
+
+It stops and removes nothing when your app still uses a component, another component needs it, or you edited its files. It tells you which. To remove it anyway, and lose your edits:
+
+```
+npx tesso-ui remove card --force
+```
+
+The `web-sys` features stay in `Cargo.toml`, in case other code uses them.
+
+## check
+
+```
+npx tesso-ui check
+```
+
+Reads your token file and exits non-zero if something is wrong. It never changes the file, so it is safe to run in CI. It requires:
+
+- every token on `:root`, and every color and elevation on `.dark`, except the status colors `--success`, `--warning`, and `--info`
+- `oklch()` colors, or a `var()` that resolves to one
+- valid lengths, numbers, times, easings, and shadows
+- 4.5:1 contrast (WCAG AA) for every [text pair](/docs/tokens), in both themes
+
+It also warns, without failing, when `--input` or `--ring` has less than 3:1 contrast with the page, cards, or popovers. Below that, control outlines and the focus ring are hard to see. It warns the same way when a status color is missing, is not `oklch()`, or has less than 4.5:1 contrast with `--primary-foreground`.
+
+## doctor
+
+```
+npx tesso-ui doctor
+```
+
+Looks over the whole app and lists errors, warnings, and what is fine. It writes nothing, and exits non-zero when it finds an error. It looks at:
+
+- `tesso.config.json`, and the tokens, with the same rules as `check`
+- the Fusor version, the `assets` key, and the `web-sys` features in `Cargo.toml`
+- the stylesheet links and scripts in the page head
+- the [Tailwind](/docs/tailwind) bridge, when your app uses Tailwind
+- each component: up to date, old, edited, or missing files
+
+To compare with another registry, pass `--registry` with a URL or a local folder.
+
+## list
+
+```
+npx tesso-ui list
+```
+
+Prints the components in the registry.
+
+## Flags
+
+| Flag | Works with | What it does |
+| --- | --- | --- |
+| `--diff` | `add`, `update` | Prints the differences and writes nothing |
+| `--force` | `add`, `init`, `remove` | Overwrites changed component files, resets `tokens.css` to the starter, or removes components that are used or edited |
+| `--migrate` | `init` | Renames old `--ft-*` variables in your project to the current token names, and lists any it cannot match |
+| `--registry` | `add`, `update`, `remove`, `doctor`, `list` | Reads components from another URL or a local folder |
+| `--cwd` | all | Runs in another app root |
+| `--help` | all | Prints the commands and flags |
+| `--version` | all | Prints the CLI version |
+
+## Configuration
+
+`tesso.config.json` holds three keys:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `outFile` | `public/tokens.css` | The token file `init` writes and `check` reads |
+| `prefix` | `""` | Must stay empty. Components read plain names such as `--primary` |
+| `registry` | `https://tesso.fyi/r/` | Where `add`, `update`, `remove`, `doctor`, and `list` look. The `--registry` flag wins |
+
+The registry is one JSON file per component, such as [button.json](/r/button.json).
+
+---
+
+# Tailwind
+
+Tailwind is optional. Components and tokens are plain CSS and work without it.
+
+If your app uses Tailwind, name its stylesheet in `Cargo.toml` before you run `init`:
+
+```
+[package.metadata.fusor]
+tailwind = "web/app.css"
+```
+
+`init` then adds a marked block that maps the tokens to Tailwind's theme. This is part of it:
+
+```
+/* tesso:theme */
+@theme inline {
+  --color-primary: var(--primary);
+  --spacing-4: var(--space-4);
+  --radius-md: var(--radius);
+  --shadow-sm: var(--elevation);
+}
+```
+
+Utilities such as `bg-primary` now read your tokens and follow `.dark`. Running `init` again replaces only that block. Fusor links the compiled stylesheet, so do not add a link for it.
+
+## Override a component
+
+Component styles sit in Tailwind's `components` layer, so your own utilities win without `!important`.
+
+---
+
+# Components
+
+Each component is copied into your app as an HTML file, a Rust file, and a block of CSS. Where the browser already has the element, such as `<dialog>`, `<select>`, or `<progress>`, Tesso styles it instead of rebuilding it.
+
+```
+npx tesso-ui add button input dialog
+```
+
+## Values that change
+
+Fusor reads a component's inputs once, when it creates the component. A `Live<bool>` input can still change later. Pass it a signal, and end with `.into()`:
+
+```
+<Button disabled="{{ state.saving.clone().into() }}" on_press="{{ state.save.clone() }}">Save</Button>
+```
+
+A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `Derived`, for a value worked out from other signals.
+
+`disabled` and `invalid` are `Live<bool>` on Button and every form control. An input typed as a plain `bool`, such as a tab's `disabled`, keeps the value it started with.
+
+## Actions
+
+| Component | What it is |
+| --- | --- |
+| [Button](/docs/button) | A button that runs a callback |
+| [Menu](/docs/menu) | A button that opens a list of actions |
+| [Link](/docs/link) | A styled anchor for navigation |
+| [Theme Toggle](/docs/theme-toggle) | An icon button that switches between light and dark |
+
+## Forms
+
+| Component | What it is |
+| --- | --- |
+| [Field](/docs/field) | A label, help text, and an error message for one control |
+| [Input](/docs/input) | A single-line text field |
+| [Textarea](/docs/textarea) | A multi-line text field |
+| [Select](/docs/select) | A native select for one choice |
+| [Combobox](/docs/combobox) | A text field that filters a list of options |
+| [Checkbox](/docs/checkbox) | A checkbox with a label, for values submitted with a form |
+| [Radio Group](/docs/radio-group) | A set of radios for one choice |
+| [Switch](/docs/switch) | An on/off control for settings that apply right away |
+| [Label](/docs/label) | Names a form control |
+
+## Feedback
+
+| Component | What it is |
+| --- | --- |
+| [Alert](/docs/alert) | An inline message that stays on the page |
+| [Toast](/docs/toast) | A short message in the corner that goes away on its own |
+| [Tooltip](/docs/tooltip) | A short description on hover and keyboard focus |
+| [Progress](/docs/progress) | A native progress bar |
+| [Spinner](/docs/spinner) | A loading indicator for short waits |
+| [Skeleton](/docs/skeleton) | A placeholder in the shape of content that is still loading |
+
+## Structure
+
+| Component | What it is |
+| --- | --- |
+| [Card](/docs/card) | A surface with a title, a body, and a footer |
+| [Dialog](/docs/dialog) | A modal dialog on the native `<dialog>` element |
+| [Tabs](/docs/tabs) | Switches between panels in the same place |
+| [Table](/docs/table) | Rows and columns, with headers people can sort by |
+| [Separator](/docs/separator) | A line between groups of content |
+| [Badge](/docs/badge) | A small status label |
+
+---
+
+# Button
+
+A button that runs a callback. Use [Link](/docs/link) to go to another page.
+
+```
+npx tesso-ui add button
+```
+
+```
+<Button variant="primary" size="md" on_press="{{ state.save.clone() }}">Save</Button>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `variant` | `&'static str` | `"primary"` | `primary`, `secondary`, `quiet`, or `danger` |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `type_name` | `&'static str` | `"button"` | The native `type`: `button`, `submit`, or `reset` |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the button off. It can [follow a signal](/docs/components#components-values-that-change) |
+| `loading` | `Live<bool>` | `false.into()` | Shows a spinner and ignores presses. The button keeps focus |
+| `on_press` | `Rc<dyn Fn()>` | `no_press()` | Runs on click, Enter, and Space. Does nothing if left out |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Submit a form
+
+Set `type_name="submit"` and handle the form's own `submit` event. Pressing Enter in a field then submits too:
+
+```
+<form on:submit="{ event.prevent_default(); state.save(); }">
+  <Label for_id="name">Name</Label>
+  <Input id="name" value="{{ state.name.clone().into() }}"></Input>
+  <Button type_name="submit" disabled="{{ state.saving.clone().into() }}">Save</Button>
+</form>
+```
+
+While the button is disabled, Enter does not submit.
+
+## Show that it is working
+
+Set `loading` while the action runs. It takes a signal too:
+
+```
+<Button loading="{{ state.saving.clone().into() }}" on_press="{{ state.save.clone() }}">Save</Button>
+```
+
+A loading button ignores clicks and does not submit its form. Unlike `disabled`, it keeps keyboard focus, so people do not lose their place. It sets `aria-busy` and `aria-disabled` for screen readers.
+
+## Notes
+
+Fusor component tags cannot take `on:click`, so the page passes `on_press`. The danger button uses `--primary-foreground` for its text.
+
+---
+
+# Menu
+
+A button that opens a list of actions. Adding it copies Menu and MenuItem.
+
+```
+npx tesso-ui add menu
+```
+
+```
+<Menu label="Actions">
+  <MenuItem on_press="{{ state.rename.clone() }}">Rename</MenuItem>
+  <MenuItem variant="danger" on_press="{{ state.delete.clone() }}">Delete</MenuItem>
+</Menu>
+<Menu label="More actions" trigger="⋯" variant="quiet" align="end">
+  <MenuItem on_press="{{ state.duplicate.clone() }}">Duplicate</MenuItem>
+</Menu>
+```
+
+## Menu inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | `&'static str` | required | The button's text, and the name of the menu |
+| `trigger` | `&'static str` | `""` | Shows this on the button instead, such as `⋯`. Screen readers still read `label` |
+| `variant` | `&'static str` | `"secondary"` | The button's look: `primary`, `secondary`, or `quiet` |
+| `size` | `&'static str` | `"md"` | The button's size: `sm`, `md`, or `lg` |
+| `align` | `&'static str` | `"start"` | Lines the list up with the `start` or `end` of the button |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the button off |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## MenuItem inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `on_press` | `Rc<dyn Fn()>` | required | Runs after the menu closes |
+| `variant` | `&'static str` | `"default"` | `danger` for an action that deletes something |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the item off, and arrow keys skip it |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Enter` / `Space` / `Arrow Down` | Opens the menu at the first item |
+| `Arrow Up` | Opens the menu at the last item |
+| `Arrow Up` / `Arrow Down` | Moves between items, and wraps at the ends |
+| `Home` / `End` | Moves to the first or last item |
+| A letter | Moves to the next item that starts with it |
+| `Escape` | Closes the menu and returns to the button |
+| `Tab` | Closes the menu and moves on |
+
+## Notes
+
+Use a menu for actions. To choose a value, use [Select](/docs/select). To move between pages, use a list of [links](/docs/link).
+
+The list is a native popover, so nothing on the page can cut it off. It follows the button with CSS anchor positioning. In a browser without that, the list opens in the middle of the window.
+
+Adding it also adds [Button](/docs/button), for its styles.
+
+---
+
+# Link
+
+A styled anchor for navigation. Use [Button](/docs/button) for actions.
+
+```
+npx tesso-ui add link
+```
+
+```
+<Link href="/docs/button">Button docs</Link>
+<Link href="https://github.com/fusor-rs/fusor" external="{{ true }}">Fusor</Link>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `href` | `&'static str` | `""` | Where the link goes |
+| `live_href` | `Live<String>` | `String::new().into()` | An address that can [follow a signal](/docs/components#components-values-that-change). Replaces `href` unless it is empty |
+| `variant` | `&'static str` | `"default"` | `default` or `muted` |
+| `external` | `bool` | `false` | Opens a new tab and tells screen readers so |
+| `router` | `bool` | `false` | Lets the Fusor router open the page without a full load. It sets `data-fusor-link`, and `external` links ignore it |
+| `current` | `Live<bool>` | `false.into()` | Marks the link to the page the reader is on, with `aria-current="page"` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+To use it with the Fusor router, and to mark the current page, see [Routing](/docs/routing).
+
+---
+
+# Theme Toggle
+
+An icon button that switches between light and dark.
+
+```
+npx tesso-ui add theme-toggle
+```
+
+```
+<ThemeToggle></ThemeToggle>
+<ThemeToggle size="sm"></ThemeToggle>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Notes
+
+It toggles `.dark` on `<html>` and saves the choice as `theme` in `localStorage`. `add` also puts a script in the `<head>` of `web/index.html`, so the saved theme applies before the first paint. It leaves your page alone if it already reads that key.
+
+Adding it also adds [Button](/docs/button), for its styles.
+
+---
+
+# Field
+
+A label, help text, and an error message for one form control.
+
+```
+npx tesso-ui add field input
+```
+
+```
+<Field label="Email" help="We only use it to sign you in." error="{{ state.email_error().into() }}" required="{{ true }}">
+  <Input type_name="email" value="{{ state.email.clone().into() }}"></Input>
+</Field>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | `&'static str` | `""` | Names the control. Input, Textarea, and Select need it |
+| `help` | `&'static str` | `""` | Text under the control. It stays the same while the page is open |
+| `error` | `Live<String>` | `String::new().into()` | The message. While it has text, the control looks invalid |
+| `required` | `bool` | `false` | Shows a marker and sets `aria-required`. It does not check the value |
+| `id` | `&'static str` | `""` | The control's `id`. Left empty, Field makes a unique one |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+Field links the label, the help text, and the message to the control, so leave `id` off the control and don't add a Label. Put one control in each Field. A second one would get the same `id`.
+
+## Controls with their own label
+
+Checkbox, Switch, and Radio Group already have a label or a legend. Leave `label` off the Field:
+
+```
+<Field help="You can read them later." error="{{ state.tos_error().into() }}" required="{{ true }}">
+  <Checkbox checked="{{ state.tos.clone() }}">Accept the terms</Checkbox>
+</Field>
+```
+
+With `required`, the marker goes next to the control's own label.
+
+## Show an error
+
+`error` can [follow a signal](/docs/components#components-values-that-change). Return a `Derived<String>` that is empty when the value is fine:
+
+```
+fn email_error(&self) -> Derived<String> {
+    let email = self.email.clone();
+    derived(move || {
+        let email = email.get();
+        if email.is_empty() || email.contains('@') {
+            String::new()
+        } else {
+            "Include an @ in the address".into()
+        }
+    })
+}
+```
+
+With `fusor_std::forms`, give the control the `TextField` itself, and use its `message()` as the error. The message stays empty until the user leaves the field or submits the form. [Forms](/docs/forms) builds a whole form this way, with a save and its messages.
+
+---
+
+# Input
+
+A single-line text field.
+
+```
+npx tesso-ui add input
+```
+
+```
+<Label for_id="email">Email</Label>
+<Input id="email" type_name="email" value="{{ state.email.clone().into() }}"></Input>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `id` | `&'static str` | `""` | Match this with the label's `for_id` |
+| `name` | `&'static str` | `""` | Form field name |
+| `type_name` | `&'static str` | `"text"` | The native `type`, such as `email` |
+| `input_mode` | `&'static str` | `""` | The native `inputmode`, such as `numeric` |
+| `placeholder` | `&'static str` | `""` | Shown while the field is empty |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `value` | `Text` | required | The text it edits, such as a signal. See below |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change).
+
+`value` takes a `Signal<String>`, a number signal such as `Signal<u32>`, or a `TextField` from `fusor_std::forms`. End it with `.into()`. For a label and an error message, put the control in a [Field](/docs/field).
+
+---
+
+# Textarea
+
+A multi-line text field.
+
+```
+npx tesso-ui add textarea
+```
+
+```
+<Label for_id="bio">Bio</Label>
+<Textarea id="bio" value="{{ state.bio.clone().into() }}"></Textarea>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `id` | `&'static str` | `""` | Match this with the label's `for_id` |
+| `name` | `&'static str` | `""` | Form field name |
+| `placeholder` | `&'static str` | `""` | Shown while the field is empty |
+| `rows` | `&'static str` | `"4"` | Visible lines. It does not grow with the text |
+| `value` | `Text` | required | The text it edits, such as a signal. See below |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change).
+
+`value` takes a `Signal<String>` or a `TextField` from `fusor_std::forms`. End it with `.into()`. For a label and an error message, put the control in a [Field](/docs/field).
+
+---
+
+# Select
+
+A native select for one choice. Options are its children.
+
+```
+npx tesso-ui add select
+```
+
+```
+<Label for_id="plan">Plan</Label>
+<Select id="plan" value="{{ state.plan.clone().into() }}">
+  <option value="free">Free</option>
+  <option value="pro">Pro</option>
+  <option value="team">Team</option>
+</Select>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `id` | `&'static str` | `""` | Match this with the label's `for_id` |
+| `name` | `&'static str` | `""` | Form field name |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `value` | `Text` | required | The text it edits, such as a signal. See below |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change).
+
+## Notes
+
+Start the signal on one of the option values. For a placeholder, start it on `""` and add `<option value="">`.
+
+`value` takes a `Signal<String>`, a signal of any type that parses from an option's value, or a `TextField` from `fusor_std::forms`. End it with `.into()`. For a label and an error message, put the control in a [Field](/docs/field).
+
+## Options from a list
+
+Fusor cannot render `<ForEach>` inside a native `<select>` yet ([fusor-rs/fusor#75](https://github.com/fusor-rs/fusor/issues/75)), so write each `<option>` by hand. When the options come from data, use [Combobox](/docs/combobox).
+
+---
+
+# Combobox
+
+A text field that filters a list of options. Use [Select](/docs/select) for a short, fixed list. Adding it copies Combobox and ComboboxOption.
+
+```
+npx tesso-ui add combobox
+```
+
+```
+<Field label="Framework">
+  <Combobox value="{{ state.framework.clone() }}" placeholder="Search frameworks...">
+    <div role="presentation">
+      <ForEach items="{{ state.frameworks() }}" key="{{ |item| item.0 }}" item="item">
+        <ComboboxOption value="{{ item.get().0.into() }}" label="{{ item.get().1.into() }}">{{ item.get().1 }}</ComboboxOption>
+      </ForEach>
+    </div>
+  </Combobox>
+</Field>
+```
+
+## Options from a list
+
+Here `frameworks()` returns pairs of a value and a label:
+
+```
+fn frameworks(&self) -> Vec<(&'static str, &'static str)> {
+    vec![("fusor", "Fusor"), ("leptos", "Leptos"), ("yew", "Yew")]
+}
+```
+
+Fusor needs a native HTML element around `<ForEach>`, so it cannot go directly inside `<Combobox>`. Wrap it in a `<div>`. `role="presentation"` tells screen readers to skip that element, so the options still belong to the list.
+
+Options you write by hand need no wrapper.
+
+## Combobox inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `Signal<String>` | required | The `value` of the chosen option |
+| `query` | `Signal<String>` | `signal(String::new())` | The text in the field. Pass your own signal to load options while people type |
+| `placeholder` | `&'static str` | `""` | Shown while the field is empty |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+| `id` | `&'static str` | `""` | Match this with the label's `for_id` |
+| `name` | `&'static str` | `""` | Form field name. The form submits `value`, not the text |
+| `empty_text` | `&'static str` | `"No matches"` | Shown when no option matches |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## ComboboxOption inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `Live<String>` | required | Written to the signal when chosen |
+| `label` | `Live<String>` | `String::new().into()` | The text the field shows and filters by. Left empty, that is `value` |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the option off, and arrow keys skip it |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+The children are what the list shows. `disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change).
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Arrow Down` / `Arrow Up` | Opens the list and moves between options, wrapping at the ends |
+| `Enter` | Chooses the highlighted option |
+| `Escape` | Closes the list and puts the chosen label back |
+| `Tab` | Closes the list and moves on |
+| `Home` / `End` | Moves the caret in the text, not the highlight |
+
+## Notes
+
+Put it in a [Field](/docs/field) for a label, help text, and an error message. Field links them to the text field, so leave `id` off. Without a Field, use a [Label](/docs/label) and match its `for_id` with `id`.
+
+Typing only filters. The value changes when someone chooses an option, and leaving without choosing puts the old label back.
+
+The list is a native popover, so nothing on the page can cut it off. It follows the field with CSS anchor positioning. In a browser without that, the list opens in the middle of the window.
+
+---
+
+# Checkbox
+
+A checkbox with a label, for values submitted with a form. Use [Switch](/docs/switch) for settings that apply right away.
+
+```
+npx tesso-ui add checkbox
+```
+
+```
+<Checkbox checked="{{ state.tos.clone() }}">Accept the terms</Checkbox>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `id` | `&'static str` | `""` | Sets the native `id` |
+| `name` | `&'static str` | `""` | Form field name |
+| `checked` | `Signal<bool>` | required | Holds the state |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change). For help text and an error message, put the control in a [Field](/docs/field#field-controls-with-their-own-label).
+
+---
+
+# Radio Group
+
+A set of radios for one choice. Adding it copies RadioGroup and Radio.
+
+```
+npx tesso-ui add radio-group
+```
+
+```
+<RadioGroup legend="Shipping">
+  <Radio name="shipping" value="standard" selected="{{ state.shipping.clone() }}">Standard</Radio>
+  <Radio name="shipping" value="express" selected="{{ state.shipping.clone() }}">Express</Radio>
+</RadioGroup>
+```
+
+## RadioGroup inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `legend` | `&'static str` | required | Names the group |
+| `orientation` | `&'static str` | `"vertical"` | `vertical` or `horizontal` |
+| `disabled` | `Live<bool>` | `false.into()` | Turns off every radio inside |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Radio inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | `&'static str` | required | Use the same name for the whole group |
+| `value` | `&'static str` | required | Written to the signal when chosen |
+| `selected` | `Signal<String>` | required | Share one signal across the group |
+| `id` | `&'static str` | `""` | Sets the native `id` |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change). For help text and an error message, put the group in a [Field](/docs/field#field-controls-with-their-own-label).
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Moves into and out of the group |
+| `Arrow keys` | Choose the next or previous radio |
+
+---
+
+# Switch
+
+An on/off control for settings that apply right away. Use [Checkbox](/docs/checkbox) for form values.
+
+```
+npx tesso-ui add switch
+```
+
+```
+<Switch checked="{{ state.alerts.clone() }}">Email alerts</Switch>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `id` | `&'static str` | `""` | Sets the native `id` |
+| `checked` | `Signal<bool>` | required | Holds the state |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
+| `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+`disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change). For help text and an error message, put the control in a [Field](/docs/field#field-controls-with-their-own-label).
+
+---
+
+# Label
+
+Names a form control. Clicking it focuses the control.
+
+```
+npx tesso-ui add label
+```
+
+```
+<Label for_id="email" required="{{ true }}">Email</Label>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `for_id` | `&'static str` | required | The `id` of the control |
+| `required` | `bool` | `false` | Shows a marker. It does not make the field required |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+---
+
+# Alert
+
+An inline message that stays on the page. Use [Toast](/docs/toast) for one that goes away.
+
+```
+npx tesso-ui add alert
+```
+
+```
+<Alert variant="warning" title="Heads up">
+  <p>Check failed on a foreground/background pair.</p>
+</Alert>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `variant` | `&'static str` | `"info"` | `info`, `success`, `warning`, or `danger` |
+| `title` | `&'static str` | `""` | Leave empty to hide the title |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Colors
+
+Each variant tints its border and background with one [token](/docs/tokens): `--info`, `--success`, `--warning`, or `--destructive` for `danger`. If your token file has no status colors, `info` and `success` use `--primary`, and `warning` uses `--destructive`.
+
+## Accessibility
+
+Danger uses `role="alert"`, which interrupts a screen reader. The other variants use `role="status"`, which waits.
+
+---
+
+# Toast
+
+A short message in the corner that goes away on its own. Use [Alert](/docs/alert) for one that stays. Adding it copies Toast, for one message, and Toaster, for several at once.
+
+```
+npx tesso-ui add toast
+```
+
+```
+<Toast open="{{ state.saved.clone() }}" title="Saved" variant="success">
+  <p>Your settings were updated.</p>
+</Toast>
+<Toaster queue="{{ state.toasts.clone() }}" position="top-end"></Toaster>
+```
+
+## Toast inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `Signal<bool>` | required | Set to true to show it. Closing sets it to false |
+| `title` | `&'static str` | `""` | Leave empty to hide the title |
+| `live_title` | `Live<String>` | `String::new().into()` | A title that can [follow a signal](/docs/components#components-values-that-change). Replaces `title` unless it is empty |
+| `variant` | `&'static str` | `"info"` | `info`, `success`, `warning`, or `danger` |
+| `duration_ms` | `i32` | `5000` | Milliseconds before it closes. `0` keeps it open |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Toaster
+
+Toaster stacks any number of toasts in one corner. Make one `ToastQueue`, keep it in your state, and put one `<Toaster>` on the page. Clones share the same queue, so you can pass it to any code that has something to say:
+
+```
+use crate::toaster::{ToastQueue, Toaster};
+
+// In your state: toasts: ToastQueue::new()
+fn save(&self) {
+    self.toasts.success("Changes saved", "Your profile is up to date.");
+}
+```
+
+| Method | What it does |
+| --- | --- |
+| `info(title, body)` | Adds an info toast |
+| `success(title, body)` | Adds a success toast |
+| `warning(title, body)` | Adds a warning toast |
+| `danger(title, body)` | Adds a danger toast |
+| `push(title, body, variant, duration_ms)` | Adds a toast with its own time. `None` uses the Toaster's, and `Some(0)` keeps it open |
+| `dismiss(id)` | Removes one toast |
+| `clear()` | Removes them all |
+
+The methods that add a toast return its id, for `dismiss`. Pass `""` to leave out the title or the body.
+
+## Toaster inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `queue` | `ToastQueue` | required | The toasts to show |
+| `position` | `&'static str` | `"bottom-end"` | `bottom-end`, `top-end`, `bottom-start`, or `top-start` |
+| `duration_ms` | `i32` | `5000` | Milliseconds before each toast closes. `0` keeps them open |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+Toast is always in the bottom right corner. If a page uses both, give Toaster another `position` so they do not overlap.
+
+## Accessibility
+
+The timer pauses while the pointer or focus is on the toast. Escape closes it when focus is inside. Danger uses `role="alert"` and the others use `role="status"`.
+
+Keep Toast and Toaster on the page, and change `open` or the queue. Screen readers only announce a region that was already there.
+
+---
+
+# Tooltip
+
+A short description of one control, shown on hover and keyboard focus.
+
+```
+npx tesso-ui add tooltip
+```
+
+```
+<Tooltip text="Saves a draft. Nothing is published yet.">
+  <Button on_press="{{ state.save.clone() }}">Save</Button>
+</Tooltip>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `text` | `&'static str` | required | The description |
+| `side` | `&'static str` | `"top"` | `top`, `bottom`, `left`, or `right`. It flips when there is no room |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Notes
+
+Touch screens have no hover, so a tooltip does not show there. Put anything people must read on the page, or in a [Field's](/docs/field) `help`.
+
+Wrap one control that can take focus. The text describes it for screen readers, but does not name it, so a button that shows only an icon still needs its own name.
+
+It shows after a short rest of the pointer, or at once on keyboard focus. It stays while the pointer is on it, and `Escape` hides it.
+
+The text is a native popover, so nothing on the page can cut it off. It follows the control with CSS anchor positioning. In a browser without that, it shows at the bottom of the window.
+
+---
+
+# Progress
+
+A native progress bar.
+
+```
+npx tesso-ui add progress
+```
+
+```
+<Progress value="{{ state.upload.clone() }}" label="Upload"></Progress>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `Signal<f64>` | required | The amount done, from 0 to `max` |
+| `max` | `f64` | `100.0` | The amount that counts as complete |
+| `label` | `&'static str` | `"Progress"` | The name screen readers announce |
+| `indeterminate` | `bool` | `false` | Shows activity with no known amount |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+---
+
+# Spinner
+
+A loading indicator for short waits.
+
+```
+npx tesso-ui add spinner
+```
+
+```
+<Spinner size="md" label="Loading"></Spinner>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `label` | `&'static str` | `"Loading"` | Read by screen readers, not shown |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+---
+
+# Skeleton
+
+A placeholder in the shape of content that is still loading.
+
+```
+npx tesso-ui add skeleton
+```
+
+```
+<Skeleton shape="circle"></Skeleton>
+<Skeleton width="12rem"></Skeleton>
+<Skeleton shape="rect"></Skeleton>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `shape` | `&'static str` | `"text"` | `text`, `rect`, or `circle` |
+| `width` | `&'static str` | `""` | Any CSS length |
+| `height` | `&'static str` | `""` | Any CSS length |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Accessibility
+
+Screen readers skip skeletons. Put `aria-busy="true"` on the region that is loading. The pulse stops when the system asks for reduced motion.
+
+---
+
+# Card
+
+A surface with a title, a body, and a footer.
+
+```
+npx tesso-ui add card
+```
+
+```
+<Card title="Shift" description="A short line under the title.">
+  <p>Body text.</p>
+  <template slot="footer">Footer</template>
+</Card>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `title` | `&'static str` | `""` | Left out when empty |
+| `description` | `&'static str` | `""` | Left out when empty |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Slots
+
+Children go in the body. `<template slot="footer">` fills the footer.
+
+---
+
+# Dialog
+
+A modal dialog on the native `<dialog>` element.
+
+```
+npx tesso-ui add dialog
+```
+
+```
+<Dialog
+  open="{{ state.dialog_open.clone() }}"
+  title="Reset the counter?"
+  description="This sets the count back to zero."
+>
+  <template slot="footer">
+    <Button variant="danger" on_press="{{ state.reset.clone() }}">Reset</Button>
+  </template>
+</Dialog>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `Signal<bool>` | required | Set to true to open it. Closing sets it to false |
+| `title` | `&'static str` | `""` | Names the dialog. Leave empty to hide it |
+| `description` | `&'static str` | `""` | Text under the title. Leave empty to hide it |
+| `live_title` | `Live<String>` | `String::new().into()` | A title that can [follow a signal](/docs/components#components-values-that-change). Replaces `title` unless it is empty |
+| `live_description` | `Live<String>` | `String::new().into()` | The same for `description` |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `dismissible` | `bool` | `true` | Pass `false` to keep it open on Escape and backdrop clicks |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Slots
+
+Children go in the body. `<template slot="footer">` fills the footer.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Moves through the dialog only |
+| `Escape` | Closes the top dialog, unless `dismissible` is `false` |
+
+## Accessibility
+
+The page behind is inert while the dialog is open. Focus returns to the control that opened it. Clicking the backdrop also closes it, unless `dismissible` is `false`. The close button always works.
+
+Give every dialog a `title` or a `live_title`. Screen readers use it as the dialog's name.
+
+Adding it also adds [Button](/docs/button), for the styles of its close button.
+
+---
+
+# Tabs
+
+Switches between panels in the same place. Adding it copies TabList, Tab, and TabPanel.
+
+```
+npx tesso-ui add tabs
+```
+
+```
+<TabList label="Account settings">
+  <Tab group="settings" value="account" selected="{{ state.tab.clone() }}">Account</Tab>
+  <Tab group="settings" value="password" selected="{{ state.tab.clone() }}">Password</Tab>
+</TabList>
+<TabPanel group="settings" value="account" selected="{{ state.tab.clone() }}">
+  <p>Name and email.</p>
+</TabPanel>
+<TabPanel group="settings" value="password" selected="{{ state.tab.clone() }}">
+  <p>Change your password.</p>
+</TabPanel>
+```
+
+## TabList inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | `&'static str` | required | Names the set for screen readers |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Tab inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `group` | `&'static str` | required | Use the same id for the whole set, unique on the page |
+| `value` | `&'static str` | required | Identifies this tab and its panel |
+| `selected` | `Signal<String>` | required | Share one signal across the set |
+| `disabled` | `bool` | `false` | Turns the tab off, and arrow keys skip it |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## TabPanel inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `group` | `&'static str` | required | The same `group` as its tab |
+| `value` | `&'static str` | required | The same `value` as its tab |
+| `selected` | `Signal<String>` | required | The same signal as its tab |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Arrow Left` / `Arrow Right` | Selects the previous or next tab |
+| `Home` / `End` | Selects the first or last tab |
+
+## Notes
+
+Start the signal on one of the tab values, or the keyboard cannot reach the tabs.
+
+---
+
+# Table
+
+Rows and columns of data. It is a native `<table>` that scrolls sideways on small screens.
+
+```
+npx tesso-ui add table
+```
+
+```
+<Table label="Invoices">
+  <thead>
+    <tr>
+      <SortHeader column="customer" sort="{{ state.sort.clone() }}">Customer</SortHeader>
+      <th scope="col">Status</th>
+      <SortHeader column="amount" align="end" sort="{{ state.sort.clone() }}">Amount</SortHeader>
+    </tr>
+  </thead>
+  <tbody>
+    <ForEach items="{{ state.invoices() }}" key="{{ |invoice| invoice.customer }}" item="invoice">
+      <tr>
+        <th scope="row">{{ invoice.get().customer }}</th>
+        <td>{{ invoice.get().status }}</td>
+        <td class="tesso-table-end">{{ invoice.get().amount() }}</td>
+      </tr>
+    </ForEach>
+  </tbody>
+</Table>
+```
+
+## Table inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | `&'static str` | required | Names the table for screen readers |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+Write `<thead>`, `<tbody>`, and `<tfoot>` inside as you would in any table. `<ForEach>` has to be the only thing in its `<tbody>`.
+
+## SortHeader inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `column` | `&'static str` | required | The name of this column in `Sort` |
+| `sort` | `Signal<Sort>` | required | The current order. Every header in the table shares it |
+| `align` | `&'static str` | `"start"` | `start` or `end` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Sorting
+
+SortHeader changes the signal. Your code sorts the rows, so the same header works when a server does it.
+
+```
+use crate::sort_header::{Sort, SortHeader};
+
+// In your state: sort: signal(Sort::ascending("customer"))
+fn invoices(&self) -> Vec<Invoice> {
+    let sort = self.sort.get();
+    let mut rows = self.all.get();
+    rows.sort_by(|a, b| {
+        sort.apply(match sort.column {
+            "amount" => a.cents.cmp(&b.cents),
+            _ => a.customer.cmp(&b.customer),
+        })
+    });
+    rows
+}
+```
+
+The first press sorts smallest first, and the next one turns the order around. For a table with no sorted column at first, start with `Sort::ascending("")`.
+
+## Notes
+
+Give a column of numbers the class `tesso-table-end` on each `<td>`, and `align="end"` on its SortHeader. It lines up the digits on the right. A plain `<th>` takes the class too.
+
+Use `<th scope="row">` for the cell that names each row. Screen readers read it with the other cells.
+
+The table can take focus, so arrow keys scroll it when it is too wide.
+
+---
+
+# Separator
+
+A line between groups of content.
+
+```
+npx tesso-ui add separator
+```
+
+```
+<Separator></Separator>
+<Separator orientation="vertical"></Separator>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `orientation` | `&'static str` | `"horizontal"` | `horizontal` or `vertical` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+---
+
+# Badge
+
+A small status label. It is not interactive.
+
+```
+npx tesso-ui add badge
+```
+
+```
+<Badge variant="default">New</Badge>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `variant` | `&'static str` | `"default"` | `default`, `secondary`, `outline`, `success`, `warning`, `info`, or `danger` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Status colors
+
+`success`, `warning`, `info`, and `danger` are solid. They use the `--success`, `--warning`, `--info`, and `--destructive` [tokens](/docs/tokens), with `--primary-foreground` for the text. If your token file has no status colors, `success` and `info` use `--primary`, and `warning` uses `--destructive`.
+
+Color alone does not reach everyone, so say the status in the text too.

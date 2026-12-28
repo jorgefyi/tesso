@@ -1,6 +1,6 @@
 # Tokens
 
-Tokens are 41 CSS variables in `public/tokens.css`. Components read them, so one edit changes every component that uses it. There is no build step: edit the file, run `check`, and commit it.
+Tokens are 44 CSS variables in `public/tokens.css`. Components read them, so one edit changes every component that uses it. There is no build step: edit the file, run `check`, and commit it.
 
 ```
 npx tesso-ui check
@@ -19,7 +19,7 @@ Light values are on `:root` and dark values are on `.dark`. These are the starte
 | `--popover` | `oklch(100% 0 0)` | `oklch(20.5% 0 0)` | Dialogs and toasts |
 | `--popover-foreground` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Text on popovers |
 | `--primary` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Main action |
-| `--primary-foreground` | `oklch(98.5% 0 0)` | `oklch(20.5% 0 0)` | Text on primary and destructive |
+| `--primary-foreground` | `oklch(98.5% 0 0)` | `oklch(20.5% 0 0)` | Text on primary, destructive, and the status colors |
 | `--secondary` | `oklch(96% 0 0)` | `oklch(26.9% 0 0)` | Secondary action |
 | `--secondary-foreground` | `oklch(20.5% 0 0)` | `oklch(98.5% 0 0)` | Text on secondary |
 | `--muted` | `oklch(96% 0 0)` | `oklch(26.9% 0 0)` | Quiet surfaces |
@@ -30,6 +30,9 @@ Light values are on `:root` and dark values are on `.dark`. These are the starte
 | `--border` | `oklch(88% 0 0)` | `oklch(26.9% 0 0)` | Lines and outlines |
 | `--input` | `oklch(62% 0 0)` | `oklch(55% 0 0)` | Outlines of Input, Textarea, Select, and Switch. At least 3:1 on every surface |
 | `--ring` | `oklch(55.6% 0 0)` | `oklch(55.6% 0 0)` | Focus ring |
+| `--success` | `oklch(50.8% 0.118 165.612)` | `oklch(76.5% 0.177 163.223)` | Something worked |
+| `--warning` | `oklch(55.5% 0.163 48.998)` | `oklch(82.8% 0.189 84.429)` | Something needs care |
+| `--info` | `oklch(54.6% 0.245 262.881)` | `oklch(70.7% 0.165 254.624)` | Neutral notice |
 
 ## Contrast pairs
 
@@ -45,6 +48,14 @@ Light values are on `:root` and dark values are on `.dark`. These are the starte
 | `--muted-foreground` | `--muted` | 6.94:1 | 5.83:1 |
 | `--accent-foreground` | `--accent` | 15.95:1 | 14.48:1 |
 | `--primary-foreground` | `--destructive` | 4.56:1 | 6.19:1 |
+
+For the status colors, `check` warns instead of failing. It also warns when your file does not have them, because they are new in 0.9.0.
+
+| Text | Surface | Light | Dark |
+| --- | --- | --- | --- |
+| `--primary-foreground` | `--success` | 5.14:1 | 9.27:1 |
+| `--primary-foreground` | `--warning` | 4.84:1 | 10.43:1 |
+| `--primary-foreground` | `--info` | 5.03:1 | 6.79:1 |
 
 ## Structure
 

@@ -27,7 +27,7 @@
 
   .tesso-field-error {
     margin: 0;
-    color: var(--destructive);
+    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));
     font-size: var(--type-sm);
     line-height: var(--lead-normal);
   }

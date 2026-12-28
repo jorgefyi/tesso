@@ -64,7 +64,7 @@ test("radio group markup is native radios in a fieldset", () => {
 });
 
 test("every form control takes its id, error, and description from Field", () => {
-  for (const name of ["input", "textarea", "select", "checkbox", "switch", "radio_group"]) {
+  for (const name of ["input", "textarea", "select", "checkbox", "switch", "radio_group", "combobox"]) {
     const html = fileContent(load(name.replace("_", "-")), `${name}.html`);
     for (const [attribute, method] of [["id", "id"], ["aria-invalid", "aria_invalid"], ["aria-required", "aria_required"], ["aria-describedby", "described_by"]]) {
       assert.ok(html.includes(` ${attribute}="{{ state.attrs.${method}() }}"`), `${name} ${attribute}`);
@@ -98,11 +98,42 @@ test("tabs markup has tablist, tab, and tabpanel roles", () => {
 test("toast markup is a mounted live region with a Dismiss button", () => {
   const item = load("toast");
   const html = fileContent(item, "toast.html");
-  assert.match(html, /<div class="tesso-toast-region" role="\{\{ state\.role\(\) \}\}" aria-atomic="true">/);
+  assert.match(html, /<div class="\{\{ state\.region_classes\(\) \}\}" role="\{\{ state\.role\(\) \}\}" aria-atomic="true">/);
   assert.match(html, /hidden="\{\{ state\.hidden\(\) \}\}"/);
   assert.match(html, /aria-label="Dismiss" on:click="state\.dismiss\(\)"/);
   const rust = fileContent(item, "toast.rs");
   assert.match(rust, /"Escape"/);
+  assert.match(rust, /"tesso-toast-region"/);
+});
+
+test("toaster markup is a named live region with a role and Dismiss button for each toast", () => {
+  const item = load("toast");
+  const html = fileContent(item, "toaster.html");
+  assert.match(html, /role="region" aria-label="Notifications" aria-live="polite"/);
+  assert.match(html, /role="\{\{ state\.item_role\(item\.get\(\)\.variant\) \}\}"\s+aria-atomic="true"/);
+  assert.match(html, /aria-label="Dismiss" on:click="state\.dismiss\(item\.get\(\)\.id\)"/);
+  const rust = fileContent(item, "toaster.rs");
+  assert.match(rust, /if variant == "danger" \{ "alert" \} else \{ "status" \}/);
+  assert.match(rust, /"Escape"/);
+});
+
+test("combobox markup is an editable combobox that controls a listbox popover", () => {
+  const item = load("combobox");
+  const html = fileContent(item, "combobox.html");
+  assert.match(html, /<input[^>]*\srole="combobox"/);
+  assert.match(html, /aria-expanded="\{\{ state\.aria_expanded\(\) \}\}"/);
+  assert.match(html, /aria-controls="\{\{ state\.listbox_id\(\) \}\}"/);
+  assert.match(html, /aria-autocomplete="list"/);
+  assert.match(html, /aria-activedescendant="\{\{ state\.active_descendant\(\) \}\}"/);
+  assert.match(html, /popover="manual"/);
+  assert.match(html, /id="\{\{ state\.listbox_id\(\) \}\}" role="listbox"/);
+  const option = fileContent(item, "combobox_option.html");
+  assert.match(option, /role="option"/);
+  assert.match(option, /aria-selected="\{\{ state\.aria_selected\(\) \}\}"/);
+  // A display value would show a closed popover.
+  assert.doesNotMatch(item.css.content, /\.tesso-combobox-popover\s*\{[^}]*display\s*:/);
+  const rust = fileContent(item, "combobox.rs");
+  for (const key of ["ArrowDown", "ArrowUp", "Enter", "Escape", "Tab"]) assert.match(rust, new RegExp(`"${key}"`));
 });
 
 test("progress, link, and skeleton stay native and respect reduced motion", () => {
