@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.8.1
+
+Table, and clearer messages from `tesso add` and `tesso update`.
 
 ### Added
 
@@ -8,6 +10,7 @@
 
 ### Fixed
 
+- `tesso add` ends with a link to the docs of each component you added. It used to print the same Button, Card, and Dialog snippets every time.
 - `tesso update` names every component it updates. It left out one whose only old file is shared with another component, such as Input beside Textarea.
 
 ## 0.8.0

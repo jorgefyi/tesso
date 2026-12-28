@@ -219,3 +219,20 @@ test("stylesheet links follow the app's base-path", async () => {
   assert.equal(await run(["init", "--cwd", cwd], io), 0, io.error());
   assert.equal(fs.readFileSync(page, "utf8").match(/<link/g).length, 2);
 });
+
+test("add ends with the docs of what was added, for the Tesso registry only", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url) => new Response(fs.readFileSync(path.join(registry, path.basename(String(url))))));
+  const cwd = await app();
+  const add = async (...args) => {
+    const io = capture();
+    assert.equal(await run(["add", ...args, "--cwd", cwd], io), 0, io.error());
+    return io.text();
+  };
+  assert.doesNotMatch(await add("table", "--diff"), /How to use/);
+  const text = await add("table", "badge");
+  assert.match(text, /How to use:\n  https:\/\/tesso\.fyi\/docs\/table\n  https:\/\/tesso\.fyi\/docs\/badge\n/);
+  assert.doesNotMatch(text, /Button|Dialog/);
+  assert.equal(text.match(/updated src\/lib\.rs/g).length, 1);
+  assert.match(await add("menu"), /docs\/menu\n\nDependencies changed\. Run `fusor install`/);
+  assert.doesNotMatch(await add("table", "--registry", registry), /tesso\.fyi\/docs/);
+});
