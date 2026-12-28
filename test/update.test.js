@@ -53,13 +53,13 @@ test("update replaces old copies, keeps edited ones, and names both", async () =
   const imports = app.read("src/app.rs");
 
   const preview = await tesso(app.cwd, "update", "--diff", "--registry", app.next);
-  assert.match(preview.out, /would update src\/button\.rs, src\/badge\.rs\n/);
+  assert.match(preview.out, /would update: button, badge\n {2}would write src\/button\.rs, src\/badge\.rs\n/);
   assert.match(preview.out, /^\+\/\/ next$/m);
   assert.doesNotMatch(app.read("src/button.rs"), /next/);
 
   const { code, out, err } = await tesso(app.cwd, "update", "--registry", app.next);
   assert.equal(code, 0, err);
-  assert.match(out, /updated src\/button\.rs, src\/badge\.rs\n/);
+  assert.match(out, /updated: button, badge\n {2}wrote src\/button\.rs, src\/badge\.rs\n/);
   assert.match(out, /up to date: alert/);
   assert.match(out, /kept card \(you edited web\/components\/card\.html\)/);
   assert.match(out, /kept badge \(you edited its styles in public\/tesso\.css\)/);
@@ -69,7 +69,7 @@ test("update replaces old copies, keeps edited ones, and names both", async () =
   assert.match(app.read("public/tesso.css"), /\/\* mine \*\//);
   assert.equal(app.read("src/app.rs"), imports);
 
-  assert.doesNotMatch((await tesso(app.cwd, "update", "--registry", app.next)).out, /updated/);
+  assert.doesNotMatch((await tesso(app.cwd, "update", "--registry", app.next)).out, /updated|wrote/);
 });
 
 test("update writes a file or component that a new version starts to need", async () => {
@@ -89,7 +89,9 @@ test("update writes a file or component that a new version starts to need", asyn
 test("a shared file is updated once, for every component that ships it", async () => {
   const app = await setup("input", "textarea");
   for (const name of ["input", "textarea"]) app.release(name, bump("src/control.rs"));
+  assert.match((await tesso(app.cwd, "update", "--diff", "--registry", app.next)).out, /would update: input, textarea\n/);
   const { out } = await tesso(app.cwd, "update", "--registry", app.next);
+  assert.match(out, /updated: input, textarea\n/);
   assert.equal(out.match(/src\/control\.rs/g).length, 1);
   assert.doesNotMatch(out, /kept/);
 });

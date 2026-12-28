@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `tesso update` names every component it updates. It left out one whose only old file is shared with another component, such as Input beside Textarea.
+
 ## 0.8.0
 
 Menu and Tooltip, updates that keep your edits, and setup that links the styles for you.
