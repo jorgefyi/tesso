@@ -19,7 +19,7 @@ test("the site and examples hold the current components", () => {
   for (const file of registryFiles()) {
     const item = JSON.parse(read("registry", file));
     const apps = ["site"];
-    if (["button", "card", "dialog"].includes(item.name)) apps.push("examples/counter-themed");
+    if (["button", "card", "dialog", "theme-toggle"].includes(item.name)) apps.push("examples/counter-themed");
     if (["button", "card", "field", "input", "textarea"].includes(item.name)) apps.push("examples/editor");
     for (const app of apps) {
       for (const { target, content } of item.files) {

@@ -1,6 +1,8 @@
-//! Theme switch: a `.dark` class on `<html>`, persisted in localStorage.
-//! web/index.html applies the stored choice, or the OS preference, before first paint.
-//! tokens.css does not read `prefers-color-scheme`; that decision stays in the app.
+//! Theme helpers copied by `tesso add theme-toggle`.
+//!
+//! Theme is a `.dark` class on `<html>`, persisted in `localStorage`.
+//! `web/index.html` should apply the stored choice (or the OS preference) before
+//! first paint. `tokens.css` does not read `prefers-color-scheme`.
 
 fn root() -> Option<web_sys::Element> {
     web_sys::window()?.document()?.document_element()
@@ -15,7 +17,9 @@ pub fn current_theme() -> &'static str {
 }
 
 pub fn set_theme(theme: &str) {
-    let Some(el) = root() else { return };
+    let Some(el) = root() else {
+        return;
+    };
     let classes = el.class_list();
     let _ = if theme == "dark" {
         classes.add_1("dark")

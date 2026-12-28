@@ -7,6 +7,9 @@ use crate::card::Card;
 use crate::dialog::Dialog;
 use crate::theme_toggle::ThemeToggle;
 
+/// How many people fit.
+const CAPACITY: i32 = 20;
+
 struct App {
     count: Signal<i32>,
     reset_open: Signal<bool>,
@@ -68,6 +71,23 @@ impl App {
             confirm_reset,
             ask_details,
             close_details,
+        }
+    }
+
+    fn is_empty(&self) -> Derived<bool> {
+        let count = self.count.clone();
+        derived(move || count.get() == 0)
+    }
+
+    fn is_full(&self) -> Derived<bool> {
+        let count = self.count.clone();
+        derived(move || count.get() >= CAPACITY)
+    }
+
+    fn room_left(&self) -> String {
+        match CAPACITY - self.count.get() {
+            0 => "Full".to_owned(),
+            left => format!("Room for {left} more"),
         }
     }
 }

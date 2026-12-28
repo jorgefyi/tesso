@@ -17,6 +17,6 @@ fusor dev
 | Path | What it shows |
 | --- | --- |
 | `public/tokens.css` | The tokens. Change a value and reload |
-| `web/index.html` | Stylesheet links, the dark mode script, footer slots, and one dialog that opens another |
-| `web/app.css` | The Tailwind bridge, which makes `bg-primary` read `--primary` |
+| `web/index.html` | Stylesheet links, the dark mode script, footer slots, buttons that turn off, and one dialog that opens another |
+| `web/app.css` | The Tailwind bridge, which makes `bg-accent` read `--accent` |
 | `src/app.rs` | The signals and callbacks the components take |
