@@ -1,7 +1,6 @@
 <template rust:component="Textarea">
   <textarea
-    class="tesso-textarea"
-    class:tesso-textarea-invalid="state.attrs.invalid()"
+    class="{{ state.classes() }}"
     id="{{ state.attrs.id() }}"
     name="{{ state.attrs.name() }}"
     placeholder="{{ filled(state.placeholder) }}"

@@ -27,6 +27,9 @@ pub struct SelectInputs {
     pub disabled: Live<bool>,
     #[input(default = false.into())]
     pub invalid: Live<bool>,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    pub class: &'static str,
 }
 
 pub struct Select {
@@ -34,6 +37,7 @@ pub struct Select {
     size: &'static str,
     value: Text,
     disabled: Live<bool>,
+    class: &'static str,
 }
 
 impl fusor::FromInputs for Select {
@@ -42,11 +46,32 @@ impl fusor::FromInputs for Select {
 
     fn from_inputs(inputs: SelectInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
         Ok(Self {
+            class: inputs.class,
             attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),
             size: inputs.size,
             value: inputs.value,
             disabled: inputs.disabled,
         })
+    }
+}
+
+impl Select {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-select");
+        match self.size {
+            "sm" => out.push_str(" tesso-select-sm"),
+            "md" => out.push_str(" tesso-select-md"),
+            "lg" => out.push_str(" tesso-select-lg"),
+            _ => {}
+        }
+        if self.attrs.invalid() {
+            out.push_str(" tesso-select-invalid");
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
     }
 }
 

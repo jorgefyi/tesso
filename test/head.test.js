@@ -63,3 +63,27 @@ test("theme-toggle adds the script that applies the saved theme, before the styl
   await custom.tesso("add", "theme-toggle", "--registry", registry);
   assert.equal(custom.read().match(/<script/g).length, 1);
 });
+
+test("add links tesso.css right after a token file with another name", async () => {
+  const theme = '<link rel="stylesheet" href="/theme.css" />';
+  const html = `<head>\n  ${theme}\n  <link rel="stylesheet" href="/app.css" />\n</head>\n`;
+  const { cwd, tesso, read } = await app(html);
+  fs.writeFileSync(path.join(cwd, "tesso.config.json"), '{ "outFile": "public/theme.css", "prefix": "" }');
+  await tesso("init");
+  assert.equal(read(), html);
+
+  assert.match(await tesso("add", "badge", "--diff", "--registry", registry), /would add a link to \/tesso\.css to web\/index\.html/);
+  assert.equal(read(), html);
+
+  assert.match(await tesso("add", "badge", "--registry", registry), /linked \/tesso\.css from web\/index\.html/);
+  assert.equal(read(), html.replace(theme, `${theme}\n  <link rel="stylesheet" href="/tesso.css" />`));
+  assert.doesNotMatch(await tesso("add", "badge", "--diff", "--registry", registry), /would add/);
+});
+
+test("add --diff says it would add the theme script", async () => {
+  const { tesso, read } = await app("<head>\n</head>\n");
+  await tesso("init");
+  const before = read();
+  assert.match(await tesso("add", "theme-toggle", "--diff", "--registry", registry), /would add the theme-toggle script to web\/index\.html/);
+  assert.equal(read(), before);
+});

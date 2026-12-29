@@ -16,6 +16,7 @@ npx tesso-ui add theme-toggle
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Notes
 

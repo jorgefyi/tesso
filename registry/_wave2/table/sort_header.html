@@ -1,7 +1,6 @@
 <template rust:component="SortHeader">
   <th
-    class="tesso-sort-header"
-    class:tesso-table-end='state.align == "end"'
+    class="{{ state.classes() }}"
     scope="col"
     aria-sort="{{ state.aria_sort() }}"
   >

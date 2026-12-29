@@ -7,6 +7,9 @@
 //! `disabled` is a `Live<bool>`, so it can follow a signal.
 //! `type_name` is the native `type`. Set it to `submit` to submit the form the
 //! button is in, and handle that in the form's `on:submit`.
+//! `loading` is a `Live<bool>` too. It shows a spinner and ignores presses,
+//! including form submits, but the button keeps keyboard focus.
+//! `class` adds your own classes to the button.
 //!
 //! Variants: primary, secondary, quiet, danger.
 //! Sizes: sm, md, lg.
@@ -27,6 +30,10 @@ pub struct Button {
     type_name: &'static str,
     #[input(default = false.into())]
     disabled: Live<bool>,
+    #[input(default = false.into())]
+    loading: Live<bool>,
+    #[input(default = "")]
+    class: &'static str,
     #[input(default = no_press())]
     on_press: Rc<dyn Fn()>,
 }
@@ -36,7 +43,43 @@ fn no_press() -> Rc<dyn Fn()> {
 }
 
 impl Button {
-    fn press(&self) {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-button");
+        match self.variant {
+            "primary" => out.push_str(" tesso-button-primary"),
+            "secondary" => out.push_str(" tesso-button-secondary"),
+            "quiet" => out.push_str(" tesso-button-quiet"),
+            "danger" => out.push_str(" tesso-button-danger"),
+            _ => {}
+        }
+        match self.size {
+            "sm" => out.push_str(" tesso-button-sm"),
+            "md" => out.push_str(" tesso-button-md"),
+            "lg" => out.push_str(" tesso-button-lg"),
+            _ => {}
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
+    fn aria_busy(&self) -> Option<&'static str> {
+        self.loading.get().then_some("true")
+    }
+
+    fn aria_disabled(&self) -> Option<&'static str> {
+        self.loading.get().then_some("true")
+    }
+
+    /// A loading button is not natively disabled, so its click has to be
+    /// canceled or a submit button would still submit the form.
+    fn press(&self, event: &web_sys::Event) {
+        if self.disabled.get() || self.loading.get() {
+            event.prevent_default();
+            return;
+        }
         (self.on_press)();
     }
 }

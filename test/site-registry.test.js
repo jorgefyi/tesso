@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { GROUPS } from "../site/build-docs.mjs";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const registry = path.join(repo, "registry");
@@ -23,4 +24,21 @@ test("the site build copies registry JSON to /r", () => {
     fs.readdirSync(registry).filter((name) => name.endsWith(".json")).map((name) => path.basename(name, ".json")).sort(),
   );
   assert.equal(index.components[0].files, undefined);
+  for (const item of index.components) {
+    const json = JSON.parse(fs.readFileSync(path.join(registry, `${item.name}.json`), "utf8"));
+    assert.deepEqual(item, {
+      name: json.name,
+      title: json.title,
+      description: json.description,
+      dependencies: json.dependencies ?? [],
+      group: item.group,
+      fusor: json.fusor,
+      tessoUi: json.tessoUi,
+      webSysFeatures: json.cargo?.webSysFeatures ?? [],
+      docsUrl: `https://tesso.fyi/docs/${json.name}`,
+    });
+    assert.ok(GROUPS[item.group]?.includes(item.name), item.name);
+    assert.match(item.fusor, /\d/, item.name);
+    assert.match(item.tessoUi, /\d/, item.name);
+  }
 });

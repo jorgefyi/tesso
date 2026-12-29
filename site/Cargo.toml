@@ -15,7 +15,7 @@ crate-type = ["cdylib", "rlib"]
 fusor-core = { version = "0.1.11", features = ["dom"] }
 fusor-components = { version = "0.1.11", features = ["browser"] }
 wasm-bindgen = "=0.2.117"
-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "Node", "Event", "EventTarget", "HtmlDialogElement", "DomTokenList", "Storage", "Location", "Navigator", "Clipboard", "HtmlInputElement", "HtmlTextAreaElement", "KeyboardEvent", "NodeList", "PointerEvent"] }
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "Node", "Event", "EventTarget", "HtmlDialogElement", "DomTokenList", "Storage", "Location", "Navigator", "Clipboard", "HtmlInputElement", "HtmlTextAreaElement", "KeyboardEvent", "NodeList", "PointerEvent", "FocusEvent", "ScrollIntoViewOptions", "ScrollLogicalPosition"] }
 
 [build-dependencies]
 fusor-build = { version = "0.1.11" }

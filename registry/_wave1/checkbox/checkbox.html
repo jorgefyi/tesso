@@ -1,5 +1,5 @@
 <template rust:component="Checkbox">
-  <label class="tesso-checkbox" class:tesso-checkbox-invalid="state.attrs.invalid()">
+  <label class="{{ state.classes() }}">
     <input
       type="checkbox"
       class="tesso-checkbox-input"

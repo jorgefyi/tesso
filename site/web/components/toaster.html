@@ -1,0 +1,26 @@
+<template rust:component="Toaster">
+  <div class="{{ state.classes() }}" role="region" aria-label="Notifications" aria-live="polite">
+    <div class="tesso-toaster-list">
+      <ForEach items="{{ state.items() }}" key="{{ |item| item.id }}" item="item">
+        <div
+          class="{{ state.item_classes(item.get().variant) }}"
+          role="{{ state.item_role(item.get().variant) }}"
+          aria-atomic="true"
+          on:mouseenter="state.on_hover(item.get().id, true)"
+          on:mouseleave="state.on_hover(item.get().id, false)"
+          on:focusin="state.on_focus(item.get().id, true)"
+          on:focusout="state.on_focus(item.get().id, false)"
+          on:keydown="state.on_keydown(item.get().id, &event)"
+        >
+          <div class="tesso-toast-content">
+            <p class="tesso-toast-title" hidden="{{ item.get().title.is_empty() }}">{{ item.get().title }}</p>
+            <div class="tesso-toast-body" hidden="{{ item.get().body.is_empty() }}">{{ item.get().body }}</div>
+          </div>
+          <button type="button" class="tesso-toast-close" aria-label="Dismiss" on:click="state.dismiss(item.get().id)">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      </ForEach>
+    </div>
+  </div>
+</template>

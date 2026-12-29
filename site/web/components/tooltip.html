@@ -1,6 +1,6 @@
 <template rust:component="Tooltip">
   <span
-    class="tesso-tooltip"
+    class="{{ state.classes() }}"
     style="{{ state.anchor() }}"
     on:pointerenter="state.on_enter(&event)"
     on:pointerleave="state.on_leave()"
@@ -12,6 +12,8 @@
     <span
       class="tesso-tooltip-text"
       class:tesso-tooltip-bottom='state.side == "bottom"'
+      class:tesso-tooltip-left='state.side == "left"'
+      class:tesso-tooltip-right='state.side == "right"'
       id="{{ state.id.as_str() }}"
       popover="manual"
       role="tooltip"

@@ -3,6 +3,7 @@
 //! A button that opens a list of MenuItem children. `label` is the button's
 //! text and the name of the menu. For a button that shows a symbol, set
 //! `trigger` to the symbol; `label` then stays as the accessible name.
+//! `class` adds your own classes to the element around the button and the list.
 //!
 //! The list is a native popover, so the browser puts it above the page, closes
 //! it on Escape or a press outside, and gives focus back to the button. This
@@ -32,6 +33,8 @@ pub struct Menu {
     align: &'static str,
     #[input(default = false.into())]
     disabled: Live<bool>,
+    #[input(default = "")]
+    class: &'static str,
     #[local(init = next_id())]
     id: String,
     #[local(init = signal(false))]
@@ -42,6 +45,15 @@ pub struct Menu {
 }
 
 impl Menu {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-menu");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn trigger_text(&self) -> &'static str {
         if self.trigger.is_empty() { self.label } else { self.trigger }
     }
@@ -135,8 +147,13 @@ impl Menu {
     }
 }
 
+/// `None` outside a browser, where `web_sys::window` panics.
+fn browser_window() -> Option<web_sys::Window> {
+    if cfg!(target_arch = "wasm32") { web_sys::window() } else { None }
+}
+
 fn find(id: &str) -> Option<web_sys::HtmlElement> {
-    web_sys::window()?.document()?.get_element_by_id(id)?.dyn_into().ok()
+    browser_window()?.document()?.get_element_by_id(id)?.dyn_into().ok()
 }
 
 fn is_open(list: &web_sys::HtmlElement) -> bool {
@@ -178,3 +195,62 @@ fn next_id() -> String {
 }
 
 fusor::template!("web/components/menu.html");
+
+#[cfg(test)]
+mod tests {
+    use super::next_index;
+
+    fn labels(items: &[&str]) -> Vec<String> {
+        items.iter().map(|item| (*item).to_owned()).collect()
+    }
+
+    #[test]
+    fn an_empty_menu_has_nowhere_to_go() {
+        for key in ["ArrowDown", "ArrowUp", "Home", "End", "a"] {
+            assert_eq!(next_index(key, None, &[]), None, "{key}");
+        }
+    }
+
+    #[test]
+    fn arrow_down_wraps() {
+        let items = labels(&["Copy", "Move", "Delete"]);
+        assert_eq!(next_index("ArrowDown", None, &items), Some(0));
+        assert_eq!(next_index("ArrowDown", Some(0), &items), Some(1));
+        assert_eq!(next_index("ArrowDown", Some(2), &items), Some(0));
+    }
+
+    #[test]
+    fn arrow_up_wraps() {
+        let items = labels(&["Copy", "Move", "Delete"]);
+        assert_eq!(next_index("ArrowUp", None, &items), Some(2));
+        assert_eq!(next_index("ArrowUp", Some(2), &items), Some(1));
+        assert_eq!(next_index("ArrowUp", Some(0), &items), Some(2));
+    }
+
+    #[test]
+    fn home_and_end_jump_to_the_ends() {
+        let items = labels(&["Copy", "Move", "Delete"]);
+        assert_eq!(next_index("Home", Some(1), &items), Some(0));
+        assert_eq!(next_index("End", Some(1), &items), Some(2));
+    }
+
+    #[test]
+    fn a_letter_finds_the_next_match_and_wraps() {
+        // Template text can start with whitespace.
+        let items = labels(&["Copy", "\n  Move", "cut", "Delete"]);
+        assert_eq!(next_index("c", None, &items), Some(0));
+        assert_eq!(next_index("C", Some(0), &items), Some(2));
+        assert_eq!(next_index("c", Some(2), &items), Some(0));
+        assert_eq!(next_index("M", Some(3), &items), Some(1));
+        // The only match is the current item.
+        assert_eq!(next_index("d", Some(3), &items), Some(3));
+    }
+
+    #[test]
+    fn space_and_unmatched_keys_do_nothing() {
+        let items = labels(&["Copy", " Move"]);
+        for key in [" ", "z", "Enter", "Escape", "F1"] {
+            assert_eq!(next_index(key, Some(0), &items), None, "{key}");
+        }
+    }
+}

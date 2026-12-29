@@ -6,10 +6,20 @@ import { escapeRegExp } from "./names.js";
 import { blank, editLines, toLf } from "./text.js";
 import { findDependency, readToml } from "./toml.js";
 
-/** The pieces `tesso add` and `tesso update` share: placing files, CSS, modules, and features. */
+/** The pieces the commands share: placing and comparing files, CSS, modules, and features. */
 
-/** Write one component file, or say why not. */
-export function placeFile(cwd, item, { target: label, content }, { force, diff }) {
+/** Files several components ship. The user rarely opens these, so `add` may bring an unedited one up to date. */
+export const SHARED_TARGETS = new Set(["src/live.rs", "src/control.rs", "src/dialog_a11y.rs"]);
+
+/** Every component `tesso add` has put in the stylesheet, in order. */
+export function installedComponents(cwd, cssTarget = "public/tesso.css") {
+  const file = path.join(cwd, cssTarget);
+  if (!fs.existsSync(file)) return [];
+  return [...new Set([...fs.readFileSync(file, "utf8").matchAll(/\/\* tesso:([a-z][a-z0-9-]*) \*\//g)].map((match) => match[1]))];
+}
+
+/** Write one component file, or say why not. `upgradeShared` also replaces an old, unedited shared file. */
+export function placeFile(cwd, item, { target: label, content }, { force, diff, upgradeShared }) {
   const next = normalize(content);
   const dest = path.join(cwd, label);
   if (!fs.existsSync(dest)) {
@@ -23,7 +33,9 @@ export function placeFile(cwd, item, { target: label, content }, { force, diff }
   const current = toLf(source);
   if (current === next) return { kept: `kept ${label}` };
   const preview = diff ? unifiedDiff(label, current, next) : null;
-  if (!force) {
+  const upgrade = upgradeShared && SHARED_TARGETS.has(label) && isPastVersion(item, label, current);
+  if (upgrade && diff && !force) return { diff: preview, skipped: `would update ${label}` };
+  if (!force && !upgrade) {
     return {
       diff: preview,
       skipped: `skipped ${label} (${skipReason(item, label, current)})`,
@@ -59,6 +71,24 @@ export function placeCss(cwd, item, options) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, editLines(source, () => next));
   return { wrote: `${label} (${marker})`, diff: preview };
+}
+
+/** Take the component's section out of the stylesheet. The file stays, because the page links to it. */
+export function removeCss(cwd, item) {
+  const file = path.join(cwd, item.css.target);
+  if (!fs.existsSync(file)) return false;
+  const source = fs.readFileSync(file, "utf8");
+  const next = editLines(source, (css) => {
+    const found = cssSection(item.css.marker).pattern.exec(css);
+    if (!found) return css;
+    const before = css.slice(0, found.index).trimEnd();
+    const after = css.slice(found.index + found[0].length).replace(/^\s*\n/, "").trimEnd();
+    const rest = [before, after].filter(Boolean).join("\n\n");
+    return rest && `${rest}\n`;
+  });
+  if (next === source) return false;
+  fs.writeFileSync(file, next);
+  return true;
 }
 
 function cssSection(marker) {
@@ -99,8 +129,12 @@ function normalize(text) {
   return lf.endsWith("\n") ? lf : `${lf}\n`;
 }
 
-/** Declare the component's modules and, for `add`, import its types in the page module. */
-export function ensureRust(cwd, item, { imports = true } = {}) {
+/**
+ * Declare the component's modules and, for `add`, import its types in the page module.
+ * `dryRun` returns the same notes as plans and writes nothing.
+ */
+export function ensureRust(cwd, item, { imports = true, dryRun = false } = {}) {
+  const updated = dryRun ? "would update" : "updated";
   const notes = [];
   const modules = item.rustModules ?? [];
   if (modules.length === 0) return notes;
@@ -119,8 +153,8 @@ export function ensureRust(cwd, item, { imports = true } = {}) {
     changed = true;
   }
   if (changed) {
-    fs.writeFileSync(lib, editLines(libSource, () => source));
-    notes.push("updated src/lib.rs");
+    if (!dryRun) fs.writeFileSync(lib, editLines(libSource, () => source));
+    notes.push(`${updated} src/lib.rs`);
   }
   if (!imports) return notes;
   const app = path.join(cwd, "src/app.rs");
@@ -134,8 +168,8 @@ export function ensureRust(cwd, item, { imports = true } = {}) {
     modules.reduce((next, rustModule) => (rustModule.use ? insertUse(next, rustModule.use) : next), text),
   );
   if (appNext !== appSource) {
-    fs.writeFileSync(app, appNext);
-    notes.push("updated src/app.rs");
+    if (!dryRun) fs.writeFileSync(app, appNext);
+    notes.push(`${updated} src/app.rs`);
   }
   return notes;
 }
@@ -159,7 +193,7 @@ function insertUse(source, statement) {
 }
 
 /** `a::{b, c::d}` as `["a::b", "a::c::d"]`. */
-function expandUse(tree) {
+export function expandUse(tree) {
   const text = tree.replace(/\s+/g, " ").trim();
   const open = text.indexOf("{");
   if (open === -1) return [text];
@@ -177,7 +211,7 @@ function expandUse(tree) {
   return parts.filter((part) => part.trim()).flatMap((part) => expandUse(head + part.trim()));
 }
 
-export function ensureCargoFeatures(cwd, item) {
+export function ensureCargoFeatures(cwd, item, { dryRun = false } = {}) {
   const features = item.cargo?.webSysFeatures ?? [];
   if (features.length === 0) return [];
   const file = path.join(cwd, "Cargo.toml");
@@ -189,12 +223,35 @@ export function ensureCargoFeatures(cwd, item) {
     return next ?? text;
   });
   if (next == null) {
-    return [`could not edit web-sys in Cargo.toml. Enable these features yourself: ${features.join(", ")}`];
+    const hint = readWebSys(source)?.workspace ? " (web-sys is inherited from the workspace Cargo.toml)" : "";
+    return [`could not edit web-sys in Cargo.toml. Enable these features yourself: ${features.join(", ")}${hint}`];
   }
   if (lf === source) return [];
-  fs.writeFileSync(file, lf);
-  return [`enabled web-sys features: ${features.join(", ")}`];
+  if (!dryRun) fs.writeFileSync(file, lf);
+  return [`${dryRun ? "would enable" : "enabled"} web-sys features: ${features.join(", ")}`];
 }
+
+/** The web-sys features a Cargo.toml turns on, and whether the workspace may add more. Null when web-sys is not there. */
+export function readWebSys(source) {
+  const toml = readToml(source);
+  const found = findDependency(toml, "web-sys");
+  if (!found) return null;
+  let body = found.value;
+  if (found.kind === "other") {
+    // Dotted keys: `web-sys.workspace = true`, `web-sys.features = [...]`.
+    const table = toml.tables.find(({ start, end }) => start <= found.start && found.start <= end);
+    const keys = /^[ \t]*["']?web-sys["']?[ \t]*\.[ \t]*(\w+[ \t]*=[ \t]*(?:\[[^\]]*\]|[^\n]*))/gm;
+    body = [...toml.text.slice(table.start, table.end).matchAll(keys)].map((match) => match[1]).join("\n");
+  }
+  if (found.kind === "string") body = "";
+  const list = FEATURES.exec(body)?.[1] ?? "";
+  return {
+    features: new Set([...list.matchAll(/["']([^"']+)["']/g)].map((match) => match[1])),
+    workspace: /(?:^|[\s{,])workspace\s*=\s*true\b/.test(body),
+  };
+}
+
+const FEATURES = /(?:^|[\s{,])features\s*=\s*\[([^\]]*)\]/;
 
 /** Cargo.toml text with the features enabled, or null when web-sys is declared in a form this cannot edit. */
 function ensureWebSysFeatures(source, features) {
@@ -214,7 +271,7 @@ function ensureWebSysFeatures(source, features) {
   if (found.kind === "string") {
     return splice(found.start, found.end, `{ version = ${JSON.stringify(found.value)}, features = [${list(features)}] }`);
   }
-  const array = /(?:^|[\s{,])features\s*=\s*\[([^\]]*)\]/.exec(found.value);
+  const array = FEATURES.exec(found.value);
   if (array) {
     const enabled = new Set([...array[1].matchAll(/["']([^"']+)["']/g)].map((match) => match[1]));
     const missing = features.filter((feature) => !enabled.has(feature));

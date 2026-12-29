@@ -52,7 +52,7 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
   const checkIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], checkIo), 0, checkIo.error());
   assert.match(checkIo.text(), /WCAG AA 4\.5:1/);
-  assert.match(checkIo.text(), /has 41 tokens;/);
+  assert.match(checkIo.text(), /has 44 tokens;/);
   assert.equal(fs.readFileSync(cssPath, "utf8"), css);
 
   const missing = css.replace("  --ring: oklch(55.6% 0 0);\n", "");
@@ -74,6 +74,45 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
   assert.equal(await run(["check", "--cwd", cwd], lowIo), 1);
   assert.match(lowIo.error(), /--foreground on --background in :root is/);
   assert.match(lowIo.error(), /below WCAG AA 4\.5:1/);
+});
+
+test("check passes token files without valid status colors, with warnings", async () => {
+  const check = async (css) => {
+    const cwd = tempDir();
+    fs.mkdirSync(path.join(cwd, "public"));
+    fs.writeFileSync(path.join(cwd, "public/tokens.css"), css);
+    fs.writeFileSync(path.join(cwd, "tesso.config.json"), JSON.stringify({ outFile: "public/tokens.css", prefix: "" }));
+    const io = capture();
+    assert.equal(await run(["check", "--cwd", cwd], io), 0, io.error());
+    return { text: io.text(), warnings: io.text().split("\n").filter((line) => line.startsWith("warning: ")) };
+  };
+  const starter = renderTokensCss();
+  const [light, dark] = starter.split("\n.dark {");
+  const without = (css) => css.replace(/^  --(?:success|warning|info): .*\n/gm, "");
+
+  const old = await check(without(starter));
+  assert.match(old.text, /has 41 tokens;/);
+  assert.equal(old.warnings.length, 3);
+  for (const [i, name] of ["success", "warning", "info"].entries()) {
+    assert.ok(old.warnings[i].includes(`missing --${name} on :root and .dark.`), old.warnings[i]);
+  }
+
+  // Light values that .dark inherits are missing there, and nothing else.
+  const lightOnly = await check(`${light}\n.dark {${without(dark)}`);
+  assert.equal(lightOnly.warnings.length, 3);
+  for (const line of lightOnly.warnings) assert.match(line, /is missing --\w+ on \.dark\./);
+
+  for (const [value, expected] of [
+    ["#16a34a", /--success on :root is "#16a34a", which must be oklch\(\)/],
+    ["oklch(50.8% 0.118 165.612 / 0.5)", /--success on :root must be an opaque/],
+    ["oklch(90% 0.1 165)", /--primary-foreground on --success in :root is .* below WCAG AA/],
+    ["var(--brand)", /--success on :root is "var\(--brand\)", which does not resolve/],
+    ["var(--success)", /--success on :root is "var\(--success\)", which does not resolve/],
+  ]) {
+    const { warnings } = await check(starter.replace(/--success: [^;]+/, () => `--success: ${value}`));
+    assert.equal(warnings.length, 1, warnings.join("\n"));
+    assert.match(warnings[0], expected);
+  }
 });
 
 test("unknown config keys are rejected", async () => {

@@ -2,7 +2,7 @@
 //!
 //! `role="tabpanel"` region shown while `selected` equals its `value`. Use the
 //! same `group` and `value` as its Tab so `aria-controls` and
-//! `aria-labelledby` point at each other.
+//! `aria-labelledby` point at each other. `class` adds your own classes to the panel.
 
 use fusor::prelude::*;
 
@@ -14,9 +14,20 @@ pub struct TabPanel {
     value: &'static str,
     #[input]
     selected: Signal<String>,
+    #[input(default = "")]
+    class: &'static str,
 }
 
 impl TabPanel {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-tab-panel");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn hidden(&self) -> bool {
         self.selected.get() != self.value
     }

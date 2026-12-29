@@ -15,11 +15,11 @@
   "files": [
     {
       "target": "web/components/progress.html",
-      "content": "<template rust:component=\"Progress\">\n  <progress\n    class=\"tesso-progress\"\n    value=\"{{ state.value_attr() }}\"\n    max=\"{{ state.max_attr() }}\"\n    aria-label=\"{{ state.label }}\"\n  ></progress>\n</template>\n"
+      "content": "<template rust:component=\"Progress\">\n  <progress\n    class=\"{{ state.classes() }}\"\n    value=\"{{ state.value_attr() }}\"\n    max=\"{{ state.max_attr() }}\"\n    aria-label=\"{{ state.label }}\"\n  ></progress>\n</template>\n"
     },
     {
       "target": "src/progress.rs",
-      "content": "//! Progress copied by `tesso add progress`.\n//!\n//! Native `<progress>` bar. The page owns a `Signal<f64>` as `value`, clamped\n//! to `0..=max` (`max` defaults to 100). Set `indeterminate` to drop the value\n//! attribute, which the browser reports as busy with no known amount. `label`\n//! is the accessible name.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Progress {\n    #[input]\n    value: Signal<f64>,\n    #[input(default = 100.0)]\n    max: f64,\n    #[input(default = \"Progress\")]\n    label: &'static str,\n    #[input(default = false)]\n    indeterminate: bool,\n}\n\nimpl Progress {\n    fn value_attr(&self) -> Option<String> {\n        if self.indeterminate {\n            None\n        } else {\n            Some(self.value.get().max(0.0).min(self.max).to_string())\n        }\n    }\n\n    fn max_attr(&self) -> String {\n        self.max.to_string()\n    }\n}\n\nfusor::template!(\"web/components/progress.html\");\n"
+      "content": "//! Progress copied by `tesso add progress`.\n//!\n//! Native `<progress>` bar. The page owns a `Signal<f64>` as `value`, clamped\n//! to `0..=max` (`max` defaults to 100). Set `indeterminate` to drop the value\n//! attribute, which the browser reports as busy with no known amount. `label`\n//! is the accessible name.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Progress {\n    #[input]\n    value: Signal<f64>,\n    #[input(default = 100.0)]\n    max: f64,\n    #[input(default = \"Progress\")]\n    label: &'static str,\n    #[input(default = false)]\n    indeterminate: bool,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Progress {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-progress\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn value_attr(&self) -> Option<String> {\n        if self.indeterminate {\n            None\n        } else {\n            Some(self.value.get().max(0.0).min(self.max).to_string())\n        }\n    }\n\n    fn max_attr(&self) -> String {\n        self.max.to_string()\n    }\n}\n\nfusor::template!(\"web/components/progress.html\");\n"
     }
   ],
   "css": {
@@ -35,10 +35,12 @@
   ],
   "history": {
     "web/components/progress.html": [
-      "55455ae6c040"
+      "55455ae6c040",
+      "a001b70714c3"
     ],
     "src/progress.rs": [
-      "dc7cd552432a"
+      "dc7cd552432a",
+      "1a77b67bcbf8"
     ],
     "css": [
       "a9eeb157e35d",

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { buildDocs, GROUPS, PAGES, render } from "../site/build-docs.mjs";
+import { buildDocs, buildLlmsFullTxt, buildLlmsTxt, GROUPS, PAGES, render } from "../site/build-docs.mjs";
 import { splitNotFound } from "../site/split-not-found.mjs";
-import { CONTRAST_PAIRS, contrastRatio, parseOklch } from "../src/css-tokens.js";
+import { CONTRAST_PAIRS, contrastRatio, parseOklch, STATUS_CONTRAST_PAIRS } from "../src/css-tokens.js";
 import { DARK_COLORS, LIGHT_COLORS, renderTokensCss } from "../src/tokens-css.js";
 
 const html = fs.readFileSync(path.join(import.meta.dirname, "../site/web/index.html"), "utf8");
@@ -14,6 +14,13 @@ const doc = (name) => fs.readFileSync(path.join(site, "public/docs", `${name}.md
 
 test("the docs in index.html match their Markdown and demos", () => {
   assert.equal(html.replace(/\r\n/g, "\n"), buildDocs(), "run `npm run docs` in site/");
+});
+
+test("llms.txt and llms-full.txt match the docs", () => {
+  const file = (name) => fs.readFileSync(path.join(site, "public", name), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(file("llms.txt"), buildLlmsTxt(), "run `npm run docs` in site/");
+  assert.equal(file("llms-full.txt"), buildLlmsFullTxt(), "run `npm run docs` in site/");
+  for (const name of PAGES) assert.ok(buildLlmsTxt().includes(`(https://tesso.fyi/docs/${name}.md)`), name);
 });
 
 test("every Markdown page is on the site and in both vercel rewrites", () => {
@@ -85,7 +92,7 @@ test("the tokens page shows the starter values and their contrast", () => {
     if (name.slice(2) in LIGHT_COLORS || name.startsWith("--elevation")) continue;
     assert.ok(page.includes(`| \`${name}\` | \`${value}\` |`), name);
   }
-  for (const [text, surface] of CONTRAST_PAIRS) {
+  for (const [text, surface] of [...CONTRAST_PAIRS, ...STATUS_CONTRAST_PAIRS]) {
     const [light, dark] = [LIGHT_COLORS, DARK_COLORS].map((colors) => contrastRatio(parseOklch(colors[text]), parseOklch(colors[surface])).toFixed(2));
     assert.ok(page.includes(`| \`--${text}\` | \`--${surface}\` | ${light}:1 | ${dark}:1 |`), `${text} on ${surface}`);
   }
@@ -99,6 +106,17 @@ test("Markdown renders as escaped HTML that Fusor does not evaluate", () => {
   ]);
   const [code] = render('```\n<Input value="{{ x }}">\n\n  next\n```\n');
   assert.ok(code.includes('<pre>&lt;Input value="&#123;&#123; x }}"&gt;\n\n  next</pre>'), code);
+});
+
+test("a code fence can name its language", () => {
+  const [bare] = render("```\nlet x = 1;\n```\n");
+  assert.ok(bare.includes("<pre>let x = 1;</pre>"), bare);
+  assert.deepEqual(render("```rust\nlet x = 1;\n```\n"), [bare]);
+  // The language stays out of the code, and the text around the fence is still text.
+  const blocks = render("Before.\n\n```html\n<p>\n\n</p>\n```\n\nAfter.\n");
+  assert.equal(blocks.length, 3);
+  assert.ok(blocks[1].includes("<pre>&lt;p&gt;\n\n&lt;/p&gt;</pre>"), blocks[1]);
+  assert.equal(blocks[2], "<p>After.</p>");
 });
 
 test("split-not-found keeps the not-found section on 404.html only", () => {

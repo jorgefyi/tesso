@@ -21,9 +21,21 @@ pub struct Radio {
     id: &'static str,
     #[input(default = false.into())]
     disabled: Live<bool>,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    class: &'static str,
 }
 
 impl Radio {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-radio");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn id_attr(&self) -> Option<&str> {
         if self.id.is_empty() {
             None

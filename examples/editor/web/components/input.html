@@ -1,10 +1,6 @@
 <template rust:component="Input">
   <input
-    class="tesso-input"
-    class:tesso-input-sm='state.size == "sm"'
-    class:tesso-input-md='state.size == "md"'
-    class:tesso-input-lg='state.size == "lg"'
-    class:tesso-input-invalid="state.attrs.invalid()"
+    class="{{ state.classes() }}"
     id="{{ state.attrs.id() }}"
     name="{{ state.attrs.name() }}"
     type="{{ state.type_name }}"

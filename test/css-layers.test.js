@@ -54,9 +54,10 @@ test("button variants and sizes come after the rules they override", () => {
   // The shorthand resets the size and weight, so it has to come first.
   assert.match(body(base), /font: inherit;\n\s+font-size: [^;]+;\n\s+font-weight: [^;]+;\n\s+line-height: /);
 
-  const markup = button.files.find((file) => file.target.endsWith("button.html")).content;
+  // Button::classes() picks the class names.
+  const source = button.files.find((file) => file.target === "src/button.rs").content;
   for (const name of ["primary", "secondary", "quiet", "danger", "sm", "md", "lg"]) {
-    assert.ok(markup.includes(`tesso-button-${name}`), name);
+    assert.ok(source.includes(`tesso-button-${name}`), name);
   }
 });
 

@@ -4,10 +4,12 @@
 //! page owns: set it to true to show the toast; the Dismiss button, Escape, and
 //! the timer set it back to false. The region stays mounted so assistive tech
 //! is listening before the message appears. `variant` is `info` (default),
-//! `success`, or `danger`; `danger` uses `role="alert"`, the others
+//! `success`, `warning`, or `danger`; `danger` uses `role="alert"`, the others
 //! `role="status"`. `duration_ms` is how long it stays open (default 5000); 0
 //! keeps it until dismissed. The timer pauses while the pointer or focus is on
-//! the toast. Alert is the inline, persistent banner; Toast is the transient one.
+//! the toast. `title` is fixed; pass `live_title` for one that changes, which
+//! replaces `title` unless it is empty. For several toasts at once, use Toaster.
+//! Alert is the inline, persistent banner; Toast is the transient one.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -16,21 +18,31 @@ use fusor::prelude::*;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 
+use crate::live::Live;
+
 #[derive(fusor::Inputs)]
 pub struct ToastInputs {
     pub open: Signal<bool>,
     #[input(default = "")]
     pub title: &'static str,
+    /// Used instead of `title` while it is not empty.
+    #[input(default = String::new().into())]
+    pub live_title: Live<String>,
     #[input(default = "info")]
     pub variant: &'static str,
     #[input(default = 5000)]
     pub duration_ms: i32,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    pub class: &'static str,
 }
 
 pub struct Toast {
     open: Signal<bool>,
     title: &'static str,
+    live_title: Live<String>,
     variant: &'static str,
+    class: &'static str,
     timer: Timer,
     _effect: fusor::CleanupEffect,
 }
@@ -62,7 +74,9 @@ impl fusor::FromInputs for Toast {
         Ok(Self {
             open: inputs.open,
             title: inputs.title,
+            live_title: inputs.live_title,
             variant: inputs.variant,
+            class: inputs.class,
             timer,
             _effect: effect,
         })
@@ -70,6 +84,27 @@ impl fusor::FromInputs for Toast {
 }
 
 impl Toast {
+    fn region_classes(&self) -> String {
+        let mut out = String::from("tesso-toast-region");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
+    fn toast_classes(&self) -> String {
+        let mut out = String::from("tesso-toast");
+        match self.variant {
+            "info" => out.push_str(" tesso-toast-info"),
+            "success" => out.push_str(" tesso-toast-success"),
+            "warning" => out.push_str(" tesso-toast-warning"),
+            "danger" => out.push_str(" tesso-toast-danger"),
+            _ => {}
+        }
+        out
+    }
+
     fn hidden(&self) -> bool {
         !self.open.get()
     }
@@ -82,9 +117,18 @@ impl Toast {
         }
     }
 
+    fn effective_title(&self) -> String {
+        let live = self.live_title.get();
+        if live.is_empty() { self.title.to_owned() } else { live }
+    }
+
+    fn title_hidden(&self) -> bool {
+        self.effective_title().is_empty()
+    }
+
     /// Empty while closed, so opening changes the region's text and is announced.
-    fn shown_title(&self) -> &'static str {
-        if self.open.get() { self.title } else { "" }
+    fn shown_title(&self) -> String {
+        if self.open.get() { self.effective_title() } else { String::new() }
     }
 
     fn dismiss(&self) {
@@ -137,7 +181,7 @@ impl Timer {
         if self.delay <= 0 {
             return;
         }
-        let Some(window) = web_sys::window() else {
+        let Some(window) = browser_window() else {
             return;
         };
         let open = self.open.clone();
@@ -158,6 +202,18 @@ impl Timer {
         let token = self.generation.get().wrapping_add(1);
         self.generation.set(token);
         token
+    }
+}
+
+/// `None` when the page is rendered outside a browser.
+fn browser_window() -> Option<web_sys::Window> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        None
     }
 }
 

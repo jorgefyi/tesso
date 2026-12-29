@@ -16,38 +16,37 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
   const kept = [];
   const notes = [];
   const diffs = [];
-  let cargo = [];
+  const cargo = [];
+  const dryRun = Boolean(diff && !force);
 
   for (const item of items) {
     for (const file of item.files) {
-      const result = placeFile(cwd, item, file, { force, diff });
+      const result = placeFile(cwd, item, file, { force, diff, upgradeShared: true });
       collect(result, { written, skipped, kept, diffs });
     }
     if (item.css) collect(placeCss(cwd, item, { force, diff }), { written, skipped, kept, diffs });
-    if (!diff || force) {
-      notes.push(...ensureRust(cwd, item));
-      cargo = cargo.concat(ensureCargoFeatures(cwd, item));
-      notes.push(...addToHead(cwd, item));
-    }
+    notes.push(...ensureRust(cwd, item, { dryRun }));
+    cargo.push(...ensureCargoFeatures(cwd, item, { dryRun }));
+    notes.push(...addToHead(cwd, item, { dryRun }));
   }
   notes.push(...cargo);
-  if (!diff || force) notes.push(...linkComponentStyles(cwd));
+  notes.push(...linkComponentStyles(cwd, config.outFile, { dryRun }));
 
   const lines = [`tesso add ${names.join(" ")}`, `  registry ${source.label}`];
   if (written.length) lines.push(`  wrote ${written.join(", ")}`);
   for (const note of new Set(notes)) lines.push(`  ${note}`);
   for (const note of new Set(kept)) lines.push(`  ${note}`);
-  for (const note of skipped) lines.push(`  ${note}`);
+  for (const note of new Set(skipped)) lines.push(`  ${note}`);
   if (diffs.length) {
     lines.push("");
-    lines.push(diffs.join("\n"));
+    lines.push([...new Set(diffs)].join("\n"));
   }
   // Another registry's components have no page on the site.
-  if (source.href === DEFAULT_REGISTRY && (!diff || force)) {
+  if (source.href === DEFAULT_REGISTRY && !dryRun) {
     lines.push("", "How to use:");
     for (const name of new Set(names)) lines.push(`  https://tesso.fyi/docs/${name}`);
   }
-  if (cargo.length) {
+  if (cargo.length && !dryRun) {
     lines.push("");
     lines.push("Dependencies changed. Run `fusor install` before `fusor dev` or `fusor build`.");
   }

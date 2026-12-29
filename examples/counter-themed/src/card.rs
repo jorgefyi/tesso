@@ -12,6 +12,20 @@ pub struct Card {
     title: &'static str,
     #[input(default = "")]
     description: &'static str,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    class: &'static str,
+}
+
+impl Card {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-card");
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
 }
 
 fusor::template!("web/components/card.html");

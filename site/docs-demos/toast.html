@@ -1,3 +1,7 @@
-<div class="docs-demo-stage">
-  <Button variant="secondary" size="md" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
+<div class="docs-demo-stage row">
+  <Button variant="primary" size="md" on_press="{{ state.show_toast.clone() }}">Show toast</Button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.push_toast_info()">Info</button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.push_toast_success()">Success</button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.push_toast_warning()">Warning</button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.push_toast_danger()">Danger</button>
 </div>

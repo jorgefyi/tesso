@@ -1,4 +1,4 @@
-import { SEMANTIC_COLOR_IDS } from "./names.js";
+import { BASE_COLOR_IDS, SEMANTIC_COLOR_IDS } from "./names.js";
 
 /** Light values. Neutral grays, with Tailwind's red-600 for destructive. */
 export const LIGHT_COLORS = {
@@ -10,6 +10,7 @@ export const LIGHT_COLORS = {
   "card-foreground": "oklch(20.5% 0 0)",
   destructive: "oklch(57.7% 0.245 27.325)",
   foreground: "oklch(20.5% 0 0)",
+  info: "oklch(54.6% 0.245 262.881)",
   input: "oklch(62% 0 0)",
   muted: "oklch(96% 0 0)",
   "muted-foreground": "oklch(43.9% 0 0)",
@@ -20,6 +21,8 @@ export const LIGHT_COLORS = {
   ring: "oklch(55.6% 0 0)",
   secondary: "oklch(96% 0 0)",
   "secondary-foreground": "oklch(20.5% 0 0)",
+  success: "oklch(50.8% 0.118 165.612)",
+  warning: "oklch(55.5% 0.163 48.998)",
 };
 
 /** Dark values. Tailwind v4 neutral scale, with red-400 for destructive. `--radius` stays on `:root`. */
@@ -32,6 +35,7 @@ export const DARK_COLORS = {
   "card-foreground": "oklch(98.5% 0 0)",
   destructive: "oklch(70.4% 0.191 22.216)",
   foreground: "oklch(98.5% 0 0)",
+  info: "oklch(70.7% 0.165 254.624)",
   input: "oklch(55% 0 0)",
   muted: "oklch(26.9% 0 0)",
   "muted-foreground": "oklch(70.8% 0 0)",
@@ -42,6 +46,8 @@ export const DARK_COLORS = {
   ring: "oklch(55.6% 0 0)",
   secondary: "oklch(26.9% 0 0)",
   "secondary-foreground": "oklch(98.5% 0 0)",
+  success: "oklch(76.5% 0.177 163.223)",
+  warning: "oklch(82.8% 0.189 84.429)",
 };
 
 const RADIUS = "0.625rem";
@@ -86,7 +92,10 @@ const STRUCTURAL_DARK = {
 export const STRUCTURAL_IDS = Object.keys(STRUCTURAL_ROOT);
 export const STRUCTURAL_DARK_IDS = Object.keys(STRUCTURAL_DARK);
 
-/** Colors, radius, and structural tokens `init` writes / `check` requires on `:root`. */
+/** Tokens `check` requires on `:root`. */
+export const BASE_TOKEN_IDS = [...BASE_COLOR_IDS, "radius", ...STRUCTURAL_IDS];
+
+/** Tokens `init` writes on `:root`: the required ones and the status colors. */
 export const TOKEN_IDS = [...SEMANTIC_COLOR_IDS, "radius", ...STRUCTURAL_IDS];
 
 /** Starter stylesheet. The project owns the file after `init` writes it. */

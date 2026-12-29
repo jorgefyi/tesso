@@ -1,0 +1,164 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-combobox {
+    display: block;
+    width: 100%;
+  }
+
+  .tesso-combobox-control {
+    position: relative;
+  }
+
+  .tesso-combobox-control::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: var(--space-3);
+    width: calc(var(--space-2) - 2px);
+    height: calc(var(--space-2) - 2px);
+    border-right: 1.5px solid var(--muted-foreground);
+    border-bottom: 1.5px solid var(--muted-foreground);
+    transform: translateY(-75%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .tesso-combobox-input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: calc(var(--space-5) * 2);
+    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--corner-tight);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  .tesso-combobox-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .tesso-combobox-input:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-combobox-input:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-combobox-control:has(.tesso-combobox-input:disabled)::after {
+    opacity: var(--disabled-opacity);
+  }
+
+  .tesso-combobox-invalid .tesso-combobox-input {
+    border-color: var(--destructive);
+  }
+
+  .tesso-combobox-sm .tesso-combobox-input {
+    min-height: calc(var(--space-4) * 2);
+    padding: var(--space-1) calc(var(--space-6) + var(--space-2)) var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    font-size: var(--type-xs);
+  }
+
+  .tesso-combobox-sm .tesso-combobox-control::after {
+    right: calc(var(--space-2) + var(--space-1) / 2);
+  }
+
+  .tesso-combobox-lg .tesso-combobox-input {
+    min-height: calc(var(--space-6) * 2);
+    padding: var(--space-3) calc(var(--space-4) * 2 + var(--space-2)) var(--space-3) var(--space-4);
+    font-size: var(--type-base);
+  }
+
+  .tesso-combobox-lg .tesso-combobox-control::after {
+    right: var(--space-4);
+  }
+
+  /* Do not set `display` here. The browser hides a closed popover with it. */
+  .tesso-combobox-popover {
+    box-sizing: border-box;
+    min-width: calc(var(--space-6) * 7);
+    max-width: calc(100vw - var(--space-4));
+    max-height: min(calc(var(--space-6) * 12), calc(100vh - var(--space-4)));
+    padding: var(--space-1);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    font-size: var(--type-sm);
+    line-height: var(--lead-tight);
+    text-align: start;
+    box-shadow: var(--elevation-lg);
+  }
+
+  @supports (position-area: bottom) {
+    .tesso-combobox-popover {
+      inset: auto;
+      min-width: anchor-size(width);
+      margin: var(--space-1) 0;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  .tesso-combobox-option {
+    position: relative;
+    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);
+    border-radius: var(--corner-tight);
+    cursor: pointer;
+  }
+
+  .tesso-combobox-option[hidden] {
+    display: none;
+  }
+
+  .tesso-combobox-option-active {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .tesso-combobox-option[aria-selected="true"] {
+    font-weight: 500;
+  }
+
+  .tesso-combobox-option[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: var(--space-3);
+    width: var(--space-1);
+    height: var(--space-2);
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-60%) rotate(45deg);
+  }
+
+  .tesso-combobox-option[aria-disabled="true"] {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .tesso-combobox-empty {
+    display: none;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    color: var(--muted-foreground);
+  }
+
+  .tesso-combobox-popover:not(:has([role="option"]:not([hidden]))) .tesso-combobox-empty {
+    display: block;
+  }
+
+  /* The background that marks the active option is gone here. */
+  @media (forced-colors: active) {
+    .tesso-combobox-option-active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

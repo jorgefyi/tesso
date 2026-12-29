@@ -1,0 +1,57 @@
+# Tesso
+
+> Plain CSS design tokens and accessible components for Fusor apps. The CLI copies each component's HTML, Rust, and CSS into your app, and the source is yours to edit. https://tesso.fyi
+
+## Guides
+
+- [Start](https://tesso.fyi/docs/start.md)
+- [Tokens](https://tesso.fyi/docs/tokens.md)
+- [Forms](https://tesso.fyi/docs/forms.md)
+- [Routing](https://tesso.fyi/docs/routing.md)
+- [CLI](https://tesso.fyi/docs/cli.md)
+- [Tailwind](https://tesso.fyi/docs/tailwind.md)
+- [Components](https://tesso.fyi/docs/components.md)
+
+## Components
+
+### Actions
+
+- [Button](https://tesso.fyi/docs/button.md): Button with primary, secondary, quiet, and danger variants, sm/md/lg sizes, and a visible focus ring. (Registry: https://tesso.fyi/r/button.json)
+- [Menu](https://tesso.fyi/docs/menu.md): A button that opens a list of actions, on a native popover, with Arrow, Home, End, and letter keys. Depends on button styles. (Registry: https://tesso.fyi/r/menu.json)
+- [Link](https://tesso.fyi/docs/link.md): Styled anchor with default and muted variants, a focus ring, and an external option that opens a new tab. (Registry: https://tesso.fyi/r/link.json)
+- [Theme Toggle](https://tesso.fyi/docs/theme-toggle.md): Icon button that toggles .dark on html and persists theme in localStorage. Shows moon in light mode and sun in dark mode. Sizes: sm, md, lg. Depends on button styles. (Registry: https://tesso.fyi/r/theme-toggle.json)
+
+### Forms
+
+- [Field](https://tesso.fyi/docs/field.md): A label, help text, and an error message linked to the form control inside it. (Registry: https://tesso.fyi/r/field.json)
+- [Input](https://tesso.fyi/docs/input.md): Single-line text field with sm/md/lg sizes, invalid state, and a visible focus ring. (Registry: https://tesso.fyi/r/input.json)
+- [Textarea](https://tesso.fyi/docs/textarea.md): Multi-line text field matching Input tokens and focus treatment. (Registry: https://tesso.fyi/r/textarea.json)
+- [Select](https://tesso.fyi/docs/select.md): Native single-choice select with sm/md/lg sizes, invalid state, and a focus ring. Options are children. (Registry: https://tesso.fyi/r/select.json)
+- [Combobox](https://tesso.fyi/docs/combobox.md): Searchable select input with keyboard navigation and Field support. (Registry: https://tesso.fyi/r/combobox.json)
+- [Checkbox](https://tesso.fyi/docs/checkbox.md): Styled checkbox with a label slot. Controlled via a Signal<bool>. (Registry: https://tesso.fyi/r/checkbox.json)
+- [Radio Group](https://tesso.fyi/docs/radio-group.md): Fieldset with a legend and styled radios that share one Signal<String>. Arrow keys move between options natively. (Registry: https://tesso.fyi/r/radio-group.json)
+- [Switch](https://tesso.fyi/docs/switch.md): On/off switch with role=switch and a label slot. Controlled via a Signal<bool>. (Registry: https://tesso.fyi/r/switch.json)
+- [Label](https://tesso.fyi/docs/label.md): Accessible label for a form control, with an optional required marker. (Registry: https://tesso.fyi/r/label.json)
+
+### Feedback
+
+- [Alert](https://tesso.fyi/docs/alert.md): Inline status banner with title, body slot, and info/success/warning/danger variants. (Registry: https://tesso.fyi/r/alert.json)
+- [Toast](https://tesso.fyi/docs/toast.md): Transient live-region messages: single Toast tied to a Signal<bool>, plus Toaster and ToastQueue for stacked toasts. (Registry: https://tesso.fyi/r/toast.json)
+- [Tooltip](https://tesso.fyi/docs/tooltip.md): A short description of a control, shown on hover and keyboard focus, on a native popover. (Registry: https://tesso.fyi/r/tooltip.json)
+- [Progress](https://tesso.fyi/docs/progress.md): Native progress bar driven by a Signal<f64>, with an indeterminate state. (Registry: https://tesso.fyi/r/progress.json)
+- [Spinner](https://tesso.fyi/docs/spinner.md): CSS-only loading indicator with sm/md/lg sizes and a visually hidden label. (Registry: https://tesso.fyi/r/spinner.json)
+- [Skeleton](https://tesso.fyi/docs/skeleton.md): CSS pulse placeholder in text, rect, and circle shapes for content that is loading. (Registry: https://tesso.fyi/r/skeleton.json)
+
+### Structure
+
+- [Card](https://tesso.fyi/docs/card.md): Surface with a title, description, a body slot, and a named footer slot. (Registry: https://tesso.fyi/r/card.json)
+- [Dialog](https://tesso.fyi/docs/dialog.md): Native modal dialog. Top layer, inert page, Escape closes the top dialog, focus returns to the opener, and a named footer slot holds actions. (Registry: https://tesso.fyi/r/dialog.json)
+- [Tabs](https://tesso.fyi/docs/tabs.md): Tablist, tab, and tabpanel driven by a selected Signal<String>, with roving focus and Arrow/Home/End keys. (Registry: https://tesso.fyi/r/tabs.json)
+- [Table](https://tesso.fyi/docs/table.md): A native table that scrolls on small screens, with headers people can sort by. (Registry: https://tesso.fyi/r/table.json)
+- [Separator](https://tesso.fyi/docs/separator.md): Horizontal or vertical rule for grouping content. (Registry: https://tesso.fyi/r/separator.json)
+- [Badge](https://tesso.fyi/docs/badge.md): Compact status label with default, secondary, outline, info, success, warning, and danger variants. (Registry: https://tesso.fyi/r/badge.json)
+
+## Registry
+
+- [Component index](https://tesso.fyi/r/index.json)
+- [All docs in one file](https://tesso.fyi/llms-full.txt)

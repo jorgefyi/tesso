@@ -1,7 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
 import { readConfig } from "../config.js";
-import { cssState, ensureCargoFeatures, ensureRust, fileState, placeCss, placeFile } from "../install.js";
+import { cssState, ensureCargoFeatures, ensureRust, fileState, installedComponents, placeCss, placeFile } from "../install.js";
 import { assertInstallable, listComponents, loadComponents, resolveRegistry } from "../registry.js";
 import { collect } from "./add.js";
 
@@ -94,11 +92,4 @@ export async function updateCommand(cwd, names, { stdout, diff, registry }) {
     lines.push("", `Inputs can change between versions. Run ${commands}. If it fails, see ${CHANGELOG}`);
   }
   stdout.write(`${lines.join("\n")}\n`);
-}
-
-/** Every component `tesso add` has put in the stylesheet, in order. */
-function installedComponents(cwd) {
-  const file = path.join(cwd, "public/tesso.css");
-  if (!fs.existsSync(file)) return [];
-  return [...new Set([...fs.readFileSync(file, "utf8").matchAll(/\/\* tesso:([a-z][a-z0-9-]*) \*\//g)].map((match) => match[1]))];
 }

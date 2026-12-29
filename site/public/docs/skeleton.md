@@ -19,6 +19,7 @@ npx tesso-ui add skeleton
 | `shape` | `&'static str` | `"text"` | `text`, `rect`, or `circle` |
 | `width` | `&'static str` | `""` | Any CSS length |
 | `height` | `&'static str` | `""` | Any CSS length |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Accessibility
 

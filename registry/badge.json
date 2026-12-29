@@ -1,7 +1,7 @@
 {
   "name": "badge",
   "title": "Badge",
-  "description": "Compact status label with default, secondary, outline, and danger variants.",
+  "description": "Compact status label with default, secondary, outline, info, success, warning, and danger variants.",
   "dependencies": [],
   "cssVariables": [
     "--background",
@@ -24,17 +24,17 @@
   "files": [
     {
       "target": "web/components/badge.html",
-      "content": "<template rust:component=\"Badge\">\n  <span\n    class=\"tesso-badge\"\n    class:tesso-badge-default='state.variant == \"default\"'\n    class:tesso-badge-secondary='state.variant == \"secondary\"'\n    class:tesso-badge-outline='state.variant == \"outline\"'\n    class:tesso-badge-danger='state.variant == \"danger\"'\n  >\n    <Children></Children>\n  </span>\n</template>\n"
+      "content": "<template rust:component=\"Badge\">\n  <span\n    class=\"{{ state.classes() }}\"\n  >\n    <Children></Children>\n  </span>\n</template>\n"
     },
     {
       "target": "src/badge.rs",
-      "content": "//! Badge copied by `tesso add badge`.\n//!\n//! Compact status label. Variants: `default`, `secondary`, `outline`, `danger`.\n//! Not interactive — use Button or a link for actions.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Badge {\n    #[input(default = \"default\")]\n    variant: &'static str,\n}\n\nfusor::template!(\"web/components/badge.html\");\n"
+      "content": "//! Badge copied by `tesso add badge`.\n//!\n//! Compact status label. Variants: `default`, `secondary`, `outline`,\n//! `success`, `warning`, `info`, `danger`. Not interactive — use Button or a\n//! link for actions.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Badge {\n    #[input(default = \"default\")]\n    variant: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Badge {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-badge\");\n        match self.variant {\n            \"default\" => out.push_str(\" tesso-badge-default\"),\n            \"secondary\" => out.push_str(\" tesso-badge-secondary\"),\n            \"outline\" => out.push_str(\" tesso-badge-outline\"),\n            \"success\" => out.push_str(\" tesso-badge-success\"),\n            \"warning\" => out.push_str(\" tesso-badge-warning\"),\n            \"info\" => out.push_str(\" tesso-badge-info\"),\n            \"danger\" => out.push_str(\" tesso-badge-danger\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n}\n\nfusor::template!(\"web/components/badge.html\");\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "badge",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-badge {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-1);\n    min-height: var(--space-5);\n    padding: calc(var(--space-1) / 2) var(--space-2);\n    border: 1px solid transparent;\n    border-radius: var(--corner-tight);\n    font-size: var(--type-xs);\n    font-weight: 500;\n    line-height: var(--lead-tight);\n    white-space: nowrap;\n  }\n\n  .tesso-badge-default {\n    background: var(--primary);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-secondary {\n    background: var(--secondary);\n    color: var(--secondary-foreground);\n  }\n\n  .tesso-badge-outline {\n    background: var(--background);\n    color: var(--foreground);\n    border-color: var(--border);\n  }\n\n  .tesso-badge-danger {\n    background: var(--destructive);\n    color: var(--primary-foreground);\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-badge {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-1);\n    min-height: var(--space-5);\n    padding: calc(var(--space-1) / 2) var(--space-2);\n    border: 1px solid transparent;\n    border-radius: var(--corner-tight);\n    font-size: var(--type-xs);\n    font-weight: 500;\n    line-height: var(--lead-tight);\n    white-space: nowrap;\n  }\n\n  .tesso-badge-default {\n    background: var(--primary);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-secondary {\n    background: var(--secondary);\n    color: var(--secondary-foreground);\n  }\n\n  .tesso-badge-outline {\n    background: var(--background);\n    color: var(--foreground);\n    border-color: var(--border);\n  }\n\n  .tesso-badge-success {\n    background: var(--success, var(--primary));\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-warning {\n    background: var(--warning, var(--destructive));\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-info {\n    background: var(--info, var(--primary));\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-danger {\n    background: var(--destructive);\n    color: var(--primary-foreground);\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -44,15 +44,18 @@
   ],
   "history": {
     "web/components/badge.html": [
-      "9447af112c89"
+      "9447af112c89",
+      "11f7199c5e8d"
     ],
     "src/badge.rs": [
-      "bd12a15624ee"
+      "bd12a15624ee",
+      "3622bb247b27"
     ],
     "css": [
       "ffc57cf4f058",
       "0bb2d99bef43",
-      "509a570dd9c0"
+      "509a570dd9c0",
+      "a203d82f258b"
     ]
   }
 }

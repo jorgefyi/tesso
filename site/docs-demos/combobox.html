@@ -1,0 +1,11 @@
+<div class="docs-demo-stage field-stack">
+  <Field label="Framework">
+    <Combobox value="{{ state.framework.clone() }}" placeholder="Search frameworks...">
+      <div role="presentation">
+        <ForEach items="{{ state.frameworks() }}" key="{{ |item| item.0 }}" item="item">
+          <ComboboxOption value="{{ item.get().0.into() }}" label="{{ item.get().1.into() }}">{{ item.get().1 }}</ComboboxOption>
+        </ForEach>
+      </div>
+    </Combobox>
+  </Field>
+</div>

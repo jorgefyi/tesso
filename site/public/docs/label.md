@@ -16,3 +16,4 @@ npx tesso-ui add label
 | --- | --- | --- | --- |
 | `for_id` | `&'static str` | required | The `id` of the control |
 | `required` | `bool` | `false` | Shows a marker. It does not make the field required |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |

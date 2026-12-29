@@ -28,6 +28,18 @@
     color: var(--foreground);
   }
 
+  /* Comes after the muted variant, so the current page wins. */
+  .tesso-link-current {
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration-line: none;
+  }
+
+  .tesso-link-current:hover,
+  .tesso-link-current:focus-visible {
+    text-decoration-line: underline;
+  }
+
   .tesso-sr-only {
     position: absolute;
     width: 1px;

@@ -20,19 +20,19 @@
   "files": [
     {
       "target": "web/components/table.html",
-      "content": "<template rust:component=\"Table\">\n  <div class=\"tesso-table\" role=\"region\" tabindex=\"0\" aria-label=\"{{ state.label }}\">\n    <table aria-label=\"{{ state.label }}\">\n      <Children></Children>\n    </table>\n  </div>\n</template>\n"
+      "content": "<template rust:component=\"Table\">\n  <div class=\"{{ state.classes() }}\" role=\"region\" tabindex=\"0\" aria-label=\"{{ state.label }}\">\n    <table aria-label=\"{{ state.label }}\">\n      <Children></Children>\n    </table>\n  </div>\n</template>\n"
     },
     {
       "target": "web/components/sort_header.html",
-      "content": "<template rust:component=\"SortHeader\">\n  <th\n    class=\"tesso-sort-header\"\n    class:tesso-table-end='state.align == \"end\"'\n    scope=\"col\"\n    aria-sort=\"{{ state.aria_sort() }}\"\n  >\n    <button type=\"button\" class=\"tesso-sort\" on:click=\"state.press()\">\n      <Children></Children>\n      <span class=\"tesso-sort-icon\" aria-hidden=\"true\"></span>\n    </button>\n  </th>\n</template>\n"
+      "content": "<template rust:component=\"SortHeader\">\n  <th\n    class=\"{{ state.classes() }}\"\n    scope=\"col\"\n    aria-sort=\"{{ state.aria_sort() }}\"\n  >\n    <button type=\"button\" class=\"tesso-sort\" on:click=\"state.press()\">\n      <Children></Children>\n      <span class=\"tesso-sort-icon\" aria-hidden=\"true\"></span>\n    </button>\n  </th>\n</template>\n"
     },
     {
       "target": "src/table.rs",
-      "content": "//! Table copied by `tesso add table`.\n//!\n//! A native table that scrolls sideways when it is wider than its place. Put\n//! `<thead>` and `<tbody>` inside. `label` names the table, and the area that\n//! scrolls, for screen readers. That area takes focus so arrow keys can scroll\n//! it.\n//!\n//! Add the class `tesso-table-end` to the `<th>` and `<td>` of a column of\n//! numbers. For a column people can sort by, use SortHeader for its `<th>`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Table {\n    #[input]\n    label: &'static str,\n}\n\nfusor::template!(\"web/components/table.html\");\n"
+      "content": "//! Table copied by `tesso add table`.\n//!\n//! A native table that scrolls sideways when it is wider than its place. Put\n//! `<thead>` and `<tbody>` inside. `label` names the table, and the area that\n//! scrolls, for screen readers. That area takes focus so arrow keys can scroll\n//! it.\n//!\n//! Add the class `tesso-table-end` to the `<th>` and `<td>` of a column of\n//! numbers. For a column people can sort by, use SortHeader for its `<th>`.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Table {\n    #[input]\n    label: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Table {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-table\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n}\n\nfusor::template!(\"web/components/table.html\");\n"
     },
     {
       "target": "src/sort_header.rs",
-      "content": "//! SortHeader copied by `tesso add table`.\n//!\n//! The `<th>` of a column people can sort by. Every SortHeader in a table\n//! shares one `Signal<Sort>`. Pressing one sorts by its `column`, and pressing\n//! it again turns the order around.\n//!\n//! It does not move any rows. Read the signal where you build the rows, and\n//! sort them there or ask your server for them in that order.\n\n// A table without sorting leaves this file unused.\n#![allow(dead_code)]\n\nuse std::cmp::Ordering;\n\nuse fusor::prelude::*;\n\n/// Which column the rows are sorted by.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Sort {\n    pub column: &'static str,\n    pub descending: bool,\n}\n\nimpl Sort {\n    pub fn ascending(column: &'static str) -> Self {\n        Self { column, descending: false }\n    }\n\n    pub fn descending(column: &'static str) -> Self {\n        Self { column, descending: true }\n    }\n\n    /// Turns a smallest-first comparison around when the order is descending.\n    pub fn apply(&self, ordering: Ordering) -> Ordering {\n        if self.descending { ordering.reverse() } else { ordering }\n    }\n}\n\n#[derive(FromInputs)]\npub struct SortHeader {\n    #[input]\n    column: &'static str,\n    #[input]\n    sort: Signal<Sort>,\n    #[input(default = \"start\")]\n    align: &'static str,\n}\n\nimpl SortHeader {\n    fn aria_sort(&self) -> Option<&'static str> {\n        let sort = self.sort.get();\n        (sort.column == self.column).then_some(if sort.descending { \"descending\" } else { \"ascending\" })\n    }\n\n    fn press(&self) {\n        let sort = self.sort.get();\n        self.sort.set(Sort {\n            column: self.column,\n            descending: sort.column == self.column && !sort.descending,\n        });\n    }\n}\n\nfusor::template!(\"web/components/sort_header.html\");\n"
+      "content": "//! SortHeader copied by `tesso add table`.\n//!\n//! The `<th>` of a column people can sort by. Every SortHeader in a table\n//! shares one `Signal<Sort>`. Pressing one sorts by its `column`, and pressing\n//! it again turns the order around.\n//!\n//! It does not move any rows. Read the signal where you build the rows, and\n//! sort them there or ask your server for them in that order.\n\n// A table without sorting leaves this file unused.\n#![allow(dead_code)]\n\nuse std::cmp::Ordering;\n\nuse fusor::prelude::*;\n\n/// Which column the rows are sorted by.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Sort {\n    pub column: &'static str,\n    pub descending: bool,\n}\n\nimpl Sort {\n    pub fn ascending(column: &'static str) -> Self {\n        Self { column, descending: false }\n    }\n\n    pub fn descending(column: &'static str) -> Self {\n        Self { column, descending: true }\n    }\n\n    /// Turns a smallest-first comparison around when the order is descending.\n    pub fn apply(&self, ordering: Ordering) -> Ordering {\n        if self.descending { ordering.reverse() } else { ordering }\n    }\n\n    /// The order after pressing the header of `column`.\n    fn pressed(self, column: &'static str) -> Self {\n        Self { column, descending: self.column == column && !self.descending }\n    }\n}\n\n#[derive(FromInputs)]\npub struct SortHeader {\n    #[input]\n    column: &'static str,\n    #[input]\n    sort: Signal<Sort>,\n    #[input(default = \"start\")]\n    align: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl SortHeader {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-sort-header\");\n        if self.align == \"end\" {\n            out.push_str(\" tesso-table-end\");\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn aria_sort(&self) -> Option<&'static str> {\n        let sort = self.sort.get();\n        (sort.column == self.column).then_some(if sort.descending { \"descending\" } else { \"ascending\" })\n    }\n\n    fn press(&self) {\n        self.sort.set(self.sort.get().pressed(self.column));\n    }\n}\n\nfusor::template!(\"web/components/sort_header.html\");\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_table_can_start_unsorted() {\n        let sort = Sort::ascending(\"\");\n        assert_eq!(sort.column, \"\");\n        assert!(!sort.descending);\n        assert_eq!(sort.pressed(\"name\"), Sort::ascending(\"name\"));\n    }\n\n    #[test]\n    fn pressing_a_column_again_turns_the_order_around() {\n        let first = Sort::ascending(\"\").pressed(\"name\");\n        let second = first.pressed(\"name\");\n        assert_eq!(first, Sort::ascending(\"name\"));\n        assert_eq!(second, Sort::descending(\"name\"));\n        assert_eq!(second.pressed(\"name\"), Sort::ascending(\"name\"));\n    }\n\n    #[test]\n    fn another_column_starts_ascending() {\n        assert_eq!(Sort::ascending(\"name\").pressed(\"total\"), Sort::ascending(\"total\"));\n        assert_eq!(Sort::descending(\"name\").pressed(\"total\"), Sort::ascending(\"total\"));\n    }\n\n    #[test]\n    fn apply_reverses_only_a_descending_order() {\n        assert_eq!(Sort::ascending(\"name\").apply(Ordering::Less), Ordering::Less);\n        assert_eq!(Sort::descending(\"name\").apply(Ordering::Less), Ordering::Greater);\n        assert_eq!(Sort::descending(\"name\").apply(Ordering::Equal), Ordering::Equal);\n    }\n}\n"
     }
   ],
   "css": {
@@ -52,16 +52,20 @@
   ],
   "history": {
     "web/components/table.html": [
-      "f729ddbdcf58"
+      "f729ddbdcf58",
+      "dcdf0b2170b0"
     ],
     "web/components/sort_header.html": [
-      "1270442d7d85"
+      "1270442d7d85",
+      "8c7c2dfa1ec4"
     ],
     "src/table.rs": [
-      "7b1c3b3fd4cc"
+      "7b1c3b3fd4cc",
+      "48b55fc70209"
     ],
     "src/sort_header.rs": [
-      "60316c2032c3"
+      "60316c2032c3",
+      "96644325b07f"
     ],
     "css": [
       "1f127fb8fccd"

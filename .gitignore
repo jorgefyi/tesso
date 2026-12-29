@@ -6,3 +6,9 @@ target/
 
 # Local Cursor skills / agent config (never commit)
 .cursor/
+
+# Browser tests
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/

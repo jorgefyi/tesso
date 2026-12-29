@@ -9,6 +9,38 @@
     width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));
   }
 
+  .tesso-toaster {
+    position: fixed;
+    z-index: 50;
+    width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));
+  }
+
+  .tesso-toaster-bottom-end {
+    inset-block-end: var(--space-4);
+    inset-inline-end: var(--space-4);
+  }
+
+  .tesso-toaster-top-end {
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+  }
+
+  .tesso-toaster-bottom-start {
+    inset-block-end: var(--space-4);
+    inset-inline-start: var(--space-4);
+  }
+
+  .tesso-toaster-top-start {
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-4);
+  }
+
+  .tesso-toaster-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
   .tesso-toast {
     box-sizing: border-box;
     display: flex;
@@ -30,8 +62,18 @@
     display: none;
   }
 
+  .tesso-toast-info {
+    border-color: color-mix(in oklab, var(--info, var(--primary)) 40%, var(--border));
+  }
+
   .tesso-toast-success {
-    border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+    border-color: color-mix(in oklab, var(--success, var(--primary)) 45%, var(--border));
+    background: color-mix(in oklab, var(--success, var(--primary)) 8%, var(--popover));
+  }
+
+  .tesso-toast-warning {
+    border-color: color-mix(in oklab, var(--warning, var(--destructive)) 45%, var(--border));
+    background: color-mix(in oklab, var(--warning, var(--destructive)) 8%, var(--popover));
   }
 
   .tesso-toast-danger {
@@ -53,6 +95,8 @@
     line-height: var(--lead-tight);
   }
 
+  .tesso-toast-title[hidden],
+  .tesso-toast-body[hidden],
   .tesso-toast-body:empty {
     display: none;
   }

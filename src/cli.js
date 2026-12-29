@@ -2,8 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { addCommand } from "./commands/add.js";
 import { checkCommand } from "./commands/check.js";
+import { doctorCommand } from "./commands/doctor.js";
 import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
+import { removeCommand } from "./commands/remove.js";
 import { updateCommand } from "./commands/update.js";
 import { PACKAGE_VERSION } from "./constants.js";
 import { configPath, readConfig } from "./config.js";
@@ -15,6 +17,8 @@ Usage:
   tesso check
   tesso add <component...> [--registry <url-or-folder>] [--diff] [--force]
   tesso update [component...] [--registry <url-or-folder>] [--diff]
+  tesso remove <component...> [--registry <url-or-folder>] [--force]
+  tesso doctor [--registry <url-or-folder>]
   tesso list [--registry <url-or-folder>]
 
 Commands:
@@ -28,14 +32,21 @@ Commands:
   add     Copy components from the registry into this Fusor app.
           The default registry is https://tesso.fyi/r/. A file that already
           differs is skipped. --diff prints the diff. --force overwrites.
+          An older shared file, such as src/live.rs, is updated if you
+          have not edited it.
   update  Bring copied components up to date. Files you edited are kept.
           --diff shows the changes and writes nothing.
+  remove  Delete components, their styles, modules, and imports. Stops when
+          something still uses one, or you edited it. --force removes anyway.
+  doctor  Check the config, tokens, Cargo.toml, page head, Tailwind bridge,
+          and components. Writes nothing. Exits 1 when it finds an error.
   list    Show the components in the registry
 
 Options:
   --cwd <dir>             App root (default: current directory)
   --registry <location>   Registry base URL or a local folder of component JSON
-  --force                 init: replace tokens.css. add: overwrite differing files
+  --force                 init: replace tokens.css. add: overwrite differing files.
+                          remove: remove even when used or edited
   --diff                  add, update: print diffs and do not write (add writes with --force)
   --migrate               init: rename matching --ft-* variables
   --no-install            Accepted. init does not install packages
@@ -89,6 +100,15 @@ export async function run(argv, io = {}) {
       if (parsed.force) throw new Error("update never overwrites your edits. Use `tesso add <component> --force` for that.");
       await updateCommand(parsed.cwd, parsed.args, { stdout, diff: parsed.diff, registry: parsed.registry });
       return 0;
+    }
+    if (parsed.command === "remove") {
+      if (parsed.diff) throw new Error("remove has no --diff. Nothing was removed.");
+      await removeCommand(parsed.cwd, parsed.args, { stdout, force: parsed.force, registry: parsed.registry });
+      return 0;
+    }
+    if (parsed.command === "doctor") {
+      const healthy = await doctorCommand(parsed.cwd, { stdout, registry: parsed.registry });
+      return healthy ? 0 : 1;
     }
     stderr.write(`Unknown command "${parsed.command ?? ""}".\n\n${HELP}`);
     return 1;

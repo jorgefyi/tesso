@@ -1,5 +1,5 @@
 <template rust:component="Menu">
-  <div class="tesso-menu" on:keydown="state.on_keydown(&event)">
+  <div class="{{ state.classes() }}" on:keydown="state.on_keydown(&event)">
     <button
       type="button"
       class="tesso-button"

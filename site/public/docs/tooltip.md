@@ -17,7 +17,8 @@ npx tesso-ui add tooltip
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `text` | `&'static str` | required | The description |
-| `side` | `&'static str` | `"top"` | `top` or `bottom`. It flips when there is no room |
+| `side` | `&'static str` | `"top"` | `top`, `bottom`, `left`, or `right`. It flips when there is no room |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Notes
 

@@ -19,12 +19,16 @@ pub struct SwitchInputs {
     pub disabled: Live<bool>,
     #[input(default = false.into())]
     pub invalid: Live<bool>,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    pub class: &'static str,
 }
 
 pub struct Switch {
     attrs: ControlAttrs,
     checked: Signal<bool>,
     disabled: Live<bool>,
+    class: &'static str,
 }
 
 impl fusor::FromInputs for Switch {
@@ -33,6 +37,7 @@ impl fusor::FromInputs for Switch {
 
     fn from_inputs(inputs: SwitchInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
         Ok(Self {
+            class: inputs.class,
             attrs: ControlAttrs::new(&owner, inputs.id, "", inputs.invalid),
             checked: inputs.checked,
             disabled: inputs.disabled,
@@ -41,6 +46,18 @@ impl fusor::FromInputs for Switch {
 }
 
 impl Switch {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-switch");
+        if self.attrs.invalid() {
+            out.push_str(" tesso-switch-invalid");
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
+    }
+
     fn toggle(&self) {
         if self.disabled.get() {
             return;

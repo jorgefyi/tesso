@@ -25,6 +25,9 @@ pub struct TextareaInputs {
     pub disabled: Live<bool>,
     #[input(default = false.into())]
     pub invalid: Live<bool>,
+    /// Extra classes for the root element.
+    #[input(default = "")]
+    pub class: &'static str,
 }
 
 pub struct Textarea {
@@ -33,6 +36,7 @@ pub struct Textarea {
     rows: &'static str,
     value: Text,
     disabled: Live<bool>,
+    class: &'static str,
 }
 
 impl fusor::FromInputs for Textarea {
@@ -41,12 +45,27 @@ impl fusor::FromInputs for Textarea {
 
     fn from_inputs(inputs: TextareaInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {
         Ok(Self {
+            class: inputs.class,
             attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),
             placeholder: inputs.placeholder,
             rows: inputs.rows,
             value: inputs.value,
             disabled: inputs.disabled,
         })
+    }
+}
+
+impl Textarea {
+    fn classes(&self) -> String {
+        let mut out = String::from("tesso-textarea");
+        if self.attrs.invalid() {
+            out.push_str(" tesso-textarea-invalid");
+        }
+        if !self.class.is_empty() {
+            out.push(' ');
+            out.push_str(self.class);
+        }
+        out
     }
 }
 

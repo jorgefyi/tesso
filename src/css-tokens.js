@@ -1,5 +1,5 @@
-import { SEMANTIC_COLOR_IDS } from "./names.js";
-import { STRUCTURAL_DARK_IDS, STRUCTURAL_IDS, TOKEN_IDS } from "./tokens-css.js";
+import { BASE_COLOR_IDS, STATUS_COLOR_IDS } from "./names.js";
+import { BASE_TOKEN_IDS, STRUCTURAL_DARK_IDS, STRUCTURAL_IDS, TOKEN_IDS } from "./tokens-css.js";
 
 /** Text on a surface. The last pair is the danger button: it has no destructive-foreground. */
 export const CONTRAST_PAIRS = [
@@ -12,6 +12,9 @@ export const CONTRAST_PAIRS = [
   ["accent-foreground", "accent"],
   ["primary-foreground", "destructive"],
 ];
+
+/** Text on a status color. `check` only warns about these. */
+export const STATUS_CONTRAST_PAIRS = STATUS_COLOR_IDS.map((id) => ["primary-foreground", id]);
 
 /** Lines a person has to see: control outlines and the focus ring (WCAG 1.4.11). */
 const LINES = { input: "control outlines", ring: "the focus ring" };
@@ -41,8 +44,9 @@ const LENGTH_IDS = ["radius", ...STRUCTURAL_IDS.filter((id) => /^(?:space|type|t
 const UNITLESS_IDS = ["lead-tight", "lead-normal", "disabled-opacity"];
 
 /**
- * Read `:root` and `.dark`, require every token, valid oklch (or a length for
- * radius), structural values, and WCAG AA contrast. Returns errors and warnings; does not throw.
+ * Read `:root` and `.dark`, require every base token, valid oklch (or a length for
+ * radius), structural values, and WCAG AA contrast. Problems with
+ * status colors are warnings, so older token files still pass. Returns errors and warnings; does not throw.
  */
 export function checkTokensCss(css, config) {
   const errors = [];
@@ -58,10 +62,10 @@ export function checkTokensCss(css, config) {
   if (!darkOnly) errors.push(`${label} is missing .dark.`);
   if (!root || !darkOnly) return { errors };
 
-  for (const id of TOKEN_IDS) {
+  for (const id of BASE_TOKEN_IDS) {
     if (!root.has(`--${id}`)) errors.push(`${label} is missing --${id} on :root.`);
   }
-  for (const id of [...SEMANTIC_COLOR_IDS, ...STRUCTURAL_DARK_IDS]) {
+  for (const id of [...BASE_COLOR_IDS, ...STRUCTURAL_DARK_IDS]) {
     if (!darkOnly.has(`--${id}`)) errors.push(`${label} is missing --${id} on .dark.`);
   }
   if (errors.length) return { errors };
@@ -73,7 +77,7 @@ export function checkTokensCss(css, config) {
   const darkResolved = resolveTheme(dark, ".dark", label, errors);
   if (errors.length) return { errors };
 
-  for (const id of SEMANTIC_COLOR_IDS) {
+  for (const id of BASE_COLOR_IDS) {
     const name = `--${id}`;
     assertColor(rootResolved.get(name), name, ":root", label, errors);
     assertColor(darkResolved.get(name), name, ".dark", label, errors);
@@ -115,10 +119,14 @@ export function checkTokensCss(css, config) {
     }
   }
 
+  const presentCount = TOKEN_IDS.filter((id) => root.has(`--${id}`)).length;
   return {
     errors,
-    warnings: lineWarnings({ ":root": rootResolved, ".dark": darkResolved }),
-    summary: `ok: ${label} has ${TOKEN_IDS.length} tokens; foreground and background pairs meet WCAG AA ${AA}:1 on :root and .dark`,
+    warnings: [
+      ...lineWarnings({ ":root": rootResolved, ".dark": darkResolved }),
+      ...statusWarnings(root, darkOnly, rootResolved, darkResolved, label),
+    ],
+    summary: `ok: ${label} has ${presentCount} tokens; foreground and background pairs meet WCAG AA ${AA}:1 on :root and .dark`,
   };
 }
 
@@ -132,6 +140,45 @@ function lineWarnings(themes) {
         .sort(([a], [b]) => a - b)[0];
       if (ratio + 1e-9 >= AA_LINE) continue;
       warnings.push(`--${id} on --${surface} in ${selector} is ${formatRatio(ratio)}:1. Use at least ${AA_LINE}:1 so people can see ${use}.`);
+    }
+  }
+  return warnings;
+}
+
+/**
+ * Warnings for status colors that are missing, not opaque oklch(), or hard to read under
+ * `--primary-foreground`. Reads what each selector declares: a light value that `.dark`
+ * inherits is reported as missing there, not as low contrast.
+ */
+function statusWarnings(root, darkOnly, rootResolved, darkResolved, label) {
+  const warnings = [];
+  const themes = [
+    [":root", root, rootResolved],
+    [".dark", darkOnly, darkResolved],
+  ];
+  for (const [text, id] of STATUS_CONTRAST_PAIRS) {
+    const name = `--${id}`;
+    const missing = themes.filter(([, declared]) => !declared.has(name)).map(([selector]) => selector);
+    if (missing.length) {
+      warnings.push(`${label} is missing ${name} on ${missing.join(" and ")}. Starter values: https://tesso.fyi/docs/tokens`);
+    }
+    for (const [selector, declared, resolved] of themes) {
+      if (!declared.has(name)) continue;
+      const value = resolved.get(name);
+      if (value == null) {
+        warnings.push(`${label}: ${name} on ${selector} is "${declared.get(name)}", which does not resolve to a color.`);
+        continue;
+      }
+      const invalid = [];
+      assertColor(value, name, selector, label, invalid);
+      if (invalid.length) {
+        warnings.push(...invalid);
+        continue;
+      }
+      const ratio = contrastRatio(parseOklch(resolved.get(`--${text}`)), parseOklch(value));
+      if (ratio + 1e-9 < AA) {
+        warnings.push(`--${text} on ${name} in ${selector} is ${formatRatio(ratio)}:1, below WCAG AA ${AA}:1.`);
+      }
     }
   }
   return warnings;
@@ -199,26 +246,35 @@ function declarations(body) {
   return map;
 }
 
+/** Values with `var()` followed. One that cannot be resolved is null, and an error unless it is a status color. */
 function resolveTheme(decls, selector, label, errors) {
   const resolved = new Map();
   const resolving = new Set();
+  const isStatus = (name) => STATUS_COLOR_IDS.includes(name.slice(2));
+  const fail = (name, message) => {
+    if (!isStatus(name)) errors.push(message);
+    return null;
+  };
 
   const resolveValue = (name, value) => {
     const alias = parseVar(value);
     if (!alias) return value;
-    if (decls.has(alias.name)) return visit(alias.name);
+    if (decls.has(alias.name)) {
+      const target = visit(alias.name);
+      // The status color reported nothing itself, so what depends on it does.
+      if (target == null && isStatus(alias.name)) {
+        return fail(name, `${label}: ${name} on ${selector} is var(${alias.name}), which does not resolve.`);
+      }
+      return target;
+    }
     if (alias.fallback != null) return resolveValue(name, alias.fallback);
-    errors.push(
-      `${label}: ${name} on ${selector} is var(${alias.name}), and ${alias.name} is not set in this theme.`,
-    );
-    return null;
+    return fail(name, `${label}: ${name} on ${selector} is var(${alias.name}), and ${alias.name} is not set in this theme.`);
   };
 
   const visit = (name) => {
     if (resolved.has(name)) return resolved.get(name);
     if (resolving.has(name)) {
-      errors.push(`${label}: ${name} on ${selector} refers to itself through var().`);
-      return null;
+      return fail(name, `${label}: ${name} on ${selector} refers to itself through var().`);
     }
     resolving.add(name);
     const value = resolveValue(name, decls.get(name));

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { contrastRatio, parseOklch } from "../src/css-tokens.js";
+import { contrastRatio, parseOklch, STATUS_CONTRAST_PAIRS } from "../src/css-tokens.js";
 import { unifiedDiff } from "../src/diff.js";
 import { DARK_COLORS, LIGHT_COLORS, renderTokensCss } from "../src/tokens-css.js";
 
@@ -45,6 +45,16 @@ test("starter control outlines and the focus ring have 3:1 contrast on every sur
         const ratio = contrastRatio(parseOklch(colors[line]), parseOklch(colors[surface]));
         assert.ok(ratio >= 3, `--${line} ${colors[line]} on --${surface} is ${ratio.toFixed(2)}:1`);
       }
+    }
+  }
+});
+
+test("starter status colors have 4.5:1 contrast with their text", () => {
+  assert.deepEqual(STATUS_CONTRAST_PAIRS.map(([, id]) => id), ["success", "warning", "info"]);
+  for (const [theme, colors] of Object.entries({ light: LIGHT_COLORS, dark: DARK_COLORS })) {
+    for (const [text, id] of STATUS_CONTRAST_PAIRS) {
+      const ratio = contrastRatio(parseOklch(colors[text]), parseOklch(colors[id]));
+      assert.ok(ratio >= 4.5, `--${text} on --${id} in ${theme} is ${ratio.toFixed(2)}:1`);
     }
   }
 });

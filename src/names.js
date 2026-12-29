@@ -13,7 +13,7 @@ import { blank, editLines } from "./text.js";
  * Semantic colors every theme defines. The CSS name is the id.
  * There is no `--destructive-foreground`.
  */
-export const SEMANTIC_COLOR_IDS = [
+export const BASE_COLOR_IDS = [
   "background",
   "foreground",
   "card",
@@ -33,6 +33,12 @@ export const SEMANTIC_COLOR_IDS = [
   "input",
   "ring",
 ];
+
+/** Status colors the starter has since 0.9.0. Older token files can leave them out. */
+export const STATUS_COLOR_IDS = ["success", "warning", "info"];
+
+/** Every starter color. */
+export const SEMANTIC_COLOR_IDS = [...BASE_COLOR_IDS, ...STATUS_COLOR_IDS];
 
 /**
  * Old fusor-tokens ids that still have a kept token.

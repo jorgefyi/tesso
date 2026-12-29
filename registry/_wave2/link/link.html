@@ -1,10 +1,11 @@
 <template rust:component="Link">
   <a
-    class="tesso-link"
-    class:tesso-link-muted='state.variant == "muted"'
-    href="{{ state.href }}"
+    class="{{ state.classes() }}"
+    href="{{ state.resolved_href() }}"
     target="{{ state.target() }}"
     rel="{{ state.rel() }}"
+    data-fusor-link="{{ state.router_attr() }}"
+    aria-current="{{ state.aria_current() }}"
   >
     <Children></Children>
     <span class="tesso-sr-only" hidden="{{ !state.external }}"> (opens in a new tab)</span>

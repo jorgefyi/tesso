@@ -72,7 +72,7 @@ test("add enables web-sys features in every form Cargo accepts", async () => {
   assert.match(table.read("Cargo.toml"), /\[dependencies\.web-sys\]\nfeatures = \["Event", .*\]\nversion = "0\.3"\n\n\[profile/);
 
   const workspace = project({ "Cargo.toml": cargo("web-sys.workspace = true") });
-  assert.match(await add(workspace, "input"), /could not edit web-sys in Cargo\.toml\. Enable these features yourself: Event/);
+  assert.match(await add(workspace, "input"), /could not edit web-sys in Cargo\.toml\. Enable these features yourself: Event.*\(web-sys is inherited from the workspace Cargo\.toml\)/);
   assert.equal(workspace.read("Cargo.toml"), cargo("web-sys.workspace = true"));
 });
 
@@ -237,7 +237,7 @@ test("check reads valid CSS around the theme blocks", () => {
   ]) {
     assert.deepEqual(errors(css), []);
   }
-  assert.equal(rootCustomProperties(`@charset "utf-8";\n${starter}`).length, 41);
+  assert.equal(rootCustomProperties(`@charset "utf-8";\n${starter}`).length, 44);
 });
 
 test("check warns about faint outlines without failing", async () => {
@@ -262,5 +262,9 @@ test("check rejects values the browser would drop", () => {
     dark("--duration: fast;"),
   ]) {
     assert.equal(errors(css).length, 1, css);
+  }
+  // A base color that depends on a broken status color is still an error.
+  for (const value of ["var(--missing)", "var(--primary)"]) {
+    assert.match(errors(root("success", value).replace(/--primary: [^;]+/, "--primary: var(--success)"))[0], /--primary on :root/);
   }
 });

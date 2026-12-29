@@ -8,6 +8,27 @@ node bin/tesso.js --help
 
 `npm test` needs Node and Rust. Building the site or the example also needs the Fusor CLI.
 
+## Tests
+
+CI runs all of these:
+
+| Command | What it checks |
+| --- | --- |
+| `npm test` | The CLI, the registry, the docs, and the `dialog-a11y` crate |
+| `cargo test --manifest-path site/Cargo.toml --lib` | The Rust inside the components, without a browser |
+| `node scripts/smoke-e2e.mjs` | A new Fusor app with every component: `add`, `check`, `doctor`, a real build, then `remove` |
+| `npm test` in `e2e/` | The built site in Chromium with Playwright, and WCAG 2.1 AA with axe in both themes |
+
+The smoke test needs the Fusor CLI at the version you pass, `--fusor 0.1.7` or `--fusor 0.1.11` (the default). Add `--check-only` to run `cargo check` instead, which does not need the CLI.
+
+The browser tests read `site/dist`, so build the site first. In `site/`, run `fusor build`, then `node split-not-found.mjs`. Then in `e2e/`:
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+
 ## Where things are
 
 | Path | What it holds |
@@ -17,6 +38,8 @@ node bin/tesso.js --help
 | `registry/_wave1/`, `registry/_wave2/` | Component sources |
 | `registry/_shared/` | Rust files that more than one component ships |
 | `site/` | tesso.fyi, a Fusor app that uses Tesso |
+| `e2e/` | Browser and accessibility tests for the built site |
+| `scripts/` | The registry packer and the smoke test |
 | `examples/counter-themed/` | An app on the minimum Fusor version, 0.1.7 |
 | `examples/editor/` | Fusor's editor example with Tesso, on Fusor 0.1.11 |
 
@@ -36,11 +59,13 @@ Component templates do not contain inline SVG, because [Fusor #38](https://githu
 
 ## Change the site
 
-Docs pages come from `site/public/docs/*.md`, with demos in `site/docs-demos/`. The landing page shows the button's real source from the registry. After you edit a page, a demo, or the button, run this in `site/`:
+Docs pages come from `site/public/docs/*.md`, with demos in `site/docs-demos/`. The landing page shows the button's real source from the registry. After you edit a page, a demo, the button, or a component's description, run this in `site/`:
 
 ```bash
 npm run docs
 ```
+
+It also writes `site/public/llms.txt`, an index of the docs for language models, and `site/public/llms-full.txt`, every page in one file. Commit both, and do not edit them by hand.
 
 To run the site, install Fusor 0.1.11, then in `site/`:
 
