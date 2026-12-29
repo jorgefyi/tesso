@@ -176,12 +176,15 @@ export function ensureRust(cwd, item, { imports = true, dryRun = false } = {}) {
 
 const USE = /^(?:pub(?:\([^)]*\))?\s+)?use\s+([^;]+);[^\n]*(?:\n|$)/gm;
 
-/** Add `use a::b;` after the last top-level import, unless the path is already imported. */
+/** Add `use a::b;` after the last top-level import, without the paths that are already imported. */
 function insertUse(source, statement) {
   const code = blank(source, /\/\/[^\n]*|\/\*[\s\S]*?\*\//g);
   const uses = [...code.matchAll(USE)];
-  const [path] = expandUse(statement.replace(/^use\s+|;\s*$/g, ""));
-  if (uses.flatMap((match) => expandUse(match[1])).includes(path)) return source;
+  const paths = expandUse(statement.replace(/^use\s+|;\s*$/g, ""));
+  const imported = new Set(uses.flatMap((match) => expandUse(match[1])));
+  const missing = paths.filter((path) => !imported.has(path));
+  if (missing.length === 0) return source;
+  const added = missing.length === paths.length ? statement : missing.map((path) => `use ${path};`).join("\n");
   // Inner docs and attributes must stay ahead of every item.
   const inner = /^\uFEFF?(?:\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/|#!\[(?:[^\]"]|"[^"]*"|\[[^\]]*\])*\]))*?(?=\s*(?:\/\/\/|\/\*\*|#\[|\w|$))/;
   const last = uses.at(-1);
@@ -189,7 +192,7 @@ function insertUse(source, statement) {
   if (!last && at > 0 && source[at] === "\n") at += 1;
   const before = source.slice(0, at);
   const gap = before && !before.endsWith("\n") && before !== "\uFEFF" ? "\n" : "";
-  return `${before}${gap}${statement}\n${source.slice(at)}`;
+  return `${before}${gap}${added}\n${source.slice(at)}`;
 }
 
 /** `a::{b, c::d}` as `["a::b", "a::c::d"]`. */

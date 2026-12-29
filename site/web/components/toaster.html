@@ -8,15 +8,15 @@
           aria-atomic="true"
           on:mouseenter="state.on_hover(item.get().id, true)"
           on:mouseleave="state.on_hover(item.get().id, false)"
-          on:focusin="state.on_focus(item.get().id, true)"
-          on:focusout="state.on_focus(item.get().id, false)"
+          on:focusin="state.on_focusin(item.get().id, &event)"
+          on:focusout="state.on_focusout(item.get().id)"
           on:keydown="state.on_keydown(item.get().id, &event)"
         >
           <div class="tesso-toast-content">
             <p class="tesso-toast-title" hidden="{{ item.get().title.is_empty() }}">{{ item.get().title }}</p>
             <div class="tesso-toast-body" hidden="{{ item.get().body.is_empty() }}">{{ item.get().body }}</div>
           </div>
-          <button type="button" class="tesso-toast-close" aria-label="Dismiss" on:click="state.dismiss(item.get().id)">
+          <button type="button" class="tesso-toast-close" aria-label="Dismiss" on:click="state.on_dismiss(item.get().id, &event)">
             <span aria-hidden="true">×</span>
           </button>
         </div>

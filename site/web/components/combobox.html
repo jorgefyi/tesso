@@ -21,6 +21,16 @@
         on:keydown="state.on_keydown(&event)"
         on:click="state.on_input_click()"
       />
+      <button
+        type="button"
+        class="tesso-combobox-clear"
+        aria-label="Clear"
+        hidden="{{ !state.can_clear() }}"
+        on:mousedown="state.keep_focus(&event)"
+        on:click="state.clear()"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
     <input type="hidden" name="{{ state.hidden_name() }}" value="{{ state.value.get() }}" disabled="{{ state.disabled.get() }}" />
     <div
@@ -32,7 +42,8 @@
       on:mousemove="state.on_mousemove(&event)"
     >
       <div class="tesso-combobox-listbox" id="{{ state.listbox_id() }}" role="listbox" aria-label="Options"><Children></Children></div>
-      <p class="tesso-combobox-empty">{{ state.empty_text }}</p>
+      <p class="tesso-combobox-empty" aria-hidden="true">{{ state.empty_text }}</p>
     </div>
+    <div class="tesso-combobox-status" role="status">{{ state.status.get() }}</div>
   </div>
 </template>

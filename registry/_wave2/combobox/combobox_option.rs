@@ -30,6 +30,23 @@ pub struct ComboboxOption {
     label: Live<String>,
     disabled: Live<bool>,
     class: &'static str,
+    _listed: Listed,
+}
+
+/// Has the Combobox count its options again when one comes or goes.
+struct Listed(Rc<dyn Fn()>);
+
+impl Listed {
+    fn new(recount: Rc<dyn Fn()>) -> Self {
+        recount();
+        Self(recount)
+    }
+}
+
+impl Drop for Listed {
+    fn drop(&mut self) {
+        (self.0)();
+    }
 }
 
 impl fusor::FromInputs for ComboboxOption {
@@ -41,6 +58,7 @@ impl fusor::FromInputs for ComboboxOption {
             .context::<ComboboxContext>()
             .ok_or("ComboboxOption must be inside a Combobox.")?;
         Ok(Self {
+            _listed: Listed::new(Rc::clone(&ctx.recount)),
             ctx,
             id: next_id(),
             value: inputs.value,

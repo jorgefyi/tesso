@@ -8,7 +8,8 @@
 //! Set `name` to submit the value with a native form. `query` is the input's
 //! text; pass your own signal to load options while the user types. `size` is
 //! `sm`, `md` (default), or `lg`. Put it in a Field for a label and an error
-//! message, or pair it with Label via matching `id` / `for_id`.
+//! message, or pair it with Label via matching `id` / `for_id`. Set
+//! `clearable` for a button that empties `value`.
 //!
 //! Focus stays in the input, and `aria-activedescendant` names the highlighted
 //! option. The list is a native popover, so nothing can clip it. CSS anchor
@@ -25,6 +26,9 @@ use wasm_bindgen::closure::Closure;
 use crate::control::{ControlAttrs, filled};
 use crate::live::Live;
 
+/// Long enough that typing on does not announce every letter.
+const STATUS_DELAY: i32 = 300;
+
 /// What a Combobox shares with its options.
 #[derive(Clone)]
 pub(crate) struct ComboboxContext {
@@ -38,6 +42,8 @@ pub(crate) struct ComboboxContext {
     pub by_key: Rc<Cell<bool>>,
     /// Takes the option's value and label.
     pub select: Rc<dyn Fn(String, String)>,
+    /// Checks again whether the list is empty.
+    pub recount: Rc<dyn Fn()>,
 }
 
 impl ContextKey for ComboboxContext {
@@ -61,6 +67,9 @@ pub struct ComboboxInputs {
     pub id: &'static str,
     #[input(default = "")]
     pub name: &'static str,
+    /// Shows a button that empties `value`.
+    #[input(default = false)]
+    pub clearable: bool,
     #[input(default = "No matches")]
     pub empty_text: &'static str,
     #[input(default = "")]
@@ -75,11 +84,15 @@ pub struct Combobox {
     size: &'static str,
     disabled: Live<bool>,
     name: &'static str,
+    clearable: bool,
     empty_text: &'static str,
     class: &'static str,
+    /// What screen readers hear. Empty while the list has options.
+    status: Signal<String>,
     by_key: Rc<Cell<bool>>,
     popup: Popup,
     _sync: Effect,
+    _announce: Effect,
 }
 
 impl fusor::FromInputs for Combobox {
@@ -101,6 +114,23 @@ impl fusor::FromInputs for Combobox {
             let popup = popup.clone();
             Rc::new(move |value, label| popup.select(value, label))
         };
+        let status = signal(String::new());
+        let recount: Rc<dyn Fn()> = {
+            let popup = popup.clone();
+            let status = status.clone();
+            let generation = Rc::new(Cell::new(0_u32));
+            Rc::new(move || {
+                let token = generation.get().wrapping_add(1);
+                generation.set(token);
+                let (popup, status, generation) = (popup.clone(), status.clone(), Rc::clone(&generation));
+                timeout(STATUS_DELAY, move || {
+                    if generation.get() == token {
+                        let empty = popup.open.get_untracked() && !popup.shows_options();
+                        status.set(if empty { inputs.empty_text.to_owned() } else { String::new() });
+                    }
+                });
+            })
+        };
         owner
             .provide::<ComboboxContext>(ComboboxContext {
                 value: inputs.value.clone(),
@@ -109,6 +139,7 @@ impl fusor::FromInputs for Combobox {
                 active_id: popup.active_id.clone(),
                 by_key: Rc::clone(&by_key),
                 select,
+                recount: Rc::clone(&recount),
             })
             .map_err(|error| error.to_string())?;
         // The options are on the page by the next turn.
@@ -127,6 +158,14 @@ impl fusor::FromInputs for Combobox {
                 });
             }
         });
+        let announce = effect({
+            let popup = popup.clone();
+            move || {
+                popup.open.get();
+                popup.query.get();
+                recount();
+            }
+        });
         Ok(Self {
             attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),
             value: inputs.value,
@@ -135,11 +174,14 @@ impl fusor::FromInputs for Combobox {
             size: inputs.size,
             disabled: inputs.disabled,
             name: inputs.name,
+            clearable: inputs.clearable,
             empty_text: inputs.empty_text,
             class: inputs.class,
+            status,
             by_key,
             popup,
             _sync: sync,
+            _announce: announce,
         })
     }
 }
@@ -154,6 +196,9 @@ impl Combobox {
         }
         if self.attrs.invalid() {
             classes.push_str(" tesso-combobox-invalid");
+        }
+        if self.clearable {
+            classes.push_str(" tesso-combobox-clearable");
         }
         if !self.class.is_empty() {
             classes.push(' ');
@@ -186,6 +231,15 @@ impl Combobox {
         format!("position-anchor: --{}", self.popup.id)
     }
 
+    fn can_clear(&self) -> bool {
+        self.clearable && !self.value.get().is_empty() && !self.disabled.get()
+    }
+
+    /// An option whose value is empty still shows its label.
+    fn clear(&self) {
+        self.popup.select(String::new(), String::new());
+    }
+
     fn aria_expanded(&self) -> &'static str {
         if self.popup.open.get() { "true" } else { "false" }
     }
@@ -214,7 +268,7 @@ impl Combobox {
         self.popup.open_all();
     }
 
-    /// Pressing the list must not take focus from the input.
+    /// Pressing the list or the Clear button must not take focus from the input.
     fn keep_focus(&self, event: &web_sys::Event) {
         event.prevent_default();
     }
@@ -404,6 +458,12 @@ impl Popup {
                 "[role=\"option\"]:not([aria-disabled=\"true\"]):not([hidden])",
             )
         })
+    }
+
+    /// Whether the list shows any option, disabled ones too.
+    fn shows_options(&self) -> bool {
+        find(&self.listbox_id())
+            .is_some_and(|listbox| !elements(&listbox, "[role=\"option\"]:not([hidden])").is_empty())
     }
 
     fn active_index(&self, options: &[web_sys::HtmlElement]) -> Option<usize> {

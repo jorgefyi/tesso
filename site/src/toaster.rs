@@ -9,6 +9,12 @@
 //! `top-start`. `duration_ms` is how long a toast stays (default 5000), unless
 //! it was pushed with its own; 0 keeps it until dismissed. A toast's timer
 //! pauses while the pointer or focus is on it, and Escape dismisses it.
+//! Dismissing with the keyboard moves focus to the next toast. After the last
+//! one, or after a click, focus goes back to where it was before the toasts.
+//!
+//! The root is the live region, on the page before any toast, so screen readers
+//! announce each one. Only `danger` has a role of its own, to interrupt.
+//!
 //! For a single message tied to a `Signal<bool>`, use Toast.
 
 // A page that only uses Toast leaves this file unused.
@@ -120,6 +126,8 @@ pub struct Toaster {
     position: &'static str,
     class: &'static str,
     timers: Timers,
+    /// What had focus before the toasts did.
+    came_from: RefCell<Option<web_sys::HtmlElement>>,
     _sync: Effect,
     _cancel: CleanupEffect,
 }
@@ -149,6 +157,7 @@ impl fusor::FromInputs for Toaster {
             position: inputs.position,
             class: inputs.class,
             timers,
+            came_from: RefCell::new(None),
             _sync: sync,
             _cancel: cancel,
         })
@@ -183,24 +192,38 @@ impl Toaster {
         out
     }
 
-    fn item_role(&self, variant: &str) -> &'static str {
-        if variant == "danger" { "alert" } else { "status" }
+    fn item_role(&self, variant: &str) -> Option<&'static str> {
+        (variant == "danger").then_some("alert")
     }
 
     fn items(&self) -> Vec<ToastItem> {
         self.queue.items()
     }
 
-    fn dismiss(&self, id: u32) {
-        self.queue.dismiss(id);
-    }
-
     fn on_hover(&self, id: u32, hovered: bool) {
         self.timers.hold_or_start(id, |timer| timer.hovered = hovered);
     }
 
-    fn on_focus(&self, id: u32, focused: bool) {
-        self.timers.hold_or_start(id, |timer| timer.focused = focused);
+    fn on_focusin(&self, id: u32, event: &web_sys::Event) {
+        self.timers.hold_or_start(id, |timer| timer.focused = true);
+        let from = event
+            .dyn_ref::<web_sys::FocusEvent>()
+            .and_then(|event| event.related_target())
+            .and_then(|target| target.dyn_into::<web_sys::HtmlElement>().ok())
+            .filter(|from| matches!(from.closest(".tesso-toaster"), Ok(None)));
+        if from.is_some() {
+            *self.came_from.borrow_mut() = from;
+        }
+    }
+
+    fn on_focusout(&self, id: u32) {
+        self.timers.hold_or_start(id, |timer| timer.focused = false);
+    }
+
+    /// Enter and Space click too, with a `detail` of 0.
+    fn on_dismiss(&self, id: u32, event: &web_sys::Event) {
+        let keyboard = event.dyn_ref::<web_sys::UiEvent>().is_some_and(|event| event.detail() == 0);
+        self.dismiss(id, event, keyboard);
     }
 
     fn on_keydown(&self, id: u32, event: &web_sys::Event) {
@@ -208,7 +231,37 @@ impl Toaster {
             .dyn_ref::<web_sys::KeyboardEvent>()
             .is_some_and(|event| event.key() == "Escape");
         if escape {
-            self.dismiss(id);
+            self.dismiss(id, event, true);
+        }
+    }
+
+    fn dismiss(&self, id: u32, event: &web_sys::Event, keyboard: bool) {
+        self.move_focus(event, keyboard);
+        self.queue.dismiss(id);
+    }
+
+    /// Takes focus out of the toast the event is in, before the toast goes.
+    fn move_focus(&self, event: &web_sys::Event, keyboard: bool) {
+        let toast = event
+            .target()
+            .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+            .and_then(|target| target.closest(".tesso-toast").ok().flatten());
+        let Some(toast) = toast.filter(|toast| matches!(toast.query_selector(":focus"), Ok(Some(_)))) else {
+            return;
+        };
+        // A click leaves the other toasts alone, since focus would hold their timers.
+        let other = keyboard
+            .then(|| toast.next_element_sibling().or_else(|| toast.previous_element_sibling()))
+            .flatten()
+            .and_then(|other| other.query_selector(".tesso-toast-close").ok().flatten())
+            .and_then(|button| button.dyn_into::<web_sys::HtmlElement>().ok());
+        if let Some(button) = other {
+            let _ = button.focus();
+        } else if let Some(from) = self.came_from.take() {
+            // The page may have scrolled since.
+            let options = web_sys::FocusOptions::new();
+            options.set_prevent_scroll(true);
+            let _ = from.focus_with_options(&options);
         }
     }
 }

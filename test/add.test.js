@@ -197,6 +197,27 @@ test("add tabs and radio-group declare every module they copy", async () => {
   assert.match(fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8"), /"KeyboardEvent"/);
 });
 
+test("add imports only the names the page does not have yet", async () => {
+  const both = ["use crate::toaster::ToastQueue;", "use crate::toaster::Toaster;"];
+  for (const [before, added] of [
+    ["", ["use crate::toaster::{ToastQueue, Toaster};"]],
+    ["use crate::toaster::Toaster;\n", [both[0]]],
+    ["use crate::toaster::ToastQueue;\n", [both[1]]],
+    [`${both.join("\n")}\n`, []],
+    ["use crate::toaster::{Toaster, ToastQueue};\n", []],
+  ]) {
+    const cwd = await app();
+    const file = path.join(cwd, "src/app.rs");
+    fs.writeFileSync(file, `use fusor::prelude::*;\n${before}struct App;\n`);
+    for (let runs = 0; runs < 2; runs += 1) {
+      const io = capture();
+      assert.equal(await run(["add", "toast", "--registry", registry, "--cwd", cwd], io), 0, io.error());
+      const expected = ["use crate::toast::Toast;", ...added].map((line) => `${line}\n`).join("");
+      assert.equal(fs.readFileSync(file, "utf8"), `use fusor::prelude::*;\n${before}${expected}struct App;\n`, before);
+    }
+  }
+});
+
 test("add copies live.rs once for the components that share it", async () => {
   const cwd = await app();
   const io = capture();

@@ -106,14 +106,14 @@ test("toast markup is a mounted live region with a Dismiss button", () => {
   assert.match(rust, /"tesso-toast-region"/);
 });
 
-test("toaster markup is a named live region with a role and Dismiss button for each toast", () => {
+test("toaster markup is a named live region, and only danger toasts have a role of their own", () => {
   const item = load("toast");
   const html = fileContent(item, "toaster.html");
   assert.match(html, /role="region" aria-label="Notifications" aria-live="polite"/);
   assert.match(html, /role="\{\{ state\.item_role\(item\.get\(\)\.variant\) \}\}"\s+aria-atomic="true"/);
-  assert.match(html, /aria-label="Dismiss" on:click="state\.dismiss\(item\.get\(\)\.id\)"/);
+  assert.match(html, /aria-label="Dismiss" on:click="state\.on_dismiss\(item\.get\(\)\.id, &event\)"/);
   const rust = fileContent(item, "toaster.rs");
-  assert.match(rust, /if variant == "danger" \{ "alert" \} else \{ "status" \}/);
+  assert.match(rust, /\(variant == "danger"\)\.then_some\("alert"\)/);
   assert.match(rust, /"Escape"/);
 });
 
@@ -127,6 +127,9 @@ test("combobox markup is an editable combobox that controls a listbox popover", 
   assert.match(html, /aria-activedescendant="\{\{ state\.active_descendant\(\) \}\}"/);
   assert.match(html, /popover="manual"/);
   assert.match(html, /id="\{\{ state\.listbox_id\(\) \}\}" role="listbox"/);
+  // The live region cannot be in the popover, which is hidden until it opens.
+  assert.match(html, /<\/p>\s*<\/div>\s*<div class="tesso-combobox-status" role="status">/);
+  assert.match(html, /aria-label="Clear"\s+hidden="\{\{ !state\.can_clear\(\) \}\}"/);
   const option = fileContent(item, "combobox_option.html");
   assert.match(option, /role="option"/);
   assert.match(option, /aria-selected="\{\{ state\.aria_selected\(\) \}\}"/);
