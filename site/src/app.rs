@@ -73,6 +73,10 @@ struct App {
     file: Signal<String>,
     dialog_open: Signal<bool>,
     open_dialog: Rc<dyn Fn()>,
+    terms_open: Signal<bool>,
+    open_terms: Rc<dyn Fn()>,
+    saving: Signal<bool>,
+    saves: Signal<u32>,
     close_dialog: Rc<dyn Fn()>,
     noop: Rc<dyn Fn()>,
     email: Signal<String>,
@@ -81,6 +85,7 @@ struct App {
     alerts: Signal<bool>,
     plan: Signal<String>,
     framework: Signal<String>,
+    reviewer: Signal<String>,
     shipping: Signal<String>,
     tab: Signal<String>,
     sort: Signal<Sort>,
@@ -98,6 +103,11 @@ impl App {
         let open_dialog = {
             let dialog_open = dialog_open.clone();
             Rc::new(move || dialog_open.set(true)) as Rc<dyn Fn()>
+        };
+        let terms_open = signal(false);
+        let open_terms = {
+            let terms_open = terms_open.clone();
+            Rc::new(move || terms_open.set(true)) as Rc<dyn Fn()>
         };
         let close_dialog = {
             let dialog_open = dialog_open.clone();
@@ -123,6 +133,10 @@ impl App {
             file: signal("html".to_owned()),
             dialog_open,
             open_dialog,
+            terms_open,
+            open_terms,
+            saving: signal(false),
+            saves: signal(0),
             close_dialog,
             noop,
             email: signal(String::new()),
@@ -131,6 +145,7 @@ impl App {
             alerts: signal(true),
             plan: signal("pro".to_owned()),
             framework: signal("fusor".to_owned()),
+            reviewer: signal("ada".to_owned()),
             shipping: signal("standard".to_owned()),
             tab: signal("account".to_owned()),
             sort: signal(Sort::ascending("customer")),
@@ -170,8 +185,20 @@ impl App {
         FRAMEWORKS.to_vec()
     }
 
+    /// Pretends that saving takes two seconds, for the Button demo.
+    fn save(&self, event: &web_sys::Event) {
+        event.prevent_default();
+        self.saves.update(|saves| *saves += 1);
+        self.saving.set(true);
+        let saving = self.saving.clone();
+        let done = Closure::once_into_js(move || saving.set(false));
+        if let Some(window) = web_sys::window() {
+            let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(done.unchecked_ref(), 2000);
+        }
+    }
+
     fn push_toast_info(&self) {
-        self.toasts.info("Update available", "Version 0.9.0 is ready to install.");
+        self.toasts.info("Update available", "Version 0.9.1 is ready to install.");
     }
 
     fn push_toast_success(&self) {

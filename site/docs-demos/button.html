@@ -3,3 +3,9 @@
   <Button variant="primary" size="md" on_press="{{ state.noop.clone() }}">Medium</Button>
   <Button variant="primary" size="lg" on_press="{{ state.noop.clone() }}">Large</Button>
 </div>
+<div class="docs-demo-stage row">
+  <form class="docs-demo-form" on:submit="state.save(&event)">
+    <Button type_name="submit" loading="{{ state.saving.clone().into() }}">Save</Button>
+    <span role="status">Saved {{ state.saves.get() }} times</span>
+  </form>
+</div>

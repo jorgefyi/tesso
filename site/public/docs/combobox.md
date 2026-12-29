@@ -44,6 +44,7 @@ Options you write by hand need no wrapper.
 | `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
 | `id` | `&'static str` | `""` | Match this with the label's `for_id` |
 | `name` | `&'static str` | `""` | Form field name. The form submits `value`, not the text |
+| `clearable` | `bool` | `false` | Shows a Clear button while something is chosen |
 | `empty_text` | `&'static str` | `"No matches"` | Shown when no option matches |
 | `class` | `&'static str` | `""` | Extra classes added to the root element |
 
@@ -72,6 +73,10 @@ The children are what the list shows. `disabled` and `invalid` can [follow a sig
 
 Put it in a [Field](/docs/field) for a label, help text, and an error message. Field links them to the text field, so leave `id` off. Without a Field, use a [Label](/docs/label) and match its `for_id` with `id`.
 
+Set `clearable` when the field is optional: `<Combobox value="{{ state.reviewer.clone() }}" clearable="{{ true }}">`. The Clear button sets `value` to an empty string and puts focus in the text field.
+
 Typing only filters. The value changes when someone chooses an option, and leaving without choosing puts the old label back.
+
+When the list is empty, screen readers announce `empty_text` after a short pause in typing.
 
 The list is a native popover, so nothing on the page can cut it off. It follows the field with CSS anchor positioning. In a browser without that, the list opens in the middle of the window.

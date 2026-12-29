@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.1
+
+Better keyboard and screen reader support in Toaster and Combobox.
+
+Run `npx tesso-ui update --diff` to see what would change in your copies.
+
+### Added
+
+- Combobox has a `clearable` input. It shows a Clear button that empties the value.
+
+### Fixed
+
+- Dismissing a toast in Toaster no longer loses keyboard focus. Focus moves to the next toast, or back to where it was after the last one.
+- Toaster no longer gives each toast `role="status"` inside its live region, which made some screen readers announce it twice. Danger toasts keep `role="alert"`.
+- Combobox tells screen readers when no option matches.
+- `tesso add` imports only the names your page does not have yet. With `use crate::toaster::Toaster;` already there, `tesso add toast` imported `Toaster` twice and the app did not compile.
+
 ## 0.9.0
 
 Combobox, stacked toasts, status colors, and commands to remove components and check your setup.

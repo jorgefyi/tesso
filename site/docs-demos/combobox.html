@@ -8,4 +8,11 @@
       </div>
     </Combobox>
   </Field>
+  <Field label="Reviewer" help="Optional">
+    <Combobox value="{{ state.reviewer.clone() }}" placeholder="Anyone" clearable="{{ true }}">
+      <ComboboxOption value='{{ "ada".into() }}' label='{{ "Ada".into() }}'>Ada</ComboboxOption>
+      <ComboboxOption value='{{ "grace".into() }}' label='{{ "Grace".into() }}'>Grace</ComboboxOption>
+      <ComboboxOption value='{{ "linus".into() }}' label='{{ "Linus".into() }}'>Linus</ComboboxOption>
+    </Combobox>
+  </Field>
 </div>

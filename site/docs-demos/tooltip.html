@@ -1,5 +1,11 @@
-<div class="docs-demo-stage">
+<div class="docs-demo-stage row">
   <Tooltip text="Saves a draft. Nothing is published yet.">
     <Button variant="secondary" on_press="{{ state.noop.clone() }}">Save</Button>
+  </Tooltip>
+  <Tooltip text="Goes back one step." side="left">
+    <Button variant="secondary" on_press="{{ state.noop.clone() }}">Undo</Button>
+  </Tooltip>
+  <Tooltip text="Goes forward one step." side="right">
+    <Button variant="secondary" on_press="{{ state.noop.clone() }}">Redo</Button>
   </Tooltip>
 </div>

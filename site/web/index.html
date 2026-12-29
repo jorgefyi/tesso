@@ -1663,6 +1663,12 @@ tailwind = "web/app.css"</pre>
   <Button variant="primary" size="md" on_press="{{ state.noop.clone() }}">Medium</Button>
   <Button variant="primary" size="lg" on_press="{{ state.noop.clone() }}">Large</Button>
 </div>
+<div class="docs-demo-stage row">
+  <form class="docs-demo-form" on:submit="state.save(&event)">
+    <Button type_name="submit" loading="{{ state.saving.clone().into() }}">Save</Button>
+    <span role="status">Saved {{ state.saves.get() }} times</span>
+  </form>
+</div>
 <div class="code-wrap">
 <pre>&lt;Button variant="primary" size="md" on_press="&#123;&#123; state.save.clone() }}"&gt;Save&lt;/Button&gt;</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -1825,6 +1831,7 @@ tailwind = "web/app.css"</pre>
 <div class="docs-demo-stage row">
   <Link href="/docs/button">Button docs</Link>
   <Link href="/docs/cli" variant="muted">CLI</Link>
+  <Link href="/docs/link" router="{{ true }}" current="{{ true.into() }}">This page</Link>
   <Link href="https://github.com/fusor-rs/fusor" external="{{ true }}">Fusor on GitHub</Link>
 </div>
 <div class="code-wrap">
@@ -2172,6 +2179,13 @@ tailwind = "web/app.css"</pre>
       </div>
     </Combobox>
   </Field>
+  <Field label="Reviewer" help="Optional">
+    <Combobox value="{{ state.reviewer.clone() }}" placeholder="Anyone" clearable="{{ true }}">
+      <ComboboxOption value='{{ "ada".into() }}' label='{{ "Ada".into() }}'>Ada</ComboboxOption>
+      <ComboboxOption value='{{ "grace".into() }}' label='{{ "Grace".into() }}'>Grace</ComboboxOption>
+      <ComboboxOption value='{{ "linus".into() }}' label='{{ "Linus".into() }}'>Linus</ComboboxOption>
+    </Combobox>
+  </Field>
 </div>
 <div class="code-wrap">
 <pre>&lt;Field label="Framework"&gt;
@@ -2215,6 +2229,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>invalid</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows the error style and sets <code>aria-invalid</code></td></tr>
 <tr><td><code>id</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Match this with the label's <code>for_id</code></td></tr>
 <tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name. The form submits <code>value</code>, not the text</td></tr>
+<tr><td><code>clearable</code></td><td><code>bool</code></td><td><code>false</code></td><td>Shows a Clear button while something is chosen</td></tr>
 <tr><td><code>empty_text</code></td><td><code>&amp;'static str</code></td><td><code>"No matches"</code></td><td>Shown when no option matches</td></tr>
 <tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
@@ -2248,7 +2263,9 @@ tailwind = "web/app.css"</pre>
 </div>
 <h2 id="combobox-notes">Notes</h2>
 <p>Put it in a <a href="/docs/field">Field</a> for a label, help text, and an error message. Field links them to the text field, so leave <code>id</code> off. Without a Field, use a <a href="/docs/label">Label</a> and match its <code>for_id</code> with <code>id</code>.</p>
+<p>Set <code>clearable</code> when the field is optional: <code>&lt;Combobox value="&#123;&#123; state.reviewer.clone() }}" clearable="&#123;&#123; true }}"&gt;</code>. The Clear button sets <code>value</code> to an empty string and puts focus in the text field.</p>
 <p>Typing only filters. The value changes when someone chooses an option, and leaving without choosing puts the old label back.</p>
+<p>When the list is empty, screen readers announce <code>empty_text</code> after a short pause in typing.</p>
 <p>The list is a native popover, so nothing on the page can cut it off. It follows the field with CSS anchor positioning. In a browser without that, the list opens in the middle of the window.</p>
 </section>
 
@@ -2598,7 +2615,9 @@ fn save(&amp;self) {
 </div>
 <p>Toast is always in the bottom right corner. If a page uses both, give Toaster another <code>position</code> so they do not overlap.</p>
 <h2 id="toast-accessibility">Accessibility</h2>
-<p>The timer pauses while the pointer or focus is on the toast. Escape closes it when focus is inside. Danger uses <code>role="alert"</code> and the others use <code>role="status"</code>.</p>
+<p>The timer pauses while the pointer or focus is on the toast. Escape closes it when focus is inside.</p>
+<p>In Toaster, dismissing a toast with the keyboard moves focus to the next one. After the last toast, or after a click on Dismiss, focus goes back to where it was before.</p>
+<p>Screen readers announce danger at once, with <code>role="alert"</code>, and the others when they are next idle.</p>
 <p>Keep Toast and Toaster on the page, and change <code>open</code> or the queue. Screen readers only announce a region that was already there.</p>
 </section>
 
@@ -2619,9 +2638,15 @@ fn save(&amp;self) {
 </button>
 </div>
 <div class="docs-demo">
-<div class="docs-demo-stage">
+<div class="docs-demo-stage row">
   <Tooltip text="Saves a draft. Nothing is published yet.">
     <Button variant="secondary" on_press="{{ state.noop.clone() }}">Save</Button>
+  </Tooltip>
+  <Tooltip text="Goes back one step." side="left">
+    <Button variant="secondary" on_press="{{ state.noop.clone() }}">Undo</Button>
+  </Tooltip>
+  <Tooltip text="Goes forward one step." side="right">
+    <Button variant="secondary" on_press="{{ state.noop.clone() }}">Redo</Button>
   </Tooltip>
 </div>
 <div class="code-wrap">
@@ -2861,8 +2886,9 @@ fn save(&amp;self) {
 </button>
 </div>
 <div class="docs-demo">
-<div class="docs-demo-stage">
+<div class="docs-demo-stage row">
   <Button variant="primary" size="md" on_press="{{ state.open_dialog.clone() }}">Open dialog</Button>
+  <Button variant="secondary" size="md" on_press="{{ state.open_terms.clone() }}">Open one that stays</Button>
 </div>
 <div class="code-wrap">
 <pre>&lt;Dialog
@@ -3243,6 +3269,14 @@ fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
           <template slot="footer">
             <Button variant="primary" size="md" on_press="{{ state.close_dialog.clone() }}">Close</Button>
           </template>
+        </Dialog>
+        <Dialog
+          open="{{ state.terms_open.clone() }}"
+          title="Before you go on"
+          description="Escape and clicks outside do not close this one."
+          dismissible="{{ false }}"
+        >
+          <p>Use the Close button.</p>
         </Dialog>
         <Toast open="{{ state.toast_open.clone() }}" title="Saved" variant="success">
           <p>Your settings were updated.</p>

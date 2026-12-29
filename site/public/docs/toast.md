@@ -62,6 +62,10 @@ Toast is always in the bottom right corner. If a page uses both, give Toaster an
 
 ## Accessibility
 
-The timer pauses while the pointer or focus is on the toast. Escape closes it when focus is inside. Danger uses `role="alert"` and the others use `role="status"`.
+The timer pauses while the pointer or focus is on the toast. Escape closes it when focus is inside.
+
+In Toaster, dismissing a toast with the keyboard moves focus to the next one. After the last toast, or after a click on Dismiss, focus goes back to where it was before.
+
+Screen readers announce danger at once, with `role="alert"`, and the others when they are next idle.
 
 Keep Toast and Toaster on the page, and change `open` or the queue. Screen readers only announce a region that was already there.
