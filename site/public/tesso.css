@@ -409,7 +409,7 @@
   }
 
   .tesso-label-required {
-    color: var(--destructive);
+    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));
   }
 
   .tesso-sr-only {
@@ -1503,7 +1503,7 @@
   }
 
   .tesso-field-required {
-    color: var(--destructive);
+    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));
   }
 
   .tesso-field-help {

@@ -6,8 +6,6 @@ Combobox, stacked toasts, status colors, and commands to remove components and c
 
 An app that depends on `^0.8.0` stays on 0.8. Run `npm install --save-dev tesso-ui@latest`, then `npx tesso-ui update --diff` to see what would change.
 
-Release order: publish `tesso-ui@0.9.0` to npm before pushing the `v0.9.0` tag. The tag deploys the site, and its docs describe the new commands.
-
 ### Added
 
 - `combobox`, a text field that filters a list of options. `ComboboxOption` works inside `<ForEach>`, and Combobox works in a Field.

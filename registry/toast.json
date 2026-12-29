@@ -1,7 +1,7 @@
 {
   "name": "toast",
   "title": "Toast",
-  "description": "Transient message in a fixed live region with a Dismiss button, Escape, and an optional auto-dismiss timer. Opened via a Signal<bool>.",
+  "description": "Transient live-region messages: single Toast tied to a Signal<bool>, plus Toaster and ToastQueue for stacked toasts.",
   "dependencies": [],
   "cssVariables": [
     "--border",

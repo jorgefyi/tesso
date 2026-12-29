@@ -108,6 +108,31 @@ test("remove names an import it could not take out of app.rs", async () => {
   assert.equal(app.read("src/app.rs"), source);
 });
 
+test("remove refuses a component that the code of app.rs or lib.rs still uses", async () => {
+  const app = await setup("toast", "table");
+  const original = app.read("src/app.rs");
+  const kept = ["src/app.rs", "src/lib.rs", "src/toast.rs", "src/toaster.rs", "src/table.rs", "src/sort_header.rs", "public/tesso.css"];
+  const refuses = async (name, label, text) => {
+    app.put(label, text);
+    const before = kept.filter(app.has).map(app.read);
+    refused(await app.remove(name), new RegExp(`${name} is still used in ${label.replace(".", "\\.")}\\n`));
+    assert.deepEqual(kept.filter(app.has).map(app.read), before);
+  };
+  const withBody = (body) => original.replace("struct App;", () => body);
+  await refuses("table", "src/app.rs", withBody("struct App { sort: Signal<Sort> }"));
+  await refuses("toast", "src/app.rs", withBody('const A: &str = "/*";\nstruct App { toasts: crate::toaster::ToastQueue } // */'));
+  await refuses("toast", "src/app.rs", withBody("struct App { toasts: ToastQueue }"));
+  assert.match(ok(await app.remove("toast", "--force")), /removed .*src\/toaster\.rs/);
+  assert.equal(app.has("src/toaster.rs"), false);
+
+  app.put("src/app.rs", original);
+  const lib = app.read("src/lib.rs");
+  await refuses("table", "src/lib.rs", `${lib}fn sort() -> sort_header::Sort { todo!() }\n`);
+  app.put("src/lib.rs", lib);
+  app.put("src/app.rs", withBody('// Table\n/* Sort */\nconst A: &str = "Table";\nstruct App { page: Route::Table, tables: SortedTables }'));
+  ok(await app.remove("table"));
+});
+
 test("remove refuses edited files and styles without --force", async () => {
   const app = await setup("badge", "alert");
   app.put("src/badge.rs", "// mine\n");

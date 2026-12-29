@@ -1,7 +1,7 @@
 {
   "name": "badge",
   "title": "Badge",
-  "description": "Compact status label with default, secondary, outline, and danger variants.",
+  "description": "Compact status label with default, secondary, outline, info, success, warning, and danger variants.",
   "dependencies": [],
   "cssVariables": [
     "--background",

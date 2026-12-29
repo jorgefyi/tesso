@@ -36,7 +36,7 @@
 ### Feedback
 
 - [Alert](https://tesso.fyi/docs/alert.md): Inline status banner with title, body slot, and info/success/warning/danger variants. (Registry: https://tesso.fyi/r/alert.json)
-- [Toast](https://tesso.fyi/docs/toast.md): Transient message in a fixed live region with a Dismiss button, Escape, and an optional auto-dismiss timer. Opened via a Signal<bool>. (Registry: https://tesso.fyi/r/toast.json)
+- [Toast](https://tesso.fyi/docs/toast.md): Transient live-region messages: single Toast tied to a Signal<bool>, plus Toaster and ToastQueue for stacked toasts. (Registry: https://tesso.fyi/r/toast.json)
 - [Tooltip](https://tesso.fyi/docs/tooltip.md): A short description of a control, shown on hover and keyboard focus, on a native popover. (Registry: https://tesso.fyi/r/tooltip.json)
 - [Progress](https://tesso.fyi/docs/progress.md): Native progress bar driven by a Signal<f64>, with an indeterminate state. (Registry: https://tesso.fyi/r/progress.json)
 - [Spinner](https://tesso.fyi/docs/spinner.md): CSS-only loading indicator with sm/md/lg sizes and a visually hidden label. (Registry: https://tesso.fyi/r/spinner.json)
@@ -49,7 +49,7 @@
 - [Tabs](https://tesso.fyi/docs/tabs.md): Tablist, tab, and tabpanel driven by a selected Signal<String>, with roving focus and Arrow/Home/End keys. (Registry: https://tesso.fyi/r/tabs.json)
 - [Table](https://tesso.fyi/docs/table.md): A native table that scrolls on small screens, with headers people can sort by. (Registry: https://tesso.fyi/r/table.json)
 - [Separator](https://tesso.fyi/docs/separator.md): Horizontal or vertical rule for grouping content. (Registry: https://tesso.fyi/r/separator.json)
-- [Badge](https://tesso.fyi/docs/badge.md): Compact status label with default, secondary, outline, and danger variants. (Registry: https://tesso.fyi/r/badge.json)
+- [Badge](https://tesso.fyi/docs/badge.md): Compact status label with default, secondary, outline, info, success, warning, and danger variants. (Registry: https://tesso.fyi/r/badge.json)
 
 ## Registry
 

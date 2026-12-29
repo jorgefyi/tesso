@@ -147,8 +147,13 @@ impl Menu {
     }
 }
 
+/// `None` outside a browser, where `web_sys::window` panics.
+fn browser_window() -> Option<web_sys::Window> {
+    if cfg!(target_arch = "wasm32") { web_sys::window() } else { None }
+}
+
 fn find(id: &str) -> Option<web_sys::HtmlElement> {
-    web_sys::window()?.document()?.get_element_by_id(id)?.dyn_into().ok()
+    browser_window()?.document()?.get_element_by_id(id)?.dyn_into().ok()
 }
 
 fn is_open(list: &web_sys::HtmlElement) -> bool {

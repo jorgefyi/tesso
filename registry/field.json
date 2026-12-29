@@ -34,7 +34,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "field",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-field {\n    display: grid;\n    gap: var(--space-2);\n  }\n\n  .tesso-field-label {\n    justify-self: start;\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-required {\n    color: var(--destructive);\n  }\n\n  .tesso-field-help {\n    margin: 0;\n    color: var(--muted-foreground);\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-error {\n    margin: 0;\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-field {\n    display: grid;\n    gap: var(--space-2);\n  }\n\n  .tesso-field-label {\n    justify-self: start;\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-required {\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n  }\n\n  .tesso-field-help {\n    margin: 0;\n    color: var(--muted-foreground);\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-error {\n    margin: 0;\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -70,7 +70,7 @@
     "css": [
       "7b711441effe",
       "1a0acc270302",
-      "50966d75723b"
+      "facb44ef6ede"
     ]
   }
 }

@@ -15,7 +15,7 @@
 //! positioning places it, and browsers without it show the list in the middle
 //! of the window. Fusor has no element ref, so elements are found by id.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use fusor::prelude::*;
@@ -94,6 +94,7 @@ impl fusor::FromInputs for Combobox {
             filtering: signal(false),
             active_id: signal(String::new()),
             open: signal(false),
+            selected_label: Rc::new(RefCell::new(None)),
         };
         let by_key = Rc::new(Cell::new(false));
         let select = {
@@ -117,7 +118,10 @@ impl fusor::FromInputs for Combobox {
                 popup.value.get();
                 let popup = popup.clone();
                 timeout(0, move || {
-                    if !popup.filtering.get_untracked() {
+                    if popup.filtering.get_untracked() {
+                        // The text stays, but the label may be filtered out later.
+                        popup.find_label_for_value(&popup.value.get_untracked());
+                    } else {
                         popup.restore_query();
                     }
                 });
@@ -303,6 +307,8 @@ struct Popup {
     filtering: Signal<bool>,
     active_id: Signal<String>,
     open: Signal<bool>,
+    /// The last chosen value and its label, for when its option is filtered out.
+    selected_label: Rc<RefCell<Option<(String, String)>>>,
 }
 
 impl Popup {
@@ -354,6 +360,7 @@ impl Popup {
 
     fn select(&self, value: String, label: String) {
         self.close();
+        *self.selected_label.borrow_mut() = Some((value.clone(), label.clone()));
         batch(|| {
             self.value.set(value);
             self.query.set(label);
@@ -366,17 +373,27 @@ impl Popup {
         }
     }
 
-    /// Shows the chosen option's label, or the value itself when no option has it.
-    fn restore_query(&self) {
-        let Some(listbox) = find(&self.listbox_id()) else {
-            return;
-        };
-        let value = self.value.get_untracked();
+    /// The label of the option on the page with this value. Remembers what it finds.
+    fn find_label_for_value(&self, value: &str) -> Option<String> {
+        let listbox = find(&self.listbox_id())?;
         let label = elements(&listbox, "[role=\"option\"][data-value]")
             .into_iter()
-            .find(|option| option.get_attribute("data-value").as_deref() == Some(value.as_str()))
-            .and_then(|option| option.get_attribute("data-label").or_else(|| option.text_content()));
-        self.query.set(label.unwrap_or(value));
+            .find(|option| option.get_attribute("data-value").as_deref() == Some(value))
+            .and_then(|option| option.get_attribute("data-label").or_else(|| option.text_content()))?;
+        *self.selected_label.borrow_mut() = Some((value.to_owned(), label.clone()));
+        Some(label)
+    }
+
+    /// Shows the chosen option's label. An option that is no longer on the page
+    /// keeps its last known label, and a value never seen shows as itself.
+    fn restore_query(&self) {
+        if find(&self.listbox_id()).is_none() {
+            return;
+        }
+        let value = self.value.get_untracked();
+        let found = self.find_label_for_value(&value);
+        let label = label_to_show(found, self.selected_label.borrow().as_ref(), &value);
+        self.query.set(label);
     }
 
     /// The options the keyboard can reach, in page order.
@@ -393,6 +410,16 @@ impl Popup {
         let active = self.active_id.get_untracked();
         options.iter().position(|option| option.id() == active)
     }
+}
+
+/// The label found on the page, else the remembered one if it belongs to `value`,
+/// else `value` itself.
+fn label_to_show(found: Option<String>, cached: Option<&(String, String)>, value: &str) -> String {
+    found
+        .or_else(|| {
+            cached.filter(|(cached_value, _)| cached_value == value).map(|(_, label)| label.clone())
+        })
+        .unwrap_or_else(|| value.to_owned())
 }
 
 /// Where a key moves the highlight, wrapping at the ends.
@@ -480,6 +507,22 @@ mod tests {
         for key in ["Home", "End", "Enter", "a"] {
             assert_eq!(next_option_index(key, Some(1), 3), None, "{key}");
         }
+    }
+
+    #[test]
+    fn a_filtered_out_option_keeps_its_label() {
+        let cached = ("leptos".to_owned(), "Leptos".to_owned());
+        assert_eq!(label_to_show(None, Some(&cached), "leptos"), "Leptos");
+        let found = Some("Leptos 0.8".to_owned());
+        assert_eq!(label_to_show(found, Some(&cached), "leptos"), "Leptos 0.8");
+    }
+
+    #[test]
+    fn a_stale_label_is_ignored() {
+        let cached = ("leptos".to_owned(), "Leptos".to_owned());
+        assert_eq!(label_to_show(None, Some(&cached), "yew"), "yew");
+        assert_eq!(label_to_show(None, Some(&cached), ""), "");
+        assert_eq!(label_to_show(None, None, "yew"), "yew");
     }
 
     #[test]

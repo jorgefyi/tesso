@@ -5,7 +5,7 @@ import { readConfig } from "../config.js";
 import { ASSETS_TOML, CONFIG_FILENAME } from "../constants.js";
 import { checkTokensCss } from "../css-tokens.js";
 import { inspectHead } from "../head.js";
-import { cssState, fileState, installedComponents, readWebSys } from "../install.js";
+import { SHARED_TARGETS, cssState, fileState, installedComponents, readWebSys } from "../install.js";
 import { STATUS_COLOR_IDS } from "../names.js";
 import { assertInstallable, listComponents, loadComponents, resolveRegistry } from "../registry.js";
 
@@ -158,9 +158,13 @@ function checkComponents(cwd, items, { errors, warnings, ok }) {
     const labels = (wanted) => states.filter(({ state }) => state === wanted).map(({ label }) => label);
     const missing = labels("missing");
     const edited = labels("edited");
-    if (missing.length) errors.push(`${item.name} is missing ${missing.join(", ")}. Run tesso add ${item.name}.`);
+    const old = labels("old");
+    // An older version can lack files that a later one added, and `add` would mix the two.
+    // Shared files do not count as current: adding another component brings them up to date.
+    const outdated = old.length > 0 && labels("current").every((label) => SHARED_TARGETS.has(label));
+    if (missing.length && !outdated) errors.push(`${item.name} is missing ${missing.join(", ")}. Run tesso add ${item.name}.`);
     else if (edited.length) groups.edited.push(`${item.name} (${edited.join(", ")})`);
-    else groups[labels("old").length ? "old" : "current"].push(item.name);
+    else groups[old.length ? "old" : "current"].push(item.name);
   }
   if (groups.current.length) ok.push(`${groups.current.length} up to date: ${groups.current.join(", ")}`);
   if (groups.edited.length) ok.push(`${groups.edited.length} edited or different from the registry: ${groups.edited.join(", ")}`);

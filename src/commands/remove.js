@@ -116,7 +116,11 @@ function usages(removed, files, rust, pages) {
       if (tag?.test(html) || modules.some(({ module }) => new RegExp(`\\bcrate::${module}\\b`).test(html))) used.push(label);
     }
     for (const [label, text] of rust) {
-      if (files.has(label) || label === LIB || label === APP) continue;
+      if (files.has(label)) continue;
+      if (label === LIB || label === APP) {
+        if (bodyUses(text, modules, types)) used.push(label);
+        continue;
+      }
       const names = modulesUsed(label, text);
       if (modules.some(({ module }) => names.has(module))) used.push(label);
     }
@@ -142,12 +146,26 @@ function typeNames(use) {
   return expandUse(use.replace(/^use\s+|;\s*$/g, "")).map((name) => name.split("::").at(-1).trim());
 }
 
+/**
+ * Whether the code of lib.rs or app.rs names a component. Its `use` and `mod` lines
+ * do not count, because `add` writes those and `remove` takes them out.
+ */
+function bodyUses(source, modules, types) {
+  const body = source
+    .replace(TOKENS, (match) => (match.startsWith("/") ? " " : '""'))
+    .replace(/^[ \t]*(?:pub(?:\([^)]*\))?\s+)?(?:use\s+[^;]+|mod\s+\w+\s*);/gm, "");
+  // After another path, as in `Route::Table`, the same name is something else.
+  const start = "(?:\\b(?:crate|self|super)\\s*::\\s*|(?<!::\\s*)\\b)";
+  const names = [...types.map((type) => `${escapeRegExp(type)}\\b`), ...modules.map(({ module }) => `${module}\\s*::`)];
+  return names.length > 0 && new RegExp(`${start}(?:${names.join("|")})`).test(body);
+}
+
+/** Rust strings, characters, and comments. Strings are matched so that "/*" or "//" inside one does not start a comment. */
+const TOKENS = /r(#*)"[\s\S]*?"\1|"(?:\\[\s\S]|[^"\\])*"|'(?:\\.|[^'\\])'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+
 /** The app's top-level modules a Rust file names, also in groups such as `use crate::{button::Button, card::Card}`. */
 function modulesUsed(label, source) {
-  // Strings are matched so that "/*" or "//" inside one does not start a comment.
-  const code = source.replace(/r(#*)"[\s\S]*?"\1|"(?:\\[\s\S]|[^"\\])*"|'(?:\\.|[^'\\])'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (match) =>
-    match.startsWith("/") ? " " : match,
-  );
+  const code = source.replace(TOKENS, (match) => (match.startsWith("/") ? " " : match));
   const used = new Set();
   // The crate root names its modules directly. In src/*.rs, `super` is the root too.
   if (label === LIB) for (const match of code.matchAll(/\b([a-z_]\w*)\s*::/g)) used.add(match[1]);

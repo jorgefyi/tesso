@@ -121,6 +121,53 @@ test("doctor tells old components from edited ones", async () => {
   assert.match(result.ok, /1 edited or different from the registry: alert \(src\/alert\.rs\)/);
 });
 
+test("doctor calls a component old when a later version added files", async () => {
+  // A registry where every file and style of these components has changed since the app added them.
+  const next = tempDir();
+  for (const name of fs.readdirSync(registry).filter((file) => file.endsWith(".json"))) {
+    const item = JSON.parse(fs.readFileSync(path.join(registry, name), "utf8"));
+    if (["toast.json", "link.json"].includes(name)) {
+      item.history = { css: [fingerprint(item.css.content)] };
+      item.css.content += "\n/* next */";
+      for (const file of item.files) {
+        item.history[file.target] = [fingerprint(file.content)];
+        file.content += "\n<!-- next -->\n";
+      }
+    }
+    fs.writeFileSync(path.join(next, name), JSON.stringify(item));
+  }
+  const drop = (app, ...names) => names.forEach((name) => fs.rmSync(path.join(app.cwd, name)));
+
+  const toast = await setup("toast");
+  drop(toast, "src/live.rs", "src/toaster.rs", "web/components/toaster.html");
+  const link = await setup("link");
+  drop(link, "src/live.rs");
+  for (const [app, name] of [[toast, "toast"], [link, "link"]]) {
+    const result = await report(app.doctor(next));
+    assert.deepEqual([result.code, result.errors], [0, ""]);
+    assert.match(result.warnings, new RegExp(`1 old: ${name}\\. Run tesso update\\.`));
+  }
+
+  // Adding another component brings the shared live.rs up to date.
+  const live = JSON.parse(fs.readFileSync(path.join(next, "toast.json"), "utf8")).files.find(({ target }) => target === "src/live.rs");
+  toast.put("src/live.rs", live.content);
+  const shared = await report(toast.doctor(next));
+  assert.deepEqual([shared.code, shared.errors], [0, ""]);
+  assert.match(shared.warnings, /1 old: toast\./);
+
+  toast.change("public/tesso.css", "/* tesso:toast */", "/* tesso:toast */\n/* mine */");
+  const edited = await report(toast.doctor(next));
+  assert.deepEqual([edited.code, edited.errors], [0, ""]);
+  assert.match(edited.ok, /1 edited or different from the registry: toast \(its styles in public\/tesso\.css\)/);
+
+  // Up to date apart from the deleted file.
+  const current = await setup("toast");
+  drop(current, "src/toaster.rs");
+  const broken = await report(current.doctor());
+  assert.equal(broken.code, 1);
+  assert.match(broken.errors, /toast is missing src\/toaster\.rs\. Run tesso add toast\./);
+});
+
 test("doctor still checks the app when the registry is out of reach", async () => {
   const app = await setup("badge");
   const away = await report(app.doctor("http://127.0.0.1:9/r/"));
