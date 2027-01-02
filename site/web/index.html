@@ -2060,7 +2060,7 @@ tailwind = "web/app.css"</pre>
 <div class="docs-demo">
 <div class="docs-demo-stage field-stack">
   <Label for_id="demo-email">Email</Label>
-  <Input id="demo-email" type_name="email" placeholder="you@example.com" value="{{ state.email.clone().into() }}"></Input>
+  <Input id="demo-email" type_name="email" autocomplete="email" placeholder="you@example.com" value="{{ state.email.clone().into() }}"></Input>
 </div>
 <div class="code-wrap">
 <pre>&lt;Label for_id="email"&gt;Email&lt;/Label&gt;
@@ -2080,6 +2080,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Form field name</td></tr>
 <tr><td><code>type_name</code></td><td><code>&amp;'static str</code></td><td><code>"text"</code></td><td>The native <code>type</code>, such as <code>email</code></td></tr>
 <tr><td><code>input_mode</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>The native <code>inputmode</code>, such as <code>numeric</code></td></tr>
+<tr><td><code>autocomplete</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>The native <code>autocomplete</code>, such as <code>email</code> or <code>current-password</code>. Password managers use it</td></tr>
 <tr><td><code>placeholder</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shown while the field is empty</td></tr>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
 <tr><td><code>value</code></td><td><code>Text</code></td><td>required</td><td>The text it edits, such as a signal. See below</td></tr>

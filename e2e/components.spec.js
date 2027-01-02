@@ -451,6 +451,11 @@ test("Tooltip shows on keyboard focus, describes its control, and Escape hides i
   await expect(control).toBeFocused();
 });
 
+test("Input passes autocomplete on, and leaves it out when it is not set", async ({ page }) => {
+  await expect((await openDocs(page, "input")).getByLabel("Email")).toHaveAttribute("autocomplete", "email");
+  await expect((await openDocs(page, "field")).getByLabel("Email")).not.toHaveAttribute("autocomplete");
+});
+
 test("Field connects its label, help, and error to the control", async ({ page }) => {
   const docs = await openDocs(page, "field");
   const field = docs.locator(".docs-demo-stage .tesso-field").first();

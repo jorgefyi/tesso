@@ -1131,6 +1131,7 @@ npx tesso-ui add input
 | `name` | `&'static str` | `""` | Form field name |
 | `type_name` | `&'static str` | `"text"` | The native `type`, such as `email` |
 | `input_mode` | `&'static str` | `""` | The native `inputmode`, such as `numeric` |
+| `autocomplete` | `&'static str` | `""` | The native `autocomplete`, such as `email` or `current-password`. Password managers use it |
 | `placeholder` | `&'static str` | `""` | Shown while the field is empty |
 | `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg` |
 | `value` | `Text` | required | The text it edits, such as a signal. See below |
