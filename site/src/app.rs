@@ -198,7 +198,7 @@ impl App {
     }
 
     fn push_toast_info(&self) {
-        self.toasts.info("Update available", "Version 0.9.1 is ready to install.");
+        self.toasts.info("Update available", "Version 0.9.2 is ready to install.");
     }
 
     fn push_toast_success(&self) {

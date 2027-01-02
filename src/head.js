@@ -34,6 +34,11 @@ export function inspectHead(cwd) {
     label: page.label,
     links: (file) => linkTo(baseName(file)).test(page.html),
     has: (item) => hasMarkup(page, item),
+    /** Where the page links its styles from, and the styles written in it. */
+    stylesheets: [...page.html.matchAll(/<link\b[^>]*>/gi)]
+      .filter(([tag]) => STYLES.test(tag))
+      .flatMap(([tag]) => /\bhref\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1] ?? []),
+    inline: [...page.html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(([, css]) => css),
   };
 }
 

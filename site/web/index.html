@@ -733,12 +733,11 @@ fusor::template!("web/components/button.html");</pre>
 </a>
 </div>
 <p>Tesso copies component source and a CSS token file into your <a href="https://github.com/fusor-rs/fusor">Fusor</a> app. After that, both are yours to edit.</p>
-<p>You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI, not your built app.</p>
+<p>You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI. Your app does not need it.</p>
 <h2 id="start-set-up-the-project">Set up the project</h2>
 <p>Run this in the app root, next to <code>Cargo.toml</code>:</p>
 <div class="code-wrap">
-<pre>npm install --save-dev tesso-ui
-npx tesso-ui init</pre>
+<pre>npx tesso-ui init</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
@@ -806,6 +805,20 @@ fusor::template!("web/index.html");</pre>
 </div>
 <p>Run <code>fusor dev</code> and press the button.</p>
 <p>Some components, such as Input and Dialog, add a dependency to <code>Cargo.toml</code>. When <code>add</code> says so, run <code>fusor install</code> before you build again.</p>
+<h2 id="start-keep-your-own-styles-in-a-layer">Keep your own styles in a layer</h2>
+<p>Component styles are in <code>@layer components</code>, so any rule outside a layer wins over them. A rule for a bare element, such as <code>button</code> or <code>p</code>, then changes the components too. Put those rules in the <code>base</code> layer:</p>
+<div class="code-wrap">
+<pre>@layer base {
+  button {
+    padding: 0.5rem 1rem;
+  }
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>add</code> does this for the button rule that <code>fusor new</code> writes, and tells you about any others. <a href="/docs/cli#cli-doctor">doctor</a> finds them later.</p>
 <h2 id="start-use-the-page-colors">Use the page colors</h2>
 <p>Components read the tokens on their own. Your page needs to ask for them:</p>
 <div class="code-wrap">
@@ -839,6 +852,15 @@ fusor::template!("web/index.html");</pre>
 </button>
 </div>
 <p>Without a toggle, add the script yourself, before the stylesheets.</p>
+<h2 id="start-pin-the-version">Pin the version</h2>
+<p><code>npx</code> runs the newest Tesso. To keep everyone on your team, and CI, on one version, install it and commit <code>package-lock.json</code>:</p>
+<div class="code-wrap">
+<pre>npm install --save-dev tesso-ui</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
 </section>
 
 <section data-page="tokens">
@@ -1376,7 +1398,6 @@ history-fallback = ["/projects", "/profile"]</pre>
 <ul>
 <li><code>tesso.config.json</code></li>
 <li><code>public/tokens.css</code>, with the 44 starter <a href="/docs/tokens">tokens</a></li>
-<li>a <code>tesso-ui</code> devDependency in <code>package.json</code></li>
 <li>the <code>assets</code> key in <code>Cargo.toml</code></li>
 <li>the <a href="/docs/tailwind">Tailwind</a> bridge, when your app uses Tailwind</li>
 </ul>
@@ -1395,6 +1416,7 @@ history-fallback = ["/projects", "/profile"]</pre>
 <li>appends its styles to <code>public/tesso.css</code>, and links that file if needed</li>
 <li>declares the module in <code>src/lib.rs</code> and imports it in <code>src/app.rs</code>. If another file owns the template, move the import there</li>
 <li>enables the <code>web-sys</code> features it uses</li>
+<li>moves the button rule of a new Fusor app in <code>public/app.css</code> into <code>@layer base</code>, so it does not <a href="/docs/start#start-keep-your-own-styles-in-a-layer">override components</a></li>
 </ul>
 <p>If that changes <code>Cargo.toml</code>, <code>add</code> tells you to run <code>fusor install</code>. Fusor does not build until you do.</p>
 <p>It ends with a link to the docs of each component, and prints any step it could not do for you.</p>
@@ -1476,6 +1498,7 @@ history-fallback = ["/projects", "/profile"]</pre>
 <li>the Fusor version, the <code>assets</code> key, and the <code>web-sys</code> features in <code>Cargo.toml</code></li>
 <li>the stylesheet links and scripts in the page head</li>
 <li>the <a href="/docs/tailwind">Tailwind</a> bridge, when your app uses Tailwind</li>
+<li>your own CSS, for rules that <a href="/docs/start#start-keep-your-own-styles-in-a-layer">override components</a></li>
 <li>each component: up to date, old, edited, or missing files</li>
 </ul>
 <p>To compare with another registry, pass <code>--registry</code> with a URL or a local folder.</p>

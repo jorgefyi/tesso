@@ -11,7 +11,6 @@ Accessible components and CSS design tokens for [Fusor](https://github.com/fusor
 You need a Fusor app on 0.1.7 or newer, and Node 20 or newer to run the CLI. In the app root:
 
 ```bash
-npm install --save-dev tesso-ui
 npx tesso-ui init
 npx tesso-ui add button
 ```

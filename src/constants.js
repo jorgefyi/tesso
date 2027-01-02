@@ -1,7 +1,6 @@
-export const PACKAGE_VERSION = "0.9.1";
+export const PACKAGE_VERSION = "0.9.2";
 /** Registry `tesso add` uses when no --registry flag or config value is set. */
 export const DEFAULT_REGISTRY = "https://tesso.fyi/r/";
-export const PACKAGE_NAME = "tesso-ui";
 
 export const CONFIG_FILENAME = "tesso.config.json";
 
@@ -9,7 +8,7 @@ export const CONFIG_FILENAME = "tesso.config.json";
 export const ASSETS_TOML = 'assets = { "/" = "public" }';
 
 export const DEFAULT_CONFIG = {
-  $schema: "./node_modules/tesso-ui/schema.json",
+  $schema: "https://tesso.fyi/schema.json",
   outFile: "public/tokens.css",
   /** Empty: custom properties are `--background`, not `--tesso-background`. */
   prefix: "",

@@ -124,9 +124,6 @@ function smoke(app, { fusor, checkOnly }) {
 
   if (checkOnly) run(app, `cargo check --target ${WASM}`, "cargo", ["check", "--target", WASM]);
   else {
-    // init adds tesso-ui to package.json, and Fusor then wants a package-lock.json from npm.
-    // This version may not be published yet, and the build does not use it.
-    fs.rmSync(path.join(app, "package.json"));
     run(app, "fusor install", "fusor", ["install"]);
     run(app, "fusor build", "fusor", ["build"]);
     assert(fs.existsSync(path.join(app, "dist/index.html")), "fusor build wrote no dist/index.html.");

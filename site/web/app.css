@@ -118,10 +118,40 @@ button {
   text-align: center;
 }
 
-.dark .tesso-card,
-.dark .tesso-dialog-panel {
-  box-shadow: 0 0 0 theme(spacing.px)
-    color-mix(in oklch, var(--foreground) 8%, transparent);
+/* Bare elements are in a layer, so these rules do not override the components on the page. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  .home h2 {
+    font-size: calc(var(--type-base) * 2);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .docs-main h2 {
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--track-tight);
+  }
+
+  /* Text inside a demo takes its size from the component, as in an app. */
+  .docs-main :is(p, ul):not(.docs-demo-stage *) {
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--track-tight);
+    text-wrap: pretty;
+  }
+
+  p,
+  ul {
+    margin: 0;
+  }
 }
 
 ::selection {
@@ -155,12 +185,6 @@ a:not(.tesso-button):not(.tesso-link) {
   transform: none;
   outline: --spacing(0.5) solid var(--foreground);
   outline-offset: --spacing(0.5);
-}
-
-h1,
-h2,
-h3 {
-  text-wrap: balance;
 }
 
 [id] {
@@ -258,13 +282,6 @@ code {
   content: "";
   position: absolute;
   inset: calc(var(--hit-outset) * -1);
-}
-
-.home h2 {
-  font-size: calc(var(--type-base) * 2);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
 }
 
 .home h3,
@@ -820,24 +837,9 @@ a.docs-nav-link[aria-current="page"] {
   width: 100%;
 }
 
-.docs-main h2 {
-  font-size: var(--text-xl);
-  font-weight: 500;
-  line-height: var(--leading-tight);
-  letter-spacing: var(--track-tight);
-}
-
 .docs-main section > h2 {
   margin-top: --spacing(8);
   scroll-margin-top: --spacing(6);
-}
-
-.docs-main p,
-.docs-main ul {
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  letter-spacing: var(--track-tight);
-  text-wrap: pretty;
 }
 
 .docs-main pre {
@@ -933,11 +935,6 @@ h1 {
   font-size: var(--text-2xl);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
-}
-
-p,
-ul {
-  margin: 0;
 }
 
 .row {

@@ -526,3 +526,13 @@ test.describe("axe WCAG 2.1 AA", () => {
     expect.soft(await audit(page), "dark theme").toEqual([]);
   });
 });
+
+test("the docs' own text styles do not change the components they show", async ({ page }) => {
+  const style = (locator, name) => locator.evaluate((element, property) => getComputedStyle(element)[property], name);
+  const field = await openDocs(page, "field");
+  expect(await style(field.locator(".docs-demo-stage .tesso-field-help").first(), "fontSize")).toBe("14px");
+  const card = await openDocs(page, "card");
+  expect(await style(card.locator(".tesso-card-description"), "fontSize")).toBe("14px");
+  expect(await style(card.locator(".tesso-card-title"), "fontWeight")).toBe("600");
+  expect(await style(card.locator("> p").first(), "fontSize")).toBe("16px");
+});

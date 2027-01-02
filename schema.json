@@ -9,7 +9,7 @@
   "properties": {
     "$schema": {
       "type": "string",
-      "description": "JSON Schema URL or path. The CLI writes ./node_modules/tesso-ui/schema.json."
+      "description": "JSON Schema URL or path. The CLI writes https://tesso.fyi/schema.json."
     },
     "outFile": {
       "type": "string",

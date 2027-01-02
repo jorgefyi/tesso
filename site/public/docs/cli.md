@@ -12,7 +12,6 @@ Sets up a project. It writes these, and keeps any that already exist:
 
 - `tesso.config.json`
 - `public/tokens.css`, with the 44 starter [tokens](/docs/tokens)
-- a `tesso-ui` devDependency in `package.json`
 - the `assets` key in `Cargo.toml`
 - the [Tailwind](/docs/tailwind) bridge, when your app uses Tailwind
 
@@ -30,6 +29,7 @@ Copies components and anything they depend on. For each one, `add`:
 - appends its styles to `public/tesso.css`, and links that file if needed
 - declares the module in `src/lib.rs` and imports it in `src/app.rs`. If another file owns the template, move the import there
 - enables the `web-sys` features it uses
+- moves the button rule of a new Fusor app in `public/app.css` into `@layer base`, so it does not [override components](/docs/start#start-keep-your-own-styles-in-a-layer)
 
 If that changes `Cargo.toml`, `add` tells you to run `fusor install`. Fusor does not build until you do.
 
@@ -108,6 +108,7 @@ Looks over the whole app and lists errors, warnings, and what is fine. It writes
 - the Fusor version, the `assets` key, and the `web-sys` features in `Cargo.toml`
 - the stylesheet links and scripts in the page head
 - the [Tailwind](/docs/tailwind) bridge, when your app uses Tailwind
+- your own CSS, for rules that [override components](/docs/start#start-keep-your-own-styles-in-a-layer)
 - each component: up to date, old, edited, or missing files
 
 To compare with another registry, pass `--registry` with a URL or a local folder.
