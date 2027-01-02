@@ -5,22 +5,30 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: calc(var(--space-5) * 2);
-    padding: var(--space-2) var(--space-3);
+    min-height: var(--control-md, 2.25rem);
+    padding: 0 var(--space-3);
     border: 1px solid var(--input);
     border-radius: var(--corner-tight);
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--card);
+    color: var(--card-foreground);
     font: inherit;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+    transition: border-color var(--duration) var(--ease);
   }
 
   .tesso-input::placeholder {
     color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  .tesso-input:hover:not(:disabled) {
+    border-color: var(--foreground);
   }
 
   .tesso-input:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   .tesso-input:disabled {
@@ -28,19 +36,26 @@
     cursor: not-allowed;
   }
 
-  .tesso-input-invalid {
+  .tesso-input-invalid,
+  .tesso-input-invalid:hover:not(:disabled) {
     border-color: var(--destructive);
   }
 
   .tesso-input-sm {
-    min-height: calc(var(--space-4) * 2);
-    padding: var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    min-height: var(--control-sm, 1.75rem);
+    padding: 0 var(--space-2);
     font-size: var(--type-xs);
   }
 
   .tesso-input-lg {
-    min-height: calc(var(--space-6) * 2);
-    padding: var(--space-3) var(--space-4);
+    min-height: var(--control-lg, 2.75rem);
     font-size: var(--type-base);
+  }
+
+  /* iOS zooms in on a field with text under 16px. */
+  @media (pointer: coarse) {
+    .tesso-input {
+      font-size: max(1rem, var(--type-sm));
+    }
   }
 }

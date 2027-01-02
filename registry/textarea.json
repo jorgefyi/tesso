@@ -4,17 +4,21 @@
   "description": "Multi-line text field matching Input tokens and focus treatment.",
   "dependencies": [],
   "cssVariables": [
-    "--background",
+    "--card",
+    "--card-foreground",
     "--corner-tight",
     "--destructive",
     "--disabled-opacity",
+    "--duration",
+    "--ease",
     "--foreground",
     "--input",
+    "--lead-normal",
     "--muted-foreground",
     "--ring",
     "--space-2",
     "--space-3",
-    "--space-6"
+    "--type-sm"
   ],
   "tessoUi": "0.5.0",
   "fusor": "0.1.7",
@@ -39,7 +43,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "textarea",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-textarea {\n    box-sizing: border-box;\n    display: block;\n    width: 100%;\n    min-height: calc(var(--space-6) * 4);\n    padding: var(--space-2) var(--space-3);\n    border: 1px solid var(--input);\n    border-radius: var(--corner-tight);\n    background: var(--background);\n    color: var(--foreground);\n    font: inherit;\n    resize: vertical;\n  }\n\n  .tesso-textarea::placeholder {\n    color: var(--muted-foreground);\n  }\n\n  .tesso-textarea:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-textarea:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-textarea-invalid {\n    border-color: var(--destructive);\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-textarea {\n    box-sizing: border-box;\n    display: block;\n    width: 100%;\n    min-height: 4rem;\n    padding: var(--space-2) var(--space-3);\n    border: 1px solid var(--input);\n    border-radius: var(--corner-tight);\n    background: var(--card);\n    color: var(--card-foreground);\n    font: inherit;\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n    resize: vertical;\n    transition: border-color var(--duration) var(--ease);\n  }\n\n  .tesso-textarea::placeholder {\n    color: var(--muted-foreground);\n    opacity: 1;\n  }\n\n  .tesso-textarea:hover:not(:disabled) {\n    border-color: var(--foreground);\n  }\n\n  .tesso-textarea:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -1px;\n  }\n\n  .tesso-textarea:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-textarea-invalid,\n  .tesso-textarea-invalid:hover:not(:disabled) {\n    border-color: var(--destructive);\n  }\n\n  /* iOS zooms in on a field with text under 16px. */\n  @media (pointer: coarse) {\n    .tesso-textarea {\n      font-size: max(1rem, var(--type-sm));\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -77,7 +81,8 @@
     "css": [
       "51a172b8cbeb",
       "a810b49061ab",
-      "aceb76ff73b7"
+      "aceb76ff73b7",
+      "67aee13fba51"
     ]
   }
 }

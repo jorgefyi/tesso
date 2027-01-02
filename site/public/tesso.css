@@ -4,42 +4,45 @@
 @layer components {
   .tesso-button {
     appearance: none;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-3);
-    border: 0;
-    border-radius: var(--radius);
-    background-color: var(--background);
+    gap: var(--space-2);
+    min-height: var(--control-md, 2.25rem);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--corner-tight);
+    background-color: transparent;
     color: var(--foreground);
-    box-shadow: inset 0 0 0 1px var(--border);
     font: inherit;
-    font-size: var(--type-base);
-    font-weight: 500;
-    line-height: calc(var(--type-base) * var(--lead-tight));
-    letter-spacing: var(--track-tight);
+    font-size: var(--type-sm);
+    font-weight: 550;
+    line-height: var(--lead-tight);
+    text-decoration: none;
     cursor: pointer;
   }
 
   .tesso-button > svg {
     flex-shrink: 0;
-    width: var(--space-5);
-    height: var(--space-5);
+    width: 1rem;
+    height: 1rem;
   }
 
-  /* A lone svg child is an icon-only button: equal padding on every side. */
+  /* A lone svg child is an icon-only button. The label input makes any child one. */
   .tesso-button:has(> svg:only-child) {
+    min-width: var(--control-md, 2.25rem);
     padding: var(--space-2);
+  }
+
+  .tesso-button-icon {
+    width: var(--control-md, 2.25rem);
+    padding: 0;
   }
 
   .tesso-button:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  .tesso-button:active:not(:disabled) {
-    transform: translateY(0.5px);
   }
 
   .tesso-button[aria-busy="true"] {
@@ -49,17 +52,17 @@
   .tesso-button[aria-busy="true"]::before {
     content: "";
     box-sizing: border-box;
-    display: inline-block;
     flex-shrink: 0;
-    width: 1em;
-    height: 1em;
+    width: 0.875rem;
+    height: 0.875rem;
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
   }
 
   /* The spinner takes the icon's place, so an icon-only button stays square. */
-  .tesso-button[aria-busy="true"]:has(> svg:only-child) > svg {
+  .tesso-button[aria-busy="true"]:has(> svg:only-child) > svg,
+  .tesso-button-icon[aria-busy="true"] > * {
     display: none;
   }
 
@@ -68,106 +71,88 @@
     cursor: not-allowed;
   }
 
-  .tesso-button-primary,
-  .tesso-button-secondary,
-  .tesso-button-danger {
-    background-image: linear-gradient(180deg, oklch(100% 0 0 / 0.25) 0%, oklch(100% 0 0 / 0) 100%);
-    box-shadow:
-      var(--elevation),
-      inset 0 1px 1px oklch(100% 0 0 / 0.12),
-      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
-  }
-
-  .tesso-button-primary:active:not(:disabled),
-  .tesso-button-danger:active:not(:disabled) {
-    box-shadow:
-      inset 0 1px 1px oklch(100% 0 0 / 0.12),
-      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
-  }
-
   .tesso-button-primary {
     background-color: var(--primary);
     color: var(--primary-foreground);
   }
 
+  /* Ink is close to --foreground, so a mix with that would not show. */
   .tesso-button-primary:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+    background-color: color-mix(in oklab, var(--primary) 75%, var(--muted-foreground));
   }
 
   .tesso-button-secondary {
+    border-color: var(--border);
     background-color: var(--secondary);
     color: var(--secondary-foreground);
-    box-shadow:
-      var(--elevation),
-      inset 0 0 0 1px var(--border),
-      inset 0 1px 1px oklch(100% 0 0 / 0.12),
-      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
   }
 
   .tesso-button-secondary:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--secondary) 94%, var(--foreground));
-  }
-
-  .tesso-button-secondary:active:not(:disabled) {
-    box-shadow:
-      inset 0 0 0 1px var(--border),
-      inset 0 1px 1px oklch(100% 0 0 / 0.12),
-      inset 0 -1px 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+    border-color: var(--input);
+    background-color: color-mix(in oklab, var(--secondary) 96%, var(--foreground));
   }
 
   .tesso-button-quiet {
-    background-color: var(--muted);
     color: var(--foreground);
-    box-shadow: none;
   }
 
   .tesso-button-quiet:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--muted) 94%, var(--foreground));
+    background-color: var(--accent);
+    color: var(--accent-foreground);
   }
 
-  /* There's no --destructive-foreground; the danger button uses --primary-foreground for its text. */
   .tesso-button-danger {
     background-color: var(--destructive);
-    color: var(--primary-foreground);
+    color: var(--destructive-foreground, var(--primary-foreground));
   }
 
   .tesso-button-danger:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
+    background-color: color-mix(in oklab, var(--destructive) 86%, var(--foreground));
   }
 
   .tesso-button-sm {
+    gap: var(--space-1);
+    min-height: var(--control-sm, 1.75rem);
     padding: var(--space-1) var(--space-2);
-    border-radius: var(--corner-tight);
-    font-size: var(--type-sm);
+    font-size: var(--type-xs);
   }
 
   .tesso-button-sm:has(> svg:only-child) {
+    min-width: var(--control-sm, 1.75rem);
     padding: var(--space-1);
   }
 
+  .tesso-button-icon.tesso-button-sm {
+    width: var(--control-sm, 1.75rem);
+    padding: 0;
+  }
+
   .tesso-button-lg {
-    gap: calc(var(--space-1) * 1.5);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius);
-    font-size: var(--type-lg);
-    line-height: calc(var(--type-lg) * var(--lead-tight));
+    min-height: var(--control-lg, 2.75rem);
+    padding: var(--space-2) var(--space-5);
+    font-size: var(--type-base);
   }
 
   .tesso-button-lg > svg {
-    width: var(--space-6);
-    height: var(--space-6);
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .tesso-button-lg:has(> svg:only-child) {
-    padding: var(--space-3);
+    min-width: var(--control-lg, 2.75rem);
+    padding: var(--space-2);
+  }
+
+  .tesso-button-icon.tesso-button-lg {
+    width: var(--control-lg, 2.75rem);
+    padding: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .tesso-button {
       transition:
         background-color var(--duration) var(--ease),
-        box-shadow var(--duration) var(--ease),
-        transform var(--duration) var(--ease);
+        border-color var(--duration) var(--ease);
     }
 
     .tesso-button[aria-busy="true"]::before {
@@ -178,12 +163,6 @@
   @keyframes tesso-button-spin {
     to {
       transform: rotate(360deg);
-    }
-  }
-
-  @media (forced-colors: active) {
-    .tesso-button {
-      border: 1px solid ButtonText;
     }
   }
 }
@@ -353,22 +332,30 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: calc(var(--space-5) * 2);
-    padding: var(--space-2) var(--space-3);
+    min-height: var(--control-md, 2.25rem);
+    padding: 0 var(--space-3);
     border: 1px solid var(--input);
     border-radius: var(--corner-tight);
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--card);
+    color: var(--card-foreground);
     font: inherit;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+    transition: border-color var(--duration) var(--ease);
   }
 
   .tesso-input::placeholder {
     color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  .tesso-input:hover:not(:disabled) {
+    border-color: var(--foreground);
   }
 
   .tesso-input:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   .tesso-input:disabled {
@@ -376,20 +363,27 @@
     cursor: not-allowed;
   }
 
-  .tesso-input-invalid {
+  .tesso-input-invalid,
+  .tesso-input-invalid:hover:not(:disabled) {
     border-color: var(--destructive);
   }
 
   .tesso-input-sm {
-    min-height: calc(var(--space-4) * 2);
-    padding: var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    min-height: var(--control-sm, 1.75rem);
+    padding: 0 var(--space-2);
     font-size: var(--type-xs);
   }
 
   .tesso-input-lg {
-    min-height: calc(var(--space-6) * 2);
-    padding: var(--space-3) var(--space-4);
+    min-height: var(--control-lg, 2.75rem);
     font-size: var(--type-base);
+  }
+
+  /* iOS zooms in on a field with text under 16px. */
+  @media (pointer: coarse) {
+    .tesso-input {
+      font-size: max(1rem, var(--type-sm));
+    }
   }
 }
 /* /tesso:input */
@@ -404,7 +398,7 @@
     gap: var(--space-1);
     color: var(--foreground);
     font-size: var(--type-sm);
-    font-weight: 500;
+    font-weight: 550;
     line-height: var(--lead-normal);
   }
 
@@ -434,23 +428,31 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: calc(var(--space-6) * 4);
+    min-height: 4rem;
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--input);
     border-radius: var(--corner-tight);
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--card);
+    color: var(--card-foreground);
     font: inherit;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
     resize: vertical;
+    transition: border-color var(--duration) var(--ease);
   }
 
   .tesso-textarea::placeholder {
     color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  .tesso-textarea:hover:not(:disabled) {
+    border-color: var(--foreground);
   }
 
   .tesso-textarea:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   .tesso-textarea:disabled {
@@ -458,8 +460,16 @@
     cursor: not-allowed;
   }
 
-  .tesso-textarea-invalid {
+  .tesso-textarea-invalid,
+  .tesso-textarea-invalid:hover:not(:disabled) {
     border-color: var(--destructive);
+  }
+
+  /* iOS zooms in on a field with text under 16px. */
+  @media (pointer: coarse) {
+    .tesso-textarea {
+      font-size: max(1rem, var(--type-sm));
+    }
   }
 }
 /* /tesso:textarea */
@@ -471,7 +481,7 @@
   .tesso-checkbox {
     display: inline-grid;
     grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
     column-gap: var(--space-2);
     color: var(--foreground);
     font-size: var(--type-sm);
@@ -480,39 +490,51 @@
     cursor: pointer;
   }
 
+  /* The margin centers the box on the first line of the label. */
   .tesso-checkbox-input {
     appearance: none;
     box-sizing: border-box;
     display: inline-grid;
     place-content: center;
-    width: var(--space-4);
-    height: var(--space-4);
-    margin: 0;
-    border: 1px solid var(--muted-foreground);
-    border-radius: calc(var(--corner-tight) - 2px);
-    background: var(--background);
+    width: 1rem;
+    height: 1rem;
+    margin: calc((1lh - 1rem) / 2) 0 0;
+    border: 1px solid var(--input);
+    border-radius: var(--corner-tightest, 3px);
+    background: var(--card);
     color: var(--primary-foreground);
+    font: inherit;
     cursor: pointer;
   }
 
   .tesso-checkbox-input::before {
     content: none;
-    width: var(--space-3);
-    height: var(--space-3);
     background-color: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6.1 11.6 2.8 8.3l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6.1 11.6 2.8 8.3l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-  }
-
-  .tesso-checkbox-input:checked {
-    border-color: var(--primary);
-    background: var(--primary);
   }
 
   .tesso-checkbox-input:checked::before {
     content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .tesso-checkbox-input:indeterminate::before {
+    content: "";
+    width: 0.5rem;
+    height: 2px;
+    mask: none;
+  }
+
+  .tesso-checkbox-input:hover:not(:disabled) {
+    border-color: var(--foreground);
+  }
+
+  .tesso-checkbox-input:is(:checked, :indeterminate),
+  .tesso-checkbox-input:is(:checked, :indeterminate):hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary);
   }
 
   .tesso-checkbox-invalid .tesso-checkbox-input {
@@ -544,10 +566,14 @@
       color: CanvasText;
     }
 
-    .tesso-checkbox-input:checked {
+    .tesso-checkbox-input:is(:checked, :indeterminate) {
       border-color: Highlight;
       background: Highlight;
       color: HighlightText;
+    }
+
+    .tesso-checkbox-input::before {
+      forced-color-adjust: none;
     }
   }
 }
@@ -570,20 +596,28 @@
 
   .tesso-switch-control {
     appearance: none;
-    position: relative;
+    box-sizing: border-box;
     flex: none;
-    width: calc(var(--space-5) + var(--space-6));
-    height: var(--space-6);
-    padding: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 2px;
     border: 1px solid var(--input);
     border-radius: 999px;
-    background: var(--background);
+    background: color-mix(in oklab, var(--foreground) 10%, var(--card));
     cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
   }
 
-  .tesso-switch-checked {
+  .tesso-switch-control:hover:not(:disabled) {
+    border-color: var(--foreground);
+  }
+
+  .tesso-switch-checked,
+  .tesso-switch-checked:hover:not(:disabled) {
+    border-color: var(--primary);
     background: var(--primary);
-    border-color: transparent;
   }
 
   .tesso-switch-invalid .tesso-switch-control {
@@ -591,20 +625,21 @@
   }
 
   .tesso-switch-thumb {
-    position: absolute;
-    top: calc(var(--space-1) / 2);
-    left: calc(var(--space-1) / 2);
-    width: calc(var(--space-4) + var(--space-1) / 2);
-    height: calc(var(--space-4) + var(--space-1) / 2);
-    border-radius: 999px;
-    background: var(--foreground);
-    box-shadow: var(--elevation);
+    display: block;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--muted-foreground);
     transition: transform var(--duration) var(--ease);
   }
 
   .tesso-switch-checked .tesso-switch-thumb {
-    transform: translateX(var(--space-5));
+    transform: translateX(1rem);
     background: var(--primary-foreground);
+  }
+
+  .tesso-switch-checked:dir(rtl) .tesso-switch-thumb {
+    transform: translateX(-1rem);
   }
 
   .tesso-switch-control:focus-visible {
@@ -622,8 +657,23 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .tesso-switch-control,
     .tesso-switch-thumb {
       transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-switch-thumb {
+      background: ButtonText;
+    }
+
+    .tesso-switch-checked {
+      background: Highlight;
+    }
+
+    .tesso-switch-checked .tesso-switch-thumb {
+      background: HighlightText;
     }
   }
 }
@@ -836,13 +886,12 @@
   .tesso-select::after {
     content: "";
     position: absolute;
-    top: 50%;
-    right: var(--space-3);
-    width: calc(var(--space-2) - 2px);
-    height: calc(var(--space-2) - 2px);
-    border-right: 1.5px solid var(--muted-foreground);
-    border-bottom: 1.5px solid var(--muted-foreground);
-    transform: translateY(-75%) rotate(45deg);
+    inset-block: 0;
+    inset-inline-end: var(--space-2);
+    width: 1rem;
+    background: var(--muted-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
     pointer-events: none;
   }
 
@@ -850,25 +899,28 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: calc(var(--space-5) * 2);
-    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);
+    min-height: var(--control-md, 2.25rem);
+    padding-block: 0;
+    padding-inline: var(--space-3) calc(var(--space-2) * 2 + 1rem);
     border: 1px solid var(--input);
     border-radius: var(--corner-tight);
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--card);
+    color: var(--card-foreground);
     font: inherit;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
     appearance: none;
     cursor: pointer;
+    transition: border-color var(--duration) var(--ease);
   }
 
-  .tesso-select-control option {
-    background: var(--background);
-    color: var(--foreground);
+  .tesso-select-control:hover:not(:disabled) {
+    border-color: var(--foreground);
   }
 
   .tesso-select-control:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   .tesso-select-control:disabled {
@@ -876,32 +928,42 @@
     cursor: not-allowed;
   }
 
+  .tesso-select-invalid .tesso-select-control,
+  .tesso-select-invalid .tesso-select-control:hover:not(:disabled) {
+    border-color: var(--destructive);
+  }
+
+  .tesso-select-control option {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
   .tesso-select:has(.tesso-select-control:disabled)::after {
     opacity: var(--disabled-opacity);
   }
 
-  .tesso-select-invalid .tesso-select-control {
-    border-color: var(--destructive);
-  }
-
   .tesso-select-sm .tesso-select-control {
-    min-height: calc(var(--space-4) * 2);
-    padding: var(--space-1) calc(var(--space-6) + var(--space-2)) var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    min-height: var(--control-sm, 1.75rem);
+    padding-inline-start: var(--space-2);
     font-size: var(--type-xs);
   }
 
-  .tesso-select-sm::after {
-    right: calc(var(--space-2) + var(--space-1) / 2);
-  }
-
   .tesso-select-lg .tesso-select-control {
-    min-height: calc(var(--space-6) * 2);
-    padding: var(--space-3) calc(var(--space-4) * 2 + var(--space-2)) var(--space-3) var(--space-4);
+    min-height: var(--control-lg, 2.75rem);
     font-size: var(--type-base);
   }
 
-  .tesso-select-lg::after {
-    right: var(--space-4);
+  @media (forced-colors: active) {
+    .tesso-select::after {
+      background: CanvasText;
+    }
+  }
+
+  /* iOS zooms in on a field with text under 16px. */
+  @media (pointer: coarse) {
+    .tesso-select .tesso-select-control {
+      font-size: max(1rem, var(--type-sm));
+    }
   }
 }
 /* /tesso:select */
@@ -922,7 +984,7 @@
     padding: 0;
     color: var(--foreground);
     font-size: var(--type-sm);
-    font-weight: 500;
+    font-weight: 550;
     line-height: var(--lead-normal);
   }
 
@@ -940,7 +1002,7 @@
 
   .tesso-radio {
     display: inline-flex;
-    align-items: center;
+    align-items: start;
     gap: var(--space-2);
     color: var(--foreground);
     font-size: var(--type-sm);
@@ -949,33 +1011,40 @@
     cursor: pointer;
   }
 
+  /* The margin centers the circle on the first line of the label. */
   .tesso-radio-input {
     appearance: none;
     box-sizing: border-box;
     display: inline-grid;
     flex: none;
     place-content: center;
-    width: var(--space-4);
-    height: var(--space-4);
-    margin: 0;
-    border: 1px solid var(--muted-foreground);
+    width: 1rem;
+    height: 1rem;
+    margin: calc((1lh - 1rem) / 2) 0 0;
+    border: 1px solid var(--input);
     border-radius: 999px;
-    background: var(--background);
+    background: var(--card);
     color: var(--primary-foreground);
+    font: inherit;
     cursor: pointer;
   }
 
   .tesso-radio-input::before {
     content: "";
-    width: var(--space-2);
-    height: var(--space-2);
+    width: 0.375rem;
+    height: 0.375rem;
     border-radius: 999px;
     background: currentColor;
     transform: scale(0);
     transition: transform var(--duration) var(--ease);
   }
 
-  .tesso-radio-input:checked {
+  .tesso-radio-input:hover:not(:disabled) {
+    border-color: var(--foreground);
+  }
+
+  .tesso-radio-input:checked,
+  .tesso-radio-input:checked:hover:not(:disabled) {
     border-color: var(--primary);
     background: var(--primary);
   }
@@ -1429,32 +1498,24 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* Icon-only padding — matches .tesso-button:has(> svg:only-child) sizes. */
   .tesso-theme-toggle {
-    padding: var(--space-2);
+    width: var(--control-md, 2.25rem);
+    padding: 0;
   }
 
   .tesso-button-sm.tesso-theme-toggle {
-    padding: var(--space-1);
+    width: var(--control-sm, 1.75rem);
   }
 
   .tesso-button-lg.tesso-theme-toggle {
-    padding: var(--space-3);
+    width: var(--control-lg, 2.75rem);
   }
 
   .tesso-theme-toggle-icon {
-    display: block;
     flex: none;
-    width: var(--space-5);
-    height: var(--space-5);
+    width: var(--space-4);
+    height: var(--space-4);
     background-color: currentColor;
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
-    mask-mode: alpha;
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    -webkit-mask-size: contain;
     pointer-events: none;
   }
 
@@ -1463,18 +1524,18 @@
   }
 
   .tesso-button-lg .tesso-theme-toggle-icon {
-    width: var(--space-6);
-    height: var(--space-6);
+    width: var(--space-5);
+    height: var(--space-5);
   }
 
   .tesso-theme-toggle-icon-sun {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.05 4.05l1.06 1.06M14.89 14.89l1.06 1.06M4.05 15.95l1.06-1.06M14.89 5.11l1.06-1.06' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.05 4.05l1.06 1.06M14.89 14.89l1.06 1.06M4.05 15.95l1.06-1.06M14.89 5.11l1.06-1.06' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
   .tesso-theme-toggle-icon-moon {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
   @media (forced-colors: active) {
@@ -1491,14 +1552,14 @@
 @layer components {
   .tesso-field {
     display: grid;
-    gap: var(--space-2);
+    gap: 0.375rem;
   }
 
   .tesso-field-label {
     justify-self: start;
     color: var(--foreground);
     font-size: var(--type-sm);
-    font-weight: 500;
+    font-weight: 550;
     line-height: var(--lead-normal);
   }
 
@@ -1509,15 +1570,39 @@
   .tesso-field-help {
     margin: 0;
     color: var(--muted-foreground);
-    font-size: var(--type-sm);
+    font-size: var(--type-xs);
     line-height: var(--lead-normal);
   }
 
   .tesso-field-error {
+    display: flex;
+    align-items: start;
+    gap: 0.375rem;
     margin: 0;
     color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));
-    font-size: var(--type-sm);
+    font-size: var(--type-xs);
+    font-weight: 500;
     line-height: var(--lead-normal);
+  }
+
+  .tesso-field-error[hidden] {
+    display: none;
+  }
+
+  .tesso-field-error::before {
+    content: "";
+    flex: none;
+    width: 0.875rem;
+    height: 1lh;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .tesso-field-error::before {
+      background: CanvasText;
+    }
   }
 }
 /* /tesso:field */
@@ -1810,13 +1895,12 @@
   .tesso-combobox-control::after {
     content: "";
     position: absolute;
-    top: 50%;
-    right: var(--space-3);
-    width: calc(var(--space-2) - 2px);
-    height: calc(var(--space-2) - 2px);
-    border-right: 1.5px solid var(--muted-foreground);
-    border-bottom: 1.5px solid var(--muted-foreground);
-    transform: translateY(-75%) rotate(45deg);
+    inset-block: 0;
+    inset-inline-end: var(--space-2);
+    width: 1rem;
+    background: var(--muted-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
     pointer-events: none;
   }
 
@@ -1824,22 +1908,31 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: calc(var(--space-5) * 2);
-    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);
+    min-height: var(--control-md, 2.25rem);
+    padding-block: 0;
+    padding-inline: var(--space-3) calc(var(--space-2) * 2 + 1rem);
     border: 1px solid var(--input);
     border-radius: var(--corner-tight);
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--card);
+    color: var(--card-foreground);
     font: inherit;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+    transition: border-color var(--duration) var(--ease);
   }
 
   .tesso-combobox-input::placeholder {
     color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  .tesso-combobox-input:hover:not(:disabled) {
+    border-color: var(--foreground);
   }
 
   .tesso-combobox-input:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   .tesso-combobox-input:disabled {
@@ -1847,65 +1940,53 @@
     cursor: not-allowed;
   }
 
+  .tesso-combobox-invalid .tesso-combobox-input,
+  .tesso-combobox-invalid .tesso-combobox-input:hover:not(:disabled) {
+    border-color: var(--destructive);
+  }
+
   .tesso-combobox-control:has(.tesso-combobox-input:disabled)::after {
     opacity: var(--disabled-opacity);
   }
 
-  .tesso-combobox-invalid .tesso-combobox-input {
-    border-color: var(--destructive);
-  }
-
   .tesso-combobox-sm .tesso-combobox-input {
-    min-height: calc(var(--space-4) * 2);
-    padding: var(--space-1) calc(var(--space-6) + var(--space-2)) var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    min-height: var(--control-sm, 1.75rem);
+    padding-inline-start: var(--space-2);
     font-size: var(--type-xs);
   }
 
-  .tesso-combobox-sm .tesso-combobox-control::after {
-    right: calc(var(--space-2) + var(--space-1) / 2);
-  }
-
   .tesso-combobox-lg .tesso-combobox-input {
-    min-height: calc(var(--space-6) * 2);
-    padding: var(--space-3) calc(var(--space-4) * 2 + var(--space-2)) var(--space-3) var(--space-4);
+    min-height: var(--control-lg, 2.75rem);
     font-size: var(--type-base);
   }
 
-  .tesso-combobox-lg .tesso-combobox-control::after {
-    right: var(--space-4);
-  }
-
   .tesso-combobox-clearable .tesso-combobox-input {
-    padding-right: calc(var(--space-6) * 2 + var(--space-2));
+    padding-inline-end: calc(var(--space-3) + 2.5rem);
   }
 
   .tesso-combobox-clear {
     position: absolute;
-    top: 50%;
-    right: calc(var(--space-6) + var(--space-1));
+    inset-block: 0;
+    inset-inline-end: calc(var(--space-2) + 1rem);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--space-6);
-    height: var(--space-6);
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block: auto;
     padding: 0;
     border: 0;
-    border-radius: var(--corner-tight);
+    border-radius: var(--corner-tightest, 3px);
     background: transparent;
     color: var(--muted-foreground);
     font: inherit;
     font-size: var(--type-base);
     line-height: 1;
-    transform: translateY(-50%);
     cursor: pointer;
   }
 
   .tesso-combobox-clear[hidden] {
     display: none;
-  }
-
-  .tesso-combobox-lg .tesso-combobox-clear {
-    right: calc(var(--space-6) + var(--space-2));
   }
 
   .tesso-combobox-clear:hover {
@@ -1915,7 +1996,7 @@
 
   .tesso-combobox-clear:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 1px;
+    outline-offset: -1px;
   }
 
   /* Always on the page, so screen readers announce the text when it arrives. */
@@ -1959,7 +2040,8 @@
 
   .tesso-combobox-option {
     position: relative;
-    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);
+    padding-block: 0.4375rem;
+    padding-inline: var(--space-2) calc(var(--space-2) * 2 + 1rem);
     border-radius: var(--corner-tight);
     cursor: pointer;
   }
@@ -1974,19 +2056,18 @@
   }
 
   .tesso-combobox-option[aria-selected="true"] {
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .tesso-combobox-option[aria-selected="true"]::after {
     content: "";
     position: absolute;
-    top: 50%;
-    right: var(--space-3);
-    width: var(--space-1);
-    height: var(--space-2);
-    border: solid currentColor;
-    border-width: 0 1.5px 1.5px 0;
-    transform: translateY(-60%) rotate(45deg);
+    inset-block: 0;
+    inset-inline-end: var(--space-2);
+    width: 1rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
   .tesso-combobox-option[aria-disabled="true"] {
@@ -1997,7 +2078,7 @@
   .tesso-combobox-empty {
     display: none;
     margin: 0;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2);
     color: var(--muted-foreground);
   }
 
@@ -2010,6 +2091,18 @@
     .tesso-combobox-option-active {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+
+    .tesso-combobox-control::after,
+    .tesso-combobox-option[aria-selected="true"]::after {
+      background: CanvasText;
+    }
+  }
+
+  /* iOS zooms in on a field with text under 16px. */
+  @media (pointer: coarse) {
+    .tesso-combobox .tesso-combobox-input {
+      font-size: max(1rem, var(--type-sm));
     }
   }
 }

@@ -3,6 +3,7 @@
     type="{{ state.type_name }}"
     class="{{ state.classes() }}"
     disabled="{{ state.disabled.get() }}"
+    aria-label="{{ state.aria_label() }}"
     aria-busy="{{ state.aria_busy() }}"
     aria-disabled="{{ state.aria_disabled() }}"
     on:click="state.press(&event)"

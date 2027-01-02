@@ -6,11 +6,8 @@
     "button"
   ],
   "cssVariables": [
-    "--space-1",
-    "--space-2",
-    "--space-3",
-    "--space-5",
-    "--space-6"
+    "--space-4",
+    "--space-5"
   ],
   "tessoUi": "0.5.0",
   "fusor": "0.1.7",
@@ -31,7 +28,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "theme-toggle",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* Icon-only padding — matches .tesso-button:has(> svg:only-child) sizes. */\n  .tesso-theme-toggle {\n    padding: var(--space-2);\n  }\n\n  .tesso-button-sm.tesso-theme-toggle {\n    padding: var(--space-1);\n  }\n\n  .tesso-button-lg.tesso-theme-toggle {\n    padding: var(--space-3);\n  }\n\n  .tesso-theme-toggle-icon {\n    display: block;\n    flex: none;\n    width: var(--space-5);\n    height: var(--space-5);\n    background-color: currentColor;\n    mask-repeat: no-repeat;\n    mask-position: center;\n    mask-size: contain;\n    mask-mode: alpha;\n    -webkit-mask-repeat: no-repeat;\n    -webkit-mask-position: center;\n    -webkit-mask-size: contain;\n    pointer-events: none;\n  }\n\n  .tesso-theme-toggle-icon[hidden] {\n    display: none;\n  }\n\n  .tesso-button-lg .tesso-theme-toggle-icon {\n    width: var(--space-6);\n    height: var(--space-6);\n  }\n\n  .tesso-theme-toggle-icon-sun {\n    mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.05 4.05l1.06 1.06M14.89 14.89l1.06 1.06M4.05 15.95l1.06-1.06M14.89 5.11l1.06-1.06' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\");\n    -webkit-mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.05 4.05l1.06 1.06M14.89 14.89l1.06 1.06M4.05 15.95l1.06-1.06M14.89 5.11l1.06-1.06' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\");\n  }\n\n  .tesso-theme-toggle-icon-moon {\n    mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\");\n    -webkit-mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\");\n  }\n\n  @media (forced-colors: active) {\n    .tesso-theme-toggle-icon {\n      background-color: ButtonText;\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-theme-toggle {\n    width: var(--control-md, 2.25rem);\n    padding: 0;\n  }\n\n  .tesso-button-sm.tesso-theme-toggle {\n    width: var(--control-sm, 1.75rem);\n  }\n\n  .tesso-button-lg.tesso-theme-toggle {\n    width: var(--control-lg, 2.75rem);\n  }\n\n  .tesso-theme-toggle-icon {\n    flex: none;\n    width: var(--space-4);\n    height: var(--space-4);\n    background-color: currentColor;\n    pointer-events: none;\n  }\n\n  .tesso-theme-toggle-icon[hidden] {\n    display: none;\n  }\n\n  .tesso-button-lg .tesso-theme-toggle-icon {\n    width: var(--space-5);\n    height: var(--space-5);\n  }\n\n  .tesso-theme-toggle-icon-sun {\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/%3E%3C/svg%3E\")\n      center / contain no-repeat;\n  }\n\n  .tesso-theme-toggle-icon-moon {\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/%3E%3C/svg%3E\")\n      center / contain no-repeat;\n  }\n\n  @media (forced-colors: active) {\n    .tesso-theme-toggle-icon {\n      background-color: ButtonText;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -75,7 +72,8 @@
       "5dc0c4578dbb",
       "fd5f6142b82b",
       "cf5ccd99a4c2",
-      "40c1115ba05b"
+      "40c1115ba05b",
+      "4ce02ec9dc86"
     ]
   }
 }
