@@ -1,0 +1,60 @@
+{
+  "name": "avatar",
+  "title": "Avatar",
+  "description": "A picture of a person or team, with their initials when there is no picture or it does not load.",
+  "dependencies": [],
+  "cssVariables": [
+    "--card",
+    "--corner-tight",
+    "--foreground",
+    "--primary",
+    "--type-base",
+    "--type-sm",
+    "--type-xs"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/avatar.html",
+      "content": "<template rust:component=\"Avatar\">\n  <span\n    class=\"{{ state.classes() }}\"\n    role=\"{{ state.role() }}\"\n    aria-label=\"{{ state.aria_label() }}\"\n    aria-hidden=\"{{ state.aria_hidden() }}\"\n  >\n    <span aria-hidden=\"true\" hidden=\"{{ state.has_loaded() }}\">{{ state.initials() }}</span>\n    <img\n      class=\"tesso-avatar-image\"\n      alt=\"\"\n      src=\"{{ state.image() }}\"\n      hidden=\"{{ state.image_hidden() }}\"\n      on:load=\"state.settle(true)\"\n      on:error=\"state.settle(false)\"\n    >\n  </span>\n</template>\n"
+    },
+    {
+      "target": "src/avatar.rs",
+      "content": "//! Avatar copied by `tesso add avatar`.\n//!\n//! A person's or team's picture. `name` is what screen readers say, and its\n//! initials show while there is no picture, while one loads, and when it fails\n//! to load. `src` is the picture's address. Both are `Live<String>`, so end\n//! them with `.into()`.\n//!\n//! `size` is `sm`, `md` (default), or `lg`, as tall as the controls of that\n//! size. Set `decorative` when the name is in the text beside it, so screen\n//! readers do not say it twice. `class` adds your own classes.\n\nuse fusor::prelude::*;\n\nuse crate::live::Live;\n\n#[derive(FromInputs)]\npub struct Avatar {\n    #[input]\n    name: Live<String>,\n    #[input(default = String::new().into())]\n    src: Live<String>,\n    #[input(default = \"md\")]\n    size: &'static str,\n    #[input(default = false)]\n    decorative: bool,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n    /// The last `src` the browser finished with, and whether it loaded.\n    #[local(init = signal((String::new(), false)))]\n    settled: Signal<(String, bool)>,\n}\n\nimpl Avatar {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-avatar\");\n        match self.size {\n            \"sm\" => out.push_str(\" tesso-avatar-sm\"),\n            \"lg\" => out.push_str(\" tesso-avatar-lg\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn is_hidden(&self) -> bool {\n        self.decorative || self.name.get().trim().is_empty()\n    }\n\n    fn role(&self) -> Option<&'static str> {\n        (!self.is_hidden()).then_some(\"img\")\n    }\n\n    fn aria_label(&self) -> Option<String> {\n        (!self.is_hidden()).then(|| self.name.get())\n    }\n\n    fn aria_hidden(&self) -> Option<&'static str> {\n        self.is_hidden().then_some(\"true\")\n    }\n\n    fn initials(&self) -> String {\n        initials(&self.name.get())\n    }\n\n    fn image(&self) -> Option<String> {\n        Some(self.src.get()).filter(|src| !src.is_empty())\n    }\n\n    fn has_loaded(&self) -> bool {\n        self.image().is_some_and(|src| self.settled.get() == (src, true))\n    }\n\n    fn image_hidden(&self) -> bool {\n        self.image().is_none_or(|src| self.settled.get() == (src, false))\n    }\n\n    fn settle(&self, loaded: bool) {\n        self.settled.set((self.src.get(), loaded));\n    }\n}\n\n/// The first letters of the first and last word. Scripts without capital\n/// letters, such as Chinese or Arabic, get one letter, because two either do\n/// not fit or join into something else.\nfn initials(name: &str) -> String {\n    let mut words = name.split_whitespace().filter_map(first_letter);\n    let Some(first) = words.next() else {\n        return name.trim().chars().take(1).collect();\n    };\n    let last = words.next_back().filter(|last| stands_alone(&first) && stands_alone(last));\n    format!(\"{first}{}\", last.unwrap_or_default()).to_uppercase()\n}\n\n/// A word's first letter or digit, with any accents written after it.\nfn first_letter(word: &str) -> Option<String> {\n    let start = word.find(char::is_alphanumeric)?;\n    let mut rest = word[start..].chars();\n    let letter = rest.next()?;\n    let accents = rest.take_while(|next| matches!(next, '\\u{300}'..='\\u{36f}'));\n    Some(std::iter::once(letter).chain(accents).collect())\n}\n\nfn stands_alone(letter: &str) -> bool {\n    letter.chars().next().is_some_and(|c| c.is_uppercase() || c.is_lowercase() || c.is_ascii_digit())\n}\n\nfusor::template!(\"web/components/avatar.html\");\n\n#[cfg(test)]\nmod tests {\n    use super::initials;\n\n    #[test]\n    fn one_word_gives_one_letter() {\n        assert_eq!(initials(\"Ada\"), \"A\");\n        assert_eq!(initials(\"  ada  \"), \"A\");\n        assert_eq!(initials(\"ada@example.com\"), \"A\");\n    }\n\n    #[test]\n    fn several_words_give_the_first_and_the_last() {\n        assert_eq!(initials(\"Ines Moreau\"), \"IM\");\n        assert_eq!(initials(\"Gabriel José de la Concordia García Márquez\"), \"GM\");\n        assert_eq!(initials(\"mary-jane o'neil\"), \"MO\");\n        assert_eq!(initials(\"Team 42\"), \"T4\");\n    }\n\n    #[test]\n    fn punctuation_is_not_an_initial() {\n        assert_eq!(initials(\"\\\"Bob\\\" (Acme)\"), \"BA\");\n        assert_eq!(initials(\"Copper & Pine\"), \"CP\");\n        assert_eq!(initials(\"Atlas -\"), \"A\");\n    }\n\n    #[test]\n    fn other_scripts_with_capitals_work_the_same() {\n        assert_eq!(initials(\"Лев Толстой\"), \"ЛТ\");\n        assert_eq!(initials(\"σωκράτης πλάτων\"), \"ΣΠ\");\n        assert_eq!(initials(\"Élodie Ångström\"), \"ÉÅ\");\n        assert_eq!(initials(\"E\\u{301}lodie Roux\"), \"E\\u{301}R\");\n    }\n\n    #[test]\n    fn scripts_without_capitals_give_one_letter() {\n        assert_eq!(initials(\"王小明\"), \"王\");\n        assert_eq!(initials(\"山田 太郎\"), \"山\");\n        assert_eq!(initials(\"김 민수\"), \"김\");\n        assert_eq!(initials(\"محمد علي\"), \"م\");\n        assert_eq!(initials(\"Ada 王\"), \"A\");\n    }\n\n    #[test]\n    fn a_name_without_letters_keeps_its_first_sign() {\n        assert_eq!(initials(\"🦀 🦀\"), \"🦀\");\n        assert_eq!(initials(\"   \"), \"\");\n        assert_eq!(initials(\"\"), \"\");\n    }\n}\n"
+    },
+    {
+      "target": "src/live.rs",
+      "content": "//! Live inputs copied by `tesso add` with the components that use them.\n//!\n//! Fusor reads a component's inputs once, when it creates the component, so a\n//! plain `bool` never changes afterwards. A `Live<bool>` is read again whenever\n//! the signals behind it change. Pass a fixed value or something reactive, and\n//! end it with `.into()`:\n//!\n//! - `disabled=\"{{ true.into() }}\"`\n//! - `disabled=\"{{ state.saving.clone().into() }}\"` for a `Signal` or `Memo`\n//! - `disabled=\"{{ state.locked().into() }}\"` for a method returning `Derived<bool>`\n\nuse fusor::prelude::*;\n\n#[derive(Clone)]\npub struct Live<T>(Derived<T>);\n\nimpl<T> Live<T> {\n    /// The current value. Reading it in a template keeps the template up to date.\n    pub fn get(&self) -> T {\n        self.0.get()\n    }\n}\n\nimpl<T: Clone + 'static> From<T> for Live<T> {\n    fn from(value: T) -> Self {\n        Self(derived(move || value.clone()))\n    }\n}\n\nimpl From<&'static str> for Live<String> {\n    fn from(value: &'static str) -> Self {\n        Self(derived(move || value.to_owned()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Signal<T>> for Live<T> {\n    fn from(value: Signal<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Memo<T>> for Live<T> {\n    fn from(value: Memo<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T> From<Derived<T>> for Live<T> {\n    fn from(value: Derived<T>) -> Self {\n        Self(value)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_string_literal_is_a_live_string() {\n        assert_eq!(Live::<String>::from(\"hello\").get(), \"hello\");\n    }\n\n    #[test]\n    fn plain_values_still_convert() {\n        let s: Live<String> = String::new().into();\n        assert_eq!(s.get(), \"\");\n        assert!(Live::<bool>::from(true).get());\n    }\n}\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "avatar",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-avatar {\n    display: inline-grid;\n    flex: none;\n    place-items: center;\n    box-sizing: border-box;\n    width: var(--control-md, 2.25rem);\n    height: var(--control-md, 2.25rem);\n    overflow: hidden;\n    border-radius: var(--corner-tight);\n    background: color-mix(in oklab, var(--primary) 14%, var(--card));\n    color: color-mix(in oklab, var(--primary) 80%, var(--foreground));\n    font-size: var(--type-sm);\n    font-weight: 600;\n    line-height: 1;\n    white-space: nowrap;\n    vertical-align: middle;\n    user-select: none;\n  }\n\n  .tesso-avatar-sm {\n    width: var(--control-sm, 1.75rem);\n    height: var(--control-sm, 1.75rem);\n    font-size: calc(var(--type-xs) * 0.85);\n  }\n\n  .tesso-avatar-lg {\n    width: var(--control-lg, 2.75rem);\n    height: var(--control-lg, 2.75rem);\n    font-size: var(--type-base);\n  }\n\n  .tesso-avatar > * {\n    grid-area: 1 / 1;\n  }\n\n  .tesso-avatar > [hidden] {\n    display: none;\n  }\n\n  .tesso-avatar-image {\n    display: block;\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n  }\n\n  @media (forced-colors: active) {\n    .tesso-avatar {\n      border: 1px solid CanvasText;\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "live"
+    },
+    {
+      "module": "avatar",
+      "use": "use crate::avatar::Avatar;"
+    }
+  ],
+  "history": {
+    "web/components/avatar.html": [
+      "2aeac5d2874d"
+    ],
+    "src/avatar.rs": [
+      "5b232882ce6a"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a",
+      "1c269ced6dbf"
+    ],
+    "css": [
+      "d6e62dd3702a"
+    ]
+  }
+}
