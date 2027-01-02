@@ -75,11 +75,24 @@ jobs:
           fusor build
           node split-not-found.mjs
       - name: Test the site in a browser, with axe
+        id: browser
         working-directory: e2e
         run: |
           npm ci
           npx playwright install --with-deps chromium
           npm test
+      # For a change that is meant to look different. CONTRIBUTING.md says how to use them.
+      - name: Take new reference screenshots
+        if: failure() && steps.browser.outcome == 'failure'
+        working-directory: e2e
+        run: npx playwright test visual --update-snapshots
+      - name: Keep the new screenshots
+        if: failure() && steps.browser.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: e2e/screenshots
+          retention-days: 7
       - name: Build the editor example
         working-directory: examples/editor
         run: |
