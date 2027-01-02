@@ -4,16 +4,15 @@
   "description": "Transient live-region messages: single Toast tied to a Signal<bool>, plus Toaster and ToastQueue for stacked toasts.",
   "dependencies": [],
   "cssVariables": [
+    "--accent",
+    "--accent-foreground",
     "--border",
     "--corner-tight",
     "--destructive",
     "--duration",
     "--ease",
     "--elevation-lg",
-    "--foreground",
     "--lead-normal",
-    "--lead-tight",
-    "--muted",
     "--muted-foreground",
     "--popover",
     "--popover-foreground",
@@ -24,8 +23,6 @@
     "--space-2",
     "--space-3",
     "--space-4",
-    "--space-6",
-    "--type-lg",
     "--type-sm"
   ],
   "tessoUi": "0.5.0",
@@ -33,7 +30,7 @@
   "files": [
     {
       "target": "web/components/toast.html",
-      "content": "<template rust:component=\"Toast\">\n  <div class=\"{{ state.region_classes() }}\" role=\"{{ state.role() }}\" aria-atomic=\"true\">\n    <div\n      class=\"{{ state.toast_classes() }}\"\n      hidden=\"{{ state.hidden() }}\"\n      on:mouseenter=\"state.on_hover(true)\"\n      on:mouseleave=\"state.on_hover(false)\"\n      on:focusin=\"state.on_focus(true)\"\n      on:focusout=\"state.on_focus(false)\"\n      on:keydown=\"state.on_keydown(&event)\"\n    >\n      <div class=\"tesso-toast-content\">\n        <p class=\"tesso-toast-title\" hidden=\"{{ state.title_hidden() }}\">{{ state.shown_title() }}</p>\n        <div class=\"tesso-toast-body\"><Children></Children></div>\n      </div>\n      <button type=\"button\" class=\"tesso-toast-close\" aria-label=\"Dismiss\" on:click=\"state.dismiss()\">\n        <span aria-hidden=\"true\">×</span>\n      </button>\n    </div>\n  </div>\n</template>\n"
+      "content": "<template rust:component=\"Toast\">\n  <div class=\"{{ state.region_classes() }}\" role=\"{{ state.role() }}\" aria-atomic=\"true\">\n    <div\n      class=\"{{ state.toast_classes() }}\"\n      hidden=\"{{ state.hidden() }}\"\n      on:mouseenter=\"state.on_hover(true)\"\n      on:mouseleave=\"state.on_hover(false)\"\n      on:focusin=\"state.on_focus(true)\"\n      on:focusout=\"state.on_focus(false)\"\n      on:keydown=\"state.on_keydown(&event)\"\n    >\n      <div class=\"tesso-toast-content\">\n        <p class=\"tesso-toast-title\" hidden=\"{{ state.title_hidden() }}\">{{ state.shown_title() }}</p>\n        <div class=\"tesso-toast-body\"><Children></Children></div>\n      </div>\n      <button type=\"button\" class=\"tesso-toast-close\" aria-label=\"Dismiss\" on:click=\"state.dismiss()\">\n        <span class=\"tesso-toast-close-icon\" aria-hidden=\"true\"></span>\n      </button>\n    </div>\n  </div>\n</template>\n"
     },
     {
       "target": "src/toast.rs",
@@ -49,13 +46,13 @@
     },
     {
       "target": "web/components/toaster.html",
-      "content": "<template rust:component=\"Toaster\">\n  <div class=\"{{ state.classes() }}\" role=\"region\" aria-label=\"Notifications\" aria-live=\"polite\">\n    <div class=\"tesso-toaster-list\">\n      <ForEach items=\"{{ state.items() }}\" key=\"{{ |item| item.id }}\" item=\"item\">\n        <div\n          class=\"{{ state.item_classes(item.get().variant) }}\"\n          role=\"{{ state.item_role(item.get().variant) }}\"\n          aria-atomic=\"true\"\n          on:mouseenter=\"state.on_hover(item.get().id, true)\"\n          on:mouseleave=\"state.on_hover(item.get().id, false)\"\n          on:focusin=\"state.on_focusin(item.get().id, &event)\"\n          on:focusout=\"state.on_focusout(item.get().id)\"\n          on:keydown=\"state.on_keydown(item.get().id, &event)\"\n        >\n          <div class=\"tesso-toast-content\">\n            <p class=\"tesso-toast-title\" hidden=\"{{ item.get().title.is_empty() }}\">{{ item.get().title }}</p>\n            <div class=\"tesso-toast-body\" hidden=\"{{ item.get().body.is_empty() }}\">{{ item.get().body }}</div>\n          </div>\n          <button type=\"button\" class=\"tesso-toast-close\" aria-label=\"Dismiss\" on:click=\"state.on_dismiss(item.get().id, &event)\">\n            <span aria-hidden=\"true\">×</span>\n          </button>\n        </div>\n      </ForEach>\n    </div>\n  </div>\n</template>\n"
+      "content": "<template rust:component=\"Toaster\">\n  <div class=\"{{ state.classes() }}\" role=\"region\" aria-label=\"Notifications\" aria-live=\"polite\">\n    <div class=\"tesso-toaster-list\">\n      <ForEach items=\"{{ state.items() }}\" key=\"{{ |item| item.id }}\" item=\"item\">\n        <div\n          class=\"{{ state.item_classes(item.get().variant) }}\"\n          role=\"{{ state.item_role(item.get().variant) }}\"\n          aria-atomic=\"true\"\n          on:mouseenter=\"state.on_hover(item.get().id, true)\"\n          on:mouseleave=\"state.on_hover(item.get().id, false)\"\n          on:focusin=\"state.on_focusin(item.get().id, &event)\"\n          on:focusout=\"state.on_focusout(item.get().id)\"\n          on:keydown=\"state.on_keydown(item.get().id, &event)\"\n        >\n          <div class=\"tesso-toast-content\">\n            <p class=\"tesso-toast-title\" hidden=\"{{ item.get().title.is_empty() }}\">{{ item.get().title }}</p>\n            <div class=\"tesso-toast-body\" hidden=\"{{ item.get().body.is_empty() }}\">{{ item.get().body }}</div>\n          </div>\n          <button type=\"button\" class=\"tesso-toast-close\" aria-label=\"Dismiss\" on:click=\"state.on_dismiss(item.get().id, &event)\">\n            <span class=\"tesso-toast-close-icon\" aria-hidden=\"true\"></span>\n          </button>\n        </div>\n      </ForEach>\n    </div>\n  </div>\n</template>\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "toast",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-toast-region {\n    position: fixed;\n    right: var(--space-4);\n    bottom: var(--space-4);\n    z-index: 50;\n    width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));\n  }\n\n  .tesso-toaster {\n    position: fixed;\n    z-index: 50;\n    width: min(calc(100vw - var(--space-4) * 2), calc(var(--space-6) * 15));\n  }\n\n  .tesso-toaster-bottom-end {\n    inset-block-end: var(--space-4);\n    inset-inline-end: var(--space-4);\n  }\n\n  .tesso-toaster-top-end {\n    inset-block-start: var(--space-4);\n    inset-inline-end: var(--space-4);\n  }\n\n  .tesso-toaster-bottom-start {\n    inset-block-end: var(--space-4);\n    inset-inline-start: var(--space-4);\n  }\n\n  .tesso-toaster-top-start {\n    inset-block-start: var(--space-4);\n    inset-inline-start: var(--space-4);\n  }\n\n  .tesso-toaster-list {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n  }\n\n  .tesso-toast {\n    box-sizing: border-box;\n    display: flex;\n    align-items: flex-start;\n    gap: var(--space-3);\n    width: 100%;\n    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    box-shadow: var(--elevation-lg);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-toast[hidden] {\n    display: none;\n  }\n\n  .tesso-toast-info {\n    border-color: color-mix(in oklab, var(--info, var(--primary)) 40%, var(--border));\n  }\n\n  .tesso-toast-success {\n    border-color: color-mix(in oklab, var(--success, var(--primary)) 45%, var(--border));\n    background: color-mix(in oklab, var(--success, var(--primary)) 8%, var(--popover));\n  }\n\n  .tesso-toast-warning {\n    border-color: color-mix(in oklab, var(--warning, var(--destructive)) 45%, var(--border));\n    background: color-mix(in oklab, var(--warning, var(--destructive)) 8%, var(--popover));\n  }\n\n  .tesso-toast-danger {\n    border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));\n    background: color-mix(in oklab, var(--destructive) 8%, var(--popover));\n  }\n\n  .tesso-toast-content {\n    display: flex;\n    flex: 1;\n    flex-direction: column;\n    gap: var(--space-1);\n    min-width: 0;\n  }\n\n  .tesso-toast-title {\n    margin: 0;\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-toast-title[hidden],\n  .tesso-toast-body[hidden],\n  .tesso-toast-body:empty {\n    display: none;\n  }\n\n  .tesso-toast-close {\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: var(--space-6);\n    height: var(--space-6);\n    padding: 0;\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: var(--muted-foreground);\n    font-family: inherit;\n    font-size: var(--type-lg);\n    font-weight: 400;\n    line-height: 1;\n    cursor: pointer;\n  }\n\n  .tesso-toast-close:hover {\n    background: var(--muted);\n    color: var(--foreground);\n  }\n\n  .tesso-toast-close:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-toast {\n      animation: tesso-toast-enter var(--duration) var(--ease);\n    }\n  }\n\n  @keyframes tesso-toast-enter {\n    from {\n      opacity: 0;\n      transform: translateY(var(--space-2));\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-toast-region {\n    position: fixed;\n    right: var(--space-4);\n    bottom: var(--space-4);\n    z-index: 50;\n    width: min(calc(100vw - var(--space-4) * 2), 22rem);\n  }\n\n  .tesso-toaster {\n    position: fixed;\n    z-index: 50;\n    width: min(calc(100vw - var(--space-4) * 2), 22rem);\n  }\n\n  .tesso-toaster-bottom-end {\n    inset-block-end: var(--space-4);\n    inset-inline-end: var(--space-4);\n  }\n\n  .tesso-toaster-top-end {\n    inset-block-start: var(--space-4);\n    inset-inline-end: var(--space-4);\n  }\n\n  .tesso-toaster-bottom-start {\n    inset-block-end: var(--space-4);\n    inset-inline-start: var(--space-4);\n  }\n\n  .tesso-toaster-top-start {\n    inset-block-start: var(--space-4);\n    inset-inline-start: var(--space-4);\n  }\n\n  .tesso-toaster-list {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n  }\n\n  .tesso-toast {\n    --tone: var(--muted-foreground);\n    --toast-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E\");\n    box-sizing: border-box;\n    display: flex;\n    align-items: flex-start;\n    gap: var(--space-3);\n    width: 100%;\n    padding: var(--space-3);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    box-shadow: var(--elevation-lg);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-toast[hidden] {\n    display: none;\n  }\n\n  .tesso-toast::before {\n    content: \"\";\n    flex: none;\n    width: 1rem;\n    height: 1rem;\n    margin-top: calc((1lh - 1rem) / 2);\n    background: var(--tone);\n    mask: var(--toast-icon) center / contain no-repeat;\n  }\n\n  .tesso-toast-info {\n    --tone: var(--info, var(--primary));\n  }\n\n  .tesso-toast-success {\n    --tone: var(--success, var(--primary));\n    --toast-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E\");\n  }\n\n  .tesso-toast-warning {\n    --tone: var(--warning, var(--destructive));\n    --toast-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E\");\n  }\n\n  .tesso-toast-danger {\n    --tone: var(--destructive);\n    --toast-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E\");\n  }\n\n  .tesso-toast-content {\n    display: flex;\n    flex: 1;\n    flex-direction: column;\n    min-width: 0;\n  }\n\n  .tesso-toast-title {\n    margin: 0;\n    font-weight: 600;\n  }\n\n  .tesso-toast-title:not([hidden]) + .tesso-toast-body {\n    color: var(--muted-foreground);\n  }\n\n  .tesso-toast-title[hidden],\n  .tesso-toast-body[hidden],\n  .tesso-toast-body:empty {\n    display: none;\n  }\n\n  .tesso-toast-close {\n    position: relative;\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: var(--control-sm, 1.75rem);\n    height: var(--control-sm, 1.75rem);\n    margin-block: calc(var(--space-1) * -1);\n    margin-inline-end: calc(var(--space-1) * -1);\n    padding: 0;\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: var(--muted-foreground);\n    cursor: pointer;\n  }\n\n  .tesso-toast-close-icon {\n    width: 1rem;\n    height: 1rem;\n    background: currentColor;\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E\") center / contain no-repeat;\n  }\n\n  .tesso-toast-close:hover {\n    background: var(--accent);\n    color: var(--accent-foreground);\n  }\n\n  .tesso-toast-close:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -2px;\n  }\n\n  @media (pointer: coarse) {\n    .tesso-toast-close::after {\n      content: \"\";\n      position: absolute;\n      inset: calc(var(--space-2) * -1);\n    }\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-toast {\n      animation: tesso-toast-enter var(--duration) var(--ease);\n    }\n  }\n\n  @keyframes tesso-toast-enter {\n    from {\n      opacity: 0;\n      transform: translateY(var(--space-2));\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-toast::before {\n      background: CanvasText;\n    }\n\n    .tesso-toast-close-icon {\n      background: ButtonText;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -87,7 +84,8 @@
     "web/components/toast.html": [
       "96a64606534f",
       "0d9a4ff8fa30",
-      "29c3b5e1c5bc"
+      "29c3b5e1c5bc",
+      "e655373311c1"
     ],
     "src/toast.rs": [
       "04929f2d860a",
@@ -99,7 +97,8 @@
       "adba8b79f251",
       "2f88150eb227",
       "1c09e490b786",
-      "8abc448c8b28"
+      "8abc448c8b28",
+      "d827cee36057"
     ],
     "src/live.rs": [
       "589738a8ad3a",
@@ -111,7 +110,8 @@
     ],
     "web/components/toaster.html": [
       "2620ccefeea7",
-      "92b2912b7a73"
+      "92b2912b7a73",
+      "4ceec9754566"
     ]
   }
 }

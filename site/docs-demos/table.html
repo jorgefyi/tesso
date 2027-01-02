@@ -2,6 +2,7 @@
   <Table label="Invoices">
     <thead>
       <tr>
+        <th scope="col"><span class="tesso-sr-only">Select</span></th>
         <SortHeader column="customer" sort="{{ state.sort.clone() }}">Customer</SortHeader>
         <th scope="col">Status</th>
         <SortHeader column="amount" align="end" sort="{{ state.sort.clone() }}">Amount</SortHeader>
@@ -9,9 +10,18 @@
     </thead>
     <tbody>
       <ForEach items="{{ state.invoices() }}" key="{{ |invoice| invoice.customer }}" item="invoice">
-        <tr>
+        <tr aria-selected="{{ state.is_picked(invoice.get().customer).to_string() }}">
+          <td>
+            <input
+              type="checkbox"
+              class="tesso-checkbox-input"
+              aria-label="{{ invoice.get().select_label() }}"
+              checked="{{ state.is_picked(invoice.get().customer) }}"
+              on:change="state.pick(invoice.get().customer)"
+            />
+          </td>
           <th scope="row">{{ invoice.get().customer }}</th>
-          <td>{{ invoice.get().status }}</td>
+          <td><Badge variant="{{ invoice.get().tone() }}">{{ invoice.get().status }}</Badge></td>
           <td class="tesso-table-end">{{ invoice.get().amount() }}</td>
         </tr>
       </ForEach>

@@ -1,0 +1,130 @@
+{
+  "name": "app-shell",
+  "title": "App Shell",
+  "description": "The frame of an app: a sidebar with links, and the page beside it. On small screens the sidebar becomes a top bar with a menu. Depends on button styles.",
+  "dependencies": [
+    "button"
+  ],
+  "cssVariables": [
+    "--accent",
+    "--border",
+    "--card",
+    "--card-foreground",
+    "--corner-tight",
+    "--duration",
+    "--ease",
+    "--elevation-lg",
+    "--foreground",
+    "--lead-normal",
+    "--lead-tight",
+    "--muted",
+    "--muted-foreground",
+    "--popover",
+    "--popover-foreground",
+    "--primary",
+    "--ring",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--track-tight",
+    "--type-base",
+    "--type-sm",
+    "--type-xs"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/app_shell.html",
+      "content": "<template rust:component=\"AppShell\">\n  <div class=\"{{ state.classes() }}\">\n    <a class=\"tesso-shell-skip\" href=\"{{ state.main_href() }}\" on:click=\"state.skip(&event)\">Skip to content</a>\n    <div class=\"tesso-shell-frame\">\n      <header class=\"tesso-shell-sidebar\">\n        <div class=\"tesso-shell-bar\">\n          <div class=\"tesso-shell-brand\"><Children name=\"brand\"></Children></div>\n          <button\n            type=\"button\"\n            class=\"tesso-button tesso-button-secondary tesso-shell-toggle\"\n            id=\"{{ state.toggle_id() }}\"\n            aria-label=\"Open menu\"\n            aria-haspopup=\"dialog\"\n            aria-expanded=\"{{ state.aria_expanded() }}\"\n            aria-controls=\"{{ state.menu_id() }}\"\n            on:click=\"state.open_menu()\"\n          ></button>\n        </div>\n        <dialog\n          class=\"tesso-shell-menu\"\n          id=\"{{ state.menu_id() }}\"\n          role=\"{{ state.menu_role() }}\"\n          aria-label=\"{{ state.menu_label() }}\"\n          on:pointerdown=\"state.on_pointer_down(&event)\"\n          on:click=\"state.on_click(&event)\"\n          on:close=\"state.on_close()\"\n        >\n          <div class=\"tesso-shell-panel\">\n            <div class=\"tesso-shell-panel-top\">\n              <span class=\"tesso-shell-panel-title\" aria-hidden=\"true\">Menu</span>\n              <button\n                type=\"button\"\n                class=\"tesso-button tesso-button-quiet tesso-shell-close\"\n                aria-label=\"Close menu\"\n                on:click=\"state.close_menu()\"\n              ></button>\n            </div>\n            <nav class=\"tesso-nav\" aria-label=\"{{ state.label }}\"><Children name=\"nav\"></Children></nav>\n            <div class=\"tesso-shell-footer\"><Children name=\"footer\"></Children></div>\n          </div>\n        </dialog>\n      </header>\n      <main class=\"tesso-shell-main\" id=\"{{ state.main_id() }}\" tabindex=\"-1\"><Children></Children></main>\n    </div>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/app_shell.rs",
+      "content": "//! AppShell copied by `tesso add app-shell`.\n//!\n//! The frame of an app: a sidebar with the brand, the navigation, and a footer,\n//! and the page beside it. The slots are `brand`, `nav`, and `footer`, and the\n//! children are the page. Put NavLink and NavGroup in `nav`. `label` names the\n//! navigation, and `class` adds your own classes to the root.\n//!\n//! In a narrow shell the sidebar becomes a top bar with a button that opens the\n//! navigation as a modal panel. Picking a link closes it, and so do Escape and a\n//! press outside. A slot can be placed only once, so both layouts are the same\n//! `<dialog>`: the CSS shows it as part of the sidebar when there is room, and it\n//! has no role then.\n//!\n//! Fusor has no element ref, so elements are found by id.\n\nuse std::cell::{Cell, RefCell};\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\nuse wasm_bindgen::closure::Closure;\n\n#[derive(FromInputs)]\npub struct AppShell {\n    #[input(default = \"Main\")]\n    label: &'static str,\n    #[input(default = \"\")]\n    class: &'static str,\n    #[local(init = next_id())]\n    id: String,\n    #[local(init = signal(false))]\n    open: Signal<bool>,\n    /// Whether the last press began on the backdrop.\n    #[local(init = Cell::new(false))]\n    backdrop_press: Cell<bool>,\n    #[local(init = RefCell::new(None))]\n    resize: RefCell<Option<ResizeListener>>,\n}\n\nimpl AppShell {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-shell\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn main_id(&self) -> String {\n        format!(\"{}-main\", self.id)\n    }\n\n    fn main_href(&self) -> String {\n        format!(\"#{}-main\", self.id)\n    }\n\n    fn menu_id(&self) -> String {\n        format!(\"{}-menu\", self.id)\n    }\n\n    fn toggle_id(&self) -> String {\n        format!(\"{}-toggle\", self.id)\n    }\n\n    fn aria_expanded(&self) -> &'static str {\n        if self.open.get() { \"true\" } else { \"false\" }\n    }\n\n    /// Part of the sidebar is not a dialog.\n    fn menu_role(&self) -> &'static str {\n        if self.open.get() { \"dialog\" } else { \"none\" }\n    }\n\n    fn menu_label(&self) -> Option<&'static str> {\n        self.open.get().then_some(\"Menu\")\n    }\n\n    /// Moves focus without adding to the history.\n    fn skip(&self, event: &web_sys::Event) {\n        if let Some(main) = find(&self.main_id()) {\n            event.prevent_default();\n            let _ = main.focus();\n            main.scroll_into_view();\n        }\n    }\n\n    fn menu(&self) -> Option<web_sys::HtmlDialogElement> {\n        find(&self.menu_id())?.dyn_into().ok()\n    }\n\n    fn open_menu(&self) {\n        let (Some(menu), Some(toggle)) = (self.menu(), find(&self.toggle_id())) else {\n            return;\n        };\n        // Safari does not focus a pressed button, and closing gives focus back to what had it.\n        let _ = toggle.focus();\n        self.open.set(true);\n        if menu.show_modal().is_err() {\n            self.open.set(false);\n            return;\n        }\n        // The button goes away when the sidebar has room again.\n        *self.resize.borrow_mut() = ResizeListener::new(move || {\n            if toggle.offset_width() == 0 {\n                menu.close();\n            }\n        });\n    }\n\n    fn close_menu(&self) {\n        if let Some(menu) = self.menu() {\n            menu.close();\n        }\n    }\n\n    /// `close` arrives late, so the menu can already be open again.\n    fn on_close(&self) {\n        if !self.menu().is_some_and(|menu| menu.open()) {\n            self.open.set(false);\n            self.resize.take();\n        }\n    }\n\n    /// The dialog fills the window, and the panel is inside it.\n    fn is_backdrop(&self, event: &web_sys::Event) -> bool {\n        event_element(event).is_some_and(|target| target.id() == self.menu_id())\n    }\n\n    fn on_pointer_down(&self, event: &web_sys::Event) {\n        self.backdrop_press.set(self.is_backdrop(event));\n    }\n\n    fn on_click(&self, event: &web_sys::Event) {\n        let on_backdrop = self.backdrop_press.replace(false) && self.is_backdrop(event);\n        if self.open.get() && (on_backdrop || leaves_page(event)) {\n            self.close_menu();\n        }\n    }\n}\n\nstruct ResizeListener {\n    window: web_sys::Window,\n    closure: Closure<dyn Fn()>,\n}\n\nimpl ResizeListener {\n    fn new(action: impl Fn() + 'static) -> Option<Self> {\n        let window = browser_window()?;\n        let closure = Closure::<dyn Fn()>::new(action);\n        window.add_event_listener_with_callback(\"resize\", closure.as_ref().unchecked_ref()).ok()?;\n        Some(Self { window, closure })\n    }\n}\n\nimpl Drop for ResizeListener {\n    fn drop(&mut self) {\n        let _ = self.window.remove_event_listener_with_callback(\"resize\", self.closure.as_ref().unchecked_ref());\n    }\n}\n\n/// Whether the click follows a link in this window. Ctrl+click and the like open another one.\nfn leaves_page(event: &web_sys::Event) -> bool {\n    let modified = event\n        .dyn_ref::<web_sys::MouseEvent>()\n        .is_some_and(|event| event.ctrl_key() || event.meta_key() || event.shift_key() || event.alt_key());\n    !modified\n        && event_element(event)\n            .and_then(|target| target.closest(\"a[href]\").ok().flatten())\n            .is_some_and(|link| link.get_attribute(\"target\").is_none_or(|target| target != \"_blank\"))\n}\n\nfn event_element(event: &web_sys::Event) -> Option<web_sys::Element> {\n    event.target()?.dyn_into().ok()\n}\n\n/// `None` outside a browser, where `web_sys::window` panics.\nfn browser_window() -> Option<web_sys::Window> {\n    if cfg!(target_arch = \"wasm32\") { web_sys::window() } else { None }\n}\n\nfn find(id: &str) -> Option<web_sys::HtmlElement> {\n    browser_window()?.document()?.get_element_by_id(id)?.dyn_into().ok()\n}\n\nfn next_id() -> String {\n    thread_local! {\n        static NEXT: Cell<u32> = const { Cell::new(1) };\n    }\n    let id = NEXT.with(|next| next.replace(next.get() + 1));\n    format!(\"tesso-shell-{id}\")\n}\n\nfusor::template!(\"web/components/app_shell.html\");\n"
+    },
+    {
+      "target": "web/components/nav_link.html",
+      "content": "<template rust:component=\"NavLink\">\n  <a\n    class=\"{{ state.classes() }}\"\n    href=\"{{ state.resolved_href() }}\"\n    data-fusor-link=\"{{ state.router_attr() }}\"\n    aria-current=\"{{ state.aria_current() }}\"\n  >\n    <span class=\"tesso-nav-link-icon\" aria-hidden=\"true\"><Children name=\"icon\"></Children></span>\n    <Children></Children>\n  </a>\n</template>\n"
+    },
+    {
+      "target": "src/nav_link.rs",
+      "content": "//! NavLink copied by `tesso add app-shell`.\n//!\n//! One page in the navigation of an AppShell. Use `href` for a fixed address, or\n//! `live_href` for one that follows a signal; `live_href` wins unless it is\n//! empty. Set `router` to let the Fusor router open the page without a full\n//! load. Set `current` on the link to the page the reader is on. An icon goes in\n//! the `icon` slot, and screen readers skip it. `class` adds your own classes.\n\nuse fusor::prelude::*;\n\nuse crate::live::Live;\n\n#[derive(FromInputs)]\npub struct NavLink {\n    #[input(default = \"\")]\n    href: &'static str,\n    #[input(default = String::new().into())]\n    live_href: Live<String>,\n    #[input(default = false)]\n    router: bool,\n    #[input(default = false.into())]\n    current: Live<bool>,\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl NavLink {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-nav-link\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn resolved_href(&self) -> String {\n        let live = self.live_href.get();\n        if live.is_empty() { self.href.to_owned() } else { live }\n    }\n\n    /// The attribute the Fusor router looks for on links it should handle.\n    fn router_attr(&self) -> Option<&'static str> {\n        self.router.then_some(\"\")\n    }\n\n    fn aria_current(&self) -> Option<&'static str> {\n        self.current.get().then_some(\"page\")\n    }\n}\n\nfusor::template!(\"web/components/nav_link.html\");\n"
+    },
+    {
+      "target": "web/components/nav_group.html",
+      "content": "<template rust:component=\"NavGroup\">\n  <div class=\"{{ state.classes() }}\" role=\"group\" aria-labelledby=\"{{ state.id.as_str() }}\">\n    <p class=\"tesso-nav-group-label\" id=\"{{ state.id.as_str() }}\">{{ state.label }}</p>\n    <Children></Children>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/nav_group.rs",
+      "content": "//! NavGroup copied by `tesso add app-shell`.\n//!\n//! NavLinks under a heading. `label` is the heading, and the name of the group\n//! for screen readers. `class` adds your own classes to the group.\n\nuse std::cell::Cell;\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct NavGroup {\n    #[input]\n    label: &'static str,\n    #[input(default = \"\")]\n    class: &'static str,\n    #[local(init = next_id())]\n    id: String,\n}\n\nimpl NavGroup {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-nav-group\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n}\n\nfn next_id() -> String {\n    thread_local! {\n        static NEXT: Cell<u32> = const { Cell::new(1) };\n    }\n    let id = NEXT.with(|next| next.replace(next.get() + 1));\n    format!(\"tesso-nav-group-{id}\")\n}\n\nfusor::template!(\"web/components/nav_group.html\");\n"
+    },
+    {
+      "target": "src/live.rs",
+      "content": "//! Live inputs copied by `tesso add` with the components that use them.\n//!\n//! Fusor reads a component's inputs once, when it creates the component, so a\n//! plain `bool` never changes afterwards. A `Live<bool>` is read again whenever\n//! the signals behind it change. Pass a fixed value or something reactive, and\n//! end it with `.into()`:\n//!\n//! - `disabled=\"{{ true.into() }}\"`\n//! - `disabled=\"{{ state.saving.clone().into() }}\"` for a `Signal` or `Memo`\n//! - `disabled=\"{{ state.locked().into() }}\"` for a method returning `Derived<bool>`\n\nuse fusor::prelude::*;\n\n#[derive(Clone)]\npub struct Live<T>(Derived<T>);\n\nimpl<T> Live<T> {\n    /// The current value. Reading it in a template keeps the template up to date.\n    pub fn get(&self) -> T {\n        self.0.get()\n    }\n}\n\nimpl<T: Clone + 'static> From<T> for Live<T> {\n    fn from(value: T) -> Self {\n        Self(derived(move || value.clone()))\n    }\n}\n\nimpl From<&'static str> for Live<String> {\n    fn from(value: &'static str) -> Self {\n        Self(derived(move || value.to_owned()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Signal<T>> for Live<T> {\n    fn from(value: Signal<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Memo<T>> for Live<T> {\n    fn from(value: Memo<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T> From<Derived<T>> for Live<T> {\n    fn from(value: Derived<T>) -> Self {\n        Self(value)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_string_literal_is_a_live_string() {\n        assert_eq!(Live::<String>::from(\"hello\").get(), \"hello\");\n    }\n\n    #[test]\n    fn plain_values_still_convert() {\n        let s: Live<String> = String::new().into();\n        assert_eq!(s.get(), \"\");\n        assert!(Live::<bool>::from(true).get());\n    }\n}\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "app-shell",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* The layout follows the width of the shell, not of the window. */\n  .tesso-shell {\n    --shell-height: 100dvh;\n    position: relative;\n    container: tesso-shell / inline-size;\n  }\n\n  .tesso-shell-skip {\n    position: absolute;\n    z-index: 1;\n    inset-block-start: var(--space-2);\n    inset-inline-start: var(--space-2);\n    padding: var(--space-2) var(--space-3);\n    border: 1px solid var(--border);\n    border-radius: var(--corner-tight);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    font-size: var(--type-sm);\n    font-weight: 500;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-shell-skip:not(:focus) {\n    clip-path: inset(50%);\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    border: 0;\n    overflow: hidden;\n    white-space: nowrap;\n  }\n\n  .tesso-shell-skip:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-shell-frame {\n    display: flex;\n    flex-direction: column;\n    min-height: var(--shell-height);\n  }\n\n  .tesso-shell-sidebar {\n    box-sizing: border-box;\n    padding: var(--space-3) var(--space-4);\n    border: 0 solid var(--border);\n    border-block-end-width: 1px;\n    background: var(--muted);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-shell-bar {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: var(--space-3);\n    min-height: var(--control-md, 2.25rem);\n  }\n\n  .tesso-shell-brand {\n    display: flex;\n    align-items: center;\n    gap: var(--space-2);\n    min-width: 0;\n    font-size: var(--type-base);\n    font-weight: 600;\n    letter-spacing: var(--track-tight);\n  }\n\n  .tesso-shell .tesso-shell-toggle,\n  .tesso-shell .tesso-shell-close {\n    flex: none;\n    width: var(--control-md, 2.25rem);\n    height: var(--control-md, 2.25rem);\n    padding: 0;\n  }\n\n  .tesso-shell-toggle::before,\n  .tesso-shell-close::before {\n    content: \"\";\n    width: 1rem;\n    height: 1rem;\n    background: currentColor;\n    mask: var(--shell-icon) center / contain no-repeat;\n  }\n\n  .tesso-shell-toggle {\n    --shell-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M4 5h16' /%3E%3Cpath d='M4 12h16' /%3E%3Cpath d='M4 19h16' /%3E%3C/svg%3E\");\n  }\n\n  .tesso-shell-close {\n    --shell-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M18 6 6 18' /%3E%3Cpath d='m6 6 12 12' /%3E%3C/svg%3E\");\n  }\n\n  /* Do not set `display` here. The browser hides a closed dialog with it. */\n  .tesso-shell-menu {\n    box-sizing: border-box;\n    max-width: none;\n    max-height: none;\n    margin: 0;\n    padding: 0;\n    overflow: hidden;\n    border: 0;\n    background: transparent;\n    color: inherit;\n  }\n\n  .tesso-shell-menu[open] {\n    position: fixed;\n    inset: 0;\n    display: flex;\n    width: 100%;\n    height: 100%;\n  }\n\n  .tesso-shell-menu::backdrop {\n    background: oklch(16% 0.02 262 / 0.45);\n  }\n\n  html:has(.tesso-shell-menu:modal) {\n    overflow: hidden;\n  }\n\n  .tesso-shell-panel {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-4);\n    box-sizing: border-box;\n    overflow-y: auto;\n    overscroll-behavior: contain;\n  }\n\n  .tesso-shell-menu[open] .tesso-shell-panel {\n    width: min(100% - var(--space-8, 2rem), calc(var(--space-6) * 12));\n    padding: var(--space-3);\n    border-inline-end: 1px solid var(--border);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    box-shadow: var(--elevation-lg);\n  }\n\n  .tesso-shell-panel-top {\n    display: flex;\n    flex: none;\n    align-items: center;\n    justify-content: space-between;\n    padding-inline-start: var(--space-3);\n    font-weight: 600;\n  }\n\n  .tesso-shell-footer {\n    margin-top: auto;\n    padding-inline: var(--space-3);\n  }\n\n  .tesso-shell-footer:empty {\n    display: none;\n  }\n\n  .tesso-shell-main {\n    flex: 1 1 auto;\n    box-sizing: border-box;\n    min-width: 0;\n    padding: var(--space-6) var(--space-4);\n  }\n\n  .tesso-shell-main:focus {\n    outline: none;\n  }\n\n  @container tesso-shell (width >= 48rem) {\n    .tesso-shell-frame {\n      display: grid;\n      grid-template-columns: 15rem minmax(0, 1fr);\n    }\n\n    .tesso-shell-sidebar {\n      position: sticky;\n      inset-block-start: 0;\n      display: flex;\n      flex-direction: column;\n      gap: var(--space-4);\n      align-self: start;\n      height: var(--shell-height);\n      padding: var(--space-4) var(--space-3);\n      border-width: 0;\n      border-inline-end-width: 1px;\n    }\n\n    .tesso-shell-bar {\n      flex: none;\n      padding-inline: var(--space-3);\n    }\n\n    .tesso-shell-menu:not([open]) {\n      position: static;\n      display: flex;\n      flex: 1 1 auto;\n      width: auto;\n      height: auto;\n      min-height: 0;\n    }\n\n    .tesso-shell-menu:not([open]) .tesso-shell-panel {\n      flex: 1 1 auto;\n      min-width: 0;\n    }\n\n    .tesso-shell .tesso-shell-toggle,\n    .tesso-shell-menu:not([open]) .tesso-shell-panel-top {\n      display: none;\n    }\n\n    .tesso-shell-main {\n      padding: var(--space-8, 2rem);\n    }\n  }\n\n  .tesso-nav,\n  .tesso-nav-group {\n    display: flex;\n    flex: none;\n    flex-direction: column;\n    gap: 2px;\n  }\n\n  .tesso-nav > .tesso-nav-group:not(:first-child) {\n    margin-top: var(--space-4);\n  }\n\n  .tesso-nav-group-label {\n    margin: 0;\n    padding: var(--space-1) var(--space-3);\n    color: var(--muted-foreground);\n    font-size: var(--type-xs);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-nav-link {\n    position: relative;\n    display: flex;\n    align-items: center;\n    gap: var(--space-3);\n    box-sizing: border-box;\n    min-height: var(--control-md, 2.25rem);\n    padding: var(--space-1) var(--space-3);\n    border: 1px solid transparent;\n    border-radius: var(--corner-tight);\n    color: var(--muted-foreground);\n    font-size: var(--type-sm);\n    font-weight: 500;\n    line-height: var(--lead-tight);\n    text-decoration: none;\n  }\n\n  .tesso-nav-link:hover {\n    background: var(--accent);\n    color: var(--foreground);\n  }\n\n  .tesso-nav-link:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -2px;\n  }\n\n  .tesso-nav-link[aria-current=\"page\"] {\n    border-color: var(--border);\n    background: var(--card);\n    color: var(--card-foreground);\n    font-weight: 600;\n  }\n\n  .tesso-nav-link[aria-current=\"page\"]::before {\n    content: \"\";\n    position: absolute;\n    inset-block: var(--space-2);\n    inset-inline-start: -1px;\n    border-inline-start: var(--thread, 2px) solid var(--primary);\n  }\n\n  .tesso-nav-link-icon {\n    display: grid;\n    flex: none;\n    place-items: center;\n    width: 1rem;\n    height: 1rem;\n  }\n\n  .tesso-nav-link-icon:empty {\n    display: none;\n  }\n\n  @media (pointer: coarse) {\n    .tesso-nav-link {\n      min-height: var(--control-lg, 2.75rem);\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-shell-toggle::before,\n    .tesso-shell-close::before {\n      background: ButtonText;\n    }\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-nav-link {\n      transition:\n        background-color var(--duration) var(--ease),\n        color var(--duration) var(--ease);\n    }\n\n    .tesso-shell-menu[open] .tesso-shell-panel {\n      animation: tesso-shell-enter calc(var(--duration) * 1.5) var(--ease);\n    }\n\n    .tesso-shell-menu[open]:dir(rtl) .tesso-shell-panel {\n      animation-name: tesso-shell-enter-rtl;\n    }\n  }\n\n  @keyframes tesso-shell-enter {\n    from {\n      opacity: 0;\n      translate: calc(var(--space-6) * -1);\n    }\n  }\n\n  @keyframes tesso-shell-enter-rtl {\n    from {\n      opacity: 0;\n      translate: var(--space-6);\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "app_shell",
+      "use": "use crate::app_shell::AppShell;"
+    },
+    {
+      "module": "nav_link",
+      "use": "use crate::nav_link::NavLink;"
+    },
+    {
+      "module": "nav_group",
+      "use": "use crate::nav_group::NavGroup;"
+    },
+    {
+      "module": "live"
+    }
+  ],
+  "cargo": {
+    "webSysFeatures": [
+      "Document",
+      "Element",
+      "Event",
+      "EventTarget",
+      "HtmlDialogElement",
+      "HtmlElement",
+      "MouseEvent",
+      "Node",
+      "Window"
+    ]
+  },
+  "history": {
+    "web/components/app_shell.html": [
+      "8d9c6d4f809d"
+    ],
+    "src/app_shell.rs": [
+      "1c8d576d66d1"
+    ],
+    "web/components/nav_link.html": [
+      "7789c096c3d3"
+    ],
+    "src/nav_link.rs": [
+      "6c502f86bad7"
+    ],
+    "web/components/nav_group.html": [
+      "b063b5be1c3c"
+    ],
+    "src/nav_group.rs": [
+      "974733838025"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a",
+      "1c269ced6dbf"
+    ],
+    "css": [
+      "51dc4d544a83"
+    ]
+  }
+}

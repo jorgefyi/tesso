@@ -1,0 +1,11 @@
+<template rust:component="NavLink">
+  <a
+    class="{{ state.classes() }}"
+    href="{{ state.resolved_href() }}"
+    data-fusor-link="{{ state.router_attr() }}"
+    aria-current="{{ state.aria_current() }}"
+  >
+    <span class="tesso-nav-link-icon" aria-hidden="true"><Children name="icon"></Children></span>
+    <Children></Children>
+  </a>
+</template>

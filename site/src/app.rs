@@ -37,6 +37,17 @@ use crate::menu_item::MenuItem;
 use crate::tooltip::Tooltip;
 use crate::sort_header::{Sort, SortHeader};
 use crate::table::Table;
+use crate::app_shell::AppShell;
+use crate::nav_link::NavLink;
+use crate::nav_group::NavGroup;
+use crate::sheet::Sheet;
+use crate::popover::Popover;
+use crate::icon::Icon;
+use crate::avatar::Avatar;
+use crate::empty_state::EmptyState;
+use crate::pagination::{Pagination, page_range};
+use crate::accordion::Accordion;
+use crate::accordion_item::AccordionItem;
 use crate::sign_in::{Credentials, SignIn};
 
 #[derive(Clone, PartialEq)]
@@ -50,6 +61,18 @@ impl Invoice {
     fn amount(&self) -> String {
         format!("${}.{:02}", self.cents / 100, self.cents % 100)
     }
+
+    fn select_label(&self) -> String {
+        format!("Select {}", self.customer)
+    }
+
+    fn tone(&self) -> &'static str {
+        match self.status {
+            "Paid" => "success",
+            "Overdue" => "danger",
+            _ => "info",
+        }
+    }
 }
 
 const INVOICES: [Invoice; 4] = [
@@ -57,6 +80,13 @@ const INVOICES: [Invoice; 4] = [
     Invoice { customer: "Atlas Cycles", status: "Overdue", cents: 9850 },
     Invoice { customer: "Morrow Coffee", status: "Paid", cents: 91025 },
     Invoice { customer: "Copper & Pine", status: "Sent", cents: 47500 },
+];
+
+/// For the Pagination demo.
+const CUSTOMERS: [&str; 15] = [
+    "Juniper Books", "Atlas Cycles", "Morrow Coffee", "Copper & Pine", "Field Notes Press",
+    "Harbor Ceramics", "Lumen Optics", "North Loaf", "Orchard Supply", "Pallas Studio",
+    "Quill Letterpress", "Ridge Outfitters", "Saffron Table", "Tidewater Sails", "Union Hardware",
 ];
 
 /// Each framework's value and label, for the Combobox demo.
@@ -68,6 +98,13 @@ const FRAMEWORKS: [(&str, &str); 5] = [
     ("sycamore", "Sycamore"),
 ];
 
+/// Variant, status, title, and note of each step, for the Alert, Badge, and Card demos.
+const DEPLOY: [[&str; 4]; 3] = [
+    ["info", "Deploying", "Deploying", "It takes about a minute."],
+    ["success", "Live", "Your site is live", "Everyone sees version 42."],
+    ["danger", "Failed", "The deploy failed", ""],
+];
+
 struct App {
     route: String,
     menu_open: Signal<bool>,
@@ -76,6 +113,12 @@ struct App {
     open_dialog: Rc<dyn Fn()>,
     terms_open: Signal<bool>,
     open_terms: Rc<dyn Fn()>,
+    sheet_open: Signal<bool>,
+    sheet_start_open: Signal<bool>,
+    sheet_bottom_open: Signal<bool>,
+    filters_open: Signal<bool>,
+    customer: Signal<String>,
+    overdue_only: Signal<bool>,
     saving: Signal<bool>,
     saves: Signal<u32>,
     signing_in: Signal<bool>,
@@ -93,6 +136,13 @@ struct App {
     shipping: Signal<String>,
     tab: Signal<String>,
     sort: Signal<Sort>,
+    picked: Signal<Vec<&'static str>>,
+    deploy: Signal<usize>,
+    advance_deploy: Rc<dyn Fn()>,
+    customer_filter: Signal<String>,
+    customer_page: Signal<usize>,
+    order_page: Signal<usize>,
+    faq_open: Signal<bool>,
     toast_open: Signal<bool>,
     show_toast: Rc<dyn Fn()>,
     toasts: ToastQueue,
@@ -145,6 +195,11 @@ impl App {
                 upload.set(if next > 100.0 { 0.0 } else { next });
             }) as Rc<dyn Fn()>
         };
+        let deploy = signal(0);
+        let advance_deploy = {
+            let deploy = deploy.clone();
+            Rc::new(move || deploy.update(|step| *step = (*step + 1) % DEPLOY.len())) as Rc<dyn Fn()>
+        };
         Self {
             route: current_path(),
             menu_open: signal(false),
@@ -153,6 +208,12 @@ impl App {
             open_dialog,
             terms_open,
             open_terms,
+            sheet_open: signal(false),
+            sheet_start_open: signal(false),
+            sheet_bottom_open: signal(false),
+            filters_open: signal(false),
+            customer: signal(String::new()),
+            overdue_only: signal(false),
             saving: signal(false),
             saves: signal(0),
             signing_in,
@@ -170,6 +231,13 @@ impl App {
             shipping: signal("standard".to_owned()),
             tab: signal("account".to_owned()),
             sort: signal(Sort::ascending("customer")),
+            picked: signal(vec!["Copper & Pine"]),
+            deploy,
+            advance_deploy,
+            customer_filter: signal(String::new()),
+            customer_page: signal(1),
+            order_page: signal(6),
+            faq_open: signal(true),
             toast_open,
             show_toast,
             toasts: ToastQueue::new(),
@@ -200,6 +268,50 @@ impl App {
             })
         });
         rows
+    }
+
+    fn is_picked(&self, customer: &str) -> bool {
+        self.picked.get().contains(&customer)
+    }
+
+    fn pick(&self, customer: &'static str) {
+        self.picked.update(|picked| match picked.iter().position(|one| *one == customer) {
+            Some(index) => {
+                picked.remove(index);
+            }
+            None => picked.push(customer),
+        });
+    }
+
+    fn deploy_text(&self, column: usize) -> Derived<String> {
+        let deploy = self.deploy.clone();
+        derived(move || DEPLOY[deploy.get()][column].to_owned())
+    }
+
+    fn deploy_variant(&self) -> Derived<String> {
+        self.deploy_text(0)
+    }
+
+    fn deploy_status(&self) -> String {
+        self.deploy_text(1).get()
+    }
+
+    fn deploy_title(&self) -> Derived<String> {
+        self.deploy_text(2)
+    }
+
+    fn deploy_note(&self) -> Derived<String> {
+        self.deploy_text(3)
+    }
+
+    fn customer_total(&self) -> Derived<usize> {
+        let filter = self.customer_filter.clone();
+        derived(move || matching_customers(&filter.get()).len())
+    }
+
+    fn customers_on_page(&self) -> Vec<&'static str> {
+        let customers = matching_customers(&self.customer_filter.get());
+        customers[page_range(self.customer_page.get(), 4, customers.len())].to_vec()
     }
 
     fn frameworks(&self) -> Vec<(&'static str, &'static str)> {
@@ -245,6 +357,11 @@ fn after(delay: i32, action: impl FnOnce() + 'static) {
         let action = Closure::once_into_js(action);
         let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(action.unchecked_ref(), delay);
     }
+}
+
+fn matching_customers(filter: &str) -> Vec<&'static str> {
+    let filter = filter.trim().to_lowercase();
+    CUSTOMERS.into_iter().filter(|name| name.to_lowercase().contains(&filter)).collect()
 }
 
 /// Copies the code beside any `data-snippet-copy` button.

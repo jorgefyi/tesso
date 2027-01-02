@@ -13,8 +13,9 @@ const GUIDE = ["start", "tokens", "forms", "routing", "cli", "tailwind"];
 export const GROUPS = {
   Actions: ["button", "menu", "link", "theme-toggle"],
   Forms: ["field", "input", "textarea", "select", "combobox", "checkbox", "radio-group", "switch", "label"],
-  Feedback: ["alert", "toast", "tooltip", "progress", "spinner", "skeleton"],
-  Structure: ["card", "dialog", "tabs", "table", "separator", "badge"],
+  Feedback: ["alert", "toast", "tooltip", "progress", "spinner", "skeleton", "empty-state"],
+  Structure: ["card", "dialog", "tabs", "table", "accordion", "pagination", "separator", "badge", "avatar", "icon"],
+  Layout: ["app-shell", "sheet", "popover"],
   Screens: ["sign-in"],
 };
 const COMPONENTS = Object.values(GROUPS).flat();

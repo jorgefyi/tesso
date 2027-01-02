@@ -16,4 +16,10 @@
     align-self: stretch;
     min-height: var(--space-5);
   }
+
+  @media (forced-colors: active) {
+    .tesso-separator {
+      background: CanvasText;
+    }
+  }
 }

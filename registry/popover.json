@@ -1,0 +1,78 @@
+{
+  "name": "popover",
+  "title": "Popover",
+  "description": "A button that opens a small panel with any content, such as filters, on a native popover. Escape or a press outside closes it. Depends on button styles.",
+  "dependencies": [
+    "button"
+  ],
+  "cssVariables": [
+    "--border",
+    "--elevation-lg",
+    "--lead-normal",
+    "--popover",
+    "--popover-foreground",
+    "--radius",
+    "--space-1",
+    "--space-4",
+    "--space-6",
+    "--type-sm"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/popover.html",
+      "content": "<template rust:component=\"Popover\">\n  <div class=\"{{ state.classes() }}\">\n    <button\n      type=\"button\"\n      class=\"tesso-button\"\n      class:tesso-button-primary='state.variant == \"primary\"'\n      class:tesso-button-secondary='state.variant == \"secondary\"'\n      class:tesso-button-quiet='state.variant == \"quiet\"'\n      class:tesso-button-sm='state.size == \"sm\"'\n      class:tesso-button-md='state.size == \"md\"'\n      class:tesso-button-lg='state.size == \"lg\"'\n      id=\"{{ state.trigger_id() }}\"\n      popovertarget=\"{{ state.id.as_str() }}\"\n      aria-haspopup=\"dialog\"\n      aria-expanded=\"{{ state.aria_expanded() }}\"\n      aria-controls=\"{{ state.id.as_str() }}\"\n      aria-label=\"{{ state.label }}\"\n      disabled=\"{{ state.disabled.get() }}\"\n      style=\"{{ state.anchor() }}\"\n      on:click=\"state.on_click(&event)\"\n    >{{ state.trigger_text() }}</button>\n    <div\n      class=\"tesso-popover-panel\"\n      class:tesso-popover-beside='state.side == \"start\" || state.side == \"end\"'\n      id=\"{{ state.id.as_str() }}\"\n      popover=\"auto\"\n      role=\"dialog\"\n      aria-labelledby=\"{{ state.trigger_id() }}\"\n      style=\"{{ state.position() }}\"\n      on:toggle=\"state.on_toggle()\"\n    >\n      <Children></Children>\n    </div>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/popover.rs",
+      "content": "//! Popover copied by `tesso add popover`.\n//!\n//! A button that opens a small panel with any content, such as filters or a\n//! short form. `label` is the button's text and the name of the panel. For a\n//! button that shows a symbol, set `trigger` to the symbol; `label` then stays\n//! as the accessible name. `side` is `bottom` (default), `top`, `start`, or\n//! `end`, and `align` is `start` (default), `center`, or `end`. `class` adds\n//! your own classes to the element around the button and the panel.\n//!\n//! `open` is optional. Pass a `Signal<bool>` to open and close the panel from\n//! the app. It also follows the panel.\n//!\n//! The panel is a native popover, so the browser puts it above the page and\n//! closes it on Escape or a press outside. Opened from the keyboard or by the\n//! app, focus goes to the first control in the panel. Opened with a pointer, it\n//! stays on the button, unless something in the panel has `autofocus`. CSS\n//! anchor positioning places the panel, and browsers without it show the panel\n//! in the middle of the window.\n//!\n//! Fusor has no element ref, so the panel is found by its id.\n\nuse std::cell::Cell;\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\nuse wasm_bindgen::closure::Closure;\n\nuse crate::live::Live;\n\n#[derive(fusor::Inputs)]\npub struct PopoverInputs {\n    pub label: &'static str,\n    #[input(default = \"\")]\n    pub trigger: &'static str,\n    #[input(default = signal(false))]\n    pub open: Signal<bool>,\n    #[input(default = \"secondary\")]\n    pub variant: &'static str,\n    #[input(default = \"md\")]\n    pub size: &'static str,\n    #[input(default = \"bottom\")]\n    pub side: &'static str,\n    #[input(default = \"start\")]\n    pub align: &'static str,\n    #[input(default = false.into())]\n    pub disabled: Live<bool>,\n    #[input(default = \"\")]\n    pub class: &'static str,\n}\n\npub struct Popover {\n    label: &'static str,\n    trigger: &'static str,\n    open: Signal<bool>,\n    variant: &'static str,\n    size: &'static str,\n    side: &'static str,\n    align: &'static str,\n    disabled: Live<bool>,\n    class: &'static str,\n    id: String,\n    /// Whether a pointer pressed the button, as opposed to a key.\n    by_pointer: Cell<bool>,\n    _effect: fusor::CleanupEffect,\n}\n\nimpl fusor::FromInputs for Popover {\n    type Inputs = PopoverInputs;\n    type Error = std::convert::Infallible;\n\n    fn from_inputs(inputs: Self::Inputs, _owner: OwnerHandle) -> Result<Self, Self::Error> {\n        let id = next_id();\n        let (open, panel) = (inputs.open.clone(), id.clone());\n        let effect = fusor::effect_with_cleanup(move || {\n            let show = open.get();\n            if find(&panel).is_some() {\n                sync(&panel, show);\n            } else if show {\n                // The panel is on the page by the next turn.\n                let (open, panel) = (open.clone(), panel.clone());\n                defer(move || sync(&panel, open.get()));\n            }\n        });\n        Ok(Self {\n            label: inputs.label,\n            trigger: inputs.trigger,\n            open: inputs.open,\n            variant: inputs.variant,\n            size: inputs.size,\n            side: inputs.side,\n            align: inputs.align,\n            disabled: inputs.disabled,\n            class: inputs.class,\n            id,\n            by_pointer: Cell::new(false),\n            _effect: effect,\n        })\n    }\n}\n\nimpl Popover {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-popover\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn trigger_text(&self) -> &'static str {\n        if self.trigger.is_empty() { self.label } else { self.trigger }\n    }\n\n    fn trigger_id(&self) -> String {\n        format!(\"{}-trigger\", self.id)\n    }\n\n    fn aria_expanded(&self) -> &'static str {\n        if self.open.get() { \"true\" } else { \"false\" }\n    }\n\n    fn anchor(&self) -> String {\n        format!(\"anchor-name: --{}\", self.id)\n    }\n\n    fn position(&self) -> String {\n        format!(\"position-anchor: --{}; position-area: {}\", self.id, area(self.side, self.align))\n    }\n\n    /// Safari does not focus a pressed button, and the browser gives focus back\n    /// to whatever had it when the panel opened. This runs before it opens.\n    fn on_click(&self, event: &web_sys::Event) {\n        if let Some(trigger) = find(&self.trigger_id()) {\n            let _ = trigger.focus();\n        }\n        // A key press clicks the button too, with no click count.\n        self.by_pointer.set(event.dyn_ref::<web_sys::UiEvent>().is_some_and(|event| event.detail() > 0));\n    }\n\n    fn on_toggle(&self) {\n        let Some(panel) = find(&self.id) else {\n            return;\n        };\n        let open = is_open(&panel);\n        self.open.set(open);\n        let by_pointer = self.by_pointer.replace(false);\n        let inside = panel.matches(\":focus-within\").unwrap_or(false);\n        if open && !by_pointer && !inside {\n            focus_first(&panel);\n        } else if !open && (inside || no_control_focused()) {\n            // A press on something else that takes focus keeps it.\n            if let Some(trigger) = find(&self.trigger_id()) {\n                let _ = trigger.focus();\n            }\n        }\n    }\n}\n\n/// The `position-area` for a side and an alignment.\nfn area(side: &str, align: &str) -> String {\n    let (side, across) = match side {\n        \"top\" => (\"block-start\", \"inline\"),\n        \"start\" => (\"inline-start\", \"block\"),\n        \"end\" => (\"inline-end\", \"block\"),\n        _ => (\"block-end\", \"inline\"),\n    };\n    match align {\n        \"center\" => format!(\"{side} span-all\"),\n        \"end\" => format!(\"{side} span-{across}-start\"),\n        _ => format!(\"{side} span-{across}-end\"),\n    }\n}\n\n/// `None` outside a browser, where `web_sys::window` panics.\nfn browser_window() -> Option<web_sys::Window> {\n    if cfg!(target_arch = \"wasm32\") { web_sys::window() } else { None }\n}\n\nfn find(id: &str) -> Option<web_sys::HtmlElement> {\n    browser_window()?.document()?.get_element_by_id(id)?.dyn_into().ok()\n}\n\nfn is_open(panel: &web_sys::HtmlElement) -> bool {\n    panel.matches(\":popover-open\").unwrap_or(false)\n}\n\nfn sync(id: &str, open: bool) {\n    let Some(panel) = find(id) else {\n        return;\n    };\n    if open != is_open(&panel) {\n        let _ = if open { panel.show_popover() } else { panel.hide_popover() };\n    }\n}\n\n/// A press can focus the `<body>`, or a `<main tabindex=\"-1\">`. Neither is a control.\nfn no_control_focused() -> bool {\n    let active = browser_window().and_then(|window| window.document()).and_then(|document| document.active_element());\n    active.and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok()).is_none_or(|element| element.tab_index() < 0)\n}\n\n/// Focuses the first control that takes focus. A hidden one does not.\nfn focus_first(panel: &web_sys::HtmlElement) {\n    let controls = \":is(a[href], button, input, select, textarea, [tabindex]):not(:disabled, [tabindex=\\\"-1\\\"])\";\n    let Ok(nodes) = panel.query_selector_all(controls) else {\n        return;\n    };\n    for index in 0..nodes.length() {\n        let Some(control) = nodes.item(index).and_then(|node| node.dyn_into::<web_sys::HtmlElement>().ok()) else {\n            continue;\n        };\n        let _ = control.focus();\n        if control.matches(\":focus\").unwrap_or(false) {\n            return;\n        }\n    }\n}\n\nfn defer(action: impl FnOnce() + 'static) {\n    if let Some(window) = browser_window() {\n        let callback = Closure::once_into_js(action);\n        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(callback.unchecked_ref(), 0);\n    }\n}\n\nfn next_id() -> String {\n    thread_local! {\n        static NEXT: Cell<u32> = const { Cell::new(1) };\n    }\n    let id = NEXT.with(|next| next.replace(next.get() + 1));\n    format!(\"tesso-popover-{id}\")\n}\n\nfusor::template!(\"web/components/popover.html\");\n\n#[cfg(test)]\nmod tests {\n    use super::area;\n\n    #[test]\n    fn the_panel_lines_up_with_the_edge_it_is_told_to() {\n        assert_eq!(area(\"bottom\", \"start\"), \"block-end span-inline-end\");\n        assert_eq!(area(\"bottom\", \"end\"), \"block-end span-inline-start\");\n        assert_eq!(area(\"top\", \"center\"), \"block-start span-all\");\n        assert_eq!(area(\"start\", \"start\"), \"inline-start span-block-end\");\n        assert_eq!(area(\"end\", \"end\"), \"inline-end span-block-start\");\n    }\n\n    #[test]\n    fn an_unknown_side_or_alignment_is_the_default() {\n        assert_eq!(area(\"left\", \"middle\"), area(\"bottom\", \"start\"));\n    }\n}\n"
+    },
+    {
+      "target": "src/live.rs",
+      "content": "//! Live inputs copied by `tesso add` with the components that use them.\n//!\n//! Fusor reads a component's inputs once, when it creates the component, so a\n//! plain `bool` never changes afterwards. A `Live<bool>` is read again whenever\n//! the signals behind it change. Pass a fixed value or something reactive, and\n//! end it with `.into()`:\n//!\n//! - `disabled=\"{{ true.into() }}\"`\n//! - `disabled=\"{{ state.saving.clone().into() }}\"` for a `Signal` or `Memo`\n//! - `disabled=\"{{ state.locked().into() }}\"` for a method returning `Derived<bool>`\n\nuse fusor::prelude::*;\n\n#[derive(Clone)]\npub struct Live<T>(Derived<T>);\n\nimpl<T> Live<T> {\n    /// The current value. Reading it in a template keeps the template up to date.\n    pub fn get(&self) -> T {\n        self.0.get()\n    }\n}\n\nimpl<T: Clone + 'static> From<T> for Live<T> {\n    fn from(value: T) -> Self {\n        Self(derived(move || value.clone()))\n    }\n}\n\nimpl From<&'static str> for Live<String> {\n    fn from(value: &'static str) -> Self {\n        Self(derived(move || value.to_owned()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Signal<T>> for Live<T> {\n    fn from(value: Signal<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Memo<T>> for Live<T> {\n    fn from(value: Memo<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T> From<Derived<T>> for Live<T> {\n    fn from(value: Derived<T>) -> Self {\n        Self(value)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_string_literal_is_a_live_string() {\n        assert_eq!(Live::<String>::from(\"hello\").get(), \"hello\");\n    }\n\n    #[test]\n    fn plain_values_still_convert() {\n        let s: Live<String> = String::new().into();\n        assert_eq!(s.get(), \"\");\n        assert!(Live::<bool>::from(true).get());\n    }\n}\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "popover",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-popover {\n    display: inline-flex;\n  }\n\n  /* Do not set `display` here. The browser hides a closed popover with it. */\n  .tesso-popover-panel {\n    box-sizing: border-box;\n    width: calc(var(--space-6) * 12);\n    max-width: calc(100vw - var(--space-4));\n    max-height: calc(100vh - var(--space-4));\n    padding: var(--space-4);\n    overflow: auto;\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n    text-align: start;\n    white-space: normal;\n    box-shadow: var(--elevation-lg);\n  }\n\n  /* The side and alignment are in the element's own `position-area`. */\n  @supports (position-area: block-end) {\n    .tesso-popover-panel {\n      inset: auto;\n      margin: var(--space-1) 0;\n      position-try-fallbacks:\n        flip-block,\n        flip-inline,\n        flip-block flip-inline,\n        block-end span-all,\n        block-start span-all,\n        inline-end span-all,\n        inline-start span-all;\n    }\n\n    .tesso-popover-beside {\n      margin: var(--space-1);\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "popover",
+      "use": "use crate::popover::Popover;"
+    },
+    {
+      "module": "live"
+    }
+  ],
+  "cargo": {
+    "webSysFeatures": [
+      "Document",
+      "Element",
+      "Event",
+      "EventTarget",
+      "HtmlElement",
+      "Node",
+      "NodeList",
+      "UiEvent",
+      "Window"
+    ]
+  },
+  "history": {
+    "web/components/popover.html": [
+      "0d7f25860e2b"
+    ],
+    "src/popover.rs": [
+      "2b130c2c83c0"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a",
+      "1c269ced6dbf"
+    ],
+    "css": [
+      "362516081f22"
+    ]
+  }
+}

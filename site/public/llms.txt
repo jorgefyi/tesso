@@ -41,15 +41,26 @@
 - [Progress](https://tesso.fyi/docs/progress.md): Native progress bar driven by a Signal<f64>, with an indeterminate state. (Registry: https://tesso.fyi/r/progress.json)
 - [Spinner](https://tesso.fyi/docs/spinner.md): CSS-only loading indicator with sm/md/lg sizes and a visually hidden label. (Registry: https://tesso.fyi/r/spinner.json)
 - [Skeleton](https://tesso.fyi/docs/skeleton.md): CSS pulse placeholder in text, rect, and circle shapes for content that is loading. (Registry: https://tesso.fyi/r/skeleton.json)
+- [Empty State](https://tesso.fyi/docs/empty-state.md): A title, description, icon, and actions for a list or page with nothing in it. (Registry: https://tesso.fyi/r/empty-state.json)
 
 ### Structure
 
 - [Card](https://tesso.fyi/docs/card.md): Surface with a title, description, a body slot, and a named footer slot. (Registry: https://tesso.fyi/r/card.json)
 - [Dialog](https://tesso.fyi/docs/dialog.md): Native modal dialog. Top layer, inert page, Escape closes the top dialog, focus returns to the opener, and a named footer slot holds actions. (Registry: https://tesso.fyi/r/dialog.json)
 - [Tabs](https://tesso.fyi/docs/tabs.md): Tablist, tab, and tabpanel driven by a selected Signal<String>, with roving focus and Arrow/Home/End keys. (Registry: https://tesso.fyi/r/tabs.json)
-- [Table](https://tesso.fyi/docs/table.md): A native table that scrolls on small screens, with headers people can sort by. (Registry: https://tesso.fyi/r/table.json)
+- [Table](https://tesso.fyi/docs/table.md): A native table that scrolls on small screens, with headers people can sort by and a selected row. (Registry: https://tesso.fyi/r/table.json)
+- [Accordion](https://tesso.fyi/docs/accordion.md): Sections that open and close, on native details elements, with an option for one open at a time. (Registry: https://tesso.fyi/r/accordion.json)
+- [Pagination](https://tesso.fyi/docs/pagination.md): Previous, Next, and page numbers for a list of known length, driven by a Signal<usize>. Depends on button styles. (Registry: https://tesso.fyi/r/pagination.json)
 - [Separator](https://tesso.fyi/docs/separator.md): Horizontal or vertical rule for grouping content. (Registry: https://tesso.fyi/r/separator.json)
 - [Badge](https://tesso.fyi/docs/badge.md): Compact status label with default, secondary, outline, info, success, warning, and danger variants. (Registry: https://tesso.fyi/r/badge.json)
+- [Avatar](https://tesso.fyi/docs/avatar.md): A picture of a person or team, with their initials when there is no picture or it does not load. (Registry: https://tesso.fyi/r/avatar.json)
+- [Icon](https://tesso.fyi/docs/icon.md): 50 Lucide icons as CSS masks in the color of the text, hidden from screen readers unless labeled. (Registry: https://tesso.fyi/r/icon.json)
+
+### Layout
+
+- [App Shell](https://tesso.fyi/docs/app-shell.md): The frame of an app: a sidebar with links, and the page beside it. On small screens the sidebar becomes a top bar with a menu. Depends on button styles. (Registry: https://tesso.fyi/r/app-shell.json)
+- [Sheet](https://tesso.fyi/docs/sheet.md): A modal panel from the side or the bottom of the window, with a title and a footer slot. Depends on dialog for its behavior. (Registry: https://tesso.fyi/r/sheet.json)
+- [Popover](https://tesso.fyi/docs/popover.md): A button that opens a small panel with any content, such as filters, on a native popover. Escape or a press outside closes it. Depends on button styles. (Registry: https://tesso.fyi/r/popover.json)
 
 ### Screens
 

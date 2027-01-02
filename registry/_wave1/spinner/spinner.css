@@ -12,7 +12,7 @@
     box-sizing: border-box;
     width: var(--space-5);
     height: var(--space-5);
-    border: 2px solid var(--border);
+    border: 2px solid color-mix(in oklab, var(--foreground) 10%, var(--card));
     border-top-color: currentColor;
     border-radius: 999px;
     animation: tesso-spinner-rotate 0.7s linear infinite;
@@ -50,8 +50,12 @@
   @media (prefers-reduced-motion: reduce) {
     .tesso-spinner-disc {
       animation: none;
-      border-top-color: var(--border);
-      border-right-color: currentColor;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-spinner-disc {
+      border-top-color: Highlight;
     }
   }
 }

@@ -4,7 +4,8 @@
   "description": "CSS-only loading indicator with sm/md/lg sizes and a visually hidden label.",
   "dependencies": [],
   "cssVariables": [
-    "--border",
+    "--card",
+    "--foreground",
     "--primary",
     "--space-1",
     "--space-4",
@@ -26,7 +27,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "spinner",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-spinner {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--primary);\n  }\n\n  .tesso-spinner-disc {\n    box-sizing: border-box;\n    width: var(--space-5);\n    height: var(--space-5);\n    border: 2px solid var(--border);\n    border-top-color: currentColor;\n    border-radius: 999px;\n    animation: tesso-spinner-rotate 0.7s linear infinite;\n  }\n\n  .tesso-spinner-sm .tesso-spinner-disc {\n    width: var(--space-4);\n    height: var(--space-4);\n  }\n\n  .tesso-spinner-lg .tesso-spinner-disc {\n    width: calc(var(--space-6) + var(--space-1));\n    height: calc(var(--space-6) + var(--space-1));\n    border-width: 3px;\n  }\n\n  .tesso-sr-only {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n  }\n\n  @keyframes tesso-spinner-rotate {\n    to {\n      transform: rotate(360deg);\n    }\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .tesso-spinner-disc {\n      animation: none;\n      border-top-color: var(--border);\n      border-right-color: currentColor;\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-spinner {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--primary);\n  }\n\n  .tesso-spinner-disc {\n    box-sizing: border-box;\n    width: var(--space-5);\n    height: var(--space-5);\n    border: 2px solid color-mix(in oklab, var(--foreground) 10%, var(--card));\n    border-top-color: currentColor;\n    border-radius: 999px;\n    animation: tesso-spinner-rotate 0.7s linear infinite;\n  }\n\n  .tesso-spinner-sm .tesso-spinner-disc {\n    width: var(--space-4);\n    height: var(--space-4);\n  }\n\n  .tesso-spinner-lg .tesso-spinner-disc {\n    width: calc(var(--space-6) + var(--space-1));\n    height: calc(var(--space-6) + var(--space-1));\n    border-width: 3px;\n  }\n\n  .tesso-sr-only {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n  }\n\n  @keyframes tesso-spinner-rotate {\n    to {\n      transform: rotate(360deg);\n    }\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .tesso-spinner-disc {\n      animation: none;\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-spinner-disc {\n      border-top-color: Highlight;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -45,7 +46,8 @@
     ],
     "css": [
       "67372818a997",
-      "3d63b1fb3cd8"
+      "3d63b1fb3cd8",
+      "c421d342608c"
     ]
   }
 }

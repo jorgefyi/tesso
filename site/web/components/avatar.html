@@ -1,0 +1,18 @@
+<template rust:component="Avatar">
+  <span
+    class="{{ state.classes() }}"
+    role="{{ state.role() }}"
+    aria-label="{{ state.aria_label() }}"
+    aria-hidden="{{ state.aria_hidden() }}"
+  >
+    <span aria-hidden="true" hidden="{{ state.has_loaded() }}">{{ state.initials() }}</span>
+    <img
+      class="tesso-avatar-image"
+      alt=""
+      src="{{ state.image() }}"
+      hidden="{{ state.image_hidden() }}"
+      on:load="state.settle(true)"
+      on:error="state.settle(false)"
+    >
+  </span>
+</template>

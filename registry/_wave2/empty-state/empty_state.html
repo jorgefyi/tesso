@@ -1,0 +1,9 @@
+<template rust:component="EmptyState">
+  <div class="{{ state.classes() }}">
+    <div class="tesso-empty-icon"><Children name="icon"></Children></div>
+    <h2 class="tesso-empty-title" aria-level="{{ state.aria_level() }}" hidden="{{ state.shown_title().is_empty() }}">{{ state.shown_title() }}</h2>
+    <p class="tesso-empty-description" hidden="{{ state.shown_description().is_empty() }}">{{ state.shown_description() }}</p>
+    <Children></Children>
+    <div class="tesso-empty-actions"><Children name="actions"></Children></div>
+  </div>
+</template>

@@ -1,0 +1,14 @@
+<div class="docs-demo-stage row">
+  <Popover label="Filters" open="{{ state.filters_open.clone() }}">
+    <div class="docs-demo-filters">
+      <Field label="Customer">
+        <Input placeholder="Any customer" value="{{ state.customer.clone().into() }}"></Input>
+      </Field>
+      <Checkbox checked="{{ state.overdue_only.clone() }}">Only overdue</Checkbox>
+      <button type="button" class="tesso-button tesso-button-primary tesso-button-md" on:click="state.filters_open.set(false)">Apply</button>
+    </div>
+  </Popover>
+  <Popover label="About these totals" trigger="?" variant="quiet" side="end" align="center">
+    <p>Totals include tax and leave out drafts.</p>
+  </Popover>
+</div>

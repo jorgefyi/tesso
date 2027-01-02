@@ -1,0 +1,47 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-popover {
+    display: inline-flex;
+  }
+
+  /* Do not set `display` here. The browser hides a closed popover with it. */
+  .tesso-popover-panel {
+    box-sizing: border-box;
+    width: calc(var(--space-6) * 12);
+    max-width: calc(100vw - var(--space-4));
+    max-height: calc(100vh - var(--space-4));
+    padding: var(--space-4);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
+    text-align: start;
+    white-space: normal;
+    box-shadow: var(--elevation-lg);
+  }
+
+  /* The side and alignment are in the element's own `position-area`. */
+  @supports (position-area: block-end) {
+    .tesso-popover-panel {
+      inset: auto;
+      margin: var(--space-1) 0;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        block-end span-all,
+        block-start span-all,
+        inline-end span-all,
+        inline-start span-all;
+    }
+
+    .tesso-popover-beside {
+      margin: var(--space-1);
+    }
+  }
+}

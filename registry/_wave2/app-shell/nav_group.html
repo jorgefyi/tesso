@@ -1,0 +1,6 @@
+<template rust:component="NavGroup">
+  <div class="{{ state.classes() }}" role="group" aria-labelledby="{{ state.id.as_str() }}">
+    <p class="tesso-nav-group-label" id="{{ state.id.as_str() }}">{{ state.label }}</p>
+    <Children></Children>
+  </div>
+</template>
