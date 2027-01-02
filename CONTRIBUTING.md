@@ -17,7 +17,7 @@ CI runs all of these:
 | `npm test` | The CLI, the registry, the docs, and the `dialog-a11y` crate |
 | `cargo test --manifest-path site/Cargo.toml --lib` | The Rust inside the components, without a browser |
 | `node scripts/smoke-e2e.mjs` | A new Fusor app with every component: `add`, `check`, `doctor`, a real build, then `remove` |
-| `npm test` in `e2e/` | The built site in Chromium with Playwright, and WCAG 2.1 AA with axe in both themes |
+| `npm test` in `e2e/` | The built site in Chromium with Playwright, WCAG 2.1 AA with axe in both themes, and how each component looks |
 
 The smoke test needs the Fusor CLI at the version you pass, `--fusor 0.1.7` or `--fusor 0.1.11` (the default). Add `--check-only` to run `cargo check` instead, which does not need the CLI.
 
@@ -29,6 +29,14 @@ npx playwright install chromium
 npm test
 ```
 
+The pictures in `e2e/screenshots/` show how each component looks in both themes. Text is drawn a little differently on each system, so they come from CI, and the test for them only runs on Linux.
+
+If you change how a component looks, or add one, that test fails. CI then takes new pictures and keeps them with the run. Put them in place with the GitHub CLI, look at each change, and commit the ones you meant:
+
+```bash
+gh run download <run id> --name screenshots --dir e2e/screenshots
+```
+
 ## Where things are
 
 | Path | What it holds |
@@ -36,6 +44,7 @@ npm test
 | `src/`, `bin/` | The CLI |
 | `registry/*.json` | The components `tesso add` reads |
 | `registry/_wave1/`, `registry/_wave2/` | Component sources |
+| `registry/_screens/` | Screen sources. A screen is a whole page made of components |
 | `registry/_shared/` | Rust files that more than one component ships |
 | `site/` | tesso.fyi, a Fusor app that uses Tesso |
 | `e2e/` | Browser and accessibility tests for the built site |
