@@ -51,6 +51,12 @@
 - [Separator](https://tesso.fyi/docs/separator.md): Horizontal or vertical rule for grouping content. (Registry: https://tesso.fyi/r/separator.json)
 - [Badge](https://tesso.fyi/docs/badge.md): Compact status label with default, secondary, outline, info, success, warning, and danger variants. (Registry: https://tesso.fyi/r/badge.json)
 
+### Layout
+
+- [App Shell](https://tesso.fyi/docs/app-shell.md): The frame of an app: a sidebar with links, and the page beside it. On small screens the sidebar becomes a top bar with a menu. Depends on button styles. (Registry: https://tesso.fyi/r/app-shell.json)
+- [Sheet](https://tesso.fyi/docs/sheet.md): A modal panel from the side or the bottom of the window, with a title and a footer slot. Depends on dialog for its behavior. (Registry: https://tesso.fyi/r/sheet.json)
+- [Popover](https://tesso.fyi/docs/popover.md): A button that opens a small panel with any content, such as filters, on a native popover. Escape or a press outside closes it. Depends on button styles. (Registry: https://tesso.fyi/r/popover.json)
+
 ## Registry
 
 - [Component index](https://tesso.fyi/r/index.json)

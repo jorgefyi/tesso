@@ -1,0 +1,59 @@
+{
+  "name": "sheet",
+  "title": "Sheet",
+  "description": "A modal panel from the side or the bottom of the window, with a title and a footer slot. Depends on dialog for its behavior.",
+  "dependencies": [
+    "dialog"
+  ],
+  "cssVariables": [
+    "--duration",
+    "--ease",
+    "--radius",
+    "--space-6"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/sheet.html",
+      "content": "<template rust:component=\"Sheet\">\n  <div class=\"{{ state.classes() }}\">\n    <Dialog\n      open=\"{{ state.open.clone() }}\"\n      title=\"{{ state.title }}\"\n      description=\"{{ state.description }}\"\n      live_title=\"{{ state.live_title.clone() }}\"\n      live_description=\"{{ state.live_description.clone() }}\"\n      size=\"{{ state.size }}\"\n      dismissible=\"{{ state.dismissible }}\"\n    >\n      <Children></Children>\n      <template slot=\"footer\"><Children name=\"footer\"></Children></template>\n    </Dialog>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/sheet.rs",
+      "content": "//! Sheet copied by `tesso add sheet`.\n//!\n//! A Dialog on one side of the window. `side` is `end` (default), `start`, or\n//! `bottom`, which suits small screens. The other inputs, the footer slot, and\n//! the behavior are Dialog's: `open` is a `Signal<bool>` the page owns, the rest\n//! of the page is inert, and focus returns to the control that opened it.\n//!\n//! `size` is the width, or the largest height with `side=\"bottom\"`. `class`\n//! adds your own classes to the element around the dialog.\n\nuse fusor::prelude::*;\n\nuse crate::dialog::Dialog;\nuse crate::live::Live;\n\n#[derive(FromInputs)]\npub struct Sheet {\n    #[input]\n    open: Signal<bool>,\n    #[input(default = \"\")]\n    title: &'static str,\n    #[input(default = \"\")]\n    description: &'static str,\n    /// Replaces `title` while it is not empty.\n    #[input(default = String::new().into())]\n    live_title: Live<String>,\n    /// Replaces `description` while it is not empty.\n    #[input(default = String::new().into())]\n    live_description: Live<String>,\n    #[input(default = \"end\")]\n    side: &'static str,\n    #[input(default = \"md\")]\n    size: &'static str,\n    #[input(default = true)]\n    dismissible: bool,\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Sheet {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-sheet\");\n        match self.side {\n            \"start\" => out.push_str(\" tesso-sheet-start\"),\n            \"bottom\" => out.push_str(\" tesso-sheet-bottom\"),\n            _ => out.push_str(\" tesso-sheet-end\"),\n        }\n        match self.size {\n            \"sm\" => out.push_str(\" tesso-sheet-sm\"),\n            \"lg\" => out.push_str(\" tesso-sheet-lg\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n}\n\nfusor::template!(\"web/components/sheet.html\");\n"
+    },
+    {
+      "target": "src/live.rs",
+      "content": "//! Live inputs copied by `tesso add` with the components that use them.\n//!\n//! Fusor reads a component's inputs once, when it creates the component, so a\n//! plain `bool` never changes afterwards. A `Live<bool>` is read again whenever\n//! the signals behind it change. Pass a fixed value or something reactive, and\n//! end it with `.into()`:\n//!\n//! - `disabled=\"{{ true.into() }}\"`\n//! - `disabled=\"{{ state.saving.clone().into() }}\"` for a `Signal` or `Memo`\n//! - `disabled=\"{{ state.locked().into() }}\"` for a method returning `Derived<bool>`\n\nuse fusor::prelude::*;\n\n#[derive(Clone)]\npub struct Live<T>(Derived<T>);\n\nimpl<T> Live<T> {\n    /// The current value. Reading it in a template keeps the template up to date.\n    pub fn get(&self) -> T {\n        self.0.get()\n    }\n}\n\nimpl<T: Clone + 'static> From<T> for Live<T> {\n    fn from(value: T) -> Self {\n        Self(derived(move || value.clone()))\n    }\n}\n\nimpl From<&'static str> for Live<String> {\n    fn from(value: &'static str) -> Self {\n        Self(derived(move || value.to_owned()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Signal<T>> for Live<T> {\n    fn from(value: Signal<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Memo<T>> for Live<T> {\n    fn from(value: Memo<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T> From<Derived<T>> for Live<T> {\n    fn from(value: Derived<T>) -> Self {\n        Self(value)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_string_literal_is_a_live_string() {\n        assert_eq!(Live::<String>::from(\"hello\").get(), \"hello\");\n    }\n\n    #[test]\n    fn plain_values_still_convert() {\n        let s: Live<String> = String::new().into();\n        assert_eq!(s.get(), \"\");\n        assert!(Live::<bool>::from(true).get());\n    }\n}\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "sheet",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* The dialog inside is Dialog's. These selectors are longer than its own, so the order does not matter. */\n  .tesso-sheet {\n    --sheet-size: calc(var(--space-6) * 17);\n    --sheet-from: var(--space-6);\n    display: contents;\n  }\n\n  .tesso-sheet-start {\n    --sheet-from: calc(var(--space-6) * -1);\n  }\n\n  .tesso-sheet-end:dir(rtl) {\n    --sheet-from: calc(var(--space-6) * -1);\n  }\n\n  .tesso-sheet-start:dir(rtl) {\n    --sheet-from: var(--space-6);\n  }\n\n  .tesso-sheet-bottom {\n    --sheet-size: calc(100% - var(--space-8, 2rem));\n    --sheet-from: 0 var(--space-6);\n  }\n\n  .tesso-sheet-sm {\n    --sheet-size: calc(var(--space-6) * 13);\n  }\n\n  .tesso-sheet-lg {\n    --sheet-size: calc(var(--space-6) * 24);\n  }\n\n  .tesso-sheet .tesso-dialog[open] {\n    place-items: stretch end;\n    padding: 0;\n    overflow: hidden;\n  }\n\n  .tesso-sheet-start .tesso-dialog[open] {\n    place-items: stretch start;\n  }\n\n  .tesso-sheet-bottom .tesso-dialog[open] {\n    place-items: end stretch;\n  }\n\n  /* A strip of the page stays in view, to press on. */\n  .tesso-sheet .tesso-dialog .tesso-dialog-panel {\n    display: flex;\n    flex-direction: column;\n    width: min(100% - var(--space-8, 2rem), var(--sheet-size));\n    height: 100%;\n    max-height: none;\n    border-width: 0;\n    border-inline-start-width: 1px;\n    border-radius: 0;\n  }\n\n  .tesso-sheet-start .tesso-dialog .tesso-dialog-panel {\n    border-inline-width: 0 1px;\n  }\n\n  .tesso-sheet-bottom .tesso-dialog .tesso-dialog-panel {\n    width: 100%;\n    height: auto;\n    max-height: min(100% - var(--space-8, 2rem), var(--sheet-size));\n    padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));\n    border-width: 1px 0 0;\n    border-radius: var(--radius) var(--radius) 0 0;\n  }\n\n  .tesso-sheet .tesso-dialog .tesso-dialog-footer {\n    margin-top: auto;\n    padding-top: var(--space-6);\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-sheet .tesso-dialog[open] .tesso-dialog-panel {\n      animation: tesso-sheet-enter calc(var(--duration) * 1.5) var(--ease);\n    }\n  }\n\n  @keyframes tesso-sheet-enter {\n    from {\n      opacity: 0;\n      translate: var(--sheet-from);\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "sheet",
+      "use": "use crate::sheet::Sheet;"
+    },
+    {
+      "module": "live"
+    }
+  ],
+  "history": {
+    "web/components/sheet.html": [
+      "2ed25eeaeddd"
+    ],
+    "src/sheet.rs": [
+      "74e08dbd8325"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a",
+      "1c269ced6dbf"
+    ],
+    "css": [
+      "a6e21251e424"
+    ]
+  }
+}

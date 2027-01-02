@@ -1,0 +1,46 @@
+<template rust:component="AppShell">
+  <div class="{{ state.classes() }}">
+    <a class="tesso-shell-skip" href="{{ state.main_href() }}" on:click="state.skip(&event)">Skip to content</a>
+    <div class="tesso-shell-frame">
+      <header class="tesso-shell-sidebar">
+        <div class="tesso-shell-bar">
+          <div class="tesso-shell-brand"><Children name="brand"></Children></div>
+          <button
+            type="button"
+            class="tesso-button tesso-button-secondary tesso-shell-toggle"
+            id="{{ state.toggle_id() }}"
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded="{{ state.aria_expanded() }}"
+            aria-controls="{{ state.menu_id() }}"
+            on:click="state.open_menu()"
+          ></button>
+        </div>
+        <dialog
+          class="tesso-shell-menu"
+          id="{{ state.menu_id() }}"
+          role="{{ state.menu_role() }}"
+          aria-label="{{ state.menu_label() }}"
+          on:pointerdown="state.on_pointer_down(&event)"
+          on:click="state.on_click(&event)"
+          on:close="state.on_close()"
+        >
+          <div class="tesso-shell-panel">
+            <div class="tesso-shell-panel-top">
+              <span class="tesso-shell-panel-title" aria-hidden="true">Menu</span>
+              <button
+                type="button"
+                class="tesso-button tesso-button-quiet tesso-shell-close"
+                aria-label="Close menu"
+                on:click="state.close_menu()"
+              ></button>
+            </div>
+            <nav class="tesso-nav" aria-label="{{ state.label }}"><Children name="nav"></Children></nav>
+            <div class="tesso-shell-footer"><Children name="footer"></Children></div>
+          </div>
+        </dialog>
+      </header>
+      <main class="tesso-shell-main" id="{{ state.main_id() }}" tabindex="-1"><Children></Children></main>
+    </div>
+  </div>
+</template>

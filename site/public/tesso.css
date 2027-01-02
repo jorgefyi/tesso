@@ -2014,3 +2014,493 @@
   }
 }
 /* /tesso:combobox */
+
+/* tesso:app-shell */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  /* The layout follows the width of the shell, not of the window. */
+  .tesso-shell {
+    --shell-height: 100dvh;
+    position: relative;
+    container: tesso-shell / inline-size;
+  }
+
+  .tesso-shell-skip {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--corner-tight);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    font-size: var(--type-sm);
+    font-weight: 500;
+    line-height: var(--lead-tight);
+  }
+
+  .tesso-shell-skip:not(:focus) {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .tesso-shell-skip:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-shell-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--shell-height);
+  }
+
+  .tesso-shell-sidebar {
+    box-sizing: border-box;
+    padding: var(--space-3) var(--space-4);
+    border: 0 solid var(--border);
+    border-block-end-width: 1px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-shell-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--control-md, 2.25rem);
+  }
+
+  .tesso-shell-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    font-size: var(--type-base);
+    font-weight: 600;
+    letter-spacing: var(--track-tight);
+  }
+
+  .tesso-shell .tesso-shell-toggle,
+  .tesso-shell .tesso-shell-close {
+    flex: none;
+    width: var(--control-md, 2.25rem);
+    height: var(--control-md, 2.25rem);
+    padding: 0;
+  }
+
+  .tesso-shell-toggle::before,
+  .tesso-shell-close::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    mask: var(--shell-icon) center / contain no-repeat;
+  }
+
+  .tesso-shell-toggle {
+    --shell-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M4 5h16' /%3E%3Cpath d='M4 12h16' /%3E%3Cpath d='M4 19h16' /%3E%3C/svg%3E");
+  }
+
+  .tesso-shell-close {
+    --shell-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M18 6 6 18' /%3E%3Cpath d='m6 6 12 12' /%3E%3C/svg%3E");
+  }
+
+  /* Do not set `display` here. The browser hides a closed dialog with it. */
+  .tesso-shell-menu {
+    box-sizing: border-box;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .tesso-shell-menu[open] {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  .tesso-shell-menu::backdrop {
+    background: oklch(16% 0.02 262 / 0.45);
+  }
+
+  html:has(.tesso-shell-menu:modal) {
+    overflow: hidden;
+  }
+
+  .tesso-shell-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tesso-shell-menu[open] .tesso-shell-panel {
+    width: min(100% - var(--space-8, 2rem), calc(var(--space-6) * 12));
+    padding: var(--space-3);
+    border-inline-end: 1px solid var(--border);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--elevation-lg);
+  }
+
+  .tesso-shell-panel-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline-start: var(--space-3);
+    font-weight: 600;
+  }
+
+  .tesso-shell-footer {
+    margin-top: auto;
+    padding-inline: var(--space-3);
+  }
+
+  .tesso-shell-footer:empty {
+    display: none;
+  }
+
+  .tesso-shell-main {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .tesso-shell-main:focus {
+    outline: none;
+  }
+
+  @container tesso-shell (width >= 48rem) {
+    .tesso-shell-frame {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .tesso-shell-sidebar {
+      position: sticky;
+      inset-block-start: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      align-self: start;
+      height: var(--shell-height);
+      padding: var(--space-4) var(--space-3);
+      border-width: 0;
+      border-inline-end-width: 1px;
+    }
+
+    .tesso-shell-bar {
+      flex: none;
+      padding-inline: var(--space-3);
+    }
+
+    .tesso-shell-menu:not([open]) {
+      position: static;
+      display: flex;
+      flex: 1 1 auto;
+      width: auto;
+      height: auto;
+      min-height: 0;
+    }
+
+    .tesso-shell-menu:not([open]) .tesso-shell-panel {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .tesso-shell .tesso-shell-toggle,
+    .tesso-shell-menu:not([open]) .tesso-shell-panel-top {
+      display: none;
+    }
+
+    .tesso-shell-main {
+      padding: var(--space-8, 2rem);
+    }
+  }
+
+  .tesso-nav,
+  .tesso-nav-group {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tesso-nav > .tesso-nav-group:not(:first-child) {
+    margin-top: var(--space-4);
+  }
+
+  .tesso-nav-group-label {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    color: var(--muted-foreground);
+    font-size: var(--type-xs);
+    font-weight: 500;
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    min-height: var(--control-md, 2.25rem);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--corner-tight);
+    color: var(--muted-foreground);
+    font-size: var(--type-sm);
+    font-weight: 500;
+    line-height: var(--lead-tight);
+    text-decoration: none;
+  }
+
+  .tesso-nav-link:hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+
+  .tesso-nav-link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .tesso-nav-link[aria-current="page"] {
+    border-color: var(--border);
+    background: var(--card);
+    color: var(--card-foreground);
+    font-weight: 600;
+  }
+
+  .tesso-nav-link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-2);
+    inset-inline-start: -1px;
+    border-inline-start: var(--thread, 2px) solid var(--primary);
+  }
+
+  .tesso-nav-link-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .tesso-nav-link-icon:empty {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .tesso-nav-link {
+      min-height: var(--control-lg, 2.75rem);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-shell-toggle::before,
+    .tesso-shell-close::before {
+      background: ButtonText;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-nav-link {
+      transition:
+        background-color var(--duration) var(--ease),
+        color var(--duration) var(--ease);
+    }
+
+    .tesso-shell-menu[open] .tesso-shell-panel {
+      animation: tesso-shell-enter calc(var(--duration) * 1.5) var(--ease);
+    }
+
+    .tesso-shell-menu[open]:dir(rtl) .tesso-shell-panel {
+      animation-name: tesso-shell-enter-rtl;
+    }
+  }
+
+  @keyframes tesso-shell-enter {
+    from {
+      opacity: 0;
+      translate: calc(var(--space-6) * -1);
+    }
+  }
+
+  @keyframes tesso-shell-enter-rtl {
+    from {
+      opacity: 0;
+      translate: var(--space-6);
+    }
+  }
+}
+/* /tesso:app-shell */
+
+/* tesso:sheet */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  /* The dialog inside is Dialog's. These selectors are longer than its own, so the order does not matter. */
+  .tesso-sheet {
+    --sheet-size: calc(var(--space-6) * 17);
+    --sheet-from: var(--space-6);
+    display: contents;
+  }
+
+  .tesso-sheet-start {
+    --sheet-from: calc(var(--space-6) * -1);
+  }
+
+  .tesso-sheet-end:dir(rtl) {
+    --sheet-from: calc(var(--space-6) * -1);
+  }
+
+  .tesso-sheet-start:dir(rtl) {
+    --sheet-from: var(--space-6);
+  }
+
+  .tesso-sheet-bottom {
+    --sheet-size: calc(100% - var(--space-8, 2rem));
+    --sheet-from: 0 var(--space-6);
+  }
+
+  .tesso-sheet-sm {
+    --sheet-size: calc(var(--space-6) * 13);
+  }
+
+  .tesso-sheet-lg {
+    --sheet-size: calc(var(--space-6) * 24);
+  }
+
+  .tesso-sheet .tesso-dialog[open] {
+    place-items: stretch end;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .tesso-sheet-start .tesso-dialog[open] {
+    place-items: stretch start;
+  }
+
+  .tesso-sheet-bottom .tesso-dialog[open] {
+    place-items: end stretch;
+  }
+
+  /* A strip of the page stays in view, to press on. */
+  .tesso-sheet .tesso-dialog .tesso-dialog-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(100% - var(--space-8, 2rem), var(--sheet-size));
+    height: 100%;
+    max-height: none;
+    border-width: 0;
+    border-inline-start-width: 1px;
+    border-radius: 0;
+  }
+
+  .tesso-sheet-start .tesso-dialog .tesso-dialog-panel {
+    border-inline-width: 0 1px;
+  }
+
+  .tesso-sheet-bottom .tesso-dialog .tesso-dialog-panel {
+    width: 100%;
+    height: auto;
+    max-height: min(100% - var(--space-8, 2rem), var(--sheet-size));
+    padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .tesso-sheet .tesso-dialog .tesso-dialog-footer {
+    margin-top: auto;
+    padding-top: var(--space-6);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-sheet .tesso-dialog[open] .tesso-dialog-panel {
+      animation: tesso-sheet-enter calc(var(--duration) * 1.5) var(--ease);
+    }
+  }
+
+  @keyframes tesso-sheet-enter {
+    from {
+      opacity: 0;
+      translate: var(--sheet-from);
+    }
+  }
+}
+/* /tesso:sheet */
+
+/* tesso:popover */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-popover {
+    display: inline-flex;
+  }
+
+  /* Do not set `display` here. The browser hides a closed popover with it. */
+  .tesso-popover-panel {
+    box-sizing: border-box;
+    width: calc(var(--space-6) * 12);
+    max-width: calc(100vw - var(--space-4));
+    max-height: calc(100vh - var(--space-4));
+    padding: var(--space-4);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
+    text-align: start;
+    white-space: normal;
+    box-shadow: var(--elevation-lg);
+  }
+
+  /* The side and alignment are in the element's own `position-area`. */
+  @supports (position-area: block-end) {
+    .tesso-popover-panel {
+      inset: auto;
+      margin: var(--space-1) 0;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        block-end span-all,
+        block-start span-all,
+        inline-end span-all,
+        inline-start span-all;
+    }
+
+    .tesso-popover-beside {
+      margin: var(--space-1);
+    }
+  }
+}
+/* /tesso:popover */

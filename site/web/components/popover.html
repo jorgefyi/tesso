@@ -1,0 +1,35 @@
+<template rust:component="Popover">
+  <div class="{{ state.classes() }}">
+    <button
+      type="button"
+      class="tesso-button"
+      class:tesso-button-primary='state.variant == "primary"'
+      class:tesso-button-secondary='state.variant == "secondary"'
+      class:tesso-button-quiet='state.variant == "quiet"'
+      class:tesso-button-sm='state.size == "sm"'
+      class:tesso-button-md='state.size == "md"'
+      class:tesso-button-lg='state.size == "lg"'
+      id="{{ state.trigger_id() }}"
+      popovertarget="{{ state.id.as_str() }}"
+      aria-haspopup="dialog"
+      aria-expanded="{{ state.aria_expanded() }}"
+      aria-controls="{{ state.id.as_str() }}"
+      aria-label="{{ state.label }}"
+      disabled="{{ state.disabled.get() }}"
+      style="{{ state.anchor() }}"
+      on:click="state.on_click(&event)"
+    >{{ state.trigger_text() }}</button>
+    <div
+      class="tesso-popover-panel"
+      class:tesso-popover-beside='state.side == "start" || state.side == "end"'
+      id="{{ state.id.as_str() }}"
+      popover="auto"
+      role="dialog"
+      aria-labelledby="{{ state.trigger_id() }}"
+      style="{{ state.position() }}"
+      on:toggle="state.on_toggle()"
+    >
+      <Children></Children>
+    </div>
+  </div>
+</template>

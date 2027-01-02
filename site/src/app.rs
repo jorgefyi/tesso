@@ -37,6 +37,11 @@ use crate::menu_item::MenuItem;
 use crate::tooltip::Tooltip;
 use crate::sort_header::{Sort, SortHeader};
 use crate::table::Table;
+use crate::app_shell::AppShell;
+use crate::nav_link::NavLink;
+use crate::nav_group::NavGroup;
+use crate::sheet::Sheet;
+use crate::popover::Popover;
 
 #[derive(Clone, PartialEq)]
 struct Invoice {
@@ -75,6 +80,12 @@ struct App {
     open_dialog: Rc<dyn Fn()>,
     terms_open: Signal<bool>,
     open_terms: Rc<dyn Fn()>,
+    sheet_open: Signal<bool>,
+    sheet_start_open: Signal<bool>,
+    sheet_bottom_open: Signal<bool>,
+    filters_open: Signal<bool>,
+    customer: Signal<String>,
+    overdue_only: Signal<bool>,
     saving: Signal<bool>,
     saves: Signal<u32>,
     close_dialog: Rc<dyn Fn()>,
@@ -135,6 +146,12 @@ impl App {
             open_dialog,
             terms_open,
             open_terms,
+            sheet_open: signal(false),
+            sheet_start_open: signal(false),
+            sheet_bottom_open: signal(false),
+            filters_open: signal(false),
+            customer: signal(String::new()),
+            overdue_only: signal(false),
             saving: signal(false),
             saves: signal(0),
             close_dialog,
