@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { validateComponent } from "../src/registry.js";
-import { TOKEN_IDS } from "../src/tokens-css.js";
+import { ADDED_TOKEN_IDS, TOKEN_IDS } from "../src/tokens-css.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const registry = path.join(repo, "registry");
@@ -212,4 +212,42 @@ test("table is a named native table that the keyboard can scroll and sort", () =
   const header = fileContent(table, "sort_header.html");
   assert.match(header, /<th[^>]*scope="col"[^>]*aria-sort="\{\{ state\.aria_sort\(\) \}\}"[^>]*>\s*<button type="button"/);
   assert.match(table.css.content, /\.tesso-table \{[^}]*overflow-x: auto/);
+});
+
+test("popover markup is a button and a named panel, not a menu", () => {
+  const popover = load("popover");
+  const html = fileContent(popover, "popover.html");
+  assert.match(html, /aria-haspopup="dialog"\s+aria-expanded="\{\{ state\.aria_expanded\(\) \}\}"\s+aria-controls="\{\{ state\.id\.as_str\(\) \}\}"/);
+  assert.match(html, /popover="auto"\s+role="dialog"\s+aria-labelledby="\{\{ state\.trigger_id\(\) \}\}"/);
+  // A display value would show a closed popover.
+  assert.doesNotMatch(popover.css.content, /\.tesso-popover-panel\s*\{[^}]*display\s*:/);
+});
+
+test("sheet is a Dialog with both of its slots, and slides only where motion is fine", () => {
+  const sheet = load("sheet");
+  assert.deepEqual(sheet.dependencies, ["dialog"]);
+  const html = fileContent(sheet, "sheet.html");
+  assert.match(html, /<Dialog\s/);
+  assert.match(html, /<Children><\/Children>\s*<template slot="footer"><Children name="footer"><\/Children><\/template>/);
+  assert.match(sheet.css.content, /prefers-reduced-motion: no-preference[\s\S]*animation: tesso-sheet-enter/);
+});
+
+test("app shell markup has a skip link, a named nav, main, and one native dialog", () => {
+  const shell = load("app-shell");
+  const html = fileContent(shell, "app_shell.html");
+  assert.match(html, /^<template[^>]*>\s*<div[^>]*>\s*<a class="tesso-shell-skip" href="\{\{ state\.main_href\(\) \}\}"/);
+  assert.match(html, /<nav class="tesso-nav" aria-label="\{\{ state\.label \}\}"><Children name="nav">/);
+  assert.match(html, /<main [^>]*id="\{\{ state\.main_id\(\) \}\}" tabindex="-1"><Children><\/Children><\/main>/);
+  assert.equal(html.match(/<dialog/g).length, 1);
+  const link = fileContent(shell, "nav_link.html");
+  assert.match(link, /data-fusor-link="\{\{ state\.router_attr\(\) \}\}"\s+aria-current="\{\{ state\.aria_current\(\) \}\}"/);
+  assert.match(shell.css.content, /\[aria-current="page"\]::before \{[^}]*var\(--thread, 2px\) solid var\(--primary\)/);
+  // Shown while closed only where it is part of the sidebar.
+  assert.doesNotMatch(shell.css.content, /\.tesso-shell-menu\s*\{[^}]*display\s*:/);
+});
+
+test("the layout components give newer tokens a fallback", () => {
+  for (const name of ["popover", "sheet", "app-shell"]) {
+    for (const variable of load(name).cssVariables) assert.ok(!ADDED_TOKEN_IDS.includes(variable.slice(2)), `${name} ${variable}`);
+  }
 });

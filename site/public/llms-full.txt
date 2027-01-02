@@ -867,6 +867,14 @@ For text and looks that change, some components have a second input that starts 
 | [Avatar](/docs/avatar) | A picture of a person or a team, or their initials |
 | [Icon](/docs/icon) | An icon in the color of the text around it |
 
+## Layout
+
+| Component | What it is |
+| --- | --- |
+| [App Shell](/docs/app-shell) | The frame of an app, with a sidebar and the page |
+| [Sheet](/docs/sheet) | A modal panel from the side of the window |
+| [Popover](/docs/popover) | A button that opens a small panel with any content |
+
 ---
 
 # Button
@@ -2268,3 +2276,245 @@ Most icons sit beside text that says the same thing, so leave `label` off. Set i
 In forced colors, such as Windows high contrast, an icon keeps the color of the text beside it.
 
 Lucide is under the ISC License, and some of its icons are under the MIT License. Both notices are in the CSS. Keep them there.
+
+---
+
+# App Shell
+
+The frame of an app: a sidebar with the navigation, and the page beside it. Adding it copies AppShell, NavLink, and NavGroup.
+
+```
+npx tesso-ui add app-shell
+```
+
+```
+<AppShell>
+  <template slot="brand">Selvedge</template>
+  <template slot="nav">
+    <NavLink href="/invoices" current="{{ state.is_invoices().into() }}">
+      <template slot="icon"><span class="icon-invoices"></span></template>
+      Invoices
+    </NavLink>
+    <NavGroup label="Account">
+      <NavLink href="/settings" current="{{ state.is_settings().into() }}">Settings</NavLink>
+    </NavGroup>
+  </template>
+  <template slot="footer">Ines Moreau</template>
+  <h1>Invoices</h1>
+</AppShell>
+```
+
+## AppShell inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | `&'static str` | `"Main"` | Names the navigation for screen readers |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## NavLink inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `href` | `&'static str` | `""` | A fixed address |
+| `live_href` | `Live<String>` | `String::new().into()` | An address that can [follow a signal](/docs/components#components-values-that-change). Replaces `href` unless it is empty |
+| `router` | `bool` | `false` | Lets the Fusor router open the page without a full load |
+| `current` | `Live<bool>` | `false.into()` | Marks the page the reader is on |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## NavGroup inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | `&'static str` | required | The heading over the links, and the name of the group |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Slots
+
+| Slot | What goes in it |
+| --- | --- |
+| `brand` | The name or logo of the app. On small screens it is in the top bar |
+| `nav` | NavLinks and NavGroups |
+| `footer` | The bottom of the sidebar, such as who is signed in |
+| children | The page |
+
+NavLink has an `icon` slot. Screen readers skip it, so the link still needs text.
+
+## With the router
+
+Set `router` on each NavLink, and put the AppShell in the `Shell` component from [Routing](/docs/routing#routing-lay-out-the-app), in place of its `nav` and `main`:
+
+```html
+<template rust:component="Shell">
+  <div>
+    <AppShell>
+      <template slot="nav">
+        <NavLink href="/projects" router="{{ true }}" current="{{ state.is_projects().into() }}">Projects</NavLink>
+        <NavLink href="/profile" router="{{ true }}" current="{{ state.is_profile().into() }}">Profile</NavLink>
+      </template>
+      <Router>
+        <Route path="/projects"><ProjectsPage></ProjectsPage></Route>
+        <Route path="/profile"><ProfilePage></ProfilePage></Route>
+      </Router>
+    </AppShell>
+  </div>
+</template>
+```
+
+`is_projects` is the same as in [Mark the current page](/docs/routing#routing-mark-the-current-page).
+
+## Small screens
+
+When the shell is narrower than `48rem`, the sidebar becomes a top bar with a menu button. The button opens the navigation as a modal panel. The panel closes when someone follows a link, presses Escape, or presses outside.
+
+The width that counts is the shell's own, not the window's. To show a shell inside a box, give `class` a rule that sets `--shell-height`, `height`, and `overflow: auto`.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Reaches "Skip to content" first, then the sidebar, then the page |
+| `Enter` on "Skip to content" | Moves past the navigation to the page |
+| `Escape` | Closes the menu on small screens and returns to its button |
+
+## Accessibility
+
+The shell has the page's `main` element, so do not add another one. Each page needs its own `h1`.
+
+Set `current` on one link at a time. It gets `aria-current="page"` and a line in `--primary`.
+
+## Notes
+
+The shell fills the window, so set `margin: 0` on `body`. Tailwind already does.
+
+Use one App Shell for the whole app. To switch between views inside one page, use [Tabs](/docs/tabs). For a panel with details or a form, use [Sheet](/docs/sheet).
+
+Put [Toaster](/docs/toast#toast-toaster) and app-wide dialogs outside the shell. A `position: fixed` element inside it is placed against the shell in some browsers.
+
+Adding it also adds [Button](/docs/button), for the styles of the menu button.
+
+---
+
+# Sheet
+
+A modal panel from the side of the window, for a longer form or the details of one item.
+
+```
+npx tesso-ui add sheet
+```
+
+```
+<Sheet
+  open="{{ state.invoice_open.clone() }}"
+  title="Invoice 1042"
+  description="Juniper Books, due 14 May."
+>
+  <p>The list stays in view behind the sheet.</p>
+  <template slot="footer">
+    <Button variant="primary" on_press="{{ state.mark_paid.clone() }}">Mark as paid</Button>
+  </template>
+</Sheet>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `Signal<bool>` | required | Set to true to open it. Closing sets it to false |
+| `title` | `&'static str` | `""` | Names the sheet. Leave empty to hide it |
+| `description` | `&'static str` | `""` | Text under the title. Leave empty to hide it |
+| `live_title` | `Live<String>` | `String::new().into()` | A title that can [follow a signal](/docs/components#components-values-that-change). Replaces `title` unless it is empty |
+| `live_description` | `Live<String>` | `String::new().into()` | The same for `description` |
+| `side` | `&'static str` | `"end"` | `end`, `start`, or `bottom`. `end` is the right in English and the left in Arabic |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg`. The width, or the largest height with `side="bottom"` |
+| `dismissible` | `bool` | `true` | Pass `false` to keep it open on Escape and backdrop clicks |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Slots
+
+Children go in the body. `<template slot="footer">` fills the footer, at the bottom of the panel.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Moves through the sheet only |
+| `Escape` | Closes the sheet, unless `dismissible` is `false` |
+
+## Accessibility
+
+The page behind is inert and does not scroll while the sheet is open. Focus returns to the control that opened it. The close button always works.
+
+Give every sheet a `title` or a `live_title`. Screen readers use it as the sheet's name.
+
+The sheet slides in a short way. It does not for people who ask for less motion.
+
+## Notes
+
+For a short question or a confirmation, use [Dialog](/docs/dialog). For a few controls next to a button, while the page stays in use, use [Popover](/docs/popover). For the navigation of the whole app, use [App Shell](/docs/app-shell), which has its own panel for small screens.
+
+`side="bottom"` is meant for small screens, where the bottom is easy to reach.
+
+A sheet is a [Dialog](/docs/dialog) in another place, so adding it also adds Dialog, and your changes to Dialog show here too.
+
+---
+
+# Popover
+
+A button that opens a small panel with any content, such as filters or a short form.
+
+```
+npx tesso-ui add popover
+```
+
+```
+<Popover label="Filters" open="{{ state.filters_open.clone() }}">
+  <Field label="Customer">
+    <Input value="{{ state.customer.clone().into() }}"></Input>
+  </Field>
+  <Checkbox checked="{{ state.overdue_only.clone() }}">Only overdue</Checkbox>
+  <Button variant="primary" on_press="{{ state.apply.clone() }}">Apply</Button>
+</Popover>
+<Popover label="About these totals" trigger="?" variant="quiet" side="end" align="center">
+  <p>Totals include tax and leave out drafts.</p>
+</Popover>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | `&'static str` | required | The button's text, and the name of the panel |
+| `trigger` | `&'static str` | `""` | Shows this on the button instead, such as `?`. Screen readers still read `label` |
+| `open` | `Signal<bool>` | `signal(false)` | Set it to open or close the panel from the app. It follows the panel too |
+| `variant` | `&'static str` | `"secondary"` | The button's look: `primary`, `secondary`, or `quiet` |
+| `size` | `&'static str` | `"md"` | The button's size: `sm`, `md`, or `lg` |
+| `side` | `&'static str` | `"bottom"` | Where the panel opens: `bottom`, `top`, `start`, or `end` |
+| `align` | `&'static str` | `"start"` | Lines the panel up with the `start`, `center`, or `end` of the button |
+| `disabled` | `Live<bool>` | `false.into()` | Turns the button off |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Slots
+
+Children go in the panel.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Enter` / `Space` | Opens the panel and moves to its first control, or closes it |
+| `Tab` | Moves through the panel, then on to the rest of the page |
+| `Escape` | Closes the panel and returns to the button |
+
+## Accessibility
+
+Opened with a pointer, focus stays on the button, so a phone does not show its keyboard. Opened from the keyboard or by the app, focus goes to the first control in the panel. If the panel has no control, focus does not move. To choose the control yourself, give it `autofocus`.
+
+A press outside closes the panel. Focus returns to the button, unless the press was on another control.
+
+## Notes
+
+The page stays in use while a popover is open. To make people answer first, use [Dialog](/docs/dialog). For a longer form or the details of one row, use [Sheet](/docs/sheet). For a list of actions, use [Menu](/docs/menu). For a few words about a control, use [Tooltip](/docs/tooltip).
+
+The panel is a native popover, so nothing on the page can cut it off. It follows the button with CSS anchor positioning, and moves to another side when there is no room. In a browser without that, it opens in the middle of the window.
+
+Adding it also adds [Button](/docs/button), for its styles.

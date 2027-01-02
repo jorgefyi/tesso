@@ -34,7 +34,7 @@
       })();
     </script>
     <!-- docs:titles -->
-<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","empty-state":"Empty State","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","accordion":"Accordion","pagination":"Pagination","separator":"Separator","badge":"Badge","avatar":"Avatar","icon":"Icon"};</script>
+<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","empty-state":"Empty State","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","accordion":"Accordion","pagination":"Pagination","separator":"Separator","badge":"Badge","avatar":"Avatar","icon":"Icon","app-shell":"App Shell","sheet":"Sheet","popover":"Popover"};</script>
 <!-- /docs:titles -->
     <script>
       // Every page is in this one file. Show only the current one, from the first paint on.
@@ -599,6 +599,14 @@ fusor::template!("web/components/button.html");</pre>
 <li><a href="/docs/icon">Icon</a></li>
 </ul>
 </div>
+<div>
+<h3>Layout</h3>
+<ul>
+<li><a href="/docs/app-shell">App Shell</a></li>
+<li><a href="/docs/sheet">Sheet</a></li>
+<li><a href="/docs/popover">Popover</a></li>
+</ul>
+</div>
 <!-- /docs:index -->
               </div>
             </div>
@@ -710,6 +718,14 @@ fusor::template!("web/components/button.html");</pre>
 <a class="docs-nav-link" href="/docs/badge" aria-current='{{ state.nav_current("badge") }}'>Badge</a>
 <a class="docs-nav-link" href="/docs/avatar" aria-current='{{ state.nav_current("avatar") }}'>Avatar</a>
 <a class="docs-nav-link" href="/docs/icon" aria-current='{{ state.nav_current("icon") }}'>Icon</a>
+</nav>
+</div>
+<div class="docs-side-section">
+<p class="docs-side-label" id="nav-layout">Layout</p>
+<nav class="docs-side-nav" aria-labelledby="nav-layout">
+<a class="docs-nav-link" href="/docs/app-shell" aria-current='{{ state.nav_current("app-shell") }}'>App Shell</a>
+<a class="docs-nav-link" href="/docs/sheet" aria-current='{{ state.nav_current("sheet") }}'>Sheet</a>
+<a class="docs-nav-link" href="/docs/popover" aria-current='{{ state.nav_current("popover") }}'>Popover</a>
 </nav>
 </div>
 <!-- /docs:nav -->
@@ -1683,6 +1699,17 @@ tailwind = "web/app.css"</pre>
 <tr><td><a href="/docs/badge">Badge</a></td><td>A small status label</td></tr>
 <tr><td><a href="/docs/avatar">Avatar</a></td><td>A picture of a person or a team, or their initials</td></tr>
 <tr><td><a href="/docs/icon">Icon</a></td><td>An icon in the color of the text around it</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="components-layout">Layout</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Component</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/app-shell">App Shell</a></td><td>The frame of an app, with a sidebar and the page</td></tr>
+<tr><td><a href="/docs/sheet">Sheet</a></td><td>A modal panel from the side of the window</td></tr>
+<tr><td><a href="/docs/popover">Popover</a></td><td>A button that opens a small panel with any content</td></tr>
 </tbody>
 </table>
 </div>
@@ -3905,6 +3932,324 @@ fn rows(&amp;self) -&gt; Vec&lt;Customer&gt; {
 <p>In forced colors, such as Windows high contrast, an icon keeps the color of the text beside it.</p>
 <p>Lucide is under the ISC License, and some of its icons are under the MIT License. Both notices are in the CSS. Keep them there.</p>
 </section>
+
+<section data-page="app-shell">
+<div class="docs-header">
+<h1 class="docs-title">App Shell</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/app-shell.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>The frame of an app: a sidebar with the navigation, and the page beside it. Adding it copies AppShell, NavLink, and NavGroup.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add app-shell</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage docs-shell-stage">
+  <AppShell label="Sample" class="docs-shell">
+    <template slot="brand">Selvedge</template>
+    <template slot="nav">
+      <NavLink href="#app-shell-demo" current="{{ true.into() }}">
+        <template slot="icon"><span class="docs-shell-icon"></span></template>
+        Invoices
+      </NavLink>
+      <NavLink href="#app-shell-demo" router="{{ true }}">
+        <template slot="icon"><span class="docs-shell-icon docs-shell-icon-people"></span></template>
+        Customers
+      </NavLink>
+      <NavGroup label="Account">
+        <NavLink href="#app-shell-demo">Team</NavLink>
+        <NavLink href="#app-shell-demo">Settings</NavLink>
+      </NavGroup>
+    </template>
+    <template slot="footer"><p class="meta">Ines Moreau</p></template>
+    <h2 id="app-shell-demo">Invoices</h2>
+    <p class="meta">Three are waiting to be paid.</p>
+  </AppShell>
+</div>
+<div class="code-wrap">
+<pre>&lt;AppShell&gt;
+  &lt;template slot="brand"&gt;Selvedge&lt;/template&gt;
+  &lt;template slot="nav"&gt;
+    &lt;NavLink href="/invoices" current="&#123;&#123; state.is_invoices().into() }}"&gt;
+      &lt;template slot="icon"&gt;&lt;span class="icon-invoices"&gt;&lt;/span&gt;&lt;/template&gt;
+      Invoices
+    &lt;/NavLink&gt;
+    &lt;NavGroup label="Account"&gt;
+      &lt;NavLink href="/settings" current="&#123;&#123; state.is_settings().into() }}"&gt;Settings&lt;/NavLink&gt;
+    &lt;/NavGroup&gt;
+  &lt;/template&gt;
+  &lt;template slot="footer"&gt;Ines Moreau&lt;/template&gt;
+  &lt;h1&gt;Invoices&lt;/h1&gt;
+&lt;/AppShell&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="app-shell-appshell-inputs">AppShell inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td><code>"Main"</code></td><td>Names the navigation for screen readers</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="app-shell-navlink-inputs">NavLink inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>href</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>A fixed address</td></tr>
+<tr><td><code>live_href</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>An address that can <a href="/docs/components#components-values-that-change">follow a signal</a>. Replaces <code>href</code> unless it is empty</td></tr>
+<tr><td><code>router</code></td><td><code>bool</code></td><td><code>false</code></td><td>Lets the Fusor router open the page without a full load</td></tr>
+<tr><td><code>current</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Marks the page the reader is on</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="app-shell-navgroup-inputs">NavGroup inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The heading over the links, and the name of the group</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="app-shell-slots">Slots</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Slot</th><th>What goes in it</th></tr></thead>
+<tbody>
+<tr><td><code>brand</code></td><td>The name or logo of the app. On small screens it is in the top bar</td></tr>
+<tr><td><code>nav</code></td><td>NavLinks and NavGroups</td></tr>
+<tr><td><code>footer</code></td><td>The bottom of the sidebar, such as who is signed in</td></tr>
+<tr><td>children</td><td>The page</td></tr>
+</tbody>
+</table>
+</div>
+<p>NavLink has an <code>icon</code> slot. Screen readers skip it, so the link still needs text.</p>
+<h2 id="app-shell-with-the-router">With the router</h2>
+<p>Set <code>router</code> on each NavLink, and put the AppShell in the <code>Shell</code> component from <a href="/docs/routing#routing-lay-out-the-app">Routing</a>, in place of its <code>nav</code> and <code>main</code>:</p>
+<div class="code-wrap">
+<pre>&lt;template rust:component="Shell"&gt;
+  &lt;div&gt;
+    &lt;AppShell&gt;
+      &lt;template slot="nav"&gt;
+        &lt;NavLink href="/projects" router="&#123;&#123; true }}" current="&#123;&#123; state.is_projects().into() }}"&gt;Projects&lt;/NavLink&gt;
+        &lt;NavLink href="/profile" router="&#123;&#123; true }}" current="&#123;&#123; state.is_profile().into() }}"&gt;Profile&lt;/NavLink&gt;
+      &lt;/template&gt;
+      &lt;Router&gt;
+        &lt;Route path="/projects"&gt;&lt;ProjectsPage&gt;&lt;/ProjectsPage&gt;&lt;/Route&gt;
+        &lt;Route path="/profile"&gt;&lt;ProfilePage&gt;&lt;/ProfilePage&gt;&lt;/Route&gt;
+      &lt;/Router&gt;
+    &lt;/AppShell&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>is_projects</code> is the same as in <a href="/docs/routing#routing-mark-the-current-page">Mark the current page</a>.</p>
+<h2 id="app-shell-small-screens">Small screens</h2>
+<p>When the shell is narrower than <code>48rem</code>, the sidebar becomes a top bar with a menu button. The button opens the navigation as a modal panel. The panel closes when someone follows a link, presses Escape, or presses outside.</p>
+<p>The width that counts is the shell's own, not the window's. To show a shell inside a box, give <code>class</code> a rule that sets <code>--shell-height</code>, <code>height</code>, and <code>overflow: auto</code>.</p>
+<h2 id="app-shell-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Reaches "Skip to content" first, then the sidebar, then the page</td></tr>
+<tr><td><code>Enter</code> on "Skip to content"</td><td>Moves past the navigation to the page</td></tr>
+<tr><td><code>Escape</code></td><td>Closes the menu on small screens and returns to its button</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="app-shell-accessibility">Accessibility</h2>
+<p>The shell has the page's <code>main</code> element, so do not add another one. Each page needs its own <code>h1</code>.</p>
+<p>Set <code>current</code> on one link at a time. It gets <code>aria-current="page"</code> and a line in <code>--primary</code>.</p>
+<h2 id="app-shell-notes">Notes</h2>
+<p>The shell fills the window, so set <code>margin: 0</code> on <code>body</code>. Tailwind already does.</p>
+<p>Use one App Shell for the whole app. To switch between views inside one page, use <a href="/docs/tabs">Tabs</a>. For a panel with details or a form, use <a href="/docs/sheet">Sheet</a>.</p>
+<p>Put <a href="/docs/toast#toast-toaster">Toaster</a> and app-wide dialogs outside the shell. A <code>position: fixed</code> element inside it is placed against the shell in some browsers.</p>
+<p>Adding it also adds <a href="/docs/button">Button</a>, for the styles of the menu button.</p>
+</section>
+
+<section data-page="sheet">
+<div class="docs-header">
+<h1 class="docs-title">Sheet</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/sheet.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A modal panel from the side of the window, for a longer form or the details of one item.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add sheet</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage row">
+  <button type="button" class="tesso-button tesso-button-primary tesso-button-md" on:click="state.sheet_open.set(true)">Open invoice</button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.sheet_start_open.set(true)">From the start</button>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.sheet_bottom_open.set(true)">From the bottom</button>
+</div>
+<div class="code-wrap">
+<pre>&lt;Sheet
+  open="&#123;&#123; state.invoice_open.clone() }}"
+  title="Invoice 1042"
+  description="Juniper Books, due 14 May."
+&gt;
+  &lt;p&gt;The list stays in view behind the sheet.&lt;/p&gt;
+  &lt;template slot="footer"&gt;
+    &lt;Button variant="primary" on_press="&#123;&#123; state.mark_paid.clone() }}"&gt;Mark as paid&lt;/Button&gt;
+  &lt;/template&gt;
+&lt;/Sheet&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="sheet-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>open</code></td><td><code>Signal&lt;bool&gt;</code></td><td>required</td><td>Set to true to open it. Closing sets it to false</td></tr>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Names the sheet. Leave empty to hide it</td></tr>
+<tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Text under the title. Leave empty to hide it</td></tr>
+<tr><td><code>live_title</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A title that can <a href="/docs/components#components-values-that-change">follow a signal</a>. Replaces <code>title</code> unless it is empty</td></tr>
+<tr><td><code>live_description</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The same for <code>description</code></td></tr>
+<tr><td><code>side</code></td><td><code>&amp;'static str</code></td><td><code>"end"</code></td><td><code>end</code>, <code>start</code>, or <code>bottom</code>. <code>end</code> is the right in English and the left in Arabic</td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code>. The width, or the largest height with <code>side="bottom"</code></td></tr>
+<tr><td><code>dismissible</code></td><td><code>bool</code></td><td><code>true</code></td><td>Pass <code>false</code> to keep it open on Escape and backdrop clicks</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="sheet-slots">Slots</h2>
+<p>Children go in the body. <code>&lt;template slot="footer"&gt;</code> fills the footer, at the bottom of the panel.</p>
+<h2 id="sheet-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Moves through the sheet only</td></tr>
+<tr><td><code>Escape</code></td><td>Closes the sheet, unless <code>dismissible</code> is <code>false</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="sheet-accessibility">Accessibility</h2>
+<p>The page behind is inert and does not scroll while the sheet is open. Focus returns to the control that opened it. The close button always works.</p>
+<p>Give every sheet a <code>title</code> or a <code>live_title</code>. Screen readers use it as the sheet's name.</p>
+<p>The sheet slides in a short way. It does not for people who ask for less motion.</p>
+<h2 id="sheet-notes">Notes</h2>
+<p>For a short question or a confirmation, use <a href="/docs/dialog">Dialog</a>. For a few controls next to a button, while the page stays in use, use <a href="/docs/popover">Popover</a>. For the navigation of the whole app, use <a href="/docs/app-shell">App Shell</a>, which has its own panel for small screens.</p>
+<p><code>side="bottom"</code> is meant for small screens, where the bottom is easy to reach.</p>
+<p>A sheet is a <a href="/docs/dialog">Dialog</a> in another place, so adding it also adds Dialog, and your changes to Dialog show here too.</p>
+</section>
+
+<section data-page="popover">
+<div class="docs-header">
+<h1 class="docs-title">Popover</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/popover.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A button that opens a small panel with any content, such as filters or a short form.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add popover</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage row">
+  <Popover label="Filters" open="{{ state.filters_open.clone() }}">
+    <div class="docs-demo-filters">
+      <Field label="Customer">
+        <Input placeholder="Any customer" value="{{ state.customer.clone().into() }}"></Input>
+      </Field>
+      <Checkbox checked="{{ state.overdue_only.clone() }}">Only overdue</Checkbox>
+      <button type="button" class="tesso-button tesso-button-primary tesso-button-md" on:click="state.filters_open.set(false)">Apply</button>
+    </div>
+  </Popover>
+  <Popover label="About these totals" trigger="?" variant="quiet" side="end" align="center">
+    <p>Totals include tax and leave out drafts.</p>
+  </Popover>
+</div>
+<div class="code-wrap">
+<pre>&lt;Popover label="Filters" open="&#123;&#123; state.filters_open.clone() }}"&gt;
+  &lt;Field label="Customer"&gt;
+    &lt;Input value="&#123;&#123; state.customer.clone().into() }}"&gt;&lt;/Input&gt;
+  &lt;/Field&gt;
+  &lt;Checkbox checked="&#123;&#123; state.overdue_only.clone() }}"&gt;Only overdue&lt;/Checkbox&gt;
+  &lt;Button variant="primary" on_press="&#123;&#123; state.apply.clone() }}"&gt;Apply&lt;/Button&gt;
+&lt;/Popover&gt;
+&lt;Popover label="About these totals" trigger="?" variant="quiet" side="end" align="center"&gt;
+  &lt;p&gt;Totals include tax and leave out drafts.&lt;/p&gt;
+&lt;/Popover&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="popover-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The button's text, and the name of the panel</td></tr>
+<tr><td><code>trigger</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shows this on the button instead, such as <code>?</code>. Screen readers still read <code>label</code></td></tr>
+<tr><td><code>open</code></td><td><code>Signal&lt;bool&gt;</code></td><td><code>signal(false)</code></td><td>Set it to open or close the panel from the app. It follows the panel too</td></tr>
+<tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"secondary"</code></td><td>The button's look: <code>primary</code>, <code>secondary</code>, or <code>quiet</code></td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td>The button's size: <code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
+<tr><td><code>side</code></td><td><code>&amp;'static str</code></td><td><code>"bottom"</code></td><td>Where the panel opens: <code>bottom</code>, <code>top</code>, <code>start</code>, or <code>end</code></td></tr>
+<tr><td><code>align</code></td><td><code>&amp;'static str</code></td><td><code>"start"</code></td><td>Lines the panel up with the <code>start</code>, <code>center</code>, or <code>end</code> of the button</td></tr>
+<tr><td><code>disabled</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Turns the button off</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="popover-slots">Slots</h2>
+<p>Children go in the panel.</p>
+<h2 id="popover-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Enter</code> / <code>Space</code></td><td>Opens the panel and moves to its first control, or closes it</td></tr>
+<tr><td><code>Tab</code></td><td>Moves through the panel, then on to the rest of the page</td></tr>
+<tr><td><code>Escape</code></td><td>Closes the panel and returns to the button</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="popover-accessibility">Accessibility</h2>
+<p>Opened with a pointer, focus stays on the button, so a phone does not show its keyboard. Opened from the keyboard or by the app, focus goes to the first control in the panel. If the panel has no control, focus does not move. To choose the control yourself, give it <code>autofocus</code>.</p>
+<p>A press outside closes the panel. Focus returns to the button, unless the press was on another control.</p>
+<h2 id="popover-notes">Notes</h2>
+<p>The page stays in use while a popover is open. To make people answer first, use <a href="/docs/dialog">Dialog</a>. For a longer form or the details of one row, use <a href="/docs/sheet">Sheet</a>. For a list of actions, use <a href="/docs/menu">Menu</a>. For a few words about a control, use <a href="/docs/tooltip">Tooltip</a>.</p>
+<p>The panel is a native popover, so nothing on the page can cut it off. It follows the button with CSS anchor positioning, and moves to another side when there is no room. In a browser without that, it opens in the middle of the window.</p>
+<p>Adding it also adds <a href="/docs/button">Button</a>, for its styles.</p>
+</section>
 <!-- /docs:pages -->
             </div>
           </div>
@@ -3935,6 +4280,28 @@ fn rows(&amp;self) -&gt; Vec&lt;Customer&gt; {
         >
           <p>Use the Close button.</p>
         </Dialog>
+        <Sheet
+          open="{{ state.sheet_open.clone() }}"
+          title="Invoice 1042"
+          description="Juniper Books, due 14 May."
+        >
+          <p>The list stays in view behind the sheet.</p>
+          <template slot="footer">
+            <button type="button" class="tesso-button tesso-button-primary tesso-button-md" on:click="state.sheet_open.set(false)">Mark as paid</button>
+          </template>
+        </Sheet>
+        <Sheet
+          open="{{ state.sheet_start_open.clone() }}"
+          side="start"
+          size="sm"
+          title="Folders"
+          dismissible="{{ false }}"
+        >
+          <p>Escape and presses outside do not close this one.</p>
+        </Sheet>
+        <Sheet open="{{ state.sheet_bottom_open.clone() }}" side="bottom" title="Share">
+          <p>Send a link to this invoice.</p>
+        </Sheet>
         <Toast open="{{ state.toast_open.clone() }}" title="Saved" variant="success">
           <p>Your settings were updated.</p>
         </Toast>

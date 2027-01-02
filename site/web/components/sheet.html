@@ -1,0 +1,16 @@
+<template rust:component="Sheet">
+  <div class="{{ state.classes() }}">
+    <Dialog
+      open="{{ state.open.clone() }}"
+      title="{{ state.title }}"
+      description="{{ state.description }}"
+      live_title="{{ state.live_title.clone() }}"
+      live_description="{{ state.live_description.clone() }}"
+      size="{{ state.size }}"
+      dismissible="{{ state.dismissible }}"
+    >
+      <Children></Children>
+      <template slot="footer"><Children name="footer"></Children></template>
+    </Dialog>
+  </div>
+</template>

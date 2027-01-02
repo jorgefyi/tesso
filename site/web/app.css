@@ -164,7 +164,7 @@ button {
   background: color-mix(in oklch, var(--foreground) 15%, transparent);
 }
 
-a:not(.tesso-button):not(.tesso-link) {
+a:not(.tesso-button):not(.tesso-link):not(.tesso-nav-link) {
   color: var(--foreground);
 }
 
@@ -272,7 +272,7 @@ code {
 
 .logo:focus-visible,
 .docs-nav-link:focus-visible,
-.docs-main a:not(.tesso-button):focus-visible,
+.docs-main a:not(.tesso-button):not(.tesso-nav-link):focus-visible,
 .home a:not(.tesso-button):focus-visible,
 .slider input:focus-visible {
   outline: --spacing(0.5) solid var(--foreground);
@@ -902,6 +902,35 @@ a.docs-nav-link[aria-current="page"] {
   width: min(100%, --spacing(96));
 }
 
+.docs-demo-filters {
+  display: grid;
+  gap: --spacing(4);
+}
+
+/* A small window for the App Shell, which fills the real one. */
+.docs-demo-stage.docs-shell-stage {
+  display: block;
+  padding: 0;
+}
+
+.docs-shell {
+  --shell-height: --spacing(104);
+  height: var(--shell-height);
+  overflow: auto;
+  background: var(--background);
+}
+
+.docs-shell-icon {
+  width: --spacing(4);
+  height: --spacing(4);
+  background: currentColor;
+  mask: url("/icons/file-text.svg") center / contain no-repeat;
+}
+
+.docs-shell-icon-people {
+  mask-image: url("/icons/users.svg");
+}
+
 .docs-demo .code-wrap {
   border-top: theme(spacing.px) solid var(--border);
 }
@@ -979,7 +1008,7 @@ pre::-webkit-scrollbar-thumb {
   inset: calc(var(--hit-outset) * -1);
 }
 
-.tesso-dialog-panel {
+.tesso-dialog-panel:not(.tesso-sheet *) {
   max-height: calc(100dvh - --spacing(8));
 }
 

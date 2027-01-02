@@ -69,3 +69,11 @@ For text and looks that change, some components have a second input that starts 
 | [Badge](/docs/badge) | A small status label |
 | [Avatar](/docs/avatar) | A picture of a person or a team, or their initials |
 | [Icon](/docs/icon) | An icon in the color of the text around it |
+
+## Layout
+
+| Component | What it is |
+| --- | --- |
+| [App Shell](/docs/app-shell) | The frame of an app, with a sidebar and the page |
+| [Sheet](/docs/sheet) | A modal panel from the side of the window |
+| [Popover](/docs/popover) | A button that opens a small panel with any content |

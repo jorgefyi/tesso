@@ -1,0 +1,22 @@
+<div class="docs-demo-stage docs-shell-stage">
+  <AppShell label="Sample" class="docs-shell">
+    <template slot="brand">Selvedge</template>
+    <template slot="nav">
+      <NavLink href="#app-shell-demo" current="{{ true.into() }}">
+        <template slot="icon"><span class="docs-shell-icon"></span></template>
+        Invoices
+      </NavLink>
+      <NavLink href="#app-shell-demo" router="{{ true }}">
+        <template slot="icon"><span class="docs-shell-icon docs-shell-icon-people"></span></template>
+        Customers
+      </NavLink>
+      <NavGroup label="Account">
+        <NavLink href="#app-shell-demo">Team</NavLink>
+        <NavLink href="#app-shell-demo">Settings</NavLink>
+      </NavGroup>
+    </template>
+    <template slot="footer"><p class="meta">Ines Moreau</p></template>
+    <h2 id="app-shell-demo">Invoices</h2>
+    <p class="meta">Three are waiting to be paid.</p>
+  </AppShell>
+</div>
