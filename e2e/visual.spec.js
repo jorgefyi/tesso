@@ -8,6 +8,8 @@ test.skip(process.platform !== "linux", "the reference screenshots are from Linu
 
 /** Both themes, because most mistakes in a color show in only one. */
 async function expectScreenshots(page, locator, name) {
+  // Not over what the test pressed last, which would show its hover style.
+  await page.mouse.move(0, 0);
   const html = page.locator("html");
   for (const theme of ["light", "dark"]) {
     await html.evaluate((element, dark) => element.classList.toggle("dark", dark), theme === "dark");
