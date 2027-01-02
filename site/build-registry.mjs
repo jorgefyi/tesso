@@ -39,6 +39,9 @@ const index = {
 };
 fs.writeFileSync(path.join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
 
+// `tesso init` names this URL in tesso.config.json.
+fs.copyFileSync(path.join(siteDir, "../schema.json"), path.join(siteDir, "public", "schema.json"));
+
 // The landing page runs the CLI's own token check. These modules use no Node APIs.
 const checkDir = path.join(siteDir, "public", "check");
 fs.mkdirSync(checkDir, { recursive: true });

@@ -4,7 +4,6 @@ import path from "node:path";
 import test from "node:test";
 import { run } from "../src/cli.js";
 import { capture, tempDir } from "../test-support/helpers.js";
-import { PACKAGE_VERSION } from "../src/constants.js";
 
 test("init --migrate renames matching --ft- names and lists the rest", async () => {
   const cwd = tempDir();
@@ -20,8 +19,6 @@ test("init --migrate renames matching --ft- names and lists the rest", async () 
   assert.match(appCss, /var\(--ft-color-success\)/);
   assert.match(appCss, /var\(--ft-font-size-2\)/);
   assert.match(io.text(), /left these --ft- names unchanged \(no kept token\): --ft-color-success, --ft-font-size-2/);
-  const pkg = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8"));
-  assert.equal(pkg.devDependencies["tesso-ui"], `^${PACKAGE_VERSION}`);
 });
 
 test("init without --migrate leaves --ft- names alone", async () => {

@@ -7,6 +7,7 @@ import { checkTokensCss } from "../css-tokens.js";
 import { inspectHead } from "../head.js";
 import { SHARED_TARGETS, cssState, fileState, installedComponents, readWebSys } from "../install.js";
 import { STATUS_COLOR_IDS } from "../names.js";
+import { describeOverride, findOverrides } from "../overrides.js";
 import { assertInstallable, listComponents, loadComponents, resolveRegistry } from "../registry.js";
 
 /** Read the app and report what is wrong. Writes nothing. Returns whether it found no errors. */
@@ -19,6 +20,7 @@ export async function doctorCommand(cwd, { stdout, registry }) {
   checkCargo(cwd, config, items, report);
   checkHead(cwd, config, installed, items, report);
   checkTailwind(cwd, report);
+  checkOverrides(cwd, items, report);
   checkComponents(cwd, items, report);
 
   const lines = ["tesso doctor"];
@@ -148,6 +150,13 @@ function checkTailwind(cwd, { warnings, ok }) {
   const missing = STATUS_COLOR_IDS.map((id) => `--color-${id}`).filter((name) => !bridge.includes(`${name}:`));
   if (missing.length) warnings.push(`The Tesso theme bridge in ${label} is from an older version, without ${missing.join(", ")}. Run tesso init to update it.`);
   else ok.push(`${label} has the Tailwind bridge`);
+}
+
+function checkOverrides(cwd, items, { warnings, ok }) {
+  if (items.length === 0) return;
+  const found = findOverrides(cwd, items);
+  warnings.push(...found.map(describeOverride));
+  if (found.length === 0) ok.push("no app styles override components");
 }
 
 function checkComponents(cwd, items, { errors, warnings, ok }) {

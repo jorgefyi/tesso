@@ -21,8 +21,8 @@ test("init writes tokens.css once, config, and Cargo assets", async () => {
   assert.equal(fs.readFileSync(cssPath, "utf8"), renderTokensCss());
   const cargo = fs.readFileSync(path.join(cwd, "Cargo.toml"), "utf8");
   assert.match(cargo, /assets = \{ "\/" = "public" \}/);
-  const pkg = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8"));
-  assert.equal(pkg.devDependencies["tesso-ui"], `^${PACKAGE_VERSION}`);
+  // Fusor refuses a package.json without a package-lock.json, so init must not leave one.
+  assert.equal(fs.existsSync(path.join(cwd, "package.json")), false);
 
   const edited = fs
     .readFileSync(cssPath, "utf8")

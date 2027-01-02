@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { DEFAULT_CONFIG } from "../src/constants.js";
 import { GROUPS } from "../site/build-docs.mjs";
 
 const repo = path.resolve(import.meta.dirname, "..");
@@ -17,6 +18,8 @@ test("the site build copies registry JSON to /r", () => {
   assert.equal(result.status, 0, result.stderr);
   const source = fs.readFileSync(path.join(registry, "button.json"), "utf8");
   assert.equal(fs.readFileSync(path.join(outDir, "button.json"), "utf8"), source);
+  const schema = path.basename(new URL(DEFAULT_CONFIG.$schema).pathname);
+  assert.equal(fs.readFileSync(path.join(outDir, "..", schema), "utf8"), fs.readFileSync(path.join(repo, schema), "utf8"));
   const index = JSON.parse(fs.readFileSync(path.join(outDir, "index.json"), "utf8"));
   assert.equal(index.registry, "https://tesso.fyi/r/");
   assert.deepEqual(

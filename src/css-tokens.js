@@ -202,12 +202,12 @@ function themeMap(css, selector) {
   return found ? map : null;
 }
 
-function stripComments(css) {
+export function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
-/** Rules that always apply. A rule inside @media or @supports does not set the base theme. */
-function ruleBlocks(css) {
+/** Rules at the top level and inside at-rules that match `into`. By default only layers, because a rule inside @media does not set the base theme. */
+export function ruleBlocks(css, into = /^@layer\b/) {
   const blocks = [];
   const walk = (text) => {
     let i = 0;
@@ -225,7 +225,7 @@ function ruleBlocks(css) {
         j += 1;
       }
       const body = text.slice(open + 1, j - 1);
-      if (/^@layer\b/.test(prelude)) walk(body);
+      if (into.test(prelude)) walk(body);
       else if (prelude && !prelude.startsWith("@")) blocks.push({ prelude, body });
       i = j;
     }
@@ -244,6 +244,12 @@ function declarations(body) {
     if (match) map.set(match[1], match[2].trim().replace(/\s+/g, " "));
   }
   return map;
+}
+
+/** Names of the ordinary properties a rule sets, without custom properties or nested rules. */
+export function declarationNames(body) {
+  const flat = body.replace(/[^;{}]*\{[^{}]*\}/g, " ");
+  return flat.split(";").flatMap((part) => /^\s*(-?[a-z][a-z-]*)\s*:/i.exec(part)?.[1].toLowerCase() ?? []);
 }
 
 /** Values with `var()` followed. One that cannot be resolved is null, and an error unless it is a status color. */

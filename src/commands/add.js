@@ -2,6 +2,7 @@ import { readConfig } from "../config.js";
 import { DEFAULT_REGISTRY } from "../constants.js";
 import { addToHead, linkComponentStyles } from "../head.js";
 import { ensureCargoFeatures, ensureRust, placeCss, placeFile } from "../install.js";
+import { describeOverride, findOverrides, layerStarterButton } from "../overrides.js";
 import { assertInstallable, loadComponents, resolveRegistry } from "../registry.js";
 
 export async function addCommand(cwd, names, { stdout, force, diff, registry }) {
@@ -31,6 +32,7 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
   }
   notes.push(...cargo);
   notes.push(...linkComponentStyles(cwd, config.outFile, { dryRun }));
+  notes.push(...layerStarterButton(cwd, items, { dryRun }));
 
   const lines = [`tesso add ${names.join(" ")}`, `  registry ${source.label}`];
   if (written.length) lines.push(`  wrote ${written.join(", ")}`);
@@ -41,6 +43,8 @@ export async function addCommand(cwd, names, { stdout, force, diff, registry }) 
     lines.push("");
     lines.push([...new Set(diffs)].join("\n"));
   }
+  const overrides = dryRun ? [] : findOverrides(cwd, items);
+  if (overrides.length) lines.push("", "Your styles override some components:", ...overrides.map((found) => `  ${describeOverride(found)}`));
   // Another registry's components have no page on the site.
   if (source.href === DEFAULT_REGISTRY && !dryRun) {
     lines.push("", "How to use:");

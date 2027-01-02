@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.2
+
+Fixes for setting up a new app.
+
+### Added
+
+- `tesso add` and `tesso doctor` warn when your own CSS overrides components. Any rule outside a cascade layer does, even a bare `button { padding: 1rem }`.
+
+### Changed
+
+- `tesso init` no longer creates or edits `package.json`. Install `tesso-ui` yourself if you want to [pin its version](https://tesso.fyi/docs/start#start-pin-the-version).
+
+### Fixed
+
+- A new app builds after `npx tesso-ui init`. It wrote a `package.json` without a lockfile, and `fusor install` stopped with "package-lock.json is missing". If that happened to you, run `npm install`, or delete `package.json` if only Tesso used it.
+- Buttons have the right padding in a new Fusor app. `tesso add` moves the starter's button rule in `public/app.css` into `@layer base`.
+
 ## 0.9.1
 
 Better keyboard and screen reader support in Toaster and Combobox.

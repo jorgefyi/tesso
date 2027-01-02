@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { patchCargoFile, readFusorTailwind, stylesheetLink } from "../cargo.js";
-import { DEFAULT_CONFIG, PACKAGE_NAME, PACKAGE_VERSION } from "../constants.js";
+import { DEFAULT_CONFIG } from "../constants.js";
 import { configPath, readConfig } from "../config.js";
 import { checkTokensCss } from "../css-tokens.js";
 import { linkTokens } from "../head.js";
@@ -42,7 +42,6 @@ export async function initCommand(cwd, { stdout, migrate, force }) {
     else created.push(tokenLabel);
   }
 
-  const pkgNotes = ensurePackageJson(cwd);
   const cargo = patchCargoFile(cwd);
   const theme = writeTailwindBridge(cwd);
   const page = linkTokens(cwd, config.outFile);
@@ -51,7 +50,6 @@ export async function initCommand(cwd, { stdout, migrate, force }) {
   if (created.length) lines.push(`  created ${created.join(", ")}`);
   if (skipped.length) lines.push(`  kept existing ${skipped.join(", ")}`);
   for (const note of notes) lines.push(`  ${note}`);
-  for (const note of pkgNotes) lines.push(`  ${note}`);
   for (const note of cargo.notes) lines.push(`  ${note}`);
   if (theme) lines.push(`  ${theme}`);
   if (page.note) lines.push(`  ${page.note}`);
@@ -64,33 +62,6 @@ export async function initCommand(cwd, { stdout, migrate, force }) {
   lines.push(`Edit ${tokenLabel}, then run tesso check.`);
   lines.push("Add components with `tesso list` and `tesso add button`.");
   stdout.write(`${lines.join("\n")}\n`);
-}
-
-function ensurePackageJson(cwd) {
-  const file = path.join(cwd, "package.json");
-  const notes = [];
-  let pkg = { private: true };
-  if (fs.existsSync(file)) {
-    try {
-      pkg = JSON.parse(fs.readFileSync(file, "utf8"));
-    } catch (error) {
-      throw new Error(`package.json is not valid JSON (${error.message}).`);
-    }
-  } else {
-    notes.push("created package.json");
-  }
-  if (!pkg || typeof pkg !== "object" || Array.isArray(pkg)) {
-    throw new Error("package.json must be a JSON object.");
-  }
-  pkg.devDependencies ??= {};
-  if (pkg.dependencies?.[PACKAGE_NAME] || pkg.devDependencies?.[PACKAGE_NAME]) {
-    notes.push("npm devDependencies already present");
-  } else {
-    pkg.devDependencies[PACKAGE_NAME] = `^${PACKAGE_VERSION}`;
-    notes.push(`added devDependencies: ${PACKAGE_NAME}`);
-  }
-  fs.writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
-  return notes;
 }
 
 function writeTailwindBridge(cwd) {

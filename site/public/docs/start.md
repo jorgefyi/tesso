@@ -2,14 +2,13 @@
 
 Tesso copies component source and a CSS token file into your [Fusor](https://github.com/fusor-rs/fusor) app. After that, both are yours to edit.
 
-You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI, not your built app.
+You need an existing Fusor app on 0.1.7 or newer, and Node 20 or newer. Node only runs the CLI. Your app does not need it.
 
 ## Set up the project
 
 Run this in the app root, next to `Cargo.toml`:
 
 ```
-npm install --save-dev tesso-ui
 npx tesso-ui init
 ```
 
@@ -70,6 +69,20 @@ Run `fusor dev` and press the button.
 
 Some components, such as Input and Dialog, add a dependency to `Cargo.toml`. When `add` says so, run `fusor install` before you build again.
 
+## Keep your own styles in a layer
+
+Component styles are in `@layer components`, so any rule outside a layer wins over them. A rule for a bare element, such as `button` or `p`, then changes the components too. Put those rules in the `base` layer:
+
+```
+@layer base {
+  button {
+    padding: 0.5rem 1rem;
+  }
+}
+```
+
+`add` does this for the button rule that `fusor new` writes, and tells you about any others. [doctor](/docs/cli#cli-doctor) finds them later.
+
 ## Use the page colors
 
 Components read the tokens on their own. Your page needs to ask for them:
@@ -101,3 +114,11 @@ Dark values apply when `<html>` has the `dark` class. [Theme Toggle](/docs/theme
 ```
 
 Without a toggle, add the script yourself, before the stylesheets.
+
+## Pin the version
+
+`npx` runs the newest Tesso. To keep everyone on your team, and CI, on one version, install it and commit `package-lock.json`:
+
+```
+npm install --save-dev tesso-ui
+```
