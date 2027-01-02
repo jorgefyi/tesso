@@ -3,14 +3,14 @@
 @layer components {
   .tesso-field {
     display: grid;
-    gap: var(--space-2);
+    gap: 0.375rem;
   }
 
   .tesso-field-label {
     justify-self: start;
     color: var(--foreground);
     font-size: var(--type-sm);
-    font-weight: 500;
+    font-weight: 550;
     line-height: var(--lead-normal);
   }
 
@@ -21,14 +21,38 @@
   .tesso-field-help {
     margin: 0;
     color: var(--muted-foreground);
-    font-size: var(--type-sm);
+    font-size: var(--type-xs);
     line-height: var(--lead-normal);
   }
 
   .tesso-field-error {
+    display: flex;
+    align-items: start;
+    gap: 0.375rem;
     margin: 0;
     color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));
-    font-size: var(--type-sm);
+    font-size: var(--type-xs);
+    font-weight: 500;
     line-height: var(--lead-normal);
+  }
+
+  .tesso-field-error[hidden] {
+    display: none;
+  }
+
+  .tesso-field-error::before {
+    content: "";
+    flex: none;
+    width: 0.875rem;
+    height: 1lh;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .tesso-field-error::before {
+      background: CanvasText;
+    }
   }
 }

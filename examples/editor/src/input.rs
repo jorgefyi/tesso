@@ -27,6 +27,8 @@ pub struct InputInputs {
     #[input(default = "")]
     pub input_mode: &'static str,
     #[input(default = "")]
+    pub autocomplete: &'static str,
+    #[input(default = "")]
     pub placeholder: &'static str,
     #[input(default = "md")]
     pub size: &'static str,
@@ -44,6 +46,7 @@ pub struct Input {
     attrs: ControlAttrs,
     type_name: &'static str,
     input_mode: &'static str,
+    autocomplete: &'static str,
     placeholder: &'static str,
     size: &'static str,
     value: Text,
@@ -65,6 +68,7 @@ impl fusor::FromInputs for Input {
             attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),
             type_name: inputs.type_name,
             input_mode: inputs.input_mode,
+            autocomplete: inputs.autocomplete,
             placeholder: inputs.placeholder,
             size: inputs.size,
             typed: RefCell::new(untrack(|| inputs.value.0.text())),

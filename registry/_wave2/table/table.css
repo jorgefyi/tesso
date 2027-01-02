@@ -26,10 +26,18 @@
   }
 
   .tesso-table :is(th, td) {
+    box-sizing: border-box;
+    height: 2.875rem;
     padding: var(--space-2) var(--space-3);
     border-bottom: 1px solid var(--border);
     font-weight: 400;
     text-align: start;
+    vertical-align: middle;
+  }
+
+  /* Centered in the row, not on the text beside it. */
+  .tesso-table :is(th, td) > input[type="checkbox"] {
+    margin: 0;
     vertical-align: middle;
   }
 
@@ -38,15 +46,39 @@
   }
 
   .tesso-table thead th {
+    height: 2.25rem;
+    background: var(--muted);
     color: var(--muted-foreground);
-    font-weight: 500;
+    font-size: var(--type-xs);
+    font-weight: 550;
     white-space: nowrap;
+  }
+
+  .tesso-table tbody tr:hover > :is(th, td) {
+    background: var(--muted);
+  }
+
+  .tesso-table tbody tr[aria-selected="true"] > :is(th, td) {
+    background: color-mix(in oklab, var(--primary) 4%, var(--card));
+  }
+
+  .tesso-table tbody tr[aria-selected="true"] > :first-child {
+    position: relative;
+  }
+
+  .tesso-table tbody tr[aria-selected="true"] > :first-child::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--thread, 2px);
+    background: var(--primary);
   }
 
   .tesso-table tfoot :is(th, td) {
     border-top: 1px solid var(--border);
     border-bottom: 0;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .tesso-table .tesso-table-end {
@@ -62,10 +94,11 @@
   .tesso-sort {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
     box-sizing: border-box;
     width: 100%;
-    padding: var(--space-2) var(--space-3);
+    min-height: 2.25rem;
+    padding: 0 var(--space-3);
     border: 0;
     border-radius: var(--corner-tight);
     background: transparent;
@@ -91,29 +124,41 @@
     outline-offset: -2px;
   }
 
-  /* Up and down arrows. A sorted column keeps only the one for its order. */
+  /* Up and down arrows. A sorted column shows the one for its order. */
   .tesso-sort-icon {
-    display: inline-grid;
     flex: none;
-    gap: var(--space-1);
+    width: 0.875rem;
+    height: 0.875rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0.55;
   }
 
-  .tesso-sort-icon::before,
-  .tesso-sort-icon::after {
-    content: "";
-    width: calc(var(--space-1) * 1.25);
-    height: calc(var(--space-1) * 1.25);
-    border: solid currentColor;
-    border-width: 1.5px 0 0 1.5px;
-    transform: translateY(25%) rotate(45deg);
+  [aria-sort] > .tesso-sort > .tesso-sort-icon {
+    opacity: 1;
   }
 
-  .tesso-sort-icon::after {
-    transform: translateY(-25%) rotate(225deg);
+  [aria-sort="ascending"] > .tesso-sort > .tesso-sort-icon {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7'/%3E%3Cpath d='M12 19V5'/%3E%3C/svg%3E");
   }
 
-  [aria-sort="ascending"] > .tesso-sort > .tesso-sort-icon::after,
-  [aria-sort="descending"] > .tesso-sort > .tesso-sort-icon::before {
-    display: none;
+  [aria-sort="descending"] > .tesso-sort > .tesso-sort-icon {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='m19 12-7 7-7-7'/%3E%3C/svg%3E");
+  }
+
+  @media (pointer: coarse) {
+    .tesso-sort {
+      min-height: var(--control-lg, 2.75rem);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-sort-icon {
+      background: ButtonText;
+    }
+
+    .tesso-table tbody tr[aria-selected="true"] > :first-child::before {
+      background: Highlight;
+    }
   }
 }

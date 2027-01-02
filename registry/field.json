@@ -8,8 +8,8 @@
     "--foreground",
     "--lead-normal",
     "--muted-foreground",
-    "--space-2",
-    "--type-sm"
+    "--type-sm",
+    "--type-xs"
   ],
   "tessoUi": "0.5.0",
   "fusor": "0.1.7",
@@ -34,7 +34,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "field",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-field {\n    display: grid;\n    gap: var(--space-2);\n  }\n\n  .tesso-field-label {\n    justify-self: start;\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-required {\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n  }\n\n  .tesso-field-help {\n    margin: 0;\n    color: var(--muted-foreground);\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-error {\n    margin: 0;\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-field {\n    display: grid;\n    gap: 0.375rem;\n  }\n\n  .tesso-field-label {\n    justify-self: start;\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 550;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-required {\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n  }\n\n  .tesso-field-help {\n    margin: 0;\n    color: var(--muted-foreground);\n    font-size: var(--type-xs);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-error {\n    display: flex;\n    align-items: start;\n    gap: 0.375rem;\n    margin: 0;\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n    font-size: var(--type-xs);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-field-error[hidden] {\n    display: none;\n  }\n\n  .tesso-field-error::before {\n    content: \"\";\n    flex: none;\n    width: 0.875rem;\n    height: 1lh;\n    background: currentColor;\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E\")\n      center / contain no-repeat;\n  }\n\n  @media (forced-colors: active) {\n    .tesso-field-error::before {\n      background: CanvasText;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -70,7 +70,8 @@
     "css": [
       "7b711441effe",
       "1a0acc270302",
-      "facb44ef6ede"
+      "facb44ef6ede",
+      "2b2f97051a43"
     ]
   }
 }

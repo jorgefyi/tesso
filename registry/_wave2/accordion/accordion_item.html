@@ -1,0 +1,13 @@
+<template rust:component="AccordionItem">
+  <details
+    class="{{ state.classes() }}"
+    name="{{ state.group() }}"
+    open="{{ state.open.get() }}"
+    on:toggle="state.on_toggle(&event)"
+  >
+    <summary class="tesso-accordion-summary">{{ state.shown_title() }}</summary>
+    <div class="tesso-accordion-body">
+      <Children></Children>
+    </div>
+  </details>
+</template>

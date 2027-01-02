@@ -21,7 +21,7 @@
     { "source": "/docs/list.md", "destination": "/docs/cli.md", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/docs/:page(start|tokens|forms|routing|cli|tailwind|components|button|menu|link|theme-toggle|field|input|textarea|select|combobox|checkbox|radio-group|switch|label|alert|toast|tooltip|progress|spinner|skeleton|card|dialog|tabs|table|separator|badge|app-shell|sheet|popover)", "destination": "/index.html" },
-    { "source": "/docs/:page(start|tokens|forms|routing|cli|tailwind|components|button|menu|link|theme-toggle|field|input|textarea|select|combobox|checkbox|radio-group|switch|label|alert|toast|tooltip|progress|spinner|skeleton|card|dialog|tabs|table|separator|badge|app-shell|sheet|popover)/", "destination": "/index.html" }
+    { "source": "/docs/:page(start|tokens|forms|routing|cli|tailwind|components|button|menu|link|theme-toggle|field|input|textarea|select|combobox|checkbox|radio-group|switch|label|alert|toast|tooltip|progress|spinner|skeleton|empty-state|card|dialog|tabs|table|accordion|pagination|separator|badge|avatar|icon|app-shell|sheet|popover)", "destination": "/index.html" },
+    { "source": "/docs/:page(start|tokens|forms|routing|cli|tailwind|components|button|menu|link|theme-toggle|field|input|textarea|select|combobox|checkbox|radio-group|switch|label|alert|toast|tooltip|progress|spinner|skeleton|empty-state|card|dialog|tabs|table|accordion|pagination|separator|badge|avatar|icon|app-shell|sheet|popover)/", "destination": "/index.html" }
   ]
 }

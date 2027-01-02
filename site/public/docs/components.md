@@ -18,6 +18,8 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 
 `disabled` and `invalid` are `Live<bool>` on Button and every form control. An input typed as a plain `bool`, such as a tab's `disabled`, keeps the value it started with.
 
+For text and looks that change, some components have a second input that starts with `live_`. Card, Alert, Dialog, and Toast have `live_title`, and Alert and Badge have `live_variant`. It replaces the fixed input unless it is empty.
+
 ## Actions
 
 | Component | What it is |
@@ -51,6 +53,7 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | [Progress](/docs/progress) | A native progress bar |
 | [Spinner](/docs/spinner) | A loading indicator for short waits |
 | [Skeleton](/docs/skeleton) | A placeholder in the shape of content that is still loading |
+| [Empty State](/docs/empty-state) | What to show where there is nothing yet |
 
 ## Structure
 
@@ -60,8 +63,12 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | [Dialog](/docs/dialog) | A modal dialog on the native `<dialog>` element |
 | [Tabs](/docs/tabs) | Switches between panels in the same place |
 | [Table](/docs/table) | Rows and columns, with headers people can sort by |
+| [Accordion](/docs/accordion) | A list of titles that open to show more |
+| [Pagination](/docs/pagination) | Moves through the pages of a list |
 | [Separator](/docs/separator) | A line between groups of content |
 | [Badge](/docs/badge) | A small status label |
+| [Avatar](/docs/avatar) | A picture of a person or a team, or their initials |
+| [Icon](/docs/icon) | An icon in the color of the text around it |
 
 ## Layout
 

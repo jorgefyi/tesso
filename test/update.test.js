@@ -97,17 +97,17 @@ test("a shared file is updated once, for every component that ships it", async (
 });
 
 test("update leaves what it cannot place, and says why", async () => {
-  const app = await setup("badge", "alert");
-  app.release("badge", (item) => { delete item.history; bump("src/badge.rs")(item); });
+  const app = await setup("separator", "alert");
+  app.release("separator", (item) => { delete item.history; bump("src/separator.rs")(item); });
   fs.rmSync(path.join(app.next, "alert.json"));
   const { code, out } = await tesso(app.cwd, "update", "--registry", app.next);
   assert.equal(code, 0);
   assert.match(out, /kept alert \(not in this registry\)/);
-  assert.match(out, /kept badge \(differs from the registry: src\/badge\.rs\)/);
+  assert.match(out, /kept separator \(differs from the registry: src\/separator\.rs\)/);
 
-  for (const file of ["src/badge.rs", "web/components/badge.html"]) fs.rmSync(path.join(app.cwd, file));
-  assert.match((await tesso(app.cwd, "update", "badge", "--registry", app.next)).out, /kept badge \(its files are not where/);
-  assert.equal(fs.existsSync(path.join(app.cwd, "src/badge.rs")), false);
+  for (const file of ["src/separator.rs", "web/components/separator.html"]) fs.rmSync(path.join(app.cwd, file));
+  assert.match((await tesso(app.cwd, "update", "separator", "--registry", app.next)).out, /kept separator \(its files are not where/);
+  assert.equal(fs.existsSync(path.join(app.cwd, "src/separator.rs")), false);
 
   assert.match((await tesso(app.cwd, "update", "card", "--registry", registry)).err, /Not in this app: card/);
   assert.match((await tesso(app.cwd, "update", "--force", "--registry", registry)).err, /never overwrites your edits/);

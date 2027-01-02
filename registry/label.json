@@ -25,7 +25,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "label",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-label {\n    display: inline-flex;\n    align-items: baseline;\n    gap: var(--space-1);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-label-required {\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n  }\n\n  .tesso-sr-only {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-label {\n    display: inline-flex;\n    align-items: baseline;\n    gap: var(--space-1);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 550;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-label-required {\n    color: color-mix(in oklab, var(--destructive) 80%, var(--foreground));\n  }\n\n  .tesso-sr-only {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -47,7 +47,8 @@
       "4bf88581ca99",
       "53416796fccc",
       "1b7f19fcec3a",
-      "26a6d1c8762d"
+      "26a6d1c8762d",
+      "7ac8dcca6497"
     ]
   }
 }

@@ -4,13 +4,12 @@
   "description": "Styled anchor with default and muted variants, a focus ring, and an external option that opens a new tab.",
   "dependencies": [],
   "cssVariables": [
-    "--corner-tight",
     "--duration",
     "--ease",
     "--foreground",
     "--muted-foreground",
-    "--ring",
-    "--space-1"
+    "--primary",
+    "--ring"
   ],
   "tessoUi": "0.5.0",
   "fusor": "0.1.7",
@@ -31,7 +30,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "link",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-link {\n    border-radius: calc(var(--corner-tight) / 2);\n    color: var(--foreground);\n    font-weight: 500;\n    text-decoration-line: underline;\n    text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);\n    text-decoration-thickness: 1px;\n    text-underline-offset: calc(var(--space-1) * 0.75);\n  }\n\n  .tesso-link:hover {\n    text-decoration-color: currentColor;\n  }\n\n  .tesso-link:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-link-muted {\n    color: var(--muted-foreground);\n  }\n\n  .tesso-link-muted:hover {\n    color: var(--foreground);\n  }\n\n  /* Comes after the muted variant, so the current page wins. */\n  .tesso-link-current {\n    color: var(--foreground);\n    font-weight: 500;\n    text-decoration-line: none;\n  }\n\n  .tesso-link-current:hover,\n  .tesso-link-current:focus-visible {\n    text-decoration-line: underline;\n  }\n\n  .tesso-sr-only {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-link {\n      transition:\n        color var(--duration) var(--ease),\n        text-decoration-color var(--duration) var(--ease);\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-link {\n    border-radius: var(--corner-tightest, 3px);\n    color: var(--primary);\n    font-weight: 550;\n    text-decoration-line: underline;\n    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);\n    text-decoration-thickness: 1px;\n    text-underline-offset: 0.2em;\n  }\n\n  .tesso-link:hover {\n    text-decoration-color: currentColor;\n  }\n\n  .tesso-link:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-link-muted {\n    color: var(--muted-foreground);\n  }\n\n  .tesso-link-muted:hover {\n    color: var(--foreground);\n  }\n\n  /* Comes after the muted variant, so the current page wins. */\n  .tesso-link-current {\n    color: var(--foreground);\n    text-decoration-line: none;\n  }\n\n  .tesso-link-current:hover,\n  .tesso-link-current:focus-visible {\n    text-decoration-line: underline;\n  }\n\n  .tesso-sr-only {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-link {\n      transition:\n        color var(--duration) var(--ease),\n        text-decoration-color var(--duration) var(--ease);\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -54,7 +53,8 @@
     "css": [
       "65353bc175d2",
       "58d63e068c51",
-      "82f5ddd4344f"
+      "82f5ddd4344f",
+      "2e1a37e38921"
     ],
     "src/live.rs": [
       "589738a8ad3a",

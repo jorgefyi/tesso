@@ -1,19 +1,23 @@
 {
   "name": "table",
   "title": "Table",
-  "description": "A native table that scrolls on small screens, with headers people can sort by.",
+  "description": "A native table that scrolls on small screens, with headers people can sort by and a selected row.",
   "dependencies": [],
   "cssVariables": [
     "--border",
+    "--card",
     "--corner-tight",
     "--foreground",
     "--lead-normal",
+    "--muted",
     "--muted-foreground",
+    "--primary",
     "--ring",
     "--space-1",
     "--space-2",
     "--space-3",
-    "--type-sm"
+    "--type-sm",
+    "--type-xs"
   ],
   "tessoUi": "0.5.0",
   "fusor": "0.1.7",
@@ -38,7 +42,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "table",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-table {\n    max-width: 100%;\n    overflow-x: auto;\n    color: var(--foreground);\n  }\n\n  .tesso-table:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-table table {\n    width: 100%;\n    border-collapse: collapse;\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-table caption {\n    padding: var(--space-2) var(--space-3);\n    color: var(--muted-foreground);\n    text-align: start;\n  }\n\n  .tesso-table :is(th, td) {\n    padding: var(--space-2) var(--space-3);\n    border-bottom: 1px solid var(--border);\n    font-weight: 400;\n    text-align: start;\n    vertical-align: middle;\n  }\n\n  .tesso-table tbody tr:last-child > :is(th, td) {\n    border-bottom: 0;\n  }\n\n  .tesso-table thead th {\n    color: var(--muted-foreground);\n    font-weight: 500;\n    white-space: nowrap;\n  }\n\n  .tesso-table tfoot :is(th, td) {\n    border-top: 1px solid var(--border);\n    border-bottom: 0;\n    font-weight: 500;\n  }\n\n  .tesso-table .tesso-table-end {\n    font-variant-numeric: tabular-nums;\n    text-align: end;\n  }\n\n  /* The button fills the cell, so the whole header can be pressed. */\n  .tesso-table .tesso-sort-header {\n    padding: 0;\n  }\n\n  .tesso-sort {\n    display: flex;\n    align-items: center;\n    gap: var(--space-2);\n    box-sizing: border-box;\n    width: 100%;\n    padding: var(--space-2) var(--space-3);\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    text-align: inherit;\n    white-space: inherit;\n    cursor: pointer;\n  }\n\n  .tesso-table-end > .tesso-sort {\n    justify-content: flex-end;\n  }\n\n  .tesso-sort:hover,\n  [aria-sort] > .tesso-sort {\n    color: var(--foreground);\n  }\n\n  /* Inside the button, because the table cuts off what is outside it. */\n  .tesso-sort:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -2px;\n  }\n\n  /* Up and down arrows. A sorted column keeps only the one for its order. */\n  .tesso-sort-icon {\n    display: inline-grid;\n    flex: none;\n    gap: var(--space-1);\n  }\n\n  .tesso-sort-icon::before,\n  .tesso-sort-icon::after {\n    content: \"\";\n    width: calc(var(--space-1) * 1.25);\n    height: calc(var(--space-1) * 1.25);\n    border: solid currentColor;\n    border-width: 1.5px 0 0 1.5px;\n    transform: translateY(25%) rotate(45deg);\n  }\n\n  .tesso-sort-icon::after {\n    transform: translateY(-25%) rotate(225deg);\n  }\n\n  [aria-sort=\"ascending\"] > .tesso-sort > .tesso-sort-icon::after,\n  [aria-sort=\"descending\"] > .tesso-sort > .tesso-sort-icon::before {\n    display: none;\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-table {\n    max-width: 100%;\n    overflow-x: auto;\n    color: var(--foreground);\n  }\n\n  .tesso-table:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-table table {\n    width: 100%;\n    border-collapse: collapse;\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-table caption {\n    padding: var(--space-2) var(--space-3);\n    color: var(--muted-foreground);\n    text-align: start;\n  }\n\n  .tesso-table :is(th, td) {\n    box-sizing: border-box;\n    height: 2.875rem;\n    padding: var(--space-2) var(--space-3);\n    border-bottom: 1px solid var(--border);\n    font-weight: 400;\n    text-align: start;\n    vertical-align: middle;\n  }\n\n  /* Centered in the row, not on the text beside it. */\n  .tesso-table :is(th, td) > input[type=\"checkbox\"] {\n    margin: 0;\n    vertical-align: middle;\n  }\n\n  .tesso-table tbody tr:last-child > :is(th, td) {\n    border-bottom: 0;\n  }\n\n  .tesso-table thead th {\n    height: 2.25rem;\n    background: var(--muted);\n    color: var(--muted-foreground);\n    font-size: var(--type-xs);\n    font-weight: 550;\n    white-space: nowrap;\n  }\n\n  .tesso-table tbody tr:hover > :is(th, td) {\n    background: var(--muted);\n  }\n\n  .tesso-table tbody tr[aria-selected=\"true\"] > :is(th, td) {\n    background: color-mix(in oklab, var(--primary) 4%, var(--card));\n  }\n\n  .tesso-table tbody tr[aria-selected=\"true\"] > :first-child {\n    position: relative;\n  }\n\n  .tesso-table tbody tr[aria-selected=\"true\"] > :first-child::before {\n    content: \"\";\n    position: absolute;\n    inset-block: 0;\n    inset-inline-start: 0;\n    width: var(--thread, 2px);\n    background: var(--primary);\n  }\n\n  .tesso-table tfoot :is(th, td) {\n    border-top: 1px solid var(--border);\n    border-bottom: 0;\n    font-weight: 550;\n  }\n\n  .tesso-table .tesso-table-end {\n    font-variant-numeric: tabular-nums;\n    text-align: end;\n  }\n\n  /* The button fills the cell, so the whole header can be pressed. */\n  .tesso-table .tesso-sort-header {\n    padding: 0;\n  }\n\n  .tesso-sort {\n    display: flex;\n    align-items: center;\n    gap: var(--space-1);\n    box-sizing: border-box;\n    width: 100%;\n    min-height: 2.25rem;\n    padding: 0 var(--space-3);\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    text-align: inherit;\n    white-space: inherit;\n    cursor: pointer;\n  }\n\n  .tesso-table-end > .tesso-sort {\n    justify-content: flex-end;\n  }\n\n  .tesso-sort:hover,\n  [aria-sort] > .tesso-sort {\n    color: var(--foreground);\n  }\n\n  /* Inside the button, because the table cuts off what is outside it. */\n  .tesso-sort:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -2px;\n  }\n\n  /* Up and down arrows. A sorted column shows the one for its order. */\n  .tesso-sort-icon {\n    flex: none;\n    width: 0.875rem;\n    height: 0.875rem;\n    background: currentColor;\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E\") center / contain no-repeat;\n    opacity: 0.55;\n  }\n\n  [aria-sort] > .tesso-sort > .tesso-sort-icon {\n    opacity: 1;\n  }\n\n  [aria-sort=\"ascending\"] > .tesso-sort > .tesso-sort-icon {\n    mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7'/%3E%3Cpath d='M12 19V5'/%3E%3C/svg%3E\");\n  }\n\n  [aria-sort=\"descending\"] > .tesso-sort > .tesso-sort-icon {\n    mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='m19 12-7 7-7-7'/%3E%3C/svg%3E\");\n  }\n\n  @media (pointer: coarse) {\n    .tesso-sort {\n      min-height: var(--control-lg, 2.75rem);\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-sort-icon {\n      background: ButtonText;\n    }\n\n    .tesso-table tbody tr[aria-selected=\"true\"] > :first-child::before {\n      background: Highlight;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -68,7 +72,8 @@
       "96644325b07f"
     ],
     "css": [
-      "1f127fb8fccd"
+      "1f127fb8fccd",
+      "bff6f2eb4f26"
     ]
   }
 }

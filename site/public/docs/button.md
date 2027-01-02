@@ -20,6 +20,7 @@ npx tesso-ui add button
 | `disabled` | `Live<bool>` | `false.into()` | Turns the button off. It can [follow a signal](/docs/components#components-values-that-change) |
 | `loading` | `Live<bool>` | `false.into()` | Shows a spinner and ignores presses. The button keeps focus |
 | `on_press` | `Rc<dyn Fn()>` | `no_press()` | Runs on click, Enter, and Space. Does nothing if left out |
+| `label` | `&'static str` | `""` | For a button that shows only an icon. Names it for screen readers and makes it square |
 | `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Submit a form
@@ -46,6 +47,20 @@ Set `loading` while the action runs. It takes a signal too:
 
 A loading button ignores clicks and does not submit its form. Unlike `disabled`, it keeps keyboard focus, so people do not lose their place. It sets `aria-busy` and `aria-disabled` for screen readers.
 
+## Variants
+
+Use one `primary` button for the main action in a view, and `secondary` for the others. `quiet` has no outline until you point at it, which suits toolbars and table rows. `danger` is for actions that delete something.
+
+## Icon buttons
+
+Set `label` when the button has no text. It becomes the accessible name:
+
+```
+<Button variant="quiet" label="Close" on_press="{{ state.close.clone() }}">
+  <span aria-hidden="true">×</span>
+</Button>
+```
+
 ## Notes
 
-Fusor component tags cannot take `on:click`, so the page passes `on_press`. The danger button uses `--primary-foreground` for its text.
+Fusor component tags cannot take `on:click`, so the page passes `on_press`.

@@ -14,20 +14,28 @@
 
   .tesso-switch-control {
     appearance: none;
-    position: relative;
+    box-sizing: border-box;
     flex: none;
-    width: calc(var(--space-5) + var(--space-6));
-    height: var(--space-6);
-    padding: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 2px;
     border: 1px solid var(--input);
     border-radius: 999px;
-    background: var(--background);
+    background: color-mix(in oklab, var(--foreground) 10%, var(--card));
     cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
   }
 
-  .tesso-switch-checked {
+  .tesso-switch-control:hover:not(:disabled) {
+    border-color: var(--foreground);
+  }
+
+  .tesso-switch-checked,
+  .tesso-switch-checked:hover:not(:disabled) {
+    border-color: var(--primary);
     background: var(--primary);
-    border-color: transparent;
   }
 
   .tesso-switch-invalid .tesso-switch-control {
@@ -35,20 +43,21 @@
   }
 
   .tesso-switch-thumb {
-    position: absolute;
-    top: calc(var(--space-1) / 2);
-    left: calc(var(--space-1) / 2);
-    width: calc(var(--space-4) + var(--space-1) / 2);
-    height: calc(var(--space-4) + var(--space-1) / 2);
-    border-radius: 999px;
-    background: var(--foreground);
-    box-shadow: var(--elevation);
+    display: block;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--muted-foreground);
     transition: transform var(--duration) var(--ease);
   }
 
   .tesso-switch-checked .tesso-switch-thumb {
-    transform: translateX(var(--space-5));
+    transform: translateX(1rem);
     background: var(--primary-foreground);
+  }
+
+  .tesso-switch-checked:dir(rtl) .tesso-switch-thumb {
+    transform: translateX(-1rem);
   }
 
   .tesso-switch-control:focus-visible {
@@ -66,8 +75,23 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .tesso-switch-control,
     .tesso-switch-thumb {
       transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-switch-thumb {
+      background: ButtonText;
+    }
+
+    .tesso-switch-checked {
+      background: Highlight;
+    }
+
+    .tesso-switch-checked .tesso-switch-thumb {
+      background: HighlightText;
     }
   }
 }

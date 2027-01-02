@@ -5,23 +5,31 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: calc(var(--space-6) * 4);
+    min-height: 4rem;
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--input);
     border-radius: var(--corner-tight);
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--card);
+    color: var(--card-foreground);
     font: inherit;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
     resize: vertical;
+    transition: border-color var(--duration) var(--ease);
   }
 
   .tesso-textarea::placeholder {
     color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  .tesso-textarea:hover:not(:disabled) {
+    border-color: var(--foreground);
   }
 
   .tesso-textarea:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   .tesso-textarea:disabled {
@@ -29,7 +37,15 @@
     cursor: not-allowed;
   }
 
-  .tesso-textarea-invalid {
+  .tesso-textarea-invalid,
+  .tesso-textarea-invalid:hover:not(:disabled) {
     border-color: var(--destructive);
+  }
+
+  /* iOS zooms in on a field with text under 16px. */
+  @media (pointer: coarse) {
+    .tesso-textarea {
+      font-size: max(1rem, var(--type-sm));
+    }
   }
 }

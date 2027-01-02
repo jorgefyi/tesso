@@ -1,0 +1,26 @@
+<div class="docs-demo-stage">
+  <div class="grid w-full gap-6">
+    <div class="grid w-full gap-3">
+      <Field label="Filter customers">
+        <Input value="{{ state.customer_filter.clone().into() }}" placeholder="Name"></Input>
+      </Field>
+      <Table label="Customers">
+        <thead>
+          <tr><th scope="col">Customer</th></tr>
+        </thead>
+        <tbody>
+          <ForEach items="{{ state.customers_on_page() }}" key="{{ |name| *name }}" item="name">
+            <tr><th scope="row">{{ name.get() }}</th></tr>
+          </ForEach>
+        </tbody>
+      </Table>
+      <Pagination
+        page="{{ state.customer_page.clone() }}"
+        total="{{ state.customer_total().into() }}"
+        per_page="{{ 4.into() }}"
+        label="Customers"
+      ></Pagination>
+    </div>
+    <Pagination page="{{ state.order_page.clone() }}" total="{{ 240.into() }}" label="Orders"></Pagination>
+  </div>
+</div>

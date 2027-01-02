@@ -4,10 +4,10 @@
   "description": "CSS pulse placeholder in text, rect, and circle shapes for content that is loading.",
   "dependencies": [],
   "cssVariables": [
+    "--card",
     "--corner-tight",
+    "--foreground",
     "--lead-tight",
-    "--muted",
-    "--muted-foreground",
     "--radius",
     "--space-5",
     "--space-6",
@@ -28,7 +28,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "skeleton",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-skeleton {\n    display: block;\n    width: 100%;\n    border-radius: var(--corner-tight);\n    background: color-mix(in oklab, var(--muted-foreground) 18%, var(--muted));\n  }\n\n  .tesso-skeleton-text {\n    height: calc(var(--type-sm) * var(--lead-tight));\n  }\n\n  .tesso-skeleton-rect {\n    height: calc(var(--space-6) * 4);\n    border-radius: var(--radius);\n  }\n\n  .tesso-skeleton-circle {\n    flex: none;\n    width: calc(var(--space-5) * 2);\n    height: calc(var(--space-5) * 2);\n    border-radius: 999px;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-skeleton {\n      animation: tesso-skeleton-pulse 1.6s ease-in-out infinite;\n    }\n  }\n\n  @keyframes tesso-skeleton-pulse {\n    50% {\n      opacity: 0.5;\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-skeleton {\n    display: block;\n    width: 100%;\n    border-radius: var(--corner-tight);\n    background: color-mix(in oklab, var(--foreground) 10%, var(--card));\n  }\n\n  .tesso-skeleton-text {\n    height: calc(var(--type-sm) * var(--lead-tight));\n  }\n\n  .tesso-skeleton-rect {\n    height: calc(var(--space-6) * 4);\n    border-radius: var(--radius);\n  }\n\n  .tesso-skeleton-circle {\n    flex: none;\n    width: calc(var(--space-5) * 2);\n    height: calc(var(--space-5) * 2);\n    border-radius: 999px;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-skeleton {\n      animation: tesso-skeleton-pulse 1.6s ease-in-out infinite;\n    }\n  }\n\n  @keyframes tesso-skeleton-pulse {\n    50% {\n      opacity: 0.5;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -47,7 +47,8 @@
     ],
     "css": [
       "1345b316c168",
-      "c14daf2ecbd4"
+      "c14daf2ecbd4",
+      "c81d1a538b7e"
     ]
   }
 }

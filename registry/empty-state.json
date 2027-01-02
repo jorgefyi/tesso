@@ -1,0 +1,64 @@
+{
+  "name": "empty-state",
+  "title": "Empty State",
+  "description": "A title, description, icon, and actions for a list or page with nothing in it.",
+  "dependencies": [],
+  "cssVariables": [
+    "--foreground",
+    "--lead-normal",
+    "--muted-foreground",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-5",
+    "--space-6",
+    "--type-base",
+    "--type-sm"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/empty_state.html",
+      "content": "<template rust:component=\"EmptyState\">\n  <div class=\"{{ state.classes() }}\">\n    <div class=\"tesso-empty-icon\"><Children name=\"icon\"></Children></div>\n    <h2 class=\"tesso-empty-title\" aria-level=\"{{ state.aria_level() }}\" hidden=\"{{ state.shown_title().is_empty() }}\">{{ state.shown_title() }}</h2>\n    <p class=\"tesso-empty-description\" hidden=\"{{ state.shown_description().is_empty() }}\">{{ state.shown_description() }}</p>\n    <Children></Children>\n    <div class=\"tesso-empty-actions\"><Children name=\"actions\"></Children></div>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/empty_state.rs",
+      "content": "//! EmptyState copied by `tesso add empty-state`.\n//!\n//! What to show where a list or a page has nothing in it. `title` says what is\n//! missing and `description` what to do about it. Use `live_title` and\n//! `live_description` for text that follows a signal; they win unless empty.\n//!\n//! The title is a heading of level 2. Set `level` if the page needs another.\n//! A `<template slot=\"icon\">` goes above the title, and a\n//! `<template slot=\"actions\">` holds the buttons or links. Other children go\n//! between the description and the actions. `class` adds your own classes.\n\nuse fusor::prelude::*;\n\nuse crate::live::Live;\n\n#[derive(FromInputs)]\npub struct EmptyState {\n    #[input(default = \"\")]\n    title: &'static str,\n    #[input(default = String::new().into())]\n    live_title: Live<String>,\n    #[input(default = \"\")]\n    description: &'static str,\n    #[input(default = String::new().into())]\n    live_description: Live<String>,\n    #[input(default = 2)]\n    level: u8,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl EmptyState {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-empty\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn shown_title(&self) -> String {\n        shown(&self.live_title, self.title)\n    }\n\n    fn shown_description(&self) -> String {\n        shown(&self.live_description, self.description)\n    }\n\n    /// Left off at 2, which is what an `<h2>` already is.\n    fn aria_level(&self) -> Option<String> {\n        (self.level != 2).then(|| self.level.clamp(1, 6).to_string())\n    }\n}\n\nfn shown(live: &Live<String>, fixed: &str) -> String {\n    let live = live.get();\n    if live.is_empty() { fixed.to_owned() } else { live }\n}\n\nfusor::template!(\"web/components/empty_state.html\");\n"
+    },
+    {
+      "target": "src/live.rs",
+      "content": "//! Live inputs copied by `tesso add` with the components that use them.\n//!\n//! Fusor reads a component's inputs once, when it creates the component, so a\n//! plain `bool` never changes afterwards. A `Live<bool>` is read again whenever\n//! the signals behind it change. Pass a fixed value or something reactive, and\n//! end it with `.into()`:\n//!\n//! - `disabled=\"{{ true.into() }}\"`\n//! - `disabled=\"{{ state.saving.clone().into() }}\"` for a `Signal` or `Memo`\n//! - `disabled=\"{{ state.locked().into() }}\"` for a method returning `Derived<bool>`\n\nuse fusor::prelude::*;\n\n#[derive(Clone)]\npub struct Live<T>(Derived<T>);\n\nimpl<T> Live<T> {\n    /// The current value. Reading it in a template keeps the template up to date.\n    pub fn get(&self) -> T {\n        self.0.get()\n    }\n}\n\nimpl<T: Clone + 'static> From<T> for Live<T> {\n    fn from(value: T) -> Self {\n        Self(derived(move || value.clone()))\n    }\n}\n\nimpl From<&'static str> for Live<String> {\n    fn from(value: &'static str) -> Self {\n        Self(derived(move || value.to_owned()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Signal<T>> for Live<T> {\n    fn from(value: Signal<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Memo<T>> for Live<T> {\n    fn from(value: Memo<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T> From<Derived<T>> for Live<T> {\n    fn from(value: Derived<T>) -> Self {\n        Self(value)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_string_literal_is_a_live_string() {\n        assert_eq!(Live::<String>::from(\"hello\").get(), \"hello\");\n    }\n\n    #[test]\n    fn plain_values_still_convert() {\n        let s: Live<String> = String::new().into();\n        assert_eq!(s.get(), \"\");\n        assert!(Live::<bool>::from(true).get());\n    }\n}\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "empty-state",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-empty {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    box-sizing: border-box;\n    width: 100%;\n    padding: calc(var(--space-5) * 2) var(--space-4);\n    color: var(--muted-foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n    text-align: center;\n  }\n\n  .tesso-empty-icon {\n    margin-bottom: var(--space-3);\n  }\n\n  .tesso-empty-icon > .tesso-icon {\n    display: block;\n    width: var(--space-6);\n    height: var(--space-6);\n  }\n\n  .tesso-empty-title {\n    max-width: 28rem;\n    margin: 0;\n    color: var(--foreground);\n    font-size: var(--type-base);\n    font-weight: 600;\n    line-height: var(--lead-normal);\n    letter-spacing: normal;\n    overflow-wrap: anywhere;\n    text-wrap: balance;\n  }\n\n  .tesso-empty-description {\n    max-width: 28rem;\n    margin: var(--space-1) 0 0;\n    text-wrap: balance;\n  }\n\n  .tesso-empty-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: center;\n    gap: var(--space-2);\n    margin-top: var(--space-4);\n  }\n\n  .tesso-empty-icon:empty,\n  .tesso-empty-actions:empty {\n    display: none;\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "live"
+    },
+    {
+      "module": "empty_state",
+      "use": "use crate::empty_state::EmptyState;"
+    }
+  ],
+  "history": {
+    "web/components/empty_state.html": [
+      "3e41e3806be4"
+    ],
+    "src/empty_state.rs": [
+      "479fb65dac2d"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a",
+      "1c269ced6dbf"
+    ],
+    "css": [
+      "16ecc997c350"
+    ]
+  }
+}

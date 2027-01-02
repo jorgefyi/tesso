@@ -16,14 +16,11 @@
     "--lead-tight",
     "--popover",
     "--popover-foreground",
-    "--primary-foreground",
     "--radius",
     "--ring",
     "--space-1",
     "--space-2",
-    "--space-3",
     "--space-4",
-    "--space-6",
     "--type-sm"
   ],
   "tessoUi": "0.5.0",
@@ -53,7 +50,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "menu",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-menu {\n    display: inline-flex;\n  }\n\n  .tesso-menu-caret::after {\n    content: \"\";\n    flex: none;\n    width: var(--space-2);\n    height: var(--space-2);\n    margin-inline: var(--space-1);\n    border: solid currentColor;\n    border-width: 0 1.5px 1.5px 0;\n    transform: translateY(-25%) rotate(45deg);\n  }\n\n  /* Do not set `display` here. The browser hides a closed popover with it. */\n  .tesso-menu-list {\n    box-sizing: border-box;\n    min-width: calc(var(--space-6) * 7);\n    max-width: calc(100vw - var(--space-4));\n    max-height: calc(100vh - var(--space-4));\n    padding: var(--space-1);\n    overflow: auto;\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    box-shadow: var(--elevation-lg);\n  }\n\n  @supports (position-area: block-end) {\n    .tesso-menu-list {\n      inset: auto;\n      margin: var(--space-1) 0;\n      position-area: block-end span-inline-end;\n      /* Beside the button when there is no room above or below it. */\n      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, inline-end span-all, inline-start span-all;\n    }\n\n    .tesso-menu-list-end {\n      position-area: block-end span-inline-start;\n    }\n  }\n\n  .tesso-menu-item {\n    display: flex;\n    align-items: center;\n    gap: var(--space-2);\n    box-sizing: border-box;\n    width: 100%;\n    padding: var(--space-2) var(--space-3);\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: inherit;\n    font-family: inherit;\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-tight);\n    text-align: start;\n    cursor: pointer;\n  }\n\n  .tesso-menu-item:hover:not(:disabled),\n  .tesso-menu-item:focus-visible {\n    background: var(--accent);\n    color: var(--accent-foreground);\n  }\n\n  .tesso-menu-item:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -2px;\n  }\n\n  .tesso-menu-item-danger {\n    color: var(--destructive);\n  }\n\n  /* Red text on --accent is under 4.5:1, so the colors swap instead. */\n  .tesso-menu-item-danger:hover:not(:disabled),\n  .tesso-menu-item-danger:focus-visible {\n    background: var(--destructive);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-menu-item:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-menu {\n    display: inline-flex;\n  }\n\n  .tesso-menu-caret::after {\n    content: \"\";\n    flex: none;\n    width: 1rem;\n    height: 1rem;\n    background: currentColor;\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\") center / contain no-repeat;\n  }\n\n  /* Do not set `display` here. The browser hides a closed popover with it. */\n  .tesso-menu-list {\n    box-sizing: border-box;\n    min-width: 11rem;\n    max-width: calc(100vw - var(--space-4));\n    max-height: calc(100vh - var(--space-4));\n    padding: var(--space-1);\n    overflow: auto;\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    box-shadow: var(--elevation-lg);\n  }\n\n  @supports (position-area: block-end) {\n    .tesso-menu-list {\n      inset: auto;\n      margin: var(--space-1) 0;\n      position-area: block-end span-inline-end;\n      /* Beside the button when there is no room above or below it. */\n      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, inline-end span-all, inline-start span-all;\n    }\n\n    .tesso-menu-list-end {\n      position-area: block-end span-inline-start;\n    }\n  }\n\n  .tesso-menu-item {\n    display: flex;\n    align-items: center;\n    gap: var(--space-2);\n    box-sizing: border-box;\n    width: 100%;\n    min-height: 2rem;\n    padding: var(--space-1) var(--space-2);\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: inherit;\n    font-family: inherit;\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-tight);\n    text-align: start;\n    cursor: pointer;\n  }\n\n  .tesso-menu-item:hover:not(:disabled),\n  .tesso-menu-item:focus-visible {\n    background: var(--accent);\n    color: var(--accent-foreground);\n  }\n\n  .tesso-menu-item:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -2px;\n  }\n\n  .tesso-menu-item-danger {\n    color: var(--destructive);\n  }\n\n  /* Nearer the text color, or some reds drop under 4.5:1 on --accent. */\n  .tesso-menu-item-danger:hover:not(:disabled),\n  .tesso-menu-item-danger:focus-visible {\n    color: color-mix(in oklab, var(--destructive) 88%, var(--accent-foreground));\n  }\n\n  .tesso-menu-item:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  @media (pointer: coarse) {\n    .tesso-menu-item {\n      min-height: var(--control-lg, 2.75rem);\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-menu-caret::after {\n      background: ButtonText;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -103,7 +100,8 @@
       "1c269ced6dbf"
     ],
     "css": [
-      "b72bb5505fd7"
+      "b72bb5505fd7",
+      "896772abe927"
     ]
   }
 }

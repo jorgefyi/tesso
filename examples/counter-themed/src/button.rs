@@ -9,6 +9,8 @@
 //! button is in, and handle that in the form's `on:submit`.
 //! `loading` is a `Live<bool>` too. It shows a spinner and ignores presses,
 //! including form submits, but the button keeps keyboard focus.
+//! `label` is for a button that shows only an icon. It names the button for
+//! screen readers and makes it square.
 //! `class` adds your own classes to the button.
 //!
 //! Variants: primary, secondary, quiet, danger.
@@ -32,6 +34,8 @@ pub struct Button {
     disabled: Live<bool>,
     #[input(default = false.into())]
     loading: Live<bool>,
+    #[input(default = "")]
+    label: &'static str,
     #[input(default = "")]
     class: &'static str,
     #[input(default = no_press())]
@@ -58,11 +62,18 @@ impl Button {
             "lg" => out.push_str(" tesso-button-lg"),
             _ => {}
         }
+        if !self.label.is_empty() {
+            out.push_str(" tesso-button-icon");
+        }
         if !self.class.is_empty() {
             out.push(' ');
             out.push_str(self.class);
         }
         out
+    }
+
+    fn aria_label(&self) -> Option<&'static str> {
+        (!self.label.is_empty()).then_some(self.label)
     }
 
     fn aria_busy(&self) -> Option<&'static str> {

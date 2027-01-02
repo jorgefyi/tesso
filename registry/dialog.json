@@ -15,18 +15,18 @@
     "--popover-foreground",
     "--radius",
     "--space-2",
-    "--space-3",
     "--space-4",
+    "--space-5",
     "--space-6",
-    "--type-sm",
-    "--type-xl"
+    "--type-lg",
+    "--type-sm"
   ],
   "tessoUi": "0.5.0",
   "fusor": "0.1.7",
   "files": [
     {
       "target": "web/components/dialog.html",
-      "content": "<template rust:component=\"Dialog\">\n  <dialog\n    class=\"{{ state.classes() }}\"\n    data-tesso-dialog=\"{{ state.instance_id.as_str() }}\"\n    role=\"dialog\"\n    aria-modal=\"true\"\n    aria-labelledby=\"{{ state.labelled_by() }}\"\n    aria-describedby=\"{{ state.described_by() }}\"\n    on:pointerdown=\"state.on_pointer_down(&event)\"\n    on:click=\"state.on_backdrop_click(&event)\"\n    on:cancel=\"state.on_cancel(&event)\"\n    on:close=\"state.on_native_close()\"\n  >\n    <div class=\"tesso-dialog-panel\" data-tesso-dialog-panel=\"\">\n      <h2 id=\"{{ state.title_id.as_str() }}\" class=\"tesso-dialog-title\" hidden=\"{{ state.title_hidden() }}\">{{ state.shown_title() }}</h2>\n      <p id=\"{{ state.description_id.as_str() }}\" class=\"tesso-dialog-description\" hidden=\"{{ state.description_hidden() }}\">{{ state.shown_description() }}</p>\n      <div class=\"tesso-dialog-body\"><Children></Children></div>\n      <footer class=\"tesso-dialog-footer\"><Children name=\"footer\"></Children></footer>\n      <button type=\"button\" class=\"tesso-button tesso-button-quiet tesso-button-sm tesso-dialog-close\" aria-label=\"Close\" on:click=\"state.close()\">\n        Close\n      </button>\n    </div>\n  </dialog>\n</template>\n"
+      "content": "<template rust:component=\"Dialog\">\n  <dialog\n    class=\"{{ state.classes() }}\"\n    data-tesso-dialog=\"{{ state.instance_id.as_str() }}\"\n    role=\"dialog\"\n    aria-modal=\"true\"\n    aria-labelledby=\"{{ state.labelled_by() }}\"\n    aria-describedby=\"{{ state.described_by() }}\"\n    on:pointerdown=\"state.on_pointer_down(&event)\"\n    on:click=\"state.on_backdrop_click(&event)\"\n    on:cancel=\"state.on_cancel(&event)\"\n    on:close=\"state.on_native_close()\"\n  >\n    <div class=\"tesso-dialog-panel\" data-tesso-dialog-panel=\"\">\n      <h2 id=\"{{ state.title_id.as_str() }}\" class=\"tesso-dialog-title\" hidden=\"{{ state.title_hidden() }}\">{{ state.shown_title() }}</h2>\n      <p id=\"{{ state.description_id.as_str() }}\" class=\"tesso-dialog-description\" hidden=\"{{ state.description_hidden() }}\">{{ state.shown_description() }}</p>\n      <div class=\"tesso-dialog-body\"><Children></Children></div>\n      <footer class=\"tesso-dialog-footer\"><Children name=\"footer\"></Children></footer>\n      <button type=\"button\" class=\"tesso-button tesso-button-quiet tesso-button-sm tesso-dialog-close\" aria-label=\"Close\" on:click=\"state.close()\">\n        <span class=\"tesso-dialog-close-icon\" aria-hidden=\"true\"></span>\n      </button>\n    </div>\n  </dialog>\n</template>\n"
     },
     {
       "target": "src/dialog.rs",
@@ -44,7 +44,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "dialog",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* Do not set `display` here. The user agent hides `dialog:not([open])`, and an\n     author `display` would override that and leave a closed dialog on the page. */\n  .tesso-dialog {\n    border: none;\n    background: transparent;\n    color: inherit;\n  }\n\n  .tesso-dialog[open] {\n    display: grid;\n    place-items: center;\n    box-sizing: border-box;\n    width: 100%;\n    height: 100%;\n    max-width: none;\n    max-height: none;\n    margin: 0;\n    padding: var(--space-4);\n  }\n\n  .tesso-dialog::backdrop {\n    background: oklch(0% 0 0 / 0.5);\n  }\n\n  .tesso-dialog-panel {\n    position: relative;\n    box-sizing: border-box;\n    width: min(100%, calc(var(--space-6) * 20));\n    max-height: calc(100vh - calc(var(--space-4) * 2));\n    overflow: auto;\n    padding: var(--space-6);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    box-shadow: var(--elevation-lg);\n  }\n\n  .tesso-dialog-sm .tesso-dialog-panel {\n    width: min(100%, calc(var(--space-6) * 16));\n  }\n\n  .tesso-dialog-md .tesso-dialog-panel {\n    width: min(100%, calc(var(--space-6) * 20));\n  }\n\n  .tesso-dialog-lg .tesso-dialog-panel {\n    width: min(100%, calc(var(--space-6) * 28));\n  }\n\n  .tesso-dialog-title {\n    margin: 0;\n    padding-right: calc(var(--space-6) * 2);\n    font-size: var(--type-xl);\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-dialog-description {\n    margin: var(--space-2) 0 0;\n    color: var(--muted-foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-dialog-body {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n    margin-top: var(--space-4);\n  }\n\n  .tesso-dialog-footer {\n    display: flex;\n    flex-wrap: wrap;\n    gap: var(--space-2);\n    margin-top: var(--space-4);\n  }\n\n  .tesso-dialog-close {\n    position: absolute;\n    top: var(--space-3);\n    right: var(--space-3);\n  }\n\n  .tesso-dialog-body:empty,\n  .tesso-dialog-footer:empty {\n    display: none;\n  }\n\n  html.tesso-dialog-open,\n  html.tesso-dialog-open body {\n    overflow: hidden;\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* Do not set `display` here. The user agent hides `dialog:not([open])`, and an\n     author `display` would override that and leave a closed dialog on the page. */\n  .tesso-dialog {\n    border: none;\n    background: transparent;\n    color: inherit;\n  }\n\n  .tesso-dialog[open] {\n    display: grid;\n    place-items: center;\n    box-sizing: border-box;\n    width: 100%;\n    height: 100%;\n    max-width: none;\n    max-height: none;\n    margin: 0;\n    padding: var(--space-4);\n  }\n\n  .tesso-dialog::backdrop {\n    background: oklch(16% 0.02 262 / 0.45);\n  }\n\n  .tesso-dialog-panel {\n    position: relative;\n    box-sizing: border-box;\n    width: min(100%, calc(var(--space-6) * 20));\n    max-height: calc(100vh - calc(var(--space-4) * 2));\n    overflow: auto;\n    padding: var(--space-6);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--popover);\n    color: var(--popover-foreground);\n    box-shadow: var(--elevation-lg);\n  }\n\n  .tesso-dialog-sm .tesso-dialog-panel {\n    width: min(100%, calc(var(--space-6) * 16));\n  }\n\n  .tesso-dialog-md .tesso-dialog-panel {\n    width: min(100%, calc(var(--space-6) * 20));\n  }\n\n  .tesso-dialog-lg .tesso-dialog-panel {\n    width: min(100%, calc(var(--space-6) * 28));\n  }\n\n  .tesso-dialog-title {\n    margin: 0;\n    padding-inline-end: calc(var(--space-4) * 2);\n    font-size: var(--type-lg);\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-dialog-description {\n    margin: var(--space-2) 0 0;\n    color: var(--muted-foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-dialog-body {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-2);\n    margin-top: var(--space-4);\n  }\n\n  .tesso-dialog-footer {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    gap: var(--space-2);\n    margin-top: var(--space-6);\n  }\n\n  /* More specific than Button's own size and padding. */\n  .tesso-dialog-panel > .tesso-dialog-close {\n    position: absolute;\n    top: var(--space-5);\n    inset-inline-end: var(--space-5);\n    width: var(--control-sm, 1.75rem);\n    height: var(--control-sm, 1.75rem);\n    padding: 0;\n    color: var(--muted-foreground);\n  }\n\n  .tesso-dialog-panel > .tesso-dialog-close:hover {\n    color: var(--popover-foreground);\n  }\n\n  .tesso-dialog-close-icon {\n    flex: none;\n    width: 1rem;\n    height: 1rem;\n    background: currentColor;\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E\") center / contain no-repeat;\n  }\n\n  .tesso-dialog-body:empty,\n  .tesso-dialog-footer:empty {\n    display: none;\n  }\n\n  html.tesso-dialog-open,\n  html.tesso-dialog-open body {\n    overflow: hidden;\n  }\n\n  @media (pointer: coarse) {\n    .tesso-dialog-close::after {\n      content: \"\";\n      position: absolute;\n      inset: calc(var(--space-2) * -1);\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-dialog-close-icon {\n      background: ButtonText;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -75,7 +75,8 @@
     "web/components/dialog.html": [
       "7ba924d74629",
       "e9b8526105ce",
-      "e65fca9ba9b1"
+      "e65fca9ba9b1",
+      "1fc4ae7bf91a"
     ],
     "src/dialog.rs": [
       "89c39130628f",
@@ -92,7 +93,8 @@
       "e41fef2197f1",
       "93a0948422e9",
       "a7bfe126e68f",
-      "ca995d3d0118"
+      "ca995d3d0118",
+      "79ca6c46ab2f"
     ],
     "src/live.rs": [
       "589738a8ad3a",

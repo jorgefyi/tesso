@@ -5,4 +5,10 @@
       <p class="meta">Footer slot</p>
     </template>
   </Card>
+  <Card live_title="{{ state.deploy_title().into() }}" live_description="{{ state.deploy_note().into() }}">
+    <p>The title and the description follow a signal.</p>
+    <template slot="footer">
+      <Button variant="secondary" size="sm" on_press="{{ state.advance_deploy.clone() }}">Next step</Button>
+    </template>
+  </Card>
 </div>
