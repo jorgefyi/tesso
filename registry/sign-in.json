@@ -1,0 +1,72 @@
+{
+  "name": "sign-in",
+  "title": "Sign In",
+  "kind": "screen",
+  "description": "A sign-in page with an email and a password. It checks both, and shows what your server says.",
+  "dependencies": [
+    "alert",
+    "button",
+    "checkbox",
+    "field",
+    "input",
+    "link"
+  ],
+  "cssVariables": [
+    "--background",
+    "--card",
+    "--foreground",
+    "--lead-normal",
+    "--muted-foreground",
+    "--primary",
+    "--space-2",
+    "--space-4",
+    "--space-5",
+    "--space-6",
+    "--type-base",
+    "--type-lg",
+    "--type-sm"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/screens/sign_in.html",
+      "content": "<template rust:component=\"SignIn\">\n  <div class=\"{{ state.classes() }}\">\n    <div class=\"tesso-sign-in-layout\">\n      <div class=\"tesso-sign-in-main\">\n        <div class=\"tesso-sign-in-brand\"><Children name=\"brand\"></Children></div>\n        <form class=\"tesso-sign-in-form\" novalidate on:submit=\"state.submit(&event)\">\n          <div>\n            <h1 class=\"tesso-sign-in-title\">Welcome back</h1>\n            <p class=\"tesso-sign-in-lede\">Sign in to pick up where you left off.</p>\n          </div>\n          <div hidden=\"{{ state.error.get().is_empty() }}\">\n            <Alert variant=\"danger\"><span>{{ state.error.get() }}</span></Alert>\n          </div>\n          <Field label=\"Email\" error=\"{{ state.email_error().into() }}\">\n            <Input name=\"email\" type_name=\"email\" autocomplete=\"email\" size=\"lg\" value=\"{{ state.email.clone().into() }}\"></Input>\n          </Field>\n          <Field label=\"Password\" error=\"{{ state.password_error().into() }}\">\n            <Input name=\"password\" type_name=\"password\" autocomplete=\"current-password\" size=\"lg\" value=\"{{ state.password.clone().into() }}\"></Input>\n          </Field>\n          <div class=\"tesso-sign-in-row\">\n            <Checkbox name=\"remember\" checked=\"{{ state.remember.clone() }}\">Keep me signed in</Checkbox>\n            <Link href=\"{{ state.forgot_href }}\">Forgot your password?</Link>\n          </div>\n          <Button type_name=\"submit\" size=\"lg\" loading=\"{{ state.pending.clone() }}\">Sign in</Button>\n          <p class=\"tesso-sign-in-more\">New here? <Link href=\"{{ state.sign_up_href }}\">Create an account</Link></p>\n        </form>\n      </div>\n      <div class=\"tesso-sign-in-art\" aria-hidden=\"true\"></div>\n    </div>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/sign_in.rs",
+      "content": "//! Sign In copied by `tesso add sign-in`.\n//!\n//! A whole page: a form with an email, a password, and a way to get help. It\n//! checks that both are filled in, then hands them to `on_submit`. Your app\n//! sends the request, sets `pending` while it waits, and puts what went wrong in\n//! `error`. Change the words and the links in `web/components/screens/sign_in.html`.\n\nuse std::rc::Rc;\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\nuse wasm_bindgen::closure::Closure;\n\nuse crate::alert::Alert;\nuse crate::button::Button;\nuse crate::checkbox::Checkbox;\nuse crate::field::Field;\nuse crate::input::Input;\nuse crate::link::Link;\nuse crate::live::Live;\n\n/// What the person typed.\n#[derive(Clone, PartialEq, Eq)]\npub struct Credentials {\n    pub email: String,\n    pub password: String,\n    pub remember: bool,\n}\n\n#[derive(FromInputs)]\npub struct SignIn {\n    #[input(default = no_submit())]\n    on_submit: Rc<dyn Fn(Credentials)>,\n    #[input(default = false.into())]\n    pending: Live<bool>,\n    #[input(default = String::new().into())]\n    error: Live<String>,\n    #[input(default = \"/forgot-password\")]\n    forgot_href: &'static str,\n    #[input(default = \"/sign-up\")]\n    sign_up_href: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n    #[local(init = signal(String::new()))]\n    email: Signal<String>,\n    #[local(init = signal(String::new()))]\n    password: Signal<String>,\n    #[local(init = signal(true))]\n    remember: Signal<bool>,\n    /// Nothing is marked wrong before the first try.\n    #[local(init = signal(false))]\n    attempted: Signal<bool>,\n}\n\nfn no_submit() -> Rc<dyn Fn(Credentials)> {\n    Rc::new(|_| {})\n}\n\nimpl SignIn {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-sign-in\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn email_error(&self) -> Derived<String> {\n        let (email, attempted) = (self.email.clone(), self.attempted.clone());\n        derived(move || if attempted.get() { email_problem(&email.get()) } else { \"\" }.to_owned())\n    }\n\n    fn password_error(&self) -> Derived<String> {\n        let (password, attempted) = (self.password.clone(), self.attempted.clone());\n        derived(move || if attempted.get() { password_problem(&password.get()) } else { \"\" }.to_owned())\n    }\n\n    fn submit(&self, event: &web_sys::Event) {\n        event.prevent_default();\n        self.attempted.set(true);\n        let credentials = Credentials {\n            email: self.email.get_untracked().trim().to_owned(),\n            password: self.password.get_untracked(),\n            remember: self.remember.get_untracked(),\n        };\n        if email_problem(&credentials.email).is_empty() && password_problem(&credentials.password).is_empty() {\n            (self.on_submit)(credentials);\n        } else {\n            focus_first_problem(event);\n        }\n    }\n}\n\nfn email_problem(email: &str) -> &'static str {\n    match email.trim().split_once('@') {\n        _ if email.trim().is_empty() => \"Enter your email address\",\n        Some((name, domain)) if !name.is_empty() && !domain.is_empty() => \"\",\n        _ => \"Enter a whole address, such as you@example.com\",\n    }\n}\n\nfn password_problem(password: &str) -> &'static str {\n    if password.is_empty() { \"Enter your password\" } else { \"\" }\n}\n\n/// The fields are marked wrong by the next turn.\nfn focus_first_problem(event: &web_sys::Event) {\n    let form = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok());\n    let (Some(form), Some(window)) = (form, web_sys::window()) else {\n        return;\n    };\n    let focus = Closure::once_into_js(move || {\n        let problem = form.query_selector(\"[aria-invalid=\\\"true\\\"]\").ok().flatten();\n        if let Some(control) = problem.and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok()) {\n            let _ = control.focus();\n        }\n    });\n    let _ = window.set_timeout_with_callback(focus.unchecked_ref());\n}\n\nfusor::template!(\"web/components/screens/sign_in.html\");\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn an_email_needs_both_sides_of_the_at_sign() {\n        assert_eq!(email_problem(\"  \"), \"Enter your email address\");\n        for email in [\"ada\", \"@example.com\", \"ada@\"] {\n            assert_ne!(email_problem(email), \"\", \"{email}\");\n        }\n        assert_eq!(email_problem(\" ada@example.com \"), \"\");\n    }\n\n    #[test]\n    fn any_password_will_do() {\n        assert_eq!(password_problem(\"\"), \"Enter your password\");\n        assert_eq!(password_problem(\" \"), \"\");\n    }\n}\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "sign-in",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-sign-in {\n    container-type: inline-size;\n    background: var(--background);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-sign-in-layout {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr);\n    min-height: 100svh;\n  }\n\n  .tesso-sign-in-main {\n    display: grid;\n    grid-template-rows: auto 1fr;\n    box-sizing: border-box;\n    padding: var(--space-6) clamp(1.25rem, 5cqi, 4rem);\n  }\n\n  .tesso-sign-in-brand {\n    font-size: var(--type-lg);\n    font-weight: 600;\n  }\n\n  .tesso-sign-in-form {\n    display: grid;\n    align-self: center;\n    justify-self: center;\n    gap: var(--space-5);\n    width: min(100%, 23rem);\n    padding-block: var(--space-8, 2rem);\n  }\n\n  .tesso-sign-in-title {\n    margin: 0;\n    font-size: var(--type-3xl, 2.25rem);\n    font-weight: 600;\n    line-height: 1.15;\n    letter-spacing: -0.02em;\n  }\n\n  .tesso-sign-in-lede {\n    margin: var(--space-2) 0 0;\n    color: var(--muted-foreground);\n    font-size: var(--type-base);\n  }\n\n  .tesso-sign-in-row {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    gap: var(--space-2) var(--space-4);\n  }\n\n  .tesso-sign-in-more {\n    margin: 0;\n    color: var(--muted-foreground);\n    text-align: center;\n  }\n\n  /* Threads that pass over and under each other. Put your own picture here, or leave the element out. */\n  .tesso-sign-in-art {\n    display: none;\n    grid-template: 100% / 100%;\n    background: color-mix(in oklab, var(--primary) 4%, var(--card));\n  }\n\n  .tesso-sign-in-art::before,\n  .tesso-sign-in-art::after {\n    content: \"\";\n    grid-area: 1 / 1;\n  }\n\n  .tesso-sign-in-art::before {\n    background: color-mix(in oklab, var(--primary) 9%, var(--card));\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M4 0h32v80H4zM44 0h32v80H44z'/%3E%3C/svg%3E\")\n      0 0 / 9rem 9rem;\n  }\n\n  .tesso-sign-in-art::after {\n    background: color-mix(in oklab, var(--primary) 16%, var(--card));\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M0 4h40v32H0zM40 44h40v32H40z'/%3E%3C/svg%3E\")\n      0 0 / 9rem 9rem;\n  }\n\n  /* It follows the width of the place it is in, not of the window. */\n  @container (min-width: 52rem) {\n    .tesso-sign-in-layout:has(> .tesso-sign-in-art) {\n      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);\n    }\n\n    .tesso-sign-in-art {\n      display: grid;\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-sign-in-art {\n      visibility: hidden;\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "sign_in",
+      "use": "use crate::sign_in::SignIn;"
+    }
+  ],
+  "cargo": {
+    "webSysFeatures": [
+      "Element",
+      "Event",
+      "EventTarget",
+      "HtmlElement",
+      "Window"
+    ]
+  },
+  "history": {
+    "web/components/screens/sign_in.html": [
+      "a679180544bd"
+    ],
+    "src/sign_in.rs": [
+      "74b71eebaeff"
+    ],
+    "css": [
+      "9366bbe5e4f8"
+    ]
+  }
+}

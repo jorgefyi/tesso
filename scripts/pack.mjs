@@ -1,6 +1,6 @@
 /**
  * Refresh file contents, CSS, and cssVariables in registry/*.json from their sources:
- * registry/_wave1 and _wave2, or the site's own copies for button, card, and dialog.
+ * registry/_wave1, _wave2, and _screens, or the site's own copies for button, card, and dialog.
  * live.rs, which several components ship, comes from registry/_shared.
  * Every version's fingerprint stays in `history`, so `tesso update` knows an old copy from an edited one.
  * A shared file's history covers every component that ships it.
@@ -28,7 +28,7 @@ const sharedHistory = (target) => registryFiles().flatMap((file) => JSON.parse(r
 export function pack(file) {
   const item = JSON.parse(read("registry", file));
   const { name } = item;
-  const wave = ["_wave1", "_wave2"].find((dir) => fs.existsSync(path.join(registry, dir, name)));
+  const wave = ["_wave1", "_wave2", "_screens"].find((dir) => fs.existsSync(path.join(registry, dir, name)));
   const isShared = (key) => fs.existsSync(path.join(registry, "_shared", path.basename(key)));
   for (const entry of item.files) {
     const base = path.basename(entry.target);

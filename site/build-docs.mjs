@@ -15,6 +15,7 @@ export const GROUPS = {
   Forms: ["field", "input", "textarea", "select", "combobox", "checkbox", "radio-group", "switch", "label"],
   Feedback: ["alert", "toast", "tooltip", "progress", "spinner", "skeleton"],
   Structure: ["card", "dialog", "tabs", "table", "separator", "badge"],
+  Screens: ["sign-in"],
 };
 const COMPONENTS = Object.values(GROUPS).flat();
 export const PAGES = [...GUIDE, "components", ...COMPONENTS];

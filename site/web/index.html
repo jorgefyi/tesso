@@ -34,7 +34,7 @@
       })();
     </script>
     <!-- docs:titles -->
-<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","separator":"Separator","badge":"Badge"};</script>
+<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","separator":"Separator","badge":"Badge","sign-in":"Sign In"};</script>
 <!-- /docs:titles -->
     <script>
       // Every page is in this one file. Show only the current one, from the first paint on.
@@ -594,6 +594,12 @@ fusor::template!("web/components/button.html");</pre>
 <li><a href="/docs/badge">Badge</a></li>
 </ul>
 </div>
+<div>
+<h3>Screens</h3>
+<ul>
+<li><a href="/docs/sign-in">Sign In</a></li>
+</ul>
+</div>
 <!-- /docs:index -->
               </div>
             </div>
@@ -700,6 +706,12 @@ fusor::template!("web/components/button.html");</pre>
 <a class="docs-nav-link" href="/docs/table" aria-current='{{ state.nav_current("table") }}'>Table</a>
 <a class="docs-nav-link" href="/docs/separator" aria-current='{{ state.nav_current("separator") }}'>Separator</a>
 <a class="docs-nav-link" href="/docs/badge" aria-current='{{ state.nav_current("badge") }}'>Badge</a>
+</nav>
+</div>
+<div class="docs-side-section">
+<p class="docs-side-label" id="nav-screens">Screens</p>
+<nav class="docs-side-nav" aria-labelledby="nav-screens">
+<a class="docs-nav-link" href="/docs/sign-in" aria-current='{{ state.nav_current("sign-in") }}'>Sign In</a>
 </nav>
 </div>
 <!-- /docs:nav -->
@@ -1667,6 +1679,16 @@ tailwind = "web/app.css"</pre>
 <tr><td><a href="/docs/table">Table</a></td><td>Rows and columns, with headers people can sort by</td></tr>
 <tr><td><a href="/docs/separator">Separator</a></td><td>A line between groups of content</td></tr>
 <tr><td><a href="/docs/badge">Badge</a></td><td>A small status label</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="components-screens">Screens</h2>
+<p>Whole pages made of these components. <code>add</code> copies the page and every component it uses, and the page is yours to change.</p>
+<div class="docs-table">
+<table>
+<thead><tr><th>Screen</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/sign-in">Sign In</a></td><td>An email, a password, and what your server says about them</td></tr>
 </tbody>
 </table>
 </div>
@@ -3312,6 +3334,84 @@ fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
 <h2 id="badge-status-colors">Status colors</h2>
 <p><code>success</code>, <code>warning</code>, <code>info</code>, and <code>danger</code> are solid. They use the <code>--success</code>, <code>--warning</code>, <code>--info</code>, and <code>--destructive</code> <a href="/docs/tokens">tokens</a>, with <code>--primary-foreground</code> for the text. If your token file has no status colors, <code>success</code> and <code>info</code> use <code>--primary</code>, and <code>warning</code> uses <code>--destructive</code>.</p>
 <p>Color alone does not reach everyone, so say the status in the text too.</p>
+</section>
+
+<section data-page="sign-in">
+<div class="docs-header">
+<h1 class="docs-title">Sign In</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/sign-in.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A whole sign-in page. Adding it copies the page and the components it uses: Alert, Button, Checkbox, Field, Input, and Link.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add sign-in</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage docs-demo-screen">
+  <SignIn on_submit="{{ state.sign_in.clone() }}" pending="{{ state.signing_in.clone().into() }}" error="{{ state.sign_in_error.clone().into() }}" forgot_href="/docs/sign-in" sign_up_href="/docs/sign-in">
+    <template slot="brand">Acme</template>
+  </SignIn>
+</div>
+<div class="code-wrap">
+<pre>&lt;SignIn on_submit="&#123;&#123; state.sign_in.clone() }}" pending="&#123;&#123; state.signing_in.clone().into() }}" error="&#123;&#123; state.sign_in_error.clone().into() }}"&gt;
+  &lt;template slot="brand"&gt;Acme&lt;/template&gt;
+&lt;/SignIn&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="sign-in-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>on_submit</code></td><td><code>Rc&lt;dyn Fn(Credentials)&gt;</code></td><td><code>no_submit()</code></td><td>Runs when both fields are filled in</td></tr>
+<tr><td><code>pending</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Set it while you wait for the server. The button shows a spinner and the form cannot be sent twice</td></tr>
+<tr><td><code>error</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>What went wrong, above the fields</td></tr>
+<tr><td><code>forgot_href</code></td><td><code>&amp;'static str</code></td><td><code>"/forgot-password"</code></td><td>Where "Forgot your password?" goes</td></tr>
+<tr><td><code>sign_up_href</code></td><td><code>&amp;'static str</code></td><td><code>"/sign-up"</code></td><td>Where "Create an account" goes</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="sign-in-connect-it-to-your-server">Connect it to your server</h2>
+<p>The page does not send anything itself. <code>on_submit</code> gets the <code>Credentials</code>, and your app makes the request:</p>
+<div class="code-wrap">
+<pre>use crate::sign_in::{Credentials, SignIn};
+
+let sign_in: Rc&lt;dyn Fn(Credentials)&gt; = {
+    let (pending, error) = (signing_in.clone(), sign_in_error.clone());
+    Rc::new(move |credentials| {
+        pending.set(true);
+        error.set(String::new());
+        let (pending, error) = (pending.clone(), error.clone());
+        wasm_bindgen_futures::spawn_local(async move {
+            if let Err(message) = api::sign_in(&amp;credentials).await {
+                error.set(message);
+                pending.set(false);
+            }
+        });
+    })
+};</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>api::sign_in</code> is your own function. Send the password over HTTPS only, and do not say which of the two was wrong.</p>
+<h2 id="sign-in-make-it-yours">Make it yours</h2>
+<p>The words, the links, and the order of the fields are in <code>web/components/screens/sign_in.html</code>. The checks are in <code>src/sign_in.rs</code>.</p>
+<p>On a wide screen, a pattern in your <code>--primary</code> color fills the other half. Put a picture there, or delete <code>tesso-sign-in-art</code> from the template and the page has one column.</p>
+<h2 id="sign-in-notes">Notes</h2>
+<p>It marks nothing wrong until someone tries to sign in. Then it puts the focus on the first field that needs care.</p>
 </section>
 <!-- /docs:pages -->
             </div>

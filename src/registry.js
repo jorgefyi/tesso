@@ -147,6 +147,7 @@ async function listRemote(registry) {
     }
     return {
       name: item.name,
+      kind: item.kind ?? "component",
       title: item.title ?? item.name,
       description: item.description ?? "",
       dependencies: Array.isArray(item.dependencies) ? item.dependencies : [],
@@ -226,6 +227,7 @@ export function validateComponent(json) {
       }
     }
   }
+  if (json.kind != null && json.kind !== "screen") errors.push(`${name} kind can only be screen`);
   if (json.head != null) {
     const { content, unless } = json.head;
     if (typeof content !== "string" || typeof unless !== "string") errors.push(`${name} head needs content and unless`);
@@ -244,9 +246,11 @@ export function validateComponent(json) {
   return json;
 }
 
+/** `kind` is "component", or "screen" for a whole page made of components. */
 function summarize(item) {
   return {
     name: item.name,
+    kind: item.kind ?? "component",
     title: item.title,
     description: item.description,
     dependencies: item.dependencies,

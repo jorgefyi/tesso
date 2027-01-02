@@ -22,6 +22,7 @@ for (const filename of names) {
   fs.copyFileSync(source, path.join(outDir, filename));
   components.push({
     name: json.name,
+    kind: json.kind ?? "component",
     title: json.title,
     description: json.description,
     dependencies: json.dependencies ?? [],

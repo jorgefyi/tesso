@@ -62,3 +62,11 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | [Table](/docs/table) | Rows and columns, with headers people can sort by |
 | [Separator](/docs/separator) | A line between groups of content |
 | [Badge](/docs/badge) | A small status label |
+
+## Screens
+
+Whole pages made of these components. `add` copies the page and every component it uses, and the page is yours to change.
+
+| Screen | What it is |
+| --- | --- |
+| [Sign In](/docs/sign-in) | An email, a password, and what your server says about them |

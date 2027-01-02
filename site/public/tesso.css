@@ -2107,3 +2107,113 @@
   }
 }
 /* /tesso:combobox */
+
+/* tesso:sign-in */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-sign-in {
+    container-type: inline-size;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-sign-in-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100svh;
+  }
+
+  .tesso-sign-in-main {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    box-sizing: border-box;
+    padding: var(--space-6) clamp(1.25rem, 5cqi, 4rem);
+  }
+
+  .tesso-sign-in-brand {
+    font-size: var(--type-lg);
+    font-weight: 600;
+  }
+
+  .tesso-sign-in-form {
+    display: grid;
+    align-self: center;
+    justify-self: center;
+    gap: var(--space-5);
+    width: min(100%, 23rem);
+    padding-block: var(--space-8, 2rem);
+  }
+
+  .tesso-sign-in-title {
+    margin: 0;
+    font-size: var(--type-3xl, 2.25rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .tesso-sign-in-lede {
+    margin: var(--space-2) 0 0;
+    color: var(--muted-foreground);
+    font-size: var(--type-base);
+  }
+
+  .tesso-sign-in-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .tesso-sign-in-more {
+    margin: 0;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+
+  /* Threads that pass over and under each other. Put your own picture here, or leave the element out. */
+  .tesso-sign-in-art {
+    display: none;
+    grid-template: 100% / 100%;
+    background: color-mix(in oklab, var(--primary) 4%, var(--card));
+  }
+
+  .tesso-sign-in-art::before,
+  .tesso-sign-in-art::after {
+    content: "";
+    grid-area: 1 / 1;
+  }
+
+  .tesso-sign-in-art::before {
+    background: color-mix(in oklab, var(--primary) 9%, var(--card));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M4 0h32v80H4zM44 0h32v80H44z'/%3E%3C/svg%3E")
+      0 0 / 9rem 9rem;
+  }
+
+  .tesso-sign-in-art::after {
+    background: color-mix(in oklab, var(--primary) 16%, var(--card));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M0 4h40v32H0zM40 44h40v32H40z'/%3E%3C/svg%3E")
+      0 0 / 9rem 9rem;
+  }
+
+  /* It follows the width of the place it is in, not of the window. */
+  @container (min-width: 52rem) {
+    .tesso-sign-in-layout:has(> .tesso-sign-in-art) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+
+    .tesso-sign-in-art {
+      display: grid;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-sign-in-art {
+      visibility: hidden;
+    }
+  }
+}
+/* /tesso:sign-in */

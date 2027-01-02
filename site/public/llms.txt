@@ -51,6 +51,10 @@
 - [Separator](https://tesso.fyi/docs/separator.md): Horizontal or vertical rule for grouping content. (Registry: https://tesso.fyi/r/separator.json)
 - [Badge](https://tesso.fyi/docs/badge.md): Compact status label with default, secondary, outline, info, success, warning, and danger variants. (Registry: https://tesso.fyi/r/badge.json)
 
+### Screens
+
+- [Sign In](https://tesso.fyi/docs/sign-in.md): A sign-in page with an email and a password. It checks both, and shows what your server says. (Registry: https://tesso.fyi/r/sign-in.json)
+
 ## Registry
 
 - [Component index](https://tesso.fyi/r/index.json)

@@ -37,6 +37,7 @@ use crate::menu_item::MenuItem;
 use crate::tooltip::Tooltip;
 use crate::sort_header::{Sort, SortHeader};
 use crate::table::Table;
+use crate::sign_in::{Credentials, SignIn};
 
 #[derive(Clone, PartialEq)]
 struct Invoice {
@@ -77,6 +78,9 @@ struct App {
     open_terms: Rc<dyn Fn()>,
     saving: Signal<bool>,
     saves: Signal<u32>,
+    signing_in: Signal<bool>,
+    sign_in_error: Signal<String>,
+    sign_in: Rc<dyn Fn(Credentials)>,
     close_dialog: Rc<dyn Fn()>,
     noop: Rc<dyn Fn()>,
     email: Signal<String>,
@@ -113,6 +117,20 @@ impl App {
             let dialog_open = dialog_open.clone();
             Rc::new(move || dialog_open.set(false)) as Rc<dyn Fn()>
         };
+        let (signing_in, sign_in_error) = (signal(false), signal(String::new()));
+        // Pretends to ask a server that knows nobody.
+        let sign_in = {
+            let (pending, error) = (signing_in.clone(), sign_in_error.clone());
+            Rc::new(move |_| {
+                error.set(String::new());
+                pending.set(true);
+                let (pending, error) = (pending.clone(), error.clone());
+                after(1200, move || {
+                    pending.set(false);
+                    error.set("No account matches that email and password.".to_owned());
+                });
+            }) as Rc<dyn Fn(Credentials)>
+        };
         let noop = Rc::new(|| {}) as Rc<dyn Fn()>;
         let toast_open = signal(false);
         let show_toast = {
@@ -137,6 +155,9 @@ impl App {
             open_terms,
             saving: signal(false),
             saves: signal(0),
+            signing_in,
+            sign_in_error,
+            sign_in,
             close_dialog,
             noop,
             email: signal(String::new()),
@@ -191,10 +212,7 @@ impl App {
         self.saves.update(|saves| *saves += 1);
         self.saving.set(true);
         let saving = self.saving.clone();
-        let done = Closure::once_into_js(move || saving.set(false));
-        if let Some(window) = web_sys::window() {
-            let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(done.unchecked_ref(), 2000);
-        }
+        after(2000, move || saving.set(false));
     }
 
     fn push_toast_info(&self) {
@@ -219,6 +237,13 @@ impl App {
 
     fn nav_current(&self, page: &str) -> Option<&'static str> {
         (self.route.strip_prefix("/docs/") == Some(page)).then_some("page")
+    }
+}
+
+fn after(delay: i32, action: impl FnOnce() + 'static) {
+    if let Some(window) = web_sys::window() {
+        let action = Closure::once_into_js(action);
+        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(action.unchecked_ref(), delay);
     }
 }
 

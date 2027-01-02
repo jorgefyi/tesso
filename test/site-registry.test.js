@@ -31,6 +31,7 @@ test("the site build copies registry JSON to /r", () => {
     const json = JSON.parse(fs.readFileSync(path.join(registry, `${item.name}.json`), "utf8"));
     assert.deepEqual(item, {
       name: json.name,
+      kind: json.kind ?? "component",
       title: json.title,
       description: json.description,
       dependencies: json.dependencies ?? [],

@@ -35,3 +35,4 @@ mod menu_item;
 mod tooltip;
 mod table;
 mod sort_header;
+mod sign_in;
