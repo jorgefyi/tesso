@@ -848,6 +848,7 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | [Progress](/docs/progress) | A native progress bar |
 | [Spinner](/docs/spinner) | A loading indicator for short waits |
 | [Skeleton](/docs/skeleton) | A placeholder in the shape of content that is still loading |
+| [Empty State](/docs/empty-state) | What to show where there is nothing yet |
 
 ## Structure
 
@@ -857,8 +858,12 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 | [Dialog](/docs/dialog) | A modal dialog on the native `<dialog>` element |
 | [Tabs](/docs/tabs) | Switches between panels in the same place |
 | [Table](/docs/table) | Rows and columns, with headers people can sort by |
+| [Accordion](/docs/accordion) | A list of titles that open to show more |
+| [Pagination](/docs/pagination) | Moves through the pages of a list |
 | [Separator](/docs/separator) | A line between groups of content |
 | [Badge](/docs/badge) | A small status label |
+| [Avatar](/docs/avatar) | A picture of a person or a team, or their initials |
+| [Icon](/docs/icon) | An icon in the color of the text around it |
 
 ---
 
@@ -1626,6 +1631,62 @@ Screen readers skip skeletons. Put `aria-busy="true"` on the region that is load
 
 ---
 
+# Empty State
+
+What to show where a list, a table, or a page has nothing in it.
+
+```
+npx tesso-ui add empty-state
+```
+
+```
+<EmptyState title="No invoices yet" description="Invoices you send show up here, with what is paid and what is late.">
+  <template slot="icon"><Icon name="inbox"></Icon></template>
+  <template slot="actions">
+    <Button on_press="{{ state.create.clone() }}">New invoice</Button>
+  </template>
+</EmptyState>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `title` | `&'static str` | `""` | Says what is missing |
+| `live_title` | `Live<String>` | `String::new().into()` | A title that can change. It wins over `title` unless it is empty |
+| `description` | `&'static str` | `""` | Says why, or what to do next |
+| `live_description` | `Live<String>` | `String::new().into()` | A description that can change. It wins over `description` unless it is empty |
+| `level` | `u8` | `2` | The heading level of the title, from 1 to 6 |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Slots
+
+| Slot | What goes in it |
+| --- | --- |
+| `icon` | An [Icon](/docs/icon) or a picture, above the title |
+| `actions` | Buttons or links, at the bottom |
+| The children | Anything else, between the description and the actions |
+
+Leave out a slot and it takes no space.
+
+## Notes
+
+A list can be empty for two reasons, so say which one it is. Before there is anything, offer a way to add the first item. When a search or filter matches nothing, offer a way to clear it:
+
+```
+<EmptyState live_title="{{ state.no_matches() }}" description="Try another name.">
+  <template slot="actions">
+    <Button variant="secondary" on_press="{{ state.clear_search.clone() }}">Clear search</Button>
+  </template>
+</EmptyState>
+```
+
+Set `level` to one more than the heading above it. Under the page's `<h1>`, the default is right.
+
+While the list is still loading, use [Skeleton](/docs/skeleton) or [Spinner](/docs/spinner). When loading failed, use an [Alert](/docs/alert).
+
+---
+
 # Card
 
 A surface with a title, a body, and a footer.
@@ -1849,6 +1910,132 @@ The table can take focus, so arrow keys scroll it when it is too wide.
 
 ---
 
+# Accordion
+
+A list of titles that open to show more, on native `<details>` elements. Adding it copies Accordion and AccordionItem.
+
+```
+npx tesso-ui add accordion
+```
+
+```
+<Accordion single="{{ true }}">
+  <AccordionItem title="When do I get paid?" open="{{ state.faq_open.clone() }}">
+    <p>Two working days after your customer pays.</p>
+  </AccordionItem>
+  <AccordionItem title="Can I change an invoice after I send it?">
+    <p>Yes, until it is paid. Your customer gets the new version.</p>
+  </AccordionItem>
+</Accordion>
+```
+
+## Accordion inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `single` | `bool` | `false` | Keeps only one item open at a time |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## AccordionItem inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `title` | `&'static str` | `""` | The line people press |
+| `live_title` | `Live<String>` | `String::new().into()` | A title that can change. It wins over `title` unless it is empty |
+| `open` | `Signal<bool>` | `signal(false)` | Whether the item is open. Set it to open or close the item, or read it to know |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Moves to the next title, or into an open item |
+| `Enter` / `Space` | Opens or closes the item |
+
+## Notes
+
+To start an item open, pass it a `signal(true)`.
+
+`single` uses the `name` attribute of `<details>`. In a browser without it, more than one item can be open.
+
+In browsers that support it, searching the page finds text in closed items and opens them.
+
+Use an accordion for text most people skip. If everyone needs it, leave it on the page. To switch between views of the same size, use [Tabs](/docs/tabs).
+
+---
+
+# Pagination
+
+Moves through the pages of a list when you know how long it is.
+
+```
+npx tesso-ui add pagination
+```
+
+```
+<Pagination
+  page="{{ state.page.clone() }}"
+  total="{{ state.total().into() }}"
+  per_page="{{ 4.into() }}"
+  label="Customers"
+></Pagination>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `page` | `Signal<usize>` | required | The current page. The first one is 1 |
+| `total` | `Live<usize>` | required | How many items there are on all pages |
+| `per_page` | `Live<usize>` | `10.into()` | How many items fit on a page |
+| `label` | `&'static str` | `"Pagination"` | Names the navigation for screen readers |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Show the right rows
+
+Pagination sets `page`. Your app decides what is on it. If all the items are in the app, cut the list with `page_range`, which never goes past the end:
+
+```rust
+use crate::pagination::page_range;
+
+fn total(&self) -> Derived<usize> {
+    let customers = self.customers.clone();
+    derived(move || customers.get().len())
+}
+
+fn rows(&self) -> Vec<Customer> {
+    let customers = self.customers.get();
+    customers[page_range(self.page.get(), 4, customers.len())].to_vec()
+}
+```
+
+If a server cuts the list, ask it for `page` and pass the total it gives back.
+
+## When the total changes
+
+When a filter makes the list shorter than the current page, `page` moves to the last page there is. An empty list leaves `page` alone, because the items may still be loading.
+
+To go back to the first page on every new search, set `page` to 1 where you handle it.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Moves through Previous, the page numbers, and Next |
+| `Enter` / `Space` | Goes to that page |
+
+Previous on the first page and Next on the last one stay focusable, so focus is not lost when you reach the end. They do nothing there.
+
+## Notes
+
+With more than seven pages, the numbers in between are left out. In a narrow place, such as a phone, Previous and Next show only their arrows, and the summary goes on its own line.
+
+If you do not know the total, use two [buttons](/docs/button) for the previous and next page. If the whole list fits on a page or two, leave it whole.
+
+Adding it also adds [Button](/docs/button), for its styles.
+
+---
+
 # Separator
 
 A line between groups of content.
@@ -1895,3 +2082,103 @@ npx tesso-ui add badge
 `success`, `warning`, `info`, and `danger` are solid. They use the `--success`, `--warning`, `--info`, and `--destructive` [tokens](/docs/tokens), with `--primary-foreground` for the text. If your token file has no status colors, `success` and `info` use `--primary`, and `warning` uses `--destructive`.
 
 Color alone does not reach everyone, so say the status in the text too.
+
+---
+
+# Avatar
+
+A picture of a person or a team. Their initials show when there is no picture, while it loads, and when it fails to load.
+
+```
+npx tesso-ui add avatar
+```
+
+```
+<Avatar name='{{ "Ada Lovelace".into() }}' src='{{ "/ada.jpg".into() }}'></Avatar>
+<Avatar name="{{ state.user_name.clone().into() }}" size="lg"></Avatar>
+<Avatar name='{{ "Ines Moreau".into() }}' decorative="{{ true }}"></Avatar> Ines Moreau
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | `Live<String>` | required | What screen readers say, and where the initials come from |
+| `src` | `Live<String>` | `String::new().into()` | The address of the picture |
+| `size` | `&'static str` | `"md"` | `sm`, `md`, or `lg`, as tall as a control of that size |
+| `decorative` | `bool` | `false` | Hides it from screen readers, for when the name is in the text beside it |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Initials
+
+| Name | Initials |
+| --- | --- |
+| Ada | A |
+| Gabriel García Márquez | GM |
+| Лев Толстой | ЛТ |
+| 王小明 | 王 |
+
+They are the first letters of the first and last word. A name in a script without capital letters, such as Chinese, Korean, or Arabic, gets one letter.
+
+## Notes
+
+The picture is cropped to a square. Use one at least twice as wide as it shows, so it stays sharp on dense screens.
+
+`name` and `src` can follow a signal. When `src` changes, a picture that failed before does not keep the new one from showing.
+
+For a logo or an illustration, use a plain `<img>`. For a symbol, use [Icon](/docs/icon).
+
+---
+
+# Icon
+
+An icon in the color and place of the text around it. It comes with 50 from [Lucide](https://lucide.dev).
+
+```
+npx tesso-ui add icon
+```
+
+```
+<Button variant="secondary"><Icon name="download"></Icon>Export</Button>
+<Icon name="star" size="lg"></Icon>
+<Icon name="lock" label="Private"></Icon>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | `&'static str` | required | The icon, by its Lucide name |
+| `size` | `&'static str` | `"md"` | `sm` is 14px, `md` is 16px, and `lg` is 20px |
+| `label` | `&'static str` | `""` | What screen readers say. Without it they skip the icon |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Icons
+
+`arrow-down`, `arrow-left`, `arrow-right`, `arrow-up`, `bell`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-up-down`, `circle-alert`, `circle-check`, `circle-question-mark`, `clock`, `copy`, `download`, `ellipsis`, `ellipsis-vertical`, `external-link`, `eye`, `eye-off`, `file-text`, `folder`, `funnel`, `house`, `image`, `inbox`, `info`, `layout-grid`, `link`, `lock`, `log-out`, `mail`, `menu`, `minus`, `pencil`, `plus`, `refresh-cw`, `search`, `send`, `settings`, `star`, `trash-2`, `triangle-alert`, `upload`, `user`, `users`, `x`.
+
+## Add your own
+
+An icon is one CSS rule. Set `--icon` on `.tesso-icon-` and a name, in your own stylesheet. The image can be a file or a data URI, and only its shape counts, not its colors.
+
+```css
+.tesso-icon-rocket {
+  --icon: url("/icons/rocket.svg");
+}
+```
+
+```
+<Icon name="rocket"></Icon>
+```
+
+A name without a rule shows a solid square.
+
+## Notes
+
+Most icons sit beside text that says the same thing, so leave `label` off. Set it when the icon is alone and means something. For an icon that is the only thing in a button, name the button instead, with `aria-label` on a native `<button class="tesso-button">`.
+
+`name` cannot change while the app runs. To switch between two icons, put each in an `<If>` branch.
+
+In forced colors, such as Windows high contrast, an icon keeps the color of the text beside it.
+
+Lucide is under the ISC License, and some of its icons are under the MIT License. Both notices are in the CSS. Keep them there.

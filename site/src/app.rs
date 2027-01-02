@@ -37,6 +37,12 @@ use crate::menu_item::MenuItem;
 use crate::tooltip::Tooltip;
 use crate::sort_header::{Sort, SortHeader};
 use crate::table::Table;
+use crate::icon::Icon;
+use crate::avatar::Avatar;
+use crate::empty_state::EmptyState;
+use crate::pagination::{Pagination, page_range};
+use crate::accordion::Accordion;
+use crate::accordion_item::AccordionItem;
 
 #[derive(Clone, PartialEq)]
 struct Invoice {
@@ -56,6 +62,13 @@ const INVOICES: [Invoice; 4] = [
     Invoice { customer: "Atlas Cycles", status: "Overdue", cents: 9850 },
     Invoice { customer: "Morrow Coffee", status: "Paid", cents: 91025 },
     Invoice { customer: "Copper & Pine", status: "Sent", cents: 47500 },
+];
+
+/// For the Pagination demo.
+const CUSTOMERS: [&str; 15] = [
+    "Juniper Books", "Atlas Cycles", "Morrow Coffee", "Copper & Pine", "Field Notes Press",
+    "Harbor Ceramics", "Lumen Optics", "North Loaf", "Orchard Supply", "Pallas Studio",
+    "Quill Letterpress", "Ridge Outfitters", "Saffron Table", "Tidewater Sails", "Union Hardware",
 ];
 
 /// Each framework's value and label, for the Combobox demo.
@@ -89,6 +102,10 @@ struct App {
     shipping: Signal<String>,
     tab: Signal<String>,
     sort: Signal<Sort>,
+    customer_filter: Signal<String>,
+    customer_page: Signal<usize>,
+    order_page: Signal<usize>,
+    faq_open: Signal<bool>,
     toast_open: Signal<bool>,
     show_toast: Rc<dyn Fn()>,
     toasts: ToastQueue,
@@ -149,6 +166,10 @@ impl App {
             shipping: signal("standard".to_owned()),
             tab: signal("account".to_owned()),
             sort: signal(Sort::ascending("customer")),
+            customer_filter: signal(String::new()),
+            customer_page: signal(1),
+            order_page: signal(6),
+            faq_open: signal(true),
             toast_open,
             show_toast,
             toasts: ToastQueue::new(),
@@ -179,6 +200,16 @@ impl App {
             })
         });
         rows
+    }
+
+    fn customer_total(&self) -> Derived<usize> {
+        let filter = self.customer_filter.clone();
+        derived(move || matching_customers(&filter.get()).len())
+    }
+
+    fn customers_on_page(&self) -> Vec<&'static str> {
+        let customers = matching_customers(&self.customer_filter.get());
+        customers[page_range(self.customer_page.get(), 4, customers.len())].to_vec()
     }
 
     fn frameworks(&self) -> Vec<(&'static str, &'static str)> {
@@ -220,6 +251,11 @@ impl App {
     fn nav_current(&self, page: &str) -> Option<&'static str> {
         (self.route.strip_prefix("/docs/") == Some(page)).then_some("page")
     }
+}
+
+fn matching_customers(filter: &str) -> Vec<&'static str> {
+    let filter = filter.trim().to_lowercase();
+    CUSTOMERS.into_iter().filter(|name| name.to_lowercase().contains(&filter)).collect()
 }
 
 /// Copies the code beside any `data-snippet-copy` button.

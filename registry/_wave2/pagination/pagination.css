@@ -1,0 +1,147 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-pagination {
+    container-type: inline-size;
+    width: 100%;
+    color: var(--muted-foreground);
+    font-size: var(--type-sm);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-pagination-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .tesso-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .tesso-pagination-pages {
+    display: flex;
+    gap: calc(var(--space-1) / 2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tesso-pagination-page,
+  .tesso-pagination-gap {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: var(--control-sm, 1.75rem);
+    height: var(--control-sm, 1.75rem);
+  }
+
+  .tesso-pagination-page {
+    position: relative;
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: var(--corner-tight);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .tesso-pagination-page[hidden],
+  .tesso-pagination-gap[hidden] {
+    display: none;
+  }
+
+  .tesso-pagination-page:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .tesso-pagination-page:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-pagination-page[aria-current="page"] {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .tesso-pagination-page[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--space-1) 0;
+    height: var(--thread, 2px);
+    background: var(--primary);
+  }
+
+  /* The chevrons are from Lucide, https://lucide.dev. Copyright (c) 2013-present Cole Bemis, MIT License. */
+  .tesso-pagination-previous {
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+  }
+
+  .tesso-pagination-next {
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  }
+
+  .tesso-pagination-previous::before,
+  .tesso-pagination-next::after {
+    content: "";
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+    background-color: currentColor;
+    -webkit-mask: var(--chevron) center / contain no-repeat;
+    mask: var(--chevron) center / contain no-repeat;
+  }
+
+  .tesso-pagination [aria-disabled="true"] {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  /* No room for the words. They stay as the buttons' names. */
+  @container (width < 32rem) {
+    .tesso-pagination-layout {
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .tesso-pagination-controls {
+      gap: var(--space-1);
+    }
+
+    .tesso-pagination-previous,
+    .tesso-pagination-next {
+      position: relative;
+      width: var(--control-sm, 1.75rem);
+      padding-inline: 0;
+    }
+
+    .tesso-pagination-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-pagination-page[aria-current="page"]::after {
+      background: Highlight;
+    }
+
+    .tesso-pagination-previous::before,
+    .tesso-pagination-next::after {
+      background-color: ButtonText;
+    }
+  }
+}
