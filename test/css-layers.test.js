@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { ADDED_TOKEN_IDS } from "../src/tokens-css.js";
 
 const registry = path.resolve(import.meta.dirname, "../registry");
 const load = (name) => JSON.parse(fs.readFileSync(path.join(registry, name), "utf8"));
@@ -29,25 +30,24 @@ test("button variants and sizes come after the rules they override", () => {
   };
   const body = (start) => css.slice(start, css.indexOf("\n  }", start));
   const base = at(".tesso-button {");
-  const shared = at(".tesso-button-primary,\n  .tesso-button-secondary,\n  .tesso-button-danger {");
-  const variants = css.indexOf("\n  }", shared);
-  assert.ok(base < shared);
 
   for (const [variant, fill, text] of [
     ["primary", "primary", "primary-foreground"],
     ["secondary", "secondary", "secondary-foreground"],
-    ["quiet", "muted", "foreground"],
-    ["danger", "destructive", "primary-foreground"],
   ]) {
-    const rule = body(at(`.tesso-button-${variant} {`, variants));
+    const rule = body(at(`.tesso-button-${variant} {`, base));
     assert.ok(rule.includes(`background-color: var(--${fill});`), variant);
     assert.ok(rule.includes(`\n    color: var(--${text});`), variant);
   }
+  const danger = body(at(".tesso-button-danger {", base));
+  assert.ok(danger.includes("background-color: var(--destructive);"));
+  // Token files from before 0.10.0 have no --destructive-foreground.
+  assert.ok(danger.includes("color: var(--destructive-foreground, var(--primary-foreground));"));
   for (const size of ["sm", "lg"]) {
     const selector = `.tesso-button-${size}`;
     assert.ok(at(`${selector} {`) > base, size);
     assert.ok(at(`${selector}:has(> svg:only-child) {`) > at(".tesso-button:has(> svg:only-child) {"), size);
-    for (const property of ["padding", "border-radius", "font-size"]) {
+    for (const property of ["min-height", "padding", "font-size"]) {
       assert.ok(body(at(`${selector} {`)).includes(`\n    ${property}: `), `${size} ${property}`);
     }
   }
@@ -58,6 +58,19 @@ test("button variants and sizes come after the rules they override", () => {
   const source = button.files.find((file) => file.target === "src/button.rs").content;
   for (const name of ["primary", "secondary", "quiet", "danger", "sm", "md", "lg"]) {
     assert.ok(source.includes(`tesso-button-${name}`), name);
+  }
+});
+
+test("buttons and form controls have no gradients or shadows", () => {
+  for (const name of ["button", "theme-toggle", "field", "label", "input", "textarea", "select", "checkbox", "radio-group", "switch"]) {
+    assert.doesNotMatch(load(`${name}.json`).css.content, /gradient\(|shadow/, name);
+  }
+});
+
+test("a token the starter added later always has a fallback", () => {
+  for (const file of fs.readdirSync(registry).filter((name) => name.endsWith(".json"))) {
+    const required = load(file).cssVariables.filter((name) => ADDED_TOKEN_IDS.includes(name.slice(2)));
+    assert.deepEqual(required, [], file);
   }
 });
 

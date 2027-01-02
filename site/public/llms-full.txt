@@ -884,6 +884,7 @@ npx tesso-ui add button
 | `disabled` | `Live<bool>` | `false.into()` | Turns the button off. It can [follow a signal](/docs/components#components-values-that-change) |
 | `loading` | `Live<bool>` | `false.into()` | Shows a spinner and ignores presses. The button keeps focus |
 | `on_press` | `Rc<dyn Fn()>` | `no_press()` | Runs on click, Enter, and Space. Does nothing if left out |
+| `label` | `&'static str` | `""` | For a button that shows only an icon. Names it for screen readers and makes it square |
 | `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Submit a form
@@ -910,9 +911,23 @@ Set `loading` while the action runs. It takes a signal too:
 
 A loading button ignores clicks and does not submit its form. Unlike `disabled`, it keeps keyboard focus, so people do not lose their place. It sets `aria-busy` and `aria-disabled` for screen readers.
 
+## Variants
+
+Use one `primary` button for the main action in a view, and `secondary` for the others. `quiet` has no outline until you point at it, which suits toolbars and table rows. `danger` is for actions that delete something.
+
+## Icon buttons
+
+Set `label` when the button has no text. It becomes the accessible name:
+
+```
+<Button variant="quiet" label="Close" on_press="{{ state.close.clone() }}">
+  <span aria-hidden="true">×</span>
+</Button>
+```
+
 ## Notes
 
-Fusor component tags cannot take `on:click`, so the page passes `on_press`. The danger button uses `--primary-foreground` for its text.
+Fusor component tags cannot take `on:click`, so the page passes `on_press`.
 
 ---
 
@@ -1308,11 +1323,22 @@ npx tesso-ui add checkbox
 | `id` | `&'static str` | `""` | Sets the native `id` |
 | `name` | `&'static str` | `""` | Form field name |
 | `checked` | `Signal<bool>` | required | Holds the state |
+| `indeterminate` | `Live<bool>` | `false.into()` | Shows a dash instead of the check, whatever `checked` is |
 | `disabled` | `Live<bool>` | `false.into()` | Turns the control off |
 | `invalid` | `Live<bool>` | `false.into()` | Shows the error style and sets `aria-invalid` |
 | `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 `disabled` and `invalid` can [follow a signal](/docs/components#components-values-that-change). For help text and an error message, put the control in a [Field](/docs/field#field-controls-with-their-own-label).
+
+## Select all
+
+For a box that stands for several others, set `indeterminate` while only some of them are checked:
+
+```
+<Checkbox checked="{{ state.all.clone() }}" indeterminate="{{ state.some_checked().into() }}">All files</Checkbox>
+```
+
+The dash is only how it looks. The signal in `checked` still decides what a press does and what the form sends.
 
 ---
 

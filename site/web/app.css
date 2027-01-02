@@ -849,7 +849,7 @@ a.docs-nav-link[aria-current="page"] {
 }
 
 .docs-main pre {
-  background: var(--card);
+  background: var(--muted);
   border-radius: --spacing(2.5);
   font-size: var(--type-sm);
   line-height: calc(var(--type-sm) * var(--lead-normal));

@@ -13,13 +13,12 @@
   .tesso-combobox-control::after {
     content: "";
     position: absolute;
-    top: 50%;
-    right: var(--space-3);
-    width: calc(var(--space-2) - 2px);
-    height: calc(var(--space-2) - 2px);
-    border-right: 1.5px solid var(--muted-foreground);
-    border-bottom: 1.5px solid var(--muted-foreground);
-    transform: translateY(-75%) rotate(45deg);
+    inset-block: 0;
+    inset-inline-end: var(--space-2);
+    width: 1rem;
+    background: var(--muted-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
     pointer-events: none;
   }
 
@@ -27,22 +26,31 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: calc(var(--space-5) * 2);
-    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);
+    min-height: var(--control-md, 2.25rem);
+    padding-block: 0;
+    padding-inline: var(--space-3) calc(var(--space-2) * 2 + 1rem);
     border: 1px solid var(--input);
     border-radius: var(--corner-tight);
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--card);
+    color: var(--card-foreground);
     font: inherit;
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+    transition: border-color var(--duration) var(--ease);
   }
 
   .tesso-combobox-input::placeholder {
     color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  .tesso-combobox-input:hover:not(:disabled) {
+    border-color: var(--foreground);
   }
 
   .tesso-combobox-input:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   .tesso-combobox-input:disabled {
@@ -50,65 +58,53 @@
     cursor: not-allowed;
   }
 
+  .tesso-combobox-invalid .tesso-combobox-input,
+  .tesso-combobox-invalid .tesso-combobox-input:hover:not(:disabled) {
+    border-color: var(--destructive);
+  }
+
   .tesso-combobox-control:has(.tesso-combobox-input:disabled)::after {
     opacity: var(--disabled-opacity);
   }
 
-  .tesso-combobox-invalid .tesso-combobox-input {
-    border-color: var(--destructive);
-  }
-
   .tesso-combobox-sm .tesso-combobox-input {
-    min-height: calc(var(--space-4) * 2);
-    padding: var(--space-1) calc(var(--space-6) + var(--space-2)) var(--space-1) calc(var(--space-2) + var(--space-1) / 2);
+    min-height: var(--control-sm, 1.75rem);
+    padding-inline-start: var(--space-2);
     font-size: var(--type-xs);
   }
 
-  .tesso-combobox-sm .tesso-combobox-control::after {
-    right: calc(var(--space-2) + var(--space-1) / 2);
-  }
-
   .tesso-combobox-lg .tesso-combobox-input {
-    min-height: calc(var(--space-6) * 2);
-    padding: var(--space-3) calc(var(--space-4) * 2 + var(--space-2)) var(--space-3) var(--space-4);
+    min-height: var(--control-lg, 2.75rem);
     font-size: var(--type-base);
   }
 
-  .tesso-combobox-lg .tesso-combobox-control::after {
-    right: var(--space-4);
-  }
-
   .tesso-combobox-clearable .tesso-combobox-input {
-    padding-right: calc(var(--space-6) * 2 + var(--space-2));
+    padding-inline-end: calc(var(--space-3) + 2.5rem);
   }
 
   .tesso-combobox-clear {
     position: absolute;
-    top: 50%;
-    right: calc(var(--space-6) + var(--space-1));
+    inset-block: 0;
+    inset-inline-end: calc(var(--space-2) + 1rem);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--space-6);
-    height: var(--space-6);
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block: auto;
     padding: 0;
     border: 0;
-    border-radius: var(--corner-tight);
+    border-radius: var(--corner-tightest, 3px);
     background: transparent;
     color: var(--muted-foreground);
     font: inherit;
     font-size: var(--type-base);
     line-height: 1;
-    transform: translateY(-50%);
     cursor: pointer;
   }
 
   .tesso-combobox-clear[hidden] {
     display: none;
-  }
-
-  .tesso-combobox-lg .tesso-combobox-clear {
-    right: calc(var(--space-6) + var(--space-2));
   }
 
   .tesso-combobox-clear:hover {
@@ -118,7 +114,7 @@
 
   .tesso-combobox-clear:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 1px;
+    outline-offset: -1px;
   }
 
   /* Always on the page, so screen readers announce the text when it arrives. */
@@ -162,7 +158,8 @@
 
   .tesso-combobox-option {
     position: relative;
-    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);
+    padding-block: 0.4375rem;
+    padding-inline: var(--space-2) calc(var(--space-2) * 2 + 1rem);
     border-radius: var(--corner-tight);
     cursor: pointer;
   }
@@ -177,19 +174,18 @@
   }
 
   .tesso-combobox-option[aria-selected="true"] {
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .tesso-combobox-option[aria-selected="true"]::after {
     content: "";
     position: absolute;
-    top: 50%;
-    right: var(--space-3);
-    width: var(--space-1);
-    height: var(--space-2);
-    border: solid currentColor;
-    border-width: 0 1.5px 1.5px 0;
-    transform: translateY(-60%) rotate(45deg);
+    inset-block: 0;
+    inset-inline-end: var(--space-2);
+    width: 1rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
   .tesso-combobox-option[aria-disabled="true"] {
@@ -200,7 +196,7 @@
   .tesso-combobox-empty {
     display: none;
     margin: 0;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2);
     color: var(--muted-foreground);
   }
 
@@ -213,6 +209,18 @@
     .tesso-combobox-option-active {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+
+    .tesso-combobox-control::after,
+    .tesso-combobox-option[aria-selected="true"]::after {
+      background: CanvasText;
+    }
+  }
+
+  /* iOS zooms in on a field with text under 16px. */
+  @media (pointer: coarse) {
+    .tesso-combobox .tesso-combobox-input {
+      font-size: max(1rem, var(--type-sm));
     }
   }
 }

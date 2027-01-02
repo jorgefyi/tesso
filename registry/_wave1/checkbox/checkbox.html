@@ -3,6 +3,7 @@
     <input
       type="checkbox"
       class="tesso-checkbox-input"
+      data-tesso-checkbox="{{ state.mark.as_str() }}"
       id="{{ state.attrs.id() }}"
       name="{{ state.attrs.name() }}"
       checked="{{ state.checked.get() }}"
