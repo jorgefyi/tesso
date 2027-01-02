@@ -1,0 +1,36 @@
+<template rust:component="Pagination">
+  <nav class="{{ state.classes() }}" aria-label="{{ state.label }}">
+    <div class="tesso-pagination-layout">
+      <span class="tesso-pagination-summary" aria-live="polite">{{ state.summary() }}</span>
+      <div class="tesso-pagination-controls">
+        <button
+          type="button"
+          class="tesso-button tesso-button-secondary tesso-button-sm tesso-pagination-previous"
+          aria-disabled="{{ state.at_start() }}"
+          on:click="state.step(-1)"
+        ><span class="tesso-pagination-text">Previous</span></button>
+        <ol class="tesso-pagination-pages">
+          <ForEach items="{{ state.slots() }}" key="{{ |slot| *slot }}" item="slot">
+            <li>
+              <button
+                type="button"
+                class="tesso-pagination-page"
+                aria-label="{{ slot.get().label() }}"
+                aria-current="{{ state.aria_current(slot.get()) }}"
+                hidden="{{ slot.get().is_gap() }}"
+                on:click="state.go(slot.get())"
+              >{{ slot.get().text() }}</button>
+              <span class="tesso-pagination-gap" aria-hidden="true" hidden="{{ !slot.get().is_gap() }}">…</span>
+            </li>
+          </ForEach>
+        </ol>
+        <button
+          type="button"
+          class="tesso-button tesso-button-secondary tesso-button-sm tesso-pagination-next"
+          aria-disabled="{{ state.at_end() }}"
+          on:click="state.step(1)"
+        ><span class="tesso-pagination-text">Next</span></button>
+      </div>
+    </div>
+  </nav>
+</template>

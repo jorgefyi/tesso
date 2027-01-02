@@ -1,0 +1,81 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-accordion {
+    box-sizing: border-box;
+    width: 100%;
+    color: var(--foreground);
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-accordion-item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tesso-accordion-item:last-child {
+    border-bottom: 0;
+  }
+
+  .tesso-accordion-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    min-height: var(--control-lg, 2.75rem);
+    padding: var(--space-2) 0;
+    border-radius: var(--corner-tight);
+    font-weight: 550;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .tesso-accordion-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The chevron is from Lucide, https://lucide.dev. Copyright (c) 2013-present Cole Bemis, MIT License. */
+  .tesso-accordion-summary::after {
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    content: "";
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+    background-color: var(--muted-foreground);
+    -webkit-mask: var(--chevron) center / contain no-repeat;
+    mask: var(--chevron) center / contain no-repeat;
+  }
+
+  .tesso-accordion-summary:hover::after {
+    background-color: var(--foreground);
+  }
+
+  .tesso-accordion-item[open] > .tesso-accordion-summary::after {
+    rotate: 180deg;
+  }
+
+  .tesso-accordion-summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-accordion-body {
+    padding-bottom: var(--space-4);
+    color: var(--muted-foreground);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tesso-accordion-summary::after {
+      transition: rotate var(--duration) var(--ease);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-accordion-summary::after,
+    .tesso-accordion-summary:hover::after {
+      background-color: CanvasText;
+    }
+  }
+}

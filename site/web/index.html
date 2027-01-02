@@ -34,7 +34,7 @@
       })();
     </script>
     <!-- docs:titles -->
-<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","separator":"Separator","badge":"Badge"};</script>
+<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","empty-state":"Empty State","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","accordion":"Accordion","pagination":"Pagination","separator":"Separator","badge":"Badge","avatar":"Avatar","icon":"Icon"};</script>
 <!-- /docs:titles -->
     <script>
       // Every page is in this one file. Show only the current one, from the first paint on.
@@ -581,6 +581,7 @@ fusor::template!("web/components/button.html");</pre>
 <li><a href="/docs/progress">Progress</a></li>
 <li><a href="/docs/spinner">Spinner</a></li>
 <li><a href="/docs/skeleton">Skeleton</a></li>
+<li><a href="/docs/empty-state">Empty State</a></li>
 </ul>
 </div>
 <div>
@@ -590,8 +591,12 @@ fusor::template!("web/components/button.html");</pre>
 <li><a href="/docs/dialog">Dialog</a></li>
 <li><a href="/docs/tabs">Tabs</a></li>
 <li><a href="/docs/table">Table</a></li>
+<li><a href="/docs/accordion">Accordion</a></li>
+<li><a href="/docs/pagination">Pagination</a></li>
 <li><a href="/docs/separator">Separator</a></li>
 <li><a href="/docs/badge">Badge</a></li>
+<li><a href="/docs/avatar">Avatar</a></li>
+<li><a href="/docs/icon">Icon</a></li>
 </ul>
 </div>
 <!-- /docs:index -->
@@ -689,6 +694,7 @@ fusor::template!("web/components/button.html");</pre>
 <a class="docs-nav-link" href="/docs/progress" aria-current='{{ state.nav_current("progress") }}'>Progress</a>
 <a class="docs-nav-link" href="/docs/spinner" aria-current='{{ state.nav_current("spinner") }}'>Spinner</a>
 <a class="docs-nav-link" href="/docs/skeleton" aria-current='{{ state.nav_current("skeleton") }}'>Skeleton</a>
+<a class="docs-nav-link" href="/docs/empty-state" aria-current='{{ state.nav_current("empty-state") }}'>Empty State</a>
 </nav>
 </div>
 <div class="docs-side-section">
@@ -698,8 +704,12 @@ fusor::template!("web/components/button.html");</pre>
 <a class="docs-nav-link" href="/docs/dialog" aria-current='{{ state.nav_current("dialog") }}'>Dialog</a>
 <a class="docs-nav-link" href="/docs/tabs" aria-current='{{ state.nav_current("tabs") }}'>Tabs</a>
 <a class="docs-nav-link" href="/docs/table" aria-current='{{ state.nav_current("table") }}'>Table</a>
+<a class="docs-nav-link" href="/docs/accordion" aria-current='{{ state.nav_current("accordion") }}'>Accordion</a>
+<a class="docs-nav-link" href="/docs/pagination" aria-current='{{ state.nav_current("pagination") }}'>Pagination</a>
 <a class="docs-nav-link" href="/docs/separator" aria-current='{{ state.nav_current("separator") }}'>Separator</a>
 <a class="docs-nav-link" href="/docs/badge" aria-current='{{ state.nav_current("badge") }}'>Badge</a>
+<a class="docs-nav-link" href="/docs/avatar" aria-current='{{ state.nav_current("avatar") }}'>Avatar</a>
+<a class="docs-nav-link" href="/docs/icon" aria-current='{{ state.nav_current("icon") }}'>Icon</a>
 </nav>
 </div>
 <!-- /docs:nav -->
@@ -1653,6 +1663,7 @@ tailwind = "web/app.css"</pre>
 <tr><td><a href="/docs/progress">Progress</a></td><td>A native progress bar</td></tr>
 <tr><td><a href="/docs/spinner">Spinner</a></td><td>A loading indicator for short waits</td></tr>
 <tr><td><a href="/docs/skeleton">Skeleton</a></td><td>A placeholder in the shape of content that is still loading</td></tr>
+<tr><td><a href="/docs/empty-state">Empty State</a></td><td>What to show where there is nothing yet</td></tr>
 </tbody>
 </table>
 </div>
@@ -1665,8 +1676,12 @@ tailwind = "web/app.css"</pre>
 <tr><td><a href="/docs/dialog">Dialog</a></td><td>A modal dialog on the native <code>&lt;dialog&gt;</code> element</td></tr>
 <tr><td><a href="/docs/tabs">Tabs</a></td><td>Switches between panels in the same place</td></tr>
 <tr><td><a href="/docs/table">Table</a></td><td>Rows and columns, with headers people can sort by</td></tr>
+<tr><td><a href="/docs/accordion">Accordion</a></td><td>A list of titles that open to show more</td></tr>
+<tr><td><a href="/docs/pagination">Pagination</a></td><td>Moves through the pages of a list</td></tr>
 <tr><td><a href="/docs/separator">Separator</a></td><td>A line between groups of content</td></tr>
 <tr><td><a href="/docs/badge">Badge</a></td><td>A small status label</td></tr>
+<tr><td><a href="/docs/avatar">Avatar</a></td><td>A picture of a person or a team, or their initials</td></tr>
+<tr><td><a href="/docs/icon">Icon</a></td><td>An icon in the color of the text around it</td></tr>
 </tbody>
 </table>
 </div>
@@ -2883,6 +2898,88 @@ fn save(&amp;self) {
 <p>Screen readers skip skeletons. Put <code>aria-busy="true"</code> on the region that is loading. The pulse stops when the system asks for reduced motion.</p>
 </section>
 
+<section data-page="empty-state">
+<div class="docs-header">
+<h1 class="docs-title">Empty State</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/empty-state.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>What to show where a list, a table, or a page has nothing in it.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add empty-state</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <EmptyState title="No invoices yet" description="Invoices you send show up here, with what is paid and what is late.">
+    <template slot="icon"><Icon name="inbox"></Icon></template>
+    <template slot="actions">
+      <Button><Icon name="plus"></Icon>New invoice</Button>
+      <Button variant="secondary">Import</Button>
+    </template>
+  </EmptyState>
+</div>
+<div class="code-wrap">
+<pre>&lt;EmptyState title="No invoices yet" description="Invoices you send show up here, with what is paid and what is late."&gt;
+  &lt;template slot="icon"&gt;&lt;Icon name="inbox"&gt;&lt;/Icon&gt;&lt;/template&gt;
+  &lt;template slot="actions"&gt;
+    &lt;Button on_press="&#123;&#123; state.create.clone() }}"&gt;New invoice&lt;/Button&gt;
+  &lt;/template&gt;
+&lt;/EmptyState&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="empty-state-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Says what is missing</td></tr>
+<tr><td><code>live_title</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A title that can change. It wins over <code>title</code> unless it is empty</td></tr>
+<tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Says why, or what to do next</td></tr>
+<tr><td><code>live_description</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A description that can change. It wins over <code>description</code> unless it is empty</td></tr>
+<tr><td><code>level</code></td><td><code>u8</code></td><td><code>2</code></td><td>The heading level of the title, from 1 to 6</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="empty-state-slots">Slots</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Slot</th><th>What goes in it</th></tr></thead>
+<tbody>
+<tr><td><code>icon</code></td><td>An <a href="/docs/icon">Icon</a> or a picture, above the title</td></tr>
+<tr><td><code>actions</code></td><td>Buttons or links, at the bottom</td></tr>
+<tr><td>The children</td><td>Anything else, between the description and the actions</td></tr>
+</tbody>
+</table>
+</div>
+<p>Leave out a slot and it takes no space.</p>
+<h2 id="empty-state-notes">Notes</h2>
+<p>A list can be empty for two reasons, so say which one it is. Before there is anything, offer a way to add the first item. When a search or filter matches nothing, offer a way to clear it:</p>
+<div class="code-wrap">
+<pre>&lt;EmptyState live_title="&#123;&#123; state.no_matches() }}" description="Try another name."&gt;
+  &lt;template slot="actions"&gt;
+    &lt;Button variant="secondary" on_press="&#123;&#123; state.clear_search.clone() }}"&gt;Clear search&lt;/Button&gt;
+  &lt;/template&gt;
+&lt;/EmptyState&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>Set <code>level</code> to one more than the heading above it. Under the page's <code>&lt;h1&gt;</code>, the default is right.</p>
+<p>While the list is still loading, use <a href="/docs/skeleton">Skeleton</a> or <a href="/docs/spinner">Spinner</a>. When loading failed, use an <a href="/docs/alert">Alert</a>.</p>
+</section>
+
 <section data-page="card">
 <div class="docs-header">
 <h1 class="docs-title">Card</h1>
@@ -3220,6 +3317,201 @@ fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
 <p>The table can take focus, so arrow keys scroll it when it is too wide.</p>
 </section>
 
+<section data-page="accordion">
+<div class="docs-header">
+<h1 class="docs-title">Accordion</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/accordion.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A list of titles that open to show more, on native <code>&lt;details&gt;</code> elements. Adding it copies Accordion and AccordionItem.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add accordion</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <div class="w-full max-w-lg">
+    <Accordion single="{{ true }}">
+      <AccordionItem title="When do I get paid?" open="{{ state.faq_open.clone() }}">
+        <p>Two working days after your customer pays.</p>
+      </AccordionItem>
+      <AccordionItem title="Can I change an invoice after I send it?">
+        <p>Yes, until it is paid. Your customer gets the new version.</p>
+      </AccordionItem>
+      <AccordionItem title="What happens when an invoice is late?">
+        <p>We remind your customer after three days, and again after ten.</p>
+      </AccordionItem>
+    </Accordion>
+  </div>
+</div>
+<div class="code-wrap">
+<pre>&lt;Accordion single="&#123;&#123; true }}"&gt;
+  &lt;AccordionItem title="When do I get paid?" open="&#123;&#123; state.faq_open.clone() }}"&gt;
+    &lt;p&gt;Two working days after your customer pays.&lt;/p&gt;
+  &lt;/AccordionItem&gt;
+  &lt;AccordionItem title="Can I change an invoice after I send it?"&gt;
+    &lt;p&gt;Yes, until it is paid. Your customer gets the new version.&lt;/p&gt;
+  &lt;/AccordionItem&gt;
+&lt;/Accordion&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="accordion-accordion-inputs">Accordion inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>single</code></td><td><code>bool</code></td><td><code>false</code></td><td>Keeps only one item open at a time</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="accordion-accordionitem-inputs">AccordionItem inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>The line people press</td></tr>
+<tr><td><code>live_title</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A title that can change. It wins over <code>title</code> unless it is empty</td></tr>
+<tr><td><code>open</code></td><td><code>Signal&lt;bool&gt;</code></td><td><code>signal(false)</code></td><td>Whether the item is open. Set it to open or close the item, or read it to know</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="accordion-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Moves to the next title, or into an open item</td></tr>
+<tr><td><code>Enter</code> / <code>Space</code></td><td>Opens or closes the item</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="accordion-notes">Notes</h2>
+<p>To start an item open, pass it a <code>signal(true)</code>.</p>
+<p><code>single</code> uses the <code>name</code> attribute of <code>&lt;details&gt;</code>. In a browser without it, more than one item can be open.</p>
+<p>In browsers that support it, searching the page finds text in closed items and opens them.</p>
+<p>Use an accordion for text most people skip. If everyone needs it, leave it on the page. To switch between views of the same size, use <a href="/docs/tabs">Tabs</a>.</p>
+</section>
+
+<section data-page="pagination">
+<div class="docs-header">
+<h1 class="docs-title">Pagination</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/pagination.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>Moves through the pages of a list when you know how long it is.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add pagination</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <div class="grid w-full gap-6">
+    <div class="grid w-full gap-3">
+      <Field label="Filter customers">
+        <Input value="{{ state.customer_filter.clone().into() }}" placeholder="Name"></Input>
+      </Field>
+      <Table label="Customers">
+        <thead>
+          <tr><th scope="col">Customer</th></tr>
+        </thead>
+        <tbody>
+          <ForEach items="{{ state.customers_on_page() }}" key="{{ |name| *name }}" item="name">
+            <tr><th scope="row">{{ name.get() }}</th></tr>
+          </ForEach>
+        </tbody>
+      </Table>
+      <Pagination
+        page="{{ state.customer_page.clone() }}"
+        total="{{ state.customer_total().into() }}"
+        per_page="{{ 4.into() }}"
+        label="Customers"
+      ></Pagination>
+    </div>
+    <Pagination page="{{ state.order_page.clone() }}" total="{{ 240.into() }}" label="Orders"></Pagination>
+  </div>
+</div>
+<div class="code-wrap">
+<pre>&lt;Pagination
+  page="&#123;&#123; state.page.clone() }}"
+  total="&#123;&#123; state.total().into() }}"
+  per_page="&#123;&#123; 4.into() }}"
+  label="Customers"
+&gt;&lt;/Pagination&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="pagination-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>page</code></td><td><code>Signal&lt;usize&gt;</code></td><td>required</td><td>The current page. The first one is 1</td></tr>
+<tr><td><code>total</code></td><td><code>Live&lt;usize&gt;</code></td><td>required</td><td>How many items there are on all pages</td></tr>
+<tr><td><code>per_page</code></td><td><code>Live&lt;usize&gt;</code></td><td><code>10.into()</code></td><td>How many items fit on a page</td></tr>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td><code>"Pagination"</code></td><td>Names the navigation for screen readers</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="pagination-show-the-right-rows">Show the right rows</h2>
+<p>Pagination sets <code>page</code>. Your app decides what is on it. If all the items are in the app, cut the list with <code>page_range</code>, which never goes past the end:</p>
+<div class="code-wrap">
+<pre>use crate::pagination::page_range;
+
+fn total(&amp;self) -&gt; Derived&lt;usize&gt; {
+    let customers = self.customers.clone();
+    derived(move || customers.get().len())
+}
+
+fn rows(&amp;self) -&gt; Vec&lt;Customer&gt; {
+    let customers = self.customers.get();
+    customers[page_range(self.page.get(), 4, customers.len())].to_vec()
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>If a server cuts the list, ask it for <code>page</code> and pass the total it gives back.</p>
+<h2 id="pagination-when-the-total-changes">When the total changes</h2>
+<p>When a filter makes the list shorter than the current page, <code>page</code> moves to the last page there is. An empty list leaves <code>page</code> alone, because the items may still be loading.</p>
+<p>To go back to the first page on every new search, set <code>page</code> to 1 where you handle it.</p>
+<h2 id="pagination-keyboard">Keyboard</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Moves through Previous, the page numbers, and Next</td></tr>
+<tr><td><code>Enter</code> / <code>Space</code></td><td>Goes to that page</td></tr>
+</tbody>
+</table>
+</div>
+<p>Previous on the first page and Next on the last one stay focusable, so focus is not lost when you reach the end. They do nothing there.</p>
+<h2 id="pagination-notes">Notes</h2>
+<p>With more than seven pages, the numbers in between are left out. In a narrow place, such as a phone, Previous and Next show only their arrows, and the summary goes on its own line.</p>
+<p>If you do not know the total, use two <a href="/docs/button">buttons</a> for the previous and next page. If the whole list fits on a page or two, leave it whole.</p>
+<p>Adding it also adds <a href="/docs/button">Button</a>, for its styles.</p>
+</section>
+
 <section data-page="separator">
 <div class="docs-header">
 <h1 class="docs-title">Separator</h1>
@@ -3312,6 +3604,216 @@ fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
 <h2 id="badge-status-colors">Status colors</h2>
 <p><code>success</code>, <code>warning</code>, <code>info</code>, and <code>danger</code> are solid. They use the <code>--success</code>, <code>--warning</code>, <code>--info</code>, and <code>--destructive</code> <a href="/docs/tokens">tokens</a>, with <code>--primary-foreground</code> for the text. If your token file has no status colors, <code>success</code> and <code>info</code> use <code>--primary</code>, and <code>warning</code> uses <code>--destructive</code>.</p>
 <p>Color alone does not reach everyone, so say the status in the text too.</p>
+</section>
+
+<section data-page="avatar">
+<div class="docs-header">
+<h1 class="docs-title">Avatar</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/avatar.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A picture of a person or a team. Their initials show when there is no picture, while it loads, and when it fails to load.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add avatar</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <div class="grid justify-items-center gap-6">
+    <div class="row">
+      <Avatar name='{{ "Ada Lovelace".into() }}' src='{{ "/avatar.svg".into() }}'></Avatar>
+      <Avatar name='{{ "Ines Moreau".into() }}'></Avatar>
+      <Avatar name='{{ "王小明".into() }}'></Avatar>
+    </div>
+    <div class="row">
+      <Avatar name='{{ "Atlas Cycles".into() }}' size="sm"></Avatar>
+      <Avatar name='{{ "Atlas Cycles".into() }}'></Avatar>
+      <Avatar name='{{ "Atlas Cycles".into() }}' size="lg"></Avatar>
+    </div>
+    <div class="row">
+      <Avatar name='{{ "Ines Moreau".into() }}' decorative="{{ true }}"></Avatar>
+      <span>Ines Moreau</span>
+    </div>
+  </div>
+</div>
+<div class="code-wrap">
+<pre>&lt;Avatar name='&#123;&#123; "Ada Lovelace".into() }}' src='&#123;&#123; "/ada.jpg".into() }}'&gt;&lt;/Avatar&gt;
+&lt;Avatar name="&#123;&#123; state.user_name.clone().into() }}" size="lg"&gt;&lt;/Avatar&gt;
+&lt;Avatar name='&#123;&#123; "Ines Moreau".into() }}' decorative="&#123;&#123; true }}"&gt;&lt;/Avatar&gt; Ines Moreau</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="avatar-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td><code>Live&lt;String&gt;</code></td><td>required</td><td>What screen readers say, and where the initials come from</td></tr>
+<tr><td><code>src</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The address of the picture</td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code>, <code>md</code>, or <code>lg</code>, as tall as a control of that size</td></tr>
+<tr><td><code>decorative</code></td><td><code>bool</code></td><td><code>false</code></td><td>Hides it from screen readers, for when the name is in the text beside it</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="avatar-initials">Initials</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Name</th><th>Initials</th></tr></thead>
+<tbody>
+<tr><td>Ada</td><td>A</td></tr>
+<tr><td>Gabriel García Márquez</td><td>GM</td></tr>
+<tr><td>Лев Толстой</td><td>ЛТ</td></tr>
+<tr><td>王小明</td><td>王</td></tr>
+</tbody>
+</table>
+</div>
+<p>They are the first letters of the first and last word. A name in a script without capital letters, such as Chinese, Korean, or Arabic, gets one letter.</p>
+<h2 id="avatar-notes">Notes</h2>
+<p>The picture is cropped to a square. Use one at least twice as wide as it shows, so it stays sharp on dense screens.</p>
+<p><code>name</code> and <code>src</code> can follow a signal. When <code>src</code> changes, a picture that failed before does not keep the new one from showing.</p>
+<p>For a logo or an illustration, use a plain <code>&lt;img&gt;</code>. For a symbol, use <a href="/docs/icon">Icon</a>.</p>
+</section>
+
+<section data-page="icon">
+<div class="docs-header">
+<h1 class="docs-title">Icon</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/icon.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>An icon in the color and place of the text around it. It comes with 50 from <a href="https://lucide.dev">Lucide</a>.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add icon</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage">
+  <div class="grid justify-items-center gap-6">
+    <div class="row">
+      <Button variant="secondary"><Icon name="download"></Icon>Export</Button>
+      <Button><Icon name="plus"></Icon>New invoice</Button>
+    </div>
+    <div class="row">
+      <Icon name="star" size="sm"></Icon>
+      <Icon name="star"></Icon>
+      <Icon name="star" size="lg"></Icon>
+      <Icon name="lock" label="Private"></Icon>
+    </div>
+    <div class="flex max-w-96 flex-wrap justify-center gap-4">
+      <Icon name="arrow-down" size="lg"></Icon>
+      <Icon name="arrow-left" size="lg"></Icon>
+      <Icon name="arrow-right" size="lg"></Icon>
+      <Icon name="arrow-up" size="lg"></Icon>
+      <Icon name="bell" size="lg"></Icon>
+      <Icon name="calendar" size="lg"></Icon>
+      <Icon name="check" size="lg"></Icon>
+      <Icon name="chevron-down" size="lg"></Icon>
+      <Icon name="chevron-left" size="lg"></Icon>
+      <Icon name="chevron-right" size="lg"></Icon>
+      <Icon name="chevron-up" size="lg"></Icon>
+      <Icon name="chevrons-up-down" size="lg"></Icon>
+      <Icon name="circle-alert" size="lg"></Icon>
+      <Icon name="circle-check" size="lg"></Icon>
+      <Icon name="circle-question-mark" size="lg"></Icon>
+      <Icon name="clock" size="lg"></Icon>
+      <Icon name="copy" size="lg"></Icon>
+      <Icon name="download" size="lg"></Icon>
+      <Icon name="ellipsis" size="lg"></Icon>
+      <Icon name="ellipsis-vertical" size="lg"></Icon>
+      <Icon name="external-link" size="lg"></Icon>
+      <Icon name="eye" size="lg"></Icon>
+      <Icon name="eye-off" size="lg"></Icon>
+      <Icon name="file-text" size="lg"></Icon>
+      <Icon name="folder" size="lg"></Icon>
+      <Icon name="funnel" size="lg"></Icon>
+      <Icon name="house" size="lg"></Icon>
+      <Icon name="image" size="lg"></Icon>
+      <Icon name="inbox" size="lg"></Icon>
+      <Icon name="info" size="lg"></Icon>
+      <Icon name="layout-grid" size="lg"></Icon>
+      <Icon name="link" size="lg"></Icon>
+      <Icon name="lock" size="lg"></Icon>
+      <Icon name="log-out" size="lg"></Icon>
+      <Icon name="mail" size="lg"></Icon>
+      <Icon name="menu" size="lg"></Icon>
+      <Icon name="minus" size="lg"></Icon>
+      <Icon name="pencil" size="lg"></Icon>
+      <Icon name="plus" size="lg"></Icon>
+      <Icon name="refresh-cw" size="lg"></Icon>
+      <Icon name="search" size="lg"></Icon>
+      <Icon name="send" size="lg"></Icon>
+      <Icon name="settings" size="lg"></Icon>
+      <Icon name="star" size="lg"></Icon>
+      <Icon name="trash-2" size="lg"></Icon>
+      <Icon name="triangle-alert" size="lg"></Icon>
+      <Icon name="upload" size="lg"></Icon>
+      <Icon name="user" size="lg"></Icon>
+      <Icon name="users" size="lg"></Icon>
+      <Icon name="x" size="lg"></Icon>
+    </div>
+  </div>
+</div>
+<div class="code-wrap">
+<pre>&lt;Button variant="secondary"&gt;&lt;Icon name="download"&gt;&lt;/Icon&gt;Export&lt;/Button&gt;
+&lt;Icon name="star" size="lg"&gt;&lt;/Icon&gt;
+&lt;Icon name="lock" label="Private"&gt;&lt;/Icon&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="icon-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The icon, by its Lucide name</td></tr>
+<tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td><code>sm</code> is 14px, <code>md</code> is 16px, and <code>lg</code> is 20px</td></tr>
+<tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>What screen readers say. Without it they skip the icon</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="icon-icons">Icons</h2>
+<p><code>arrow-down</code>, <code>arrow-left</code>, <code>arrow-right</code>, <code>arrow-up</code>, <code>bell</code>, <code>calendar</code>, <code>check</code>, <code>chevron-down</code>, <code>chevron-left</code>, <code>chevron-right</code>, <code>chevron-up</code>, <code>chevrons-up-down</code>, <code>circle-alert</code>, <code>circle-check</code>, <code>circle-question-mark</code>, <code>clock</code>, <code>copy</code>, <code>download</code>, <code>ellipsis</code>, <code>ellipsis-vertical</code>, <code>external-link</code>, <code>eye</code>, <code>eye-off</code>, <code>file-text</code>, <code>folder</code>, <code>funnel</code>, <code>house</code>, <code>image</code>, <code>inbox</code>, <code>info</code>, <code>layout-grid</code>, <code>link</code>, <code>lock</code>, <code>log-out</code>, <code>mail</code>, <code>menu</code>, <code>minus</code>, <code>pencil</code>, <code>plus</code>, <code>refresh-cw</code>, <code>search</code>, <code>send</code>, <code>settings</code>, <code>star</code>, <code>trash-2</code>, <code>triangle-alert</code>, <code>upload</code>, <code>user</code>, <code>users</code>, <code>x</code>.</p>
+<h2 id="icon-add-your-own">Add your own</h2>
+<p>An icon is one CSS rule. Set <code>--icon</code> on <code>.tesso-icon-</code> and a name, in your own stylesheet. The image can be a file or a data URI, and only its shape counts, not its colors.</p>
+<div class="code-wrap">
+<pre>.tesso-icon-rocket {
+  --icon: url("/icons/rocket.svg");
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="code-wrap">
+<pre>&lt;Icon name="rocket"&gt;&lt;/Icon&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p>A name without a rule shows a solid square.</p>
+<h2 id="icon-notes">Notes</h2>
+<p>Most icons sit beside text that says the same thing, so leave <code>label</code> off. Set it when the icon is alone and means something. For an icon that is the only thing in a button, name the button instead, with <code>aria-label</code> on a native <code>&lt;button class="tesso-button"&gt;</code>.</p>
+<p><code>name</code> cannot change while the app runs. To switch between two icons, put each in an <code>&lt;If&gt;</code> branch.</p>
+<p>In forced colors, such as Windows high contrast, an icon keeps the color of the text beside it.</p>
+<p>Lucide is under the ISC License, and some of its icons are under the MIT License. Both notices are in the CSS. Keep them there.</p>
 </section>
 <!-- /docs:pages -->
             </div>

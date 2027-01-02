@@ -1,0 +1,89 @@
+{
+  "name": "accordion",
+  "title": "Accordion",
+  "description": "Sections that open and close, on native details elements, with an option for one open at a time.",
+  "dependencies": [],
+  "cssVariables": [
+    "--border",
+    "--corner-tight",
+    "--duration",
+    "--ease",
+    "--foreground",
+    "--lead-normal",
+    "--muted-foreground",
+    "--ring",
+    "--space-2",
+    "--space-4",
+    "--type-sm"
+  ],
+  "tessoUi": "0.5.0",
+  "fusor": "0.1.7",
+  "files": [
+    {
+      "target": "web/components/accordion.html",
+      "content": "<template rust:component=\"Accordion\">\n  <div class=\"{{ state.classes() }}\">\n    <Children></Children>\n  </div>\n</template>\n"
+    },
+    {
+      "target": "src/accordion.rs",
+      "content": "//! Accordion copied by `tesso add accordion`.\n//!\n//! A list of AccordionItem children that open and close. Each one is a native\n//! `<details>`, so the keyboard works and the browser's page search finds\n//! closed text and opens it. Set `single` to keep only one item open at a time.\n//! `class` adds your own classes to the list.\n\nuse std::cell::Cell;\n\nuse fusor::prelude::*;\n\n/// The `name` the items share, so the browser opens one at a time.\n#[derive(Clone)]\npub(crate) struct AccordionGroup(pub Option<String>);\n\nimpl ContextKey for AccordionGroup {\n    type Value = AccordionGroup;\n}\n\n#[derive(fusor::Inputs)]\npub struct AccordionInputs {\n    #[input(default = false)]\n    pub single: bool,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    pub class: &'static str,\n}\n\npub struct Accordion {\n    class: &'static str,\n}\n\nimpl fusor::FromInputs for Accordion {\n    type Inputs = AccordionInputs;\n    type Error = String;\n\n    fn from_inputs(inputs: AccordionInputs, owner: OwnerHandle) -> Result<Self, String> {\n        owner\n            .provide::<AccordionGroup>(AccordionGroup(inputs.single.then(next_name)))\n            .map_err(|error| error.to_string())?;\n        Ok(Self { class: inputs.class })\n    }\n}\n\nimpl Accordion {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-accordion\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n}\n\nfn next_name() -> String {\n    thread_local! {\n        static NEXT: Cell<u32> = const { Cell::new(1) };\n    }\n    let id = NEXT.with(|next| next.replace(next.get() + 1));\n    format!(\"tesso-accordion-{id}\")\n}\n\nfusor::template!(\"web/components/accordion.html\");\n"
+    },
+    {
+      "target": "web/components/accordion_item.html",
+      "content": "<template rust:component=\"AccordionItem\">\n  <details\n    class=\"{{ state.classes() }}\"\n    name=\"{{ state.group() }}\"\n    open=\"{{ state.open.get() }}\"\n    on:toggle=\"state.on_toggle(&event)\"\n  >\n    <summary class=\"tesso-accordion-summary\">{{ state.shown_title() }}</summary>\n    <div class=\"tesso-accordion-body\">\n      <Children></Children>\n    </div>\n  </details>\n</template>\n"
+    },
+    {
+      "target": "src/accordion_item.rs",
+      "content": "//! AccordionItem copied by `tesso add accordion`.\n//!\n//! One section of an Accordion. `title` is the line people press, and the\n//! children are what it shows. Use `live_title` for a title that follows a\n//! signal; it wins unless empty. Pass a `Signal<bool>` as `open` to start the\n//! item open, or to open and close it from your code. It also follows what the\n//! reader does. `class` adds your own classes to the item.\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\n\nuse crate::accordion::AccordionGroup;\nuse crate::live::Live;\n\n#[derive(fusor::Inputs)]\npub struct AccordionItemInputs {\n    #[input(default = \"\")]\n    pub title: &'static str,\n    #[input(default = String::new().into())]\n    pub live_title: Live<String>,\n    #[input(default = signal(false))]\n    pub open: Signal<bool>,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    pub class: &'static str,\n}\n\npub struct AccordionItem {\n    group: Option<String>,\n    title: &'static str,\n    live_title: Live<String>,\n    open: Signal<bool>,\n    class: &'static str,\n}\n\nimpl fusor::FromInputs for AccordionItem {\n    type Inputs = AccordionItemInputs;\n    type Error = String;\n\n    fn from_inputs(inputs: AccordionItemInputs, owner: OwnerHandle) -> Result<Self, String> {\n        let group = owner\n            .context::<AccordionGroup>()\n            .ok_or(\"AccordionItem must be inside an Accordion.\")?;\n        Ok(Self {\n            group: group.0.clone(),\n            title: inputs.title,\n            live_title: inputs.live_title,\n            open: inputs.open,\n            class: inputs.class,\n        })\n    }\n}\n\nimpl AccordionItem {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-accordion-item\");\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn group(&self) -> Option<String> {\n        self.group.clone()\n    }\n\n    fn shown_title(&self) -> String {\n        let live = self.live_title.get();\n        if live.is_empty() { self.title.to_owned() } else { live }\n    }\n\n    /// Runs after the reader, the page search, or another item changed this one.\n    fn on_toggle(&self, event: &web_sys::Event) {\n        let details = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok());\n        if let Some(details) = details {\n            self.open.set(details.has_attribute(\"open\"));\n        }\n    }\n}\n\nfusor::template!(\"web/components/accordion_item.html\");\n"
+    },
+    {
+      "target": "src/live.rs",
+      "content": "//! Live inputs copied by `tesso add` with the components that use them.\n//!\n//! Fusor reads a component's inputs once, when it creates the component, so a\n//! plain `bool` never changes afterwards. A `Live<bool>` is read again whenever\n//! the signals behind it change. Pass a fixed value or something reactive, and\n//! end it with `.into()`:\n//!\n//! - `disabled=\"{{ true.into() }}\"`\n//! - `disabled=\"{{ state.saving.clone().into() }}\"` for a `Signal` or `Memo`\n//! - `disabled=\"{{ state.locked().into() }}\"` for a method returning `Derived<bool>`\n\nuse fusor::prelude::*;\n\n#[derive(Clone)]\npub struct Live<T>(Derived<T>);\n\nimpl<T> Live<T> {\n    /// The current value. Reading it in a template keeps the template up to date.\n    pub fn get(&self) -> T {\n        self.0.get()\n    }\n}\n\nimpl<T: Clone + 'static> From<T> for Live<T> {\n    fn from(value: T) -> Self {\n        Self(derived(move || value.clone()))\n    }\n}\n\nimpl From<&'static str> for Live<String> {\n    fn from(value: &'static str) -> Self {\n        Self(derived(move || value.to_owned()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Signal<T>> for Live<T> {\n    fn from(value: Signal<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Memo<T>> for Live<T> {\n    fn from(value: Memo<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T> From<Derived<T>> for Live<T> {\n    fn from(value: Derived<T>) -> Self {\n        Self(value)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_string_literal_is_a_live_string() {\n        assert_eq!(Live::<String>::from(\"hello\").get(), \"hello\");\n    }\n\n    #[test]\n    fn plain_values_still_convert() {\n        let s: Live<String> = String::new().into();\n        assert_eq!(s.get(), \"\");\n        assert!(Live::<bool>::from(true).get());\n    }\n}\n"
+    }
+  ],
+  "css": {
+    "target": "public/tesso.css",
+    "marker": "accordion",
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-accordion {\n    box-sizing: border-box;\n    width: 100%;\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-accordion-item {\n    border-bottom: 1px solid var(--border);\n  }\n\n  .tesso-accordion-item:last-child {\n    border-bottom: 0;\n  }\n\n  .tesso-accordion-summary {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: var(--space-4);\n    box-sizing: border-box;\n    min-height: var(--control-lg, 2.75rem);\n    padding: var(--space-2) 0;\n    border-radius: var(--corner-tight);\n    font-weight: 550;\n    list-style: none;\n    cursor: pointer;\n  }\n\n  .tesso-accordion-summary::-webkit-details-marker {\n    display: none;\n  }\n\n  /* The chevron is from Lucide, https://lucide.dev. Copyright (c) 2013-present Cole Bemis, MIT License. */\n  .tesso-accordion-summary::after {\n    --chevron: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");\n    content: \"\";\n    flex: none;\n    width: var(--space-4);\n    height: var(--space-4);\n    background-color: var(--muted-foreground);\n    -webkit-mask: var(--chevron) center / contain no-repeat;\n    mask: var(--chevron) center / contain no-repeat;\n  }\n\n  .tesso-accordion-summary:hover::after {\n    background-color: var(--foreground);\n  }\n\n  .tesso-accordion-item[open] > .tesso-accordion-summary::after {\n    rotate: 180deg;\n  }\n\n  .tesso-accordion-summary:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-accordion-body {\n    padding-bottom: var(--space-4);\n    color: var(--muted-foreground);\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-accordion-summary::after {\n      transition: rotate var(--duration) var(--ease);\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-accordion-summary::after,\n    .tesso-accordion-summary:hover::after {\n      background-color: CanvasText;\n    }\n  }\n}\n"
+  },
+  "rustModules": [
+    {
+      "module": "accordion",
+      "use": "use crate::accordion::Accordion;"
+    },
+    {
+      "module": "accordion_item",
+      "use": "use crate::accordion_item::AccordionItem;"
+    },
+    {
+      "module": "live"
+    }
+  ],
+  "cargo": {
+    "webSysFeatures": [
+      "Element",
+      "Event",
+      "EventTarget"
+    ]
+  },
+  "history": {
+    "web/components/accordion.html": [
+      "ef1481092fbb"
+    ],
+    "src/accordion.rs": [
+      "6ab67cd52a24"
+    ],
+    "web/components/accordion_item.html": [
+      "029a383f967c"
+    ],
+    "src/accordion_item.rs": [
+      "aedb09148569"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a",
+      "1c269ced6dbf"
+    ],
+    "css": [
+      "3430bf337354"
+    ]
+  }
+}

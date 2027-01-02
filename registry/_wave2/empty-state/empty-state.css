@@ -1,0 +1,59 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    padding: calc(var(--space-5) * 2) var(--space-4);
+    color: var(--muted-foreground);
+    font-size: var(--type-sm);
+    font-weight: 400;
+    line-height: var(--lead-normal);
+    text-align: center;
+  }
+
+  .tesso-empty-icon {
+    margin-bottom: var(--space-3);
+  }
+
+  .tesso-empty-icon > .tesso-icon {
+    display: block;
+    width: var(--space-6);
+    height: var(--space-6);
+  }
+
+  .tesso-empty-title {
+    max-width: 28rem;
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--type-base);
+    font-weight: 600;
+    line-height: var(--lead-normal);
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .tesso-empty-description {
+    max-width: 28rem;
+    margin: var(--space-1) 0 0;
+    text-wrap: balance;
+  }
+
+  .tesso-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .tesso-empty-icon:empty,
+  .tesso-empty-actions:empty {
+    display: none;
+  }
+}
