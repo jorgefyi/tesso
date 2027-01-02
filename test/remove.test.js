@@ -45,17 +45,17 @@ const refused = (result, message) => {
 };
 
 test("remove undoes what add did", async () => {
-  const app = await setup("badge");
+  const app = await setup("separator");
   const before = Object.fromEntries(["src/lib.rs", "src/app.rs", "public/tesso.css"].map((name) => [name, app.read(name)]));
-  const both = await setup("badge", "input");
+  const both = await setup("separator", "input");
   const out = ok(await both.remove("input"));
   for (const [name, text] of Object.entries(before)) assert.equal(both.read(name), text, name);
   for (const name of ["src/input.rs", "web/components/input.html", "src/live.rs", "src/control.rs"]) assert.equal(both.has(name), false, name);
-  assert.equal(both.has("src/badge.rs"), true);
+  assert.equal(both.has("src/separator.rs"), true);
   assert.match(out, /left these web-sys features in Cargo\.toml.*HtmlInputElement/);
   assert.match(both.read("Cargo.toml"), /HtmlInputElement/);
 
-  ok(await both.remove("badge"));
+  ok(await both.remove("separator"));
   assert.equal(both.read("public/tesso.css"), "");
   assert.equal(both.read("src/lib.rs"), "mod app;\n");
   assert.equal(both.read("src/app.rs"), "use fusor::prelude::*;\nstruct App;\n");

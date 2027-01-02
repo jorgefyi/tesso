@@ -4,22 +4,18 @@
   "description": "Tablist, tab, and tabpanel driven by a selected Signal<String>, with roving focus and Arrow/Home/End keys.",
   "dependencies": [],
   "cssVariables": [
-    "--card",
-    "--card-foreground",
-    "--corner-tight",
+    "--border",
     "--disabled-opacity",
     "--duration",
     "--ease",
-    "--elevation",
     "--foreground",
     "--lead-normal",
-    "--muted",
     "--muted-foreground",
-    "--radius",
+    "--primary",
     "--ring",
     "--space-1",
-    "--space-2",
     "--space-3",
+    "--space-4",
     "--type-sm"
   ],
   "tessoUi": "0.5.0",
@@ -53,7 +49,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "tabs",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-tab-list {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-1);\n    padding: var(--space-1);\n    border-radius: var(--radius);\n    background: var(--muted);\n  }\n\n  .tesso-tab {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: var(--space-2);\n    padding: var(--space-1) var(--space-3);\n    border: 0;\n    border-radius: var(--corner-tight);\n    background: transparent;\n    color: var(--muted-foreground);\n    font-family: inherit;\n    font-size: var(--type-sm);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n    white-space: nowrap;\n    cursor: pointer;\n  }\n\n  .tesso-tab:hover {\n    color: var(--foreground);\n  }\n\n  .tesso-tab-selected {\n    background: var(--card);\n    color: var(--card-foreground);\n    box-shadow: var(--elevation);\n  }\n\n  .tesso-tab:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-tab:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-tab-panel {\n    margin-top: var(--space-3);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-tab-panel:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-tab {\n      transition:\n        background-color var(--duration) var(--ease),\n        color var(--duration) var(--ease),\n        box-shadow var(--duration) var(--ease);\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* The line is inside the list, so the selected tab's own line can cover it while the list scrolls. */\n  .tesso-tab-list {\n    display: flex;\n    gap: var(--space-3);\n    overflow-x: auto;\n    box-shadow: inset 0 -1px var(--border);\n    scrollbar-width: none;\n  }\n\n  .tesso-tab {\n    position: relative;\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    gap: 0.375rem;\n    height: 2.5rem;\n    padding: 0 var(--space-1);\n    border: 0;\n    border-radius: var(--corner-tightest, 3px);\n    background: transparent;\n    color: var(--muted-foreground);\n    font-family: inherit;\n    font-size: var(--type-sm);\n    font-weight: 550;\n    line-height: var(--lead-normal);\n    white-space: nowrap;\n    cursor: pointer;\n  }\n\n  .tesso-tab:hover:not(:disabled),\n  .tesso-tab-selected {\n    color: var(--foreground);\n  }\n\n  .tesso-tab-selected::after {\n    content: \"\";\n    position: absolute;\n    inset: auto 0 0;\n    height: var(--thread, 2px);\n    background: var(--primary);\n  }\n\n  .tesso-tab-count {\n    color: var(--muted-foreground);\n    font-weight: 400;\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* Inside the tab, because the list cuts off what is outside it. */\n  .tesso-tab:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -2px;\n  }\n\n  .tesso-tab:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-tab-panel {\n    margin-top: var(--space-4);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-tab-panel:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  @media (pointer: coarse) {\n    .tesso-tab {\n      height: var(--control-lg, 2.75rem);\n    }\n  }\n\n  @media (prefers-reduced-motion: no-preference) {\n    .tesso-tab {\n      transition: color var(--duration) var(--ease);\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-tab-list {\n      border-bottom: 1px solid CanvasText;\n    }\n\n    .tesso-tab-selected::after {\n      background: Highlight;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -110,7 +106,8 @@
       "4b018e8e090f",
       "d5ee776f1086",
       "bebfeadd6367",
-      "7eb2faa09434"
+      "7eb2faa09434",
+      "e7bcde4495f7"
     ]
   }
 }

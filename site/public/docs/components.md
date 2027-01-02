@@ -18,6 +18,8 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 
 `disabled` and `invalid` are `Live<bool>` on Button and every form control. An input typed as a plain `bool`, such as a tab's `disabled`, keeps the value it started with.
 
+For text and looks that change, some components have a second input that starts with `live_`. Card, Alert, Dialog, and Toast have `live_title`, and Alert and Badge have `live_variant`. It replaces the fixed input unless it is empty.
+
 ## Actions
 
 | Component | What it is |

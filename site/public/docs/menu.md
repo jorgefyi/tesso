@@ -51,6 +51,8 @@ npx tesso-ui add menu
 
 ## Notes
 
+Put an icon before the text of a MenuItem if you like. An element with the class `tesso-icon` takes the muted text color.
+
 Use a menu for actions. To choose a value, use [Select](/docs/select). To move between pages, use a list of [links](/docs/link).
 
 The list is a native popover, so nothing on the page can cut it off. It follows the button with CSS anchor positioning. In a browser without that, the list opens in the middle of the window.

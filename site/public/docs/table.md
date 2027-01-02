@@ -68,6 +68,16 @@ fn invoices(&self) -> Vec<Invoice> {
 
 The first press sorts smallest first, and the next one turns the order around. For a table with no sorted column at first, start with `Sort::ascending("")`.
 
+## Selected rows
+
+Set `aria-selected` on the `<tr>`. A selected row has a light tint and a line on its leading edge.
+
+```
+<tr aria-selected="{{ state.is_picked(invoice.get().customer).to_string() }}">
+```
+
+`is_picked` returns a `bool`. Give each row a checkbox too, so that people can select it with the keyboard.
+
 ## Notes
 
 Give a column of numbers the class `tesso-table-end` on each `<td>`, and `align="end"` on its SortHeader. It lines up the digits on the right. A plain `<th>` takes the class too.

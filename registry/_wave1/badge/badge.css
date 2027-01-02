@@ -1,53 +1,50 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
+  /* One color, `--tone`, gives the tint and the text. */
   .tesso-badge {
+    --tone: var(--muted-foreground);
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: var(--space-5);
-    padding: calc(var(--space-1) / 2) var(--space-2);
+    box-sizing: border-box;
+    min-height: 1.375rem;
+    padding: 0 calc(0.4375rem - 1px);
     border: 1px solid transparent;
-    border-radius: var(--corner-tight);
+    border-radius: var(--corner-tightest, 3px);
+    background: color-mix(in oklab, var(--tone) 12%, var(--card));
+    color: color-mix(in oklab, var(--tone) 88%, var(--foreground));
     font-size: var(--type-xs);
-    font-weight: 500;
+    font-weight: 550;
     line-height: var(--lead-tight);
     white-space: nowrap;
   }
 
+  /* `tesso check` does not compare --primary with a surface, so the text is not tinted. */
   .tesso-badge-default {
-    background: var(--primary);
-    color: var(--primary-foreground);
-  }
-
-  .tesso-badge-secondary {
-    background: var(--secondary);
-    color: var(--secondary-foreground);
+    --tone: var(--primary);
+    color: var(--card-foreground);
   }
 
   .tesso-badge-outline {
-    background: var(--background);
-    color: var(--foreground);
     border-color: var(--border);
+    background: var(--card);
+    color: var(--card-foreground);
   }
 
   .tesso-badge-success {
-    background: var(--success, var(--primary));
-    color: var(--primary-foreground);
+    --tone: var(--success, var(--primary));
   }
 
   .tesso-badge-warning {
-    background: var(--warning, var(--destructive));
-    color: var(--primary-foreground);
+    --tone: var(--warning, var(--destructive));
   }
 
   .tesso-badge-info {
-    background: var(--info, var(--primary));
-    color: var(--primary-foreground);
+    --tone: var(--info, var(--primary));
   }
 
   .tesso-badge-danger {
-    background: var(--destructive);
-    color: var(--primary-foreground);
+    --tone: var(--destructive);
   }
 }

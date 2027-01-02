@@ -1,8 +1,8 @@
 <template rust:component="Card">
   <article class="{{ state.classes() }}">
-    <header class="tesso-card-header">
-      <h2 class="tesso-card-title" hidden="{{ state.title.is_empty() }}">{{ state.title }}</h2>
-      <p class="tesso-card-description" hidden="{{ state.description.is_empty() }}">{{ state.description }}</p>
+    <header class="tesso-card-header" hidden="{{ state.header_hidden() }}">
+      <h2 class="tesso-card-title" hidden="{{ state.shown_title().is_empty() }}">{{ state.shown_title() }}</h2>
+      <p class="tesso-card-description" hidden="{{ state.shown_description().is_empty() }}">{{ state.shown_description() }}</p>
     </header>
     <div class="tesso-card-body">
       <Children></Children>
