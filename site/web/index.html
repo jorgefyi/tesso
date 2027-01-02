@@ -4380,6 +4380,28 @@ let sign_in: Rc&lt;dyn Fn(Credentials)&gt; = {
         >
           <p>Use the Close button.</p>
         </Dialog>
+        <Sheet
+          open="{{ state.sheet_open.clone() }}"
+          title="Invoice 1042"
+          description="Juniper Books, due 14 May."
+        >
+          <p>The list stays in view behind the sheet.</p>
+          <template slot="footer">
+            <button type="button" class="tesso-button tesso-button-primary tesso-button-md" on:click="state.sheet_open.set(false)">Mark as paid</button>
+          </template>
+        </Sheet>
+        <Sheet
+          open="{{ state.sheet_start_open.clone() }}"
+          side="start"
+          size="sm"
+          title="Folders"
+          dismissible="{{ false }}"
+        >
+          <p>Escape and presses outside do not close this one.</p>
+        </Sheet>
+        <Sheet open="{{ state.sheet_bottom_open.clone() }}" side="bottom" title="Share">
+          <p>Send a link to this invoice.</p>
+        </Sheet>
         <Toast open="{{ state.toast_open.clone() }}" title="Saved" variant="success">
           <p>Your settings were updated.</p>
         </Toast>
