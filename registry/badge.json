@@ -4,19 +4,15 @@
   "description": "Compact status label with default, secondary, outline, info, success, warning, and danger variants.",
   "dependencies": [],
   "cssVariables": [
-    "--background",
     "--border",
-    "--corner-tight",
+    "--card",
+    "--card-foreground",
     "--destructive",
     "--foreground",
     "--lead-tight",
+    "--muted-foreground",
     "--primary",
-    "--primary-foreground",
-    "--secondary",
-    "--secondary-foreground",
     "--space-1",
-    "--space-2",
-    "--space-5",
     "--type-xs"
   ],
   "tessoUi": "0.5.0",
@@ -28,15 +24,22 @@
     },
     {
       "target": "src/badge.rs",
-      "content": "//! Badge copied by `tesso add badge`.\n//!\n//! Compact status label. Variants: `default`, `secondary`, `outline`,\n//! `success`, `warning`, `info`, `danger`. Not interactive — use Button or a\n//! link for actions.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Badge {\n    #[input(default = \"default\")]\n    variant: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Badge {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-badge\");\n        match self.variant {\n            \"default\" => out.push_str(\" tesso-badge-default\"),\n            \"secondary\" => out.push_str(\" tesso-badge-secondary\"),\n            \"outline\" => out.push_str(\" tesso-badge-outline\"),\n            \"success\" => out.push_str(\" tesso-badge-success\"),\n            \"warning\" => out.push_str(\" tesso-badge-warning\"),\n            \"info\" => out.push_str(\" tesso-badge-info\"),\n            \"danger\" => out.push_str(\" tesso-badge-danger\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n}\n\nfusor::template!(\"web/components/badge.html\");\n"
+      "content": "//! Badge copied by `tesso add badge`.\n//!\n//! Compact status label. Variants: `default`, `secondary`, `outline`,\n//! `success`, `warning`, `info`, `danger`. Not interactive — use Button or a\n//! link for actions.\n//!\n//! `variant` is fixed. For one that changes, pass `live_variant`, which replaces\n//! it unless it is empty.\n\nuse fusor::prelude::*;\n\nuse crate::live::Live;\n\n#[derive(FromInputs)]\npub struct Badge {\n    #[input(default = \"default\")]\n    variant: &'static str,\n    /// Replaces `variant` while it is not empty.\n    #[input(default = String::new().into())]\n    live_variant: Live<String>,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Badge {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-badge\");\n        match self.shown_variant().as_str() {\n            \"default\" => out.push_str(\" tesso-badge-default\"),\n            \"secondary\" => out.push_str(\" tesso-badge-secondary\"),\n            \"outline\" => out.push_str(\" tesso-badge-outline\"),\n            \"success\" => out.push_str(\" tesso-badge-success\"),\n            \"warning\" => out.push_str(\" tesso-badge-warning\"),\n            \"info\" => out.push_str(\" tesso-badge-info\"),\n            \"danger\" => out.push_str(\" tesso-badge-danger\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn shown_variant(&self) -> String {\n        let live = self.live_variant.get();\n        if live.is_empty() {\n            self.variant.to_owned()\n        } else {\n            live\n        }\n    }\n}\n\nfusor::template!(\"web/components/badge.html\");\n"
+    },
+    {
+      "target": "src/live.rs",
+      "content": "//! Live inputs copied by `tesso add` with the components that use them.\n//!\n//! Fusor reads a component's inputs once, when it creates the component, so a\n//! plain `bool` never changes afterwards. A `Live<bool>` is read again whenever\n//! the signals behind it change. Pass a fixed value or something reactive, and\n//! end it with `.into()`:\n//!\n//! - `disabled=\"{{ true.into() }}\"`\n//! - `disabled=\"{{ state.saving.clone().into() }}\"` for a `Signal` or `Memo`\n//! - `disabled=\"{{ state.locked().into() }}\"` for a method returning `Derived<bool>`\n\nuse fusor::prelude::*;\n\n#[derive(Clone)]\npub struct Live<T>(Derived<T>);\n\nimpl<T> Live<T> {\n    /// The current value. Reading it in a template keeps the template up to date.\n    pub fn get(&self) -> T {\n        self.0.get()\n    }\n}\n\nimpl<T: Clone + 'static> From<T> for Live<T> {\n    fn from(value: T) -> Self {\n        Self(derived(move || value.clone()))\n    }\n}\n\nimpl From<&'static str> for Live<String> {\n    fn from(value: &'static str) -> Self {\n        Self(derived(move || value.to_owned()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Signal<T>> for Live<T> {\n    fn from(value: Signal<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Memo<T>> for Live<T> {\n    fn from(value: Memo<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T> From<Derived<T>> for Live<T> {\n    fn from(value: Derived<T>) -> Self {\n        Self(value)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_string_literal_is_a_live_string() {\n        assert_eq!(Live::<String>::from(\"hello\").get(), \"hello\");\n    }\n\n    #[test]\n    fn plain_values_still_convert() {\n        let s: Live<String> = String::new().into();\n        assert_eq!(s.get(), \"\");\n        assert!(Live::<bool>::from(true).get());\n    }\n}\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "badge",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-badge {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-1);\n    min-height: var(--space-5);\n    padding: calc(var(--space-1) / 2) var(--space-2);\n    border: 1px solid transparent;\n    border-radius: var(--corner-tight);\n    font-size: var(--type-xs);\n    font-weight: 500;\n    line-height: var(--lead-tight);\n    white-space: nowrap;\n  }\n\n  .tesso-badge-default {\n    background: var(--primary);\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-secondary {\n    background: var(--secondary);\n    color: var(--secondary-foreground);\n  }\n\n  .tesso-badge-outline {\n    background: var(--background);\n    color: var(--foreground);\n    border-color: var(--border);\n  }\n\n  .tesso-badge-success {\n    background: var(--success, var(--primary));\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-warning {\n    background: var(--warning, var(--destructive));\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-info {\n    background: var(--info, var(--primary));\n    color: var(--primary-foreground);\n  }\n\n  .tesso-badge-danger {\n    background: var(--destructive);\n    color: var(--primary-foreground);\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* One color, `--tone`, gives the tint and the text. */\n  .tesso-badge {\n    --tone: var(--muted-foreground);\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-1);\n    box-sizing: border-box;\n    min-height: 1.375rem;\n    padding: 0 calc(0.4375rem - 1px);\n    border: 1px solid transparent;\n    border-radius: var(--corner-tightest, 3px);\n    background: color-mix(in oklab, var(--tone) 12%, var(--card));\n    color: color-mix(in oklab, var(--tone) 88%, var(--foreground));\n    font-size: var(--type-xs);\n    font-weight: 550;\n    line-height: var(--lead-tight);\n    white-space: nowrap;\n  }\n\n  /* `tesso check` does not compare --primary with a surface, so the text is not tinted. */\n  .tesso-badge-default {\n    --tone: var(--primary);\n    color: var(--card-foreground);\n  }\n\n  .tesso-badge-outline {\n    border-color: var(--border);\n    background: var(--card);\n    color: var(--card-foreground);\n  }\n\n  .tesso-badge-success {\n    --tone: var(--success, var(--primary));\n  }\n\n  .tesso-badge-warning {\n    --tone: var(--warning, var(--destructive));\n  }\n\n  .tesso-badge-info {\n    --tone: var(--info, var(--primary));\n  }\n\n  .tesso-badge-danger {\n    --tone: var(--destructive);\n  }\n}\n"
   },
   "rustModules": [
+    {
+      "module": "live"
+    },
     {
       "module": "badge",
       "use": "use crate::badge::Badge;"
@@ -49,13 +52,19 @@
     ],
     "src/badge.rs": [
       "bd12a15624ee",
-      "3622bb247b27"
+      "3622bb247b27",
+      "8c05b7750b2c"
     ],
     "css": [
       "ffc57cf4f058",
       "0bb2d99bef43",
       "509a570dd9c0",
-      "a203d82f258b"
+      "a203d82f258b",
+      "66a0b0f51d87"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a",
+      "1c269ced6dbf"
     ]
   }
 }

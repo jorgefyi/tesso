@@ -17,7 +17,7 @@
             <div class="tesso-toast-body" hidden="{{ item.get().body.is_empty() }}">{{ item.get().body }}</div>
           </div>
           <button type="button" class="tesso-toast-close" aria-label="Dismiss" on:click="state.on_dismiss(item.get().id, &event)">
-            <span aria-hidden="true">×</span>
+            <span class="tesso-toast-close-icon" aria-hidden="true"></span>
           </button>
         </div>
       </ForEach>

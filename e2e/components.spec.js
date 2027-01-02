@@ -517,7 +517,7 @@ test("the docs' own text styles do not change the components they show", async (
   const field = await openDocs(page, "field");
   expect(await style(field.locator(".docs-demo-stage .tesso-field-help").first(), "fontSize")).toBe("13px");
   const card = await openDocs(page, "card");
-  expect(await style(card.locator(".tesso-card-description"), "fontSize")).toBe("14px");
-  expect(await style(card.locator(".tesso-card-title"), "fontWeight")).toBe("600");
+  expect(await style(card.locator(".tesso-card-description").first(), "fontSize")).toBe("14px");
+  expect(await style(card.locator(".tesso-card-title").first(), "fontWeight")).toBe("600");
   expect(await style(card.locator("> p").first(), "fontSize")).toBe("16px");
 });

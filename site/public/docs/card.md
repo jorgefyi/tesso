@@ -19,7 +19,17 @@ npx tesso-ui add card
 | --- | --- | --- | --- |
 | `title` | `&'static str` | `""` | Left out when empty |
 | `description` | `&'static str` | `""` | Left out when empty |
+| `live_title` | `Live<String>` | `String::new().into()` | A title that can [follow a signal](/docs/components#components-values-that-change). Replaces `title` unless it is empty |
+| `live_description` | `Live<String>` | `String::new().into()` | The same for `description` |
 | `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+For text that changes while the app runs, pass a signal:
+
+```
+<Card live_title="{{ state.project_name.clone().into() }}">
+  <p>Body text.</p>
+</Card>
+```
 
 ## Slots
 

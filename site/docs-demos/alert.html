@@ -1,4 +1,8 @@
 <div class="docs-demo-stage field-stack">
   <Alert variant="info" title="Note">Token check reads public/tokens.css.</Alert>
   <Alert variant="warning" title="Heads up">A foreground/background pair failed WCAG AA.</Alert>
+  <Alert live_variant="{{ state.deploy_variant().into() }}" live_title="{{ state.deploy_title().into() }}">Version 42</Alert>
+  <div class="row">
+    <Button variant="secondary" size="sm" on_press="{{ state.advance_deploy.clone() }}">Next step</Button>
+  </div>
 </div>

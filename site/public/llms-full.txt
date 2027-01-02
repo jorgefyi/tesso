@@ -815,6 +815,8 @@ A fixed value works too: `disabled="{{ true.into() }}"`. So does a `Memo` or `De
 
 `disabled` and `invalid` are `Live<bool>` on Button and every form control. An input typed as a plain `bool`, such as a tab's `disabled`, keeps the value it started with.
 
+For text and looks that change, some components have a second input that starts with `live_`. Card, Alert, Dialog, and Toast have `live_title`, and Alert and Badge have `live_variant`. It replaces the fixed input unless it is empty.
+
 ## Actions
 
 | Component | What it is |
@@ -988,6 +990,8 @@ npx tesso-ui add menu
 | `Tab` | Closes the menu and moves on |
 
 ## Notes
+
+Put an icon before the text of a MenuItem if you like. An element with the class `tesso-icon` takes the muted text color.
 
 Use a menu for actions. To choose a value, use [Select](/docs/select). To move between pages, use a list of [links](/docs/link).
 
@@ -1463,11 +1467,31 @@ npx tesso-ui add alert
 | --- | --- | --- | --- |
 | `variant` | `&'static str` | `"info"` | `info`, `success`, `warning`, or `danger` |
 | `title` | `&'static str` | `""` | Leave empty to hide the title |
+| `live_variant` | `Live<String>` | `String::new().into()` | A variant that can [follow a signal](/docs/components#components-values-that-change). Replaces `variant` unless it is empty |
+| `live_title` | `Live<String>` | `String::new().into()` | The same for `title` |
 | `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## An alert that changes
+
+Keep the alert on the page, and change what it says. The title, the colors, the icon, and the role all follow.
+
+```
+<Alert live_variant="{{ state.deploy_variant().into() }}" live_title="{{ state.deploy_title().into() }}">
+  <p>Version 42</p>
+</Alert>
+```
+
+```
+// In your state: failed: signal(false)
+fn deploy_variant(&self) -> Derived<String> {
+    let failed = self.failed.clone();
+    derived(move || if failed.get() { "danger" } else { "success" }.to_owned())
+}
+```
 
 ## Colors
 
-Each variant tints its border and background with one [token](/docs/tokens): `--info`, `--success`, `--warning`, or `--destructive` for `danger`. If your token file has no status colors, `info` and `success` use `--primary`, and `warning` uses `--destructive`.
+Each variant has an icon, and tints its border and background with one [token](/docs/tokens): `--info`, `--success`, `--warning`, or `--destructive` for `danger`. If your token file has no status colors, `info` and `success` use `--primary`, and `warning` uses `--destructive`.
 
 ## Accessibility
 
@@ -1735,7 +1759,17 @@ npx tesso-ui add card
 | --- | --- | --- | --- |
 | `title` | `&'static str` | `""` | Left out when empty |
 | `description` | `&'static str` | `""` | Left out when empty |
+| `live_title` | `Live<String>` | `String::new().into()` | A title that can [follow a signal](/docs/components#components-values-that-change). Replaces `title` unless it is empty |
+| `live_description` | `Live<String>` | `String::new().into()` | The same for `description` |
 | `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+For text that changes while the app runs, pass a signal:
+
+```
+<Card live_title="{{ state.project_name.clone().into() }}">
+  <p>Body text.</p>
+</Card>
+```
 
 ## Slots
 
@@ -1853,6 +1887,10 @@ npx tesso-ui add tabs
 
 ## Notes
 
+On a narrow screen the list scrolls sideways.
+
+To show a count beside a name, put it in a `<span class="tesso-tab-count">` inside the tab.
+
 Start the signal on one of the tab values, or the keyboard cannot reach the tabs.
 
 ---
@@ -1926,6 +1964,16 @@ fn invoices(&self) -> Vec<Invoice> {
 ```
 
 The first press sorts smallest first, and the next one turns the order around. For a table with no sorted column at first, start with `Sort::ascending("")`.
+
+## Selected rows
+
+Set `aria-selected` on the `<tr>`. A selected row has a light tint and a line on its leading edge.
+
+```
+<tr aria-selected="{{ state.is_picked(invoice.get().customer).to_string() }}">
+```
+
+`is_picked` returns a `bool`. Give each row a checkbox too, so that people can select it with the keyboard.
 
 ## Notes
 
@@ -2102,13 +2150,24 @@ npx tesso-ui add badge
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `variant` | `&'static str` | `"default"` | `default`, `secondary`, `outline`, `success`, `warning`, `info`, or `danger` |
+| `live_variant` | `Live<String>` | `String::new().into()` | A variant that can [follow a signal](/docs/components#components-values-that-change). Replaces `variant` unless it is empty |
 | `class` | `&'static str` | `""` | Extra classes added to the root element |
 
 ## Status colors
 
-`success`, `warning`, `info`, and `danger` are solid. They use the `--success`, `--warning`, `--info`, and `--destructive` [tokens](/docs/tokens), with `--primary-foreground` for the text. If your token file has no status colors, `success` and `info` use `--primary`, and `warning` uses `--destructive`.
+`success`, `warning`, `info`, and `danger` have a light tint of one color, with text in the same color. They use the `--success`, `--warning`, `--info`, and `--destructive` [tokens](/docs/tokens). If your token file has no status colors, `success` and `info` use `--primary`, and `warning` uses `--destructive`.
 
 Color alone does not reach everyone, so say the status in the text too.
+
+## A status that changes
+
+Write changing text inside the badge, and pass `live_variant` for its color:
+
+```
+<Badge live_variant="{{ state.deploy_variant().into() }}">{{ state.deploy_status() }}</Badge>
+```
+
+`deploy_variant` returns a `Derived<String>`, such as `"success"` or `"danger"`.
 
 ---
 

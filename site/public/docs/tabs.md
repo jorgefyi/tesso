@@ -54,4 +54,8 @@ npx tesso-ui add tabs
 
 ## Notes
 
+On a narrow screen the list scrolls sideways.
+
+To show a count beside a name, put it in a `<span class="tesso-tab-count">` inside the tab.
+
 Start the signal on one of the tab values, or the keyboard cannot reach the tabs.

@@ -1623,6 +1623,7 @@ tailwind = "web/app.css"</pre>
 </div>
 <p>A fixed value works too: <code>disabled="&#123;&#123; true.into() }}"</code>. So does a <code>Memo</code> or <code>Derived</code>, for a value worked out from other signals.</p>
 <p><code>disabled</code> and <code>invalid</code> are <code>Live&lt;bool&gt;</code> on Button and every form control. An input typed as a plain <code>bool</code>, such as a tab's <code>disabled</code>, keeps the value it started with.</p>
+<p>For text and looks that change, some components have a second input that starts with <code>live_</code>. Card, Alert, Dialog, and Toast have <code>live_title</code>, and Alert and Badge have <code>live_variant</code>. It replaces the fixed input unless it is empty.</p>
 <h2 id="components-actions">Actions</h2>
 <div class="docs-table">
 <table>
@@ -1873,6 +1874,7 @@ tailwind = "web/app.css"</pre>
 </table>
 </div>
 <h2 id="menu-notes">Notes</h2>
+<p>Put an icon before the text of a MenuItem if you like. An element with the class <code>tesso-icon</code> takes the muted text color.</p>
 <p>Use a menu for actions. To choose a value, use <a href="/docs/select">Select</a>. To move between pages, use a list of <a href="/docs/link">links</a>.</p>
 <p>The list is a native popover, so nothing on the page can cut it off. It follows the button with CSS anchor positioning. In a browser without that, the list opens in the middle of the window.</p>
 <p>Adding it also adds <a href="/docs/button">Button</a>, for its styles.</p>
@@ -2575,6 +2577,10 @@ tailwind = "web/app.css"</pre>
 <div class="docs-demo-stage field-stack">
   <Alert variant="info" title="Note">Token check reads public/tokens.css.</Alert>
   <Alert variant="warning" title="Heads up">A foreground/background pair failed WCAG AA.</Alert>
+  <Alert live_variant="{{ state.deploy_variant().into() }}" live_title="{{ state.deploy_title().into() }}">Version 42</Alert>
+  <div class="row">
+    <Button variant="secondary" size="sm" on_press="{{ state.advance_deploy.clone() }}">Next step</Button>
+  </div>
 </div>
 <div class="code-wrap">
 <pre>&lt;Alert variant="warning" title="Heads up"&gt;
@@ -2593,12 +2599,36 @@ tailwind = "web/app.css"</pre>
 <tbody>
 <tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"info"</code></td><td><code>info</code>, <code>success</code>, <code>warning</code>, or <code>danger</code></td></tr>
 <tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Leave empty to hide the title</td></tr>
+<tr><td><code>live_variant</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A variant that can <a href="/docs/components#components-values-that-change">follow a signal</a>. Replaces <code>variant</code> unless it is empty</td></tr>
+<tr><td><code>live_title</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The same for <code>title</code></td></tr>
 <tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
+<h2 id="alert-an-alert-that-changes">An alert that changes</h2>
+<p>Keep the alert on the page, and change what it says. The title, the colors, the icon, and the role all follow.</p>
+<div class="code-wrap">
+<pre>&lt;Alert live_variant="&#123;&#123; state.deploy_variant().into() }}" live_title="&#123;&#123; state.deploy_title().into() }}"&gt;
+  &lt;p&gt;Version 42&lt;/p&gt;
+&lt;/Alert&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="code-wrap">
+<pre>// In your state: failed: signal(false)
+fn deploy_variant(&amp;self) -&gt; Derived&lt;String&gt; {
+    let failed = self.failed.clone();
+    derived(move || if failed.get() { "danger" } else { "success" }.to_owned())
+}</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
 <h2 id="alert-colors">Colors</h2>
-<p>Each variant tints its border and background with one <a href="/docs/tokens">token</a>: <code>--info</code>, <code>--success</code>, <code>--warning</code>, or <code>--destructive</code> for <code>danger</code>. If your token file has no status colors, <code>info</code> and <code>success</code> use <code>--primary</code>, and <code>warning</code> uses <code>--destructive</code>.</p>
+<p>Each variant has an icon, and tints its border and background with one <a href="/docs/tokens">token</a>: <code>--info</code>, <code>--success</code>, <code>--warning</code>, or <code>--destructive</code> for <code>danger</code>. If your token file has no status colors, <code>info</code> and <code>success</code> use <code>--primary</code>, and <code>warning</code> uses <code>--destructive</code>.</p>
 <h2 id="alert-accessibility">Accessibility</h2>
 <p>Danger uses <code>role="alert"</code>, which interrupts a screen reader. The other variants use <code>role="status"</code>, which waits.</p>
 </section>
@@ -3004,6 +3034,12 @@ fn save(&amp;self) {
       <p class="meta">Footer slot</p>
     </template>
   </Card>
+  <Card live_title="{{ state.deploy_title().into() }}" live_description="{{ state.deploy_note().into() }}">
+    <p>The title and the description follow a signal.</p>
+    <template slot="footer">
+      <Button variant="secondary" size="sm" on_press="{{ state.advance_deploy.clone() }}">Next step</Button>
+    </template>
+  </Card>
 </div>
 <div class="code-wrap">
 <pre>&lt;Card title="Shift" description="A short line under the title."&gt;
@@ -3023,9 +3059,21 @@ fn save(&amp;self) {
 <tbody>
 <tr><td><code>title</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Left out when empty</td></tr>
 <tr><td><code>description</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Left out when empty</td></tr>
+<tr><td><code>live_title</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A title that can <a href="/docs/components#components-values-that-change">follow a signal</a>. Replaces <code>title</code> unless it is empty</td></tr>
+<tr><td><code>live_description</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>The same for <code>description</code></td></tr>
 <tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
+</div>
+<p>For text that changes while the app runs, pass a signal:</p>
+<div class="code-wrap">
+<pre>&lt;Card live_title="&#123;&#123; state.project_name.clone().into() }}"&gt;
+  &lt;p&gt;Body text.&lt;/p&gt;
+&lt;/Card&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
 </div>
 <h2 id="card-slots">Slots</h2>
 <p>Children go in the body. <code>&lt;template slot="footer"&gt;</code> fills the footer.</p>
@@ -3200,6 +3248,8 @@ fn save(&amp;self) {
 </table>
 </div>
 <h2 id="tabs-notes">Notes</h2>
+<p>On a narrow screen the list scrolls sideways.</p>
+<p>To show a count beside a name, put it in a <code>&lt;span class="tesso-tab-count"&gt;</code> inside the tab.</p>
 <p>Start the signal on one of the tab values, or the keyboard cannot reach the tabs.</p>
 </section>
 
@@ -3224,6 +3274,7 @@ fn save(&amp;self) {
   <Table label="Invoices">
     <thead>
       <tr>
+        <th scope="col"><span class="tesso-sr-only">Select</span></th>
         <SortHeader column="customer" sort="{{ state.sort.clone() }}">Customer</SortHeader>
         <th scope="col">Status</th>
         <SortHeader column="amount" align="end" sort="{{ state.sort.clone() }}">Amount</SortHeader>
@@ -3231,9 +3282,18 @@ fn save(&amp;self) {
     </thead>
     <tbody>
       <ForEach items="{{ state.invoices() }}" key="{{ |invoice| invoice.customer }}" item="invoice">
-        <tr>
+        <tr aria-selected="{{ state.is_picked(invoice.get().customer).to_string() }}">
+          <td>
+            <input
+              type="checkbox"
+              class="tesso-checkbox-input"
+              aria-label="{{ invoice.get().select_label() }}"
+              checked="{{ state.is_picked(invoice.get().customer) }}"
+              on:change="state.pick(invoice.get().customer)"
+            />
+          </td>
           <th scope="row">{{ invoice.get().customer }}</th>
-          <td>{{ invoice.get().status }}</td>
+          <td><Badge variant="{{ invoice.get().tone() }}">{{ invoice.get().status }}</Badge></td>
           <td class="tesso-table-end">{{ invoice.get().amount() }}</td>
         </tr>
       </ForEach>
@@ -3311,6 +3371,16 @@ fn invoices(&amp;self) -&gt; Vec&lt;Invoice&gt; {
 </button>
 </div>
 <p>The first press sorts smallest first, and the next one turns the order around. For a table with no sorted column at first, start with <code>Sort::ascending("")</code>.</p>
+<h2 id="table-selected-rows">Selected rows</h2>
+<p>Set <code>aria-selected</code> on the <code>&lt;tr&gt;</code>. A selected row has a light tint and a line on its leading edge.</p>
+<div class="code-wrap">
+<pre>&lt;tr aria-selected="&#123;&#123; state.is_picked(invoice.get().customer).to_string() }}"&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>is_picked</code> returns a <code>bool</code>. Give each row a checkbox too, so that people can select it with the keyboard.</p>
 <h2 id="table-notes">Notes</h2>
 <p>Give a column of numbers the class <code>tesso-table-end</code> on each <code>&lt;td&gt;</code>, and <code>align="end"</code> on its SortHeader. It lines up the digits on the right. A plain <code>&lt;th&gt;</code> takes the class too.</p>
 <p>Use <code>&lt;th scope="row"&gt;</code> for the cell that names each row. Screen readers read it with the other cells.</p>
@@ -3577,11 +3647,20 @@ fn rows(&amp;self) -&gt; Vec&lt;Customer&gt; {
 </button>
 </div>
 <div class="docs-demo">
-<div class="docs-demo-stage row">
-  <Badge variant="default">New</Badge>
-  <Badge variant="secondary">Beta</Badge>
-  <Badge variant="outline">Draft</Badge>
-  <Badge variant="danger">Failed</Badge>
+<div class="docs-demo-stage field-stack">
+  <div class="row">
+    <Badge variant="default">New</Badge>
+    <Badge variant="secondary">Beta</Badge>
+    <Badge variant="outline">Draft</Badge>
+    <Badge variant="success">Paid</Badge>
+    <Badge variant="warning">Due</Badge>
+    <Badge variant="info">Sent</Badge>
+    <Badge variant="danger">Failed</Badge>
+  </div>
+  <div class="row">
+    <Button variant="secondary" size="sm" on_press="{{ state.advance_deploy.clone() }}">Next step</Button>
+    <Badge live_variant="{{ state.deploy_variant().into() }}">{{ state.deploy_status() }}</Badge>
+  </div>
 </div>
 <div class="code-wrap">
 <pre>&lt;Badge variant="default"&gt;New&lt;/Badge&gt;</pre>
@@ -3597,13 +3676,24 @@ fn rows(&amp;self) -&gt; Vec&lt;Customer&gt; {
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"default"</code></td><td><code>default</code>, <code>secondary</code>, <code>outline</code>, <code>success</code>, <code>warning</code>, <code>info</code>, or <code>danger</code></td></tr>
+<tr><td><code>live_variant</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>A variant that can <a href="/docs/components#components-values-that-change">follow a signal</a>. Replaces <code>variant</code> unless it is empty</td></tr>
 <tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="badge-status-colors">Status colors</h2>
-<p><code>success</code>, <code>warning</code>, <code>info</code>, and <code>danger</code> are solid. They use the <code>--success</code>, <code>--warning</code>, <code>--info</code>, and <code>--destructive</code> <a href="/docs/tokens">tokens</a>, with <code>--primary-foreground</code> for the text. If your token file has no status colors, <code>success</code> and <code>info</code> use <code>--primary</code>, and <code>warning</code> uses <code>--destructive</code>.</p>
+<p><code>success</code>, <code>warning</code>, <code>info</code>, and <code>danger</code> have a light tint of one color, with text in the same color. They use the <code>--success</code>, <code>--warning</code>, <code>--info</code>, and <code>--destructive</code> <a href="/docs/tokens">tokens</a>. If your token file has no status colors, <code>success</code> and <code>info</code> use <code>--primary</code>, and <code>warning</code> uses <code>--destructive</code>.</p>
 <p>Color alone does not reach everyone, so say the status in the text too.</p>
+<h2 id="badge-a-status-that-changes">A status that changes</h2>
+<p>Write changing text inside the badge, and pass <code>live_variant</code> for its color:</p>
+<div class="code-wrap">
+<pre>&lt;Badge live_variant="&#123;&#123; state.deploy_variant().into() }}"&gt;&#123;&#123; state.deploy_status() }}&lt;/Badge&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>deploy_variant</code> returns a <code>Derived&lt;String&gt;</code>, such as <code>"success"</code> or <code>"danger"</code>.</p>
 </section>
 
 <section data-page="avatar">

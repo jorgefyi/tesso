@@ -48,7 +48,7 @@
 - [Card](https://tesso.fyi/docs/card.md): Surface with a title, description, a body slot, and a named footer slot. (Registry: https://tesso.fyi/r/card.json)
 - [Dialog](https://tesso.fyi/docs/dialog.md): Native modal dialog. Top layer, inert page, Escape closes the top dialog, focus returns to the opener, and a named footer slot holds actions. (Registry: https://tesso.fyi/r/dialog.json)
 - [Tabs](https://tesso.fyi/docs/tabs.md): Tablist, tab, and tabpanel driven by a selected Signal<String>, with roving focus and Arrow/Home/End keys. (Registry: https://tesso.fyi/r/tabs.json)
-- [Table](https://tesso.fyi/docs/table.md): A native table that scrolls on small screens, with headers people can sort by. (Registry: https://tesso.fyi/r/table.json)
+- [Table](https://tesso.fyi/docs/table.md): A native table that scrolls on small screens, with headers people can sort by and a selected row. (Registry: https://tesso.fyi/r/table.json)
 - [Accordion](https://tesso.fyi/docs/accordion.md): Sections that open and close, on native details elements, with an option for one open at a time. (Registry: https://tesso.fyi/r/accordion.json)
 - [Pagination](https://tesso.fyi/docs/pagination.md): Previous, Next, and page numbers for a list of known length, driven by a Signal<usize>. Depends on button styles. (Registry: https://tesso.fyi/r/pagination.json)
 - [Separator](https://tesso.fyi/docs/separator.md): Horizontal or vertical rule for grouping content. (Registry: https://tesso.fyi/r/separator.json)

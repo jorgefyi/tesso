@@ -1,6 +1,15 @@
-<div class="docs-demo-stage row">
-  <Badge variant="default">New</Badge>
-  <Badge variant="secondary">Beta</Badge>
-  <Badge variant="outline">Draft</Badge>
-  <Badge variant="danger">Failed</Badge>
+<div class="docs-demo-stage field-stack">
+  <div class="row">
+    <Badge variant="default">New</Badge>
+    <Badge variant="secondary">Beta</Badge>
+    <Badge variant="outline">Draft</Badge>
+    <Badge variant="success">Paid</Badge>
+    <Badge variant="warning">Due</Badge>
+    <Badge variant="info">Sent</Badge>
+    <Badge variant="danger">Failed</Badge>
+  </div>
+  <div class="row">
+    <Button variant="secondary" size="sm" on_press="{{ state.advance_deploy.clone() }}">Next step</Button>
+    <Badge live_variant="{{ state.deploy_variant().into() }}">{{ state.deploy_status() }}</Badge>
+  </div>
 </div>

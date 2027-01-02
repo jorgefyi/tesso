@@ -4,13 +4,11 @@
   "description": "Inline status banner with title, body slot, and info/success/warning/danger variants.",
   "dependencies": [],
   "cssVariables": [
-    "--background",
-    "--border",
+    "--card",
+    "--card-foreground",
     "--destructive",
-    "--foreground",
     "--lead-normal",
-    "--lead-tight",
-    "--muted",
+    "--muted-foreground",
     "--primary",
     "--radius",
     "--space-1",
@@ -23,19 +21,26 @@
   "files": [
     {
       "target": "web/components/alert.html",
-      "content": "<template rust:component=\"Alert\">\n  <div\n    class=\"{{ state.classes() }}\"\n    role=\"{{ state.role() }}\"\n  >\n    <div class=\"tesso-alert-title\" hidden=\"{{ state.title.is_empty() }}\">{{ state.title }}</div>\n    <div class=\"tesso-alert-body\"><Children></Children></div>\n  </div>\n</template>\n"
+      "content": "<template rust:component=\"Alert\">\n  <div\n    class=\"{{ state.classes() }}\"\n    role=\"{{ state.role() }}\"\n  >\n    <div class=\"tesso-alert-title\" hidden=\"{{ state.shown_title().is_empty() }}\">{{ state.shown_title() }}</div>\n    <div class=\"tesso-alert-body\"><Children></Children></div>\n  </div>\n</template>\n"
     },
     {
       "target": "src/alert.rs",
-      "content": "//! Alert copied by `tesso add alert`.\n//!\n//! Inline status banner. Variants: `info`, `success`, `warning`, `danger`.\n//! `danger` uses `role=\"alert\"`; the others use `role=\"status\"`. An empty\n//! `title` hides the title line. Not dismissible and not a toast.\n\nuse fusor::prelude::*;\n\n#[derive(FromInputs)]\npub struct Alert {\n    #[input(default = \"info\")]\n    variant: &'static str,\n    #[input(default = \"\")]\n    title: &'static str,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Alert {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-alert\");\n        match self.variant {\n            \"info\" => out.push_str(\" tesso-alert-info\"),\n            \"success\" => out.push_str(\" tesso-alert-success\"),\n            \"warning\" => out.push_str(\" tesso-alert-warning\"),\n            \"danger\" => out.push_str(\" tesso-alert-danger\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn role(&self) -> &'static str {\n        if self.variant == \"danger\" {\n            \"alert\"\n        } else {\n            \"status\"\n        }\n    }\n}\n\nfusor::template!(\"web/components/alert.html\");\n"
+      "content": "//! Alert copied by `tesso add alert`.\n//!\n//! Inline status banner. Variants: `info`, `success`, `warning`, `danger`.\n//! `danger` uses `role=\"alert\"`; the others use `role=\"status\"`. An empty\n//! `title` hides the title line. Not dismissible and not a toast.\n//!\n//! `variant` and `title` are fixed. For ones that change, pass `live_variant`\n//! and `live_title`, which replace them unless they are empty. The icon is part\n//! of the variant's styles.\n\nuse fusor::prelude::*;\n\nuse crate::live::Live;\n\n#[derive(FromInputs)]\npub struct Alert {\n    #[input(default = \"info\")]\n    variant: &'static str,\n    #[input(default = \"\")]\n    title: &'static str,\n    /// Replaces `variant` while it is not empty.\n    #[input(default = String::new().into())]\n    live_variant: Live<String>,\n    /// Replaces `title` while it is not empty.\n    #[input(default = String::new().into())]\n    live_title: Live<String>,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    class: &'static str,\n}\n\nimpl Alert {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-alert\");\n        match self.shown_variant().as_str() {\n            \"info\" => out.push_str(\" tesso-alert-info\"),\n            \"success\" => out.push_str(\" tesso-alert-success\"),\n            \"warning\" => out.push_str(\" tesso-alert-warning\"),\n            \"danger\" => out.push_str(\" tesso-alert-danger\"),\n            _ => {}\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn shown_variant(&self) -> String {\n        let live = self.live_variant.get();\n        if live.is_empty() {\n            self.variant.to_owned()\n        } else {\n            live\n        }\n    }\n\n    fn shown_title(&self) -> String {\n        let live = self.live_title.get();\n        if live.is_empty() {\n            self.title.to_owned()\n        } else {\n            live\n        }\n    }\n\n    fn role(&self) -> &'static str {\n        if self.shown_variant() == \"danger\" {\n            \"alert\"\n        } else {\n            \"status\"\n        }\n    }\n}\n\nfusor::template!(\"web/components/alert.html\");\n"
+    },
+    {
+      "target": "src/live.rs",
+      "content": "//! Live inputs copied by `tesso add` with the components that use them.\n//!\n//! Fusor reads a component's inputs once, when it creates the component, so a\n//! plain `bool` never changes afterwards. A `Live<bool>` is read again whenever\n//! the signals behind it change. Pass a fixed value or something reactive, and\n//! end it with `.into()`:\n//!\n//! - `disabled=\"{{ true.into() }}\"`\n//! - `disabled=\"{{ state.saving.clone().into() }}\"` for a `Signal` or `Memo`\n//! - `disabled=\"{{ state.locked().into() }}\"` for a method returning `Derived<bool>`\n\nuse fusor::prelude::*;\n\n#[derive(Clone)]\npub struct Live<T>(Derived<T>);\n\nimpl<T> Live<T> {\n    /// The current value. Reading it in a template keeps the template up to date.\n    pub fn get(&self) -> T {\n        self.0.get()\n    }\n}\n\nimpl<T: Clone + 'static> From<T> for Live<T> {\n    fn from(value: T) -> Self {\n        Self(derived(move || value.clone()))\n    }\n}\n\nimpl From<&'static str> for Live<String> {\n    fn from(value: &'static str) -> Self {\n        Self(derived(move || value.to_owned()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Signal<T>> for Live<T> {\n    fn from(value: Signal<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T: Clone + 'static> From<Memo<T>> for Live<T> {\n    fn from(value: Memo<T>) -> Self {\n        Self(derived(move || value.get()))\n    }\n}\n\nimpl<T> From<Derived<T>> for Live<T> {\n    fn from(value: Derived<T>) -> Self {\n        Self(value)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_string_literal_is_a_live_string() {\n        assert_eq!(Live::<String>::from(\"hello\").get(), \"hello\");\n    }\n\n    #[test]\n    fn plain_values_still_convert() {\n        let s: Live<String> = String::new().into();\n        assert_eq!(s.get(), \"\");\n        assert!(Live::<bool>::from(true).get());\n    }\n}\n"
     }
   ],
   "css": {
     "target": "public/tesso.css",
     "marker": "alert",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-alert {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-1);\n    padding: calc(var(--space-3) + var(--space-1) / 2) var(--space-4);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    background: var(--muted);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-alert-title {\n    margin: 0;\n    font-weight: 600;\n    line-height: var(--lead-tight);\n  }\n\n  .tesso-alert-body {\n    display: flex;\n    flex-direction: column;\n    gap: var(--space-1);\n  }\n\n  .tesso-alert-body:empty {\n    display: none;\n  }\n\n  .tesso-alert-info {\n    border-color: color-mix(in oklab, var(--info, var(--primary)) 40%, var(--border));\n    background: color-mix(in oklab, var(--info, var(--primary)) 8%, var(--background));\n  }\n\n  .tesso-alert-success {\n    border-color: color-mix(in oklab, var(--success, var(--primary)) 40%, var(--border));\n    background: color-mix(in oklab, var(--success, var(--primary)) 8%, var(--background));\n  }\n\n  .tesso-alert-warning {\n    border-color: color-mix(in oklab, var(--warning, var(--destructive)) 40%, var(--border));\n    background: color-mix(in oklab, var(--warning, var(--destructive)) 8%, var(--background));\n  }\n\n  .tesso-alert-danger {\n    border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));\n    background: color-mix(in oklab, var(--destructive) 10%, var(--background));\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  /* One status color, `--tone`, gives the icon, the border, and the tint. */\n  .tesso-alert {\n    --tone: var(--muted-foreground);\n    --alert-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E\");\n    display: grid;\n    grid-template-columns: auto minmax(0, 1fr);\n    column-gap: var(--space-3);\n    padding: var(--space-3) var(--space-4);\n    border: 1px solid color-mix(in oklab, var(--tone) 35%, var(--card));\n    border-radius: var(--radius);\n    background: color-mix(in oklab, var(--tone) 8%, var(--card));\n    color: var(--card-foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n  }\n\n  .tesso-alert::before {\n    content: \"\";\n    grid-row: 1 / span 2;\n    width: 1rem;\n    height: 1rem;\n    margin-top: calc((1lh - 1rem) / 2);\n    background: var(--tone);\n    mask: var(--alert-icon) center / contain no-repeat;\n  }\n\n  .tesso-alert-title {\n    grid-column: 2;\n    margin: 0;\n    font-weight: 600;\n  }\n\n  .tesso-alert-body {\n    display: flex;\n    grid-column: 2;\n    flex-direction: column;\n    gap: var(--space-1);\n  }\n\n  .tesso-alert-body:empty {\n    display: none;\n  }\n\n  .tesso-alert-info {\n    --tone: var(--info, var(--primary));\n  }\n\n  .tesso-alert-success {\n    --tone: var(--success, var(--primary));\n    --alert-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E\");\n  }\n\n  .tesso-alert-warning {\n    --tone: var(--warning, var(--destructive));\n    --alert-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E\");\n  }\n\n  .tesso-alert-danger {\n    --tone: var(--destructive);\n    --alert-icon: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E\");\n  }\n\n  @media (forced-colors: active) {\n    .tesso-alert::before {\n      background: CanvasText;\n    }\n  }\n}\n"
   },
   "rustModules": [
+    {
+      "module": "live"
+    },
     {
       "module": "alert",
       "use": "use crate::alert::Alert;"
@@ -45,11 +50,13 @@
     "web/components/alert.html": [
       "01cff2996ef8",
       "b34ae5f38b3e",
-      "4f6e7010d55b"
+      "4f6e7010d55b",
+      "44c944a155f9"
     ],
     "src/alert.rs": [
       "11178801f462",
-      "3836e61a305d"
+      "3836e61a305d",
+      "23c259083800"
     ],
     "css": [
       "64df1c520f22",
@@ -57,7 +64,12 @@
       "5b7216878e59",
       "d0cf240fe356",
       "91d3f95bdb2a",
-      "d4e337a5e263"
+      "d4e337a5e263",
+      "baf194aed608"
+    ],
+    "src/live.rs": [
+      "589738a8ad3a",
+      "1c269ced6dbf"
     ]
   }
 }

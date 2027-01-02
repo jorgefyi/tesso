@@ -6,6 +6,7 @@
   "cssVariables": [
     "--background",
     "--corner-tight",
+    "--elevation",
     "--foreground",
     "--lead-normal",
     "--space-1",
@@ -29,7 +30,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "tooltip",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-tooltip {\n    display: inline-flex;\n  }\n\n  /* Do not set `display` here. The browser hides a closed popover with it. */\n  .tesso-tooltip-text {\n    box-sizing: border-box;\n    width: max-content;\n    max-width: min(calc(var(--space-6) * 12), calc(100vw - var(--space-4)));\n    inset: auto 0 var(--space-4);\n    margin: 0 auto;\n    padding: var(--space-1) var(--space-2);\n    border: 1px solid transparent;\n    border-radius: var(--corner-tight);\n    background: var(--foreground);\n    color: var(--background);\n    font-size: var(--type-xs);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n    text-align: start;\n    white-space: normal;\n  }\n\n  @supports (position-area: block-start) {\n    .tesso-tooltip-text {\n      inset: auto;\n      margin: var(--space-1);\n      position-area: block-start;\n      position-try-fallbacks: flip-block;\n    }\n\n    .tesso-tooltip-bottom {\n      position-area: block-end;\n    }\n\n    .tesso-tooltip-left {\n      position-area: left;\n      margin-inline-end: var(--space-2);\n      position-try-fallbacks: flip-inline;\n    }\n\n    .tesso-tooltip-right {\n      position-area: right;\n      margin-inline-start: var(--space-2);\n      position-try-fallbacks: flip-inline;\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-tooltip {\n    display: inline-flex;\n  }\n\n  /* Do not set `display` here. The browser hides a closed popover with it. */\n  .tesso-tooltip-text {\n    box-sizing: border-box;\n    width: max-content;\n    max-width: min(calc(var(--space-6) * 12), calc(100vw - var(--space-4)));\n    inset: auto 0 var(--space-4);\n    margin: 0 auto;\n    padding: var(--space-1) var(--space-2);\n    border: 1px solid transparent;\n    border-radius: var(--corner-tight);\n    background: var(--foreground);\n    color: var(--background);\n    box-shadow: var(--elevation);\n    font-size: var(--type-xs);\n    font-weight: 500;\n    line-height: var(--lead-normal);\n    text-align: start;\n    white-space: normal;\n  }\n\n  @supports (position-area: block-start) {\n    .tesso-tooltip-text {\n      inset: auto;\n      margin: var(--space-1);\n      position-area: block-start;\n      position-try-fallbacks: flip-block;\n    }\n\n    .tesso-tooltip-bottom {\n      position-area: block-end;\n    }\n\n    .tesso-tooltip-left {\n      position-area: left;\n      margin-inline-end: var(--space-2);\n      position-try-fallbacks: flip-inline;\n    }\n\n    .tesso-tooltip-right {\n      position-area: right;\n      margin-inline-start: var(--space-2);\n      position-try-fallbacks: flip-inline;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -60,7 +61,8 @@
     ],
     "css": [
       "1fde0ffa2bbf",
-      "4a26143d2bf0"
+      "4a26143d2bf0",
+      "7cd93c7220cb"
     ]
   }
 }

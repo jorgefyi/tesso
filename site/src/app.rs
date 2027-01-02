@@ -55,6 +55,18 @@ impl Invoice {
     fn amount(&self) -> String {
         format!("${}.{:02}", self.cents / 100, self.cents % 100)
     }
+
+    fn select_label(&self) -> String {
+        format!("Select {}", self.customer)
+    }
+
+    fn tone(&self) -> &'static str {
+        match self.status {
+            "Paid" => "success",
+            "Overdue" => "danger",
+            _ => "info",
+        }
+    }
 }
 
 const INVOICES: [Invoice; 4] = [
@@ -80,6 +92,13 @@ const FRAMEWORKS: [(&str, &str); 5] = [
     ("sycamore", "Sycamore"),
 ];
 
+/// Variant, status, title, and note of each step, for the Alert, Badge, and Card demos.
+const DEPLOY: [[&str; 4]; 3] = [
+    ["info", "Deploying", "Deploying", "It takes about a minute."],
+    ["success", "Live", "Your site is live", "Everyone sees version 42."],
+    ["danger", "Failed", "The deploy failed", ""],
+];
+
 struct App {
     route: String,
     menu_open: Signal<bool>,
@@ -102,6 +121,9 @@ struct App {
     shipping: Signal<String>,
     tab: Signal<String>,
     sort: Signal<Sort>,
+    picked: Signal<Vec<&'static str>>,
+    deploy: Signal<usize>,
+    advance_deploy: Rc<dyn Fn()>,
     customer_filter: Signal<String>,
     customer_page: Signal<usize>,
     order_page: Signal<usize>,
@@ -144,6 +166,11 @@ impl App {
                 upload.set(if next > 100.0 { 0.0 } else { next });
             }) as Rc<dyn Fn()>
         };
+        let deploy = signal(0);
+        let advance_deploy = {
+            let deploy = deploy.clone();
+            Rc::new(move || deploy.update(|step| *step = (*step + 1) % DEPLOY.len())) as Rc<dyn Fn()>
+        };
         Self {
             route: current_path(),
             menu_open: signal(false),
@@ -166,6 +193,9 @@ impl App {
             shipping: signal("standard".to_owned()),
             tab: signal("account".to_owned()),
             sort: signal(Sort::ascending("customer")),
+            picked: signal(vec!["Copper & Pine"]),
+            deploy,
+            advance_deploy,
             customer_filter: signal(String::new()),
             customer_page: signal(1),
             order_page: signal(6),
@@ -200,6 +230,40 @@ impl App {
             })
         });
         rows
+    }
+
+    fn is_picked(&self, customer: &str) -> bool {
+        self.picked.get().contains(&customer)
+    }
+
+    fn pick(&self, customer: &'static str) {
+        self.picked.update(|picked| match picked.iter().position(|one| *one == customer) {
+            Some(index) => {
+                picked.remove(index);
+            }
+            None => picked.push(customer),
+        });
+    }
+
+    fn deploy_text(&self, column: usize) -> Derived<String> {
+        let deploy = self.deploy.clone();
+        derived(move || DEPLOY[deploy.get()][column].to_owned())
+    }
+
+    fn deploy_variant(&self) -> Derived<String> {
+        self.deploy_text(0)
+    }
+
+    fn deploy_status(&self) -> String {
+        self.deploy_text(1).get()
+    }
+
+    fn deploy_title(&self) -> Derived<String> {
+        self.deploy_text(2)
+    }
+
+    fn deploy_note(&self) -> Derived<String> {
+        self.deploy_text(3)
     }
 
     fn customer_total(&self) -> Derived<usize> {

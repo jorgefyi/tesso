@@ -8,18 +8,16 @@
   .tesso-menu-caret::after {
     content: "";
     flex: none;
-    width: var(--space-2);
-    height: var(--space-2);
-    margin-inline: var(--space-1);
-    border: solid currentColor;
-    border-width: 0 1.5px 1.5px 0;
-    transform: translateY(-25%) rotate(45deg);
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
   /* Do not set `display` here. The browser hides a closed popover with it. */
   .tesso-menu-list {
     box-sizing: border-box;
-    min-width: calc(var(--space-6) * 7);
+    min-width: 11rem;
     max-width: calc(100vw - var(--space-4));
     max-height: calc(100vh - var(--space-4));
     padding: var(--space-1);
@@ -51,7 +49,8 @@
     gap: var(--space-2);
     box-sizing: border-box;
     width: 100%;
-    padding: var(--space-2) var(--space-3);
+    min-height: 2rem;
+    padding: var(--space-1) var(--space-2);
     border: 0;
     border-radius: var(--corner-tight);
     background: transparent;
@@ -79,15 +78,26 @@
     color: var(--destructive);
   }
 
-  /* Red text on --accent is under 4.5:1, so the colors swap instead. */
+  /* Nearer the text color, or some reds drop under 4.5:1 on --accent. */
   .tesso-menu-item-danger:hover:not(:disabled),
   .tesso-menu-item-danger:focus-visible {
-    background: var(--destructive);
-    color: var(--primary-foreground);
+    color: color-mix(in oklab, var(--destructive) 88%, var(--accent-foreground));
   }
 
   .tesso-menu-item:disabled {
     opacity: var(--disabled-opacity);
     cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    .tesso-menu-item {
+      min-height: var(--control-lg, 2.75rem);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tesso-menu-caret::after {
+      background: ButtonText;
+    }
   }
 }
