@@ -1,0 +1,96 @@
+<template rust:component="DataTable">
+  <div class="{{ state.classes() }}">
+    <div class="tesso-data-table-head">
+      <div>
+        <h1 class="tesso-data-table-title">Invoices</h1>
+        <p class="tesso-data-table-summary">{{ state.summary() }}</p>
+      </div>
+      <div class="tesso-data-table-actions"><Children name="actions"></Children></div>
+    </div>
+    <TabList label="Status">
+      <Tab group="tesso-data-table" value="All" selected="{{ state.tab.clone() }}">All <span class="tesso-tab-count">{{ state.count("All") }}</span></Tab>
+      <Tab group="tesso-data-table" value="Draft" selected="{{ state.tab.clone() }}">Draft <span class="tesso-tab-count">{{ state.count("Draft") }}</span></Tab>
+      <Tab group="tesso-data-table" value="Sent" selected="{{ state.tab.clone() }}">Sent <span class="tesso-tab-count">{{ state.count("Sent") }}</span></Tab>
+      <Tab group="tesso-data-table" value="Overdue" selected="{{ state.tab.clone() }}">Overdue <span class="tesso-tab-count">{{ state.count("Overdue") }}</span></Tab>
+      <Tab group="tesso-data-table" value="Paid" selected="{{ state.tab.clone() }}">Paid <span class="tesso-tab-count">{{ state.count("Paid") }}</span></Tab>
+    </TabList>
+    <div class="tesso-data-table-panel" role="tabpanel" id="{{ state.panel_id() }}" aria-labelledby="{{ state.tab_id() }}" tabindex="-1">
+      <div class="tesso-data-table-bar">
+        <div class="tesso-data-table-search" role="search" hidden="{{ state.has_chosen() }}">
+          <label class="tesso-sr-only" for="tesso-data-table-search">Search invoices</label>
+          <Icon name="search"></Icon>
+          <Input id="tesso-data-table-search" type_name="search" placeholder="Search customer or number" value="{{ state.search.clone().into() }}"></Input>
+        </div>
+        <strong class="tesso-data-table-chosen" aria-live="polite">{{ state.chosen_text() }}</strong>
+        <div class="tesso-data-table-bulk" hidden="{{ !state.has_chosen() }}">
+          <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.mark_chosen_paid()"><Icon name="check"></Icon>Mark as paid</button>
+          <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.ask_delete_chosen()"><Icon name="trash-2"></Icon>Delete</button>
+          <button type="button" class="tesso-button tesso-button-quiet tesso-button-md" on:click="state.clear_picked()">Clear selection</button>
+        </div>
+      </div>
+      <div class="tesso-data-table-list">
+        <div hidden="{{ state.is_empty() }}">
+          <Table label="Invoices">
+            <thead>
+              <tr>
+                <th scope="col" class="tesso-data-table-check" on:change="state.pick_page()">
+                  <Checkbox checked="{{ state.page_picked.clone() }}" indeterminate="{{ state.some_picked().into() }}"><span class="tesso-sr-only">Select all on this page</span></Checkbox>
+                </th>
+                <SortHeader column="customer" sort="{{ state.sort.clone() }}">Customer</SortHeader>
+                <SortHeader column="number" class="tesso-data-table-wide" sort="{{ state.sort.clone() }}">Number</SortHeader>
+                <SortHeader column="issued" class="tesso-data-table-wide" sort="{{ state.sort.clone() }}">Issued</SortHeader>
+                <SortHeader column="due" class="tesso-data-table-wide" sort="{{ state.sort.clone() }}">Due</SortHeader>
+                <th scope="col">Status</th>
+                <SortHeader column="amount" align="end" sort="{{ state.sort.clone() }}">Amount</SortHeader>
+                <th scope="col" class="tesso-data-table-more"><span class="tesso-sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <ForEach items="{{ state.shown.get() }}" key="{{ |invoice| invoice.id.clone() }}" item="invoice">
+                <tr aria-selected="{{ state.is_picked(&invoice.get().id).to_string() }}">
+                  <td class="tesso-data-table-check">
+                    <input type="checkbox" class="tesso-checkbox-input" aria-label="{{ invoice.get().select_label() }}" checked="{{ state.is_picked(&invoice.get().id) }}" on:change="state.pick(invoice.get().id)">
+                  </td>
+                  <th scope="row">
+                    <span class="tesso-data-table-name">{{ invoice.get().customer }}</span>
+                    <span class="tesso-data-table-narrow" class:tesso-data-table-late="invoice.get().is_overdue()">{{ invoice.get().due_soon() }}</span>
+                  </th>
+                  <td class="tesso-data-table-wide">{{ invoice.get().id }}</td>
+                  <td class="tesso-data-table-wide">{{ short_date(&invoice.get().issued) }}</td>
+                  <td class="tesso-data-table-wide" class:tesso-data-table-late="invoice.get().is_overdue()">{{ short_date(&invoice.get().due) }}</td>
+                  <td><Badge live_variant="{{ state.tone(invoice.get().id).into() }}">{{ invoice.get().status.name() }}</Badge></td>
+                  <td class="tesso-table-end">{{ invoice.get().amount() }}</td>
+                  <td class="tesso-data-table-more">
+                    <Menu label="Actions" live_label="{{ state.actions_label(invoice.get().id).into() }}" trigger="⋯" variant="quiet" size="sm" align="end">
+                      <MenuItem disabled="{{ state.is_paid(invoice.get().id).into() }}" on_press="{{ state.mark_paid(invoice.get().id) }}"><Icon name="check"></Icon>Mark as paid</MenuItem>
+                      <MenuItem variant="danger" on_press="{{ state.ask_delete(invoice.get().id) }}"><Icon name="trash-2"></Icon>Delete</MenuItem>
+                    </Menu>
+                  </td>
+                </tr>
+              </ForEach>
+            </tbody>
+          </Table>
+          <Pagination class="tesso-data-table-pages" page="{{ state.page.clone() }}" total="{{ state.total().into() }}" per_page="{{ PER_PAGE.into() }}"></Pagination>
+        </div>
+        <div class="tesso-data-table-wait" hidden="{{ !state.is_waiting() }}"><Spinner label="Loading invoices"></Spinner></div>
+        <div hidden="{{ !state.has_none() }}">
+          <EmptyState title="No invoices yet" description="The ones you make show up here.">
+            <template slot="icon"><Icon name="inbox"></Icon></template>
+          </EmptyState>
+        </div>
+        <div hidden="{{ !state.has_no_match() }}">
+          <EmptyState title="No invoices match" description="Try another customer, number, or status.">
+            <template slot="icon"><Icon name="search"></Icon></template>
+            <template slot="actions"><button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.clear_filters()">Clear filters</button></template>
+          </EmptyState>
+        </div>
+      </div>
+    </div>
+    <Dialog open="{{ state.confirm_open.clone() }}" live_title="{{ state.delete_title().into() }}" description="You cannot undo this." size="sm">
+      <template slot="footer">
+        <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.keep()">Cancel</button>
+        <button type="button" class="tesso-button tesso-button-danger tesso-button-md" on:click="state.delete()">Delete</button>
+      </template>
+    </Dialog>
+  </div>
+</template>

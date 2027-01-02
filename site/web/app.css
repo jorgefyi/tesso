@@ -904,6 +904,10 @@ a.docs-nav-link[aria-current="page"] {
   padding: 0;
 }
 
+.docs-demo-screen > :is(.tesso-data-table, .tesso-settings) {
+  padding: --spacing(6);
+}
+
 .docs-demo-screen .tesso-sign-in-layout {
   min-height: 0;
 }

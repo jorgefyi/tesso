@@ -21,6 +21,7 @@ npx tesso-ui add menu
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `label` | `&'static str` | required | The button's text, and the name of the menu |
+| `live_label` | `Live<String>` | `String::new().into()` | Replaces `label` while it is not empty. Use it where each menu needs its own name, such as one in every row of a table |
 | `trigger` | `&'static str` | `""` | Shows this on the button instead, such as `⋯`. Screen readers still read `label` |
 | `variant` | `&'static str` | `"secondary"` | The button's look: `primary`, `secondary`, or `quiet` |
 | `size` | `&'static str` | `"md"` | The button's size: `sm`, `md`, or `lg` |

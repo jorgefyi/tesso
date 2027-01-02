@@ -65,6 +65,8 @@
 ### Screens
 
 - [Sign In](https://tesso.fyi/docs/sign-in.md): A sign-in page with an email and a password. It checks both, and shows what your server says. (Registry: https://tesso.fyi/r/sign-in.json)
+- [Data Table](https://tesso.fyi/docs/data-table.md): A list people can search, filter, sort, select, and go through page by page, with actions for each row. (Registry: https://tesso.fyi/r/data-table.json)
+- [Settings](https://tesso.fyi/docs/settings.md): A settings page with a profile, preferences, and a bar that saves or discards changes. (Registry: https://tesso.fyi/r/settings.json)
 
 ## Registry
 

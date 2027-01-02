@@ -1,0 +1,181 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-data-table {
+    container-type: inline-size;
+    color: var(--foreground);
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-data-table-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+
+  .tesso-data-table-title {
+    margin: 0;
+    font-size: var(--type-2xl, 1.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .tesso-data-table-summary {
+    margin: var(--space-1) 0 0;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tesso-data-table-actions {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .tesso-data-table-panel:focus {
+    outline: none;
+  }
+
+  .tesso-data-table-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-height: var(--control-md, 2.25rem);
+    margin-block: var(--space-4) var(--space-3);
+  }
+
+  .tesso-data-table [hidden] {
+    display: none;
+  }
+
+  .tesso-data-table-search {
+    position: relative;
+    flex: 0 1 20rem;
+  }
+
+  .tesso-data-table-search > .tesso-icon {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(50% - var(--space-4) / 2);
+    inset-inline-start: var(--space-3);
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+
+  .tesso-data-table-search > .tesso-input {
+    width: 100%;
+    padding-inline-start: calc(var(--space-3) * 2 + var(--space-4));
+  }
+
+  .tesso-data-table-chosen {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tesso-data-table-chosen:empty {
+    display: none;
+  }
+
+  .tesso-data-table-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .tesso-data-table-list {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+
+  /* These selectors are longer than Table's, so the order does not matter. */
+  .tesso-data-table-list .tesso-table .tesso-data-table-check {
+    width: 2.5rem;
+    padding-inline: var(--space-3) 0;
+  }
+
+  .tesso-data-table-check .tesso-checkbox {
+    display: flex;
+    gap: 0;
+  }
+
+  .tesso-data-table-check .tesso-checkbox-input {
+    margin: 0;
+  }
+
+  .tesso-data-table-list .tesso-table .tesso-data-table-more {
+    width: 3rem;
+    padding-inline: 0 var(--space-2);
+    text-align: end;
+  }
+
+  .tesso-data-table-list .tesso-table tbody tr:last-child > :is(th, td) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tesso-data-table-name {
+    font-weight: 550;
+  }
+
+  .tesso-data-table-narrow {
+    display: none;
+    color: var(--muted-foreground);
+    font-size: var(--type-xs);
+    white-space: nowrap;
+  }
+
+  .tesso-table td.tesso-data-table-wide {
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tesso-table td.tesso-data-table-late,
+  .tesso-data-table-late {
+    color: var(--destructive);
+    font-weight: 550;
+  }
+
+  .tesso-data-table-pages {
+    box-sizing: border-box;
+    padding: var(--space-3);
+  }
+
+  .tesso-data-table-wait {
+    display: grid;
+    place-items: center;
+    min-height: 16rem;
+  }
+
+  /* A phone gets the customer, the status, and the amount. The due date moves under the customer. */
+  @container (width < 42rem) {
+    .tesso-data-table .tesso-table .tesso-data-table-wide {
+      display: none;
+    }
+
+    .tesso-data-table-narrow {
+      display: block;
+    }
+
+    .tesso-data-table-search {
+      flex-basis: 100%;
+    }
+
+    .tesso-data-table-list .tesso-table :is(th, td):not(.tesso-sort-header, .tesso-data-table-check, .tesso-data-table-more),
+    .tesso-data-table-list .tesso-table .tesso-sort {
+      padding-inline: calc(var(--space-1) * 1.5);
+    }
+
+    .tesso-data-table-list .tesso-table .tesso-data-table-more {
+      width: auto;
+      padding-inline-end: var(--space-1);
+    }
+  }
+}

@@ -1,0 +1,100 @@
+<template rust:component="Settings">
+  <div class="{{ state.classes() }}">
+    <h1 class="tesso-settings-title" id="tesso-settings-title" tabindex="-1">Settings</h1>
+    <form novalidate on:submit="state.submit(&event)">
+      <section class="tesso-settings-group" aria-labelledby="tesso-settings-profile">
+        <div>
+          <h2 id="tesso-settings-profile">Profile</h2>
+          <p>Who you are and where to reach you.</p>
+        </div>
+        <div class="tesso-settings-fields">
+          <div class="tesso-settings-pair">
+            <Field label="Name" error="{{ state.name_error().into() }}">
+              <Input name="name" autocomplete="name" value="{{ state.draft.name.clone().into() }}"></Input>
+            </Field>
+            <Field label="Email" error="{{ state.email_error().into() }}">
+              <Input name="email" type_name="email" autocomplete="email" value="{{ state.draft.email.clone().into() }}"></Input>
+            </Field>
+          </div>
+          <Field label="About you" help="One or two sentences.">
+            <Textarea name="about" rows="3" value="{{ state.draft.about.clone().into() }}"></Textarea>
+          </Field>
+        </div>
+      </section>
+      <section class="tesso-settings-group" aria-labelledby="tesso-settings-region">
+        <div>
+          <h2 id="tesso-settings-region">Language and dates</h2>
+          <p>How the app reads to you.</p>
+        </div>
+        <div class="tesso-settings-fields">
+          <div class="tesso-settings-pair">
+            <Field label="Language">
+              <Select name="language" value="{{ state.draft.language.clone().into() }}">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+              </Select>
+            </Field>
+            <Field label="Time zone">
+              <Select name="time-zone" value="{{ state.draft.time_zone.clone().into() }}">
+                <option value="America/Los_Angeles">Los Angeles</option>
+                <option value="America/New_York">New York</option>
+                <option value="UTC">UTC</option>
+                <option value="Europe/Paris">Paris</option>
+                <option value="Asia/Tokyo">Tokyo</option>
+              </Select>
+            </Field>
+          </div>
+          <RadioGroup legend="First day of the week" orientation="horizontal">
+            <Radio name="week-start" value="monday" selected="{{ state.draft.week_start.clone() }}">Monday</Radio>
+            <Radio name="week-start" value="sunday" selected="{{ state.draft.week_start.clone() }}">Sunday</Radio>
+          </RadioGroup>
+        </div>
+      </section>
+      <section class="tesso-settings-group" aria-labelledby="tesso-settings-emails">
+        <div>
+          <h2 id="tesso-settings-emails">Emails</h2>
+          <p>Sent to the address above.</p>
+        </div>
+        <div class="tesso-settings-switches">
+          <Field help="When someone writes your name">
+            <Switch checked="{{ state.draft.mentions.clone() }}">Mentions</Switch>
+          </Field>
+          <Field help="On anything you made">
+            <Switch checked="{{ state.draft.comments.clone() }}">Comments</Switch>
+          </Field>
+          <Field help="Every Monday at 9:00">
+            <Switch checked="{{ state.draft.summary.clone() }}">Weekly summary</Switch>
+          </Field>
+        </div>
+      </section>
+      <section class="tesso-settings-group" aria-labelledby="tesso-settings-delete">
+        <div>
+          <h2 id="tesso-settings-delete">Delete account</h2>
+          <p>Download what you need first.</p>
+        </div>
+        <div class="tesso-settings-danger">
+          <p>This deletes your account and everything in it.</p>
+          <button type="button" class="tesso-button tesso-button-danger tesso-button-md" on:click="state.ask_delete()">Delete account</button>
+        </div>
+      </section>
+      <div class="tesso-settings-save" id="tesso-settings-save" class:tesso-settings-save-open="state.changed.get()">
+        <div class="tesso-settings-error" hidden="{{ state.error.get().is_empty() || !state.changed.get() }}">
+          <Alert variant="danger"><span>{{ state.error.get() }}</span></Alert>
+        </div>
+        <p role="status">{{ state.status() }}</p>
+        <div class="tesso-settings-save-buttons" hidden="{{ !state.changed.get() }}">
+          <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" disabled="{{ state.pending.get() }}" on:click="state.discard()">Discard</button>
+          <Button type_name="submit" loading="{{ state.pending.clone() }}">Save changes</Button>
+        </div>
+      </div>
+    </form>
+    <Dialog open="{{ state.confirm_open.clone() }}" title="Delete your account?" description="This deletes everything in it. You cannot undo this." size="sm">
+      <template slot="footer">
+        <button type="button" class="tesso-button tesso-button-secondary tesso-button-md" on:click="state.keep()">Keep account</button>
+        <button type="button" class="tesso-button tesso-button-danger tesso-button-md" on:click="state.delete()">Delete account</button>
+      </template>
+    </Dialog>
+  </div>
+</template>

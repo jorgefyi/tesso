@@ -207,3 +207,13 @@ test("the CLI version matches package.json", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repo, "package.json"), "utf8"));
   assert.equal(PACKAGE_VERSION, pkg.version);
 });
+
+test("list prints components and screens apart", async () => {
+  const io = capture();
+  assert.equal(await run(["list", "--registry", path.join(repo, "registry"), "--cwd", tempDir()], io), 0, io.error());
+  const [components, screens] = io.text().split("Screens from ");
+  assert.match(components, /^Components from /);
+  assert.match(components, /^ {2}button +Button: /m);
+  assert.doesNotMatch(components, /^ {2}sign-in /m);
+  assert.match(screens, /^ {2}sign-in +Sign In: .+\(needs alert, button/m);
+});

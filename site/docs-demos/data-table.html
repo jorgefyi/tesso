@@ -1,0 +1,5 @@
+<div class="docs-demo-stage docs-demo-screen">
+  <DataTable invoices="{{ state.bills.clone().into() }}" on_mark_paid="{{ state.pay_bills.clone() }}" on_delete="{{ state.delete_bills.clone() }}">
+    <template slot="actions"><Button><Icon name="plus"></Icon>New invoice</Button></template>
+  </DataTable>
+</div>

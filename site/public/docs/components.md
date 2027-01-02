@@ -85,3 +85,5 @@ Whole pages made of these components. `add` copies the page and every component 
 | Screen | What it is |
 | --- | --- |
 | [Sign In](/docs/sign-in) | An email, a password, and what your server says about them |
+| [Data Table](/docs/data-table) | A list people can search, filter, sort, select, and page through |
+| [Settings](/docs/settings) | A profile and preferences, with a bar that saves or discards changes |

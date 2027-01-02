@@ -34,7 +34,7 @@
       })();
     </script>
     <!-- docs:titles -->
-<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","empty-state":"Empty State","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","accordion":"Accordion","pagination":"Pagination","separator":"Separator","badge":"Badge","avatar":"Avatar","icon":"Icon","app-shell":"App Shell","sheet":"Sheet","popover":"Popover","sign-in":"Sign In"};</script>
+<script>window.docsTitles = {"start":"Start","tokens":"Tokens","forms":"Forms","routing":"Routing","cli":"CLI","tailwind":"Tailwind","components":"Components","button":"Button","menu":"Menu","link":"Link","theme-toggle":"Theme Toggle","field":"Field","input":"Input","textarea":"Textarea","select":"Select","combobox":"Combobox","checkbox":"Checkbox","radio-group":"Radio Group","switch":"Switch","label":"Label","alert":"Alert","toast":"Toast","tooltip":"Tooltip","progress":"Progress","spinner":"Spinner","skeleton":"Skeleton","empty-state":"Empty State","card":"Card","dialog":"Dialog","tabs":"Tabs","table":"Table","accordion":"Accordion","pagination":"Pagination","separator":"Separator","badge":"Badge","avatar":"Avatar","icon":"Icon","app-shell":"App Shell","sheet":"Sheet","popover":"Popover","sign-in":"Sign In","data-table":"Data Table","settings":"Settings"};</script>
 <!-- /docs:titles -->
     <script>
       // Every page is in this one file. Show only the current one, from the first paint on.
@@ -611,6 +611,8 @@ fusor::template!("web/components/button.html");</pre>
 <h3>Screens</h3>
 <ul>
 <li><a href="/docs/sign-in">Sign In</a></li>
+<li><a href="/docs/data-table">Data Table</a></li>
+<li><a href="/docs/settings">Settings</a></li>
 </ul>
 </div>
 <!-- /docs:index -->
@@ -738,6 +740,8 @@ fusor::template!("web/components/button.html");</pre>
 <p class="docs-side-label" id="nav-screens">Screens</p>
 <nav class="docs-side-nav" aria-labelledby="nav-screens">
 <a class="docs-nav-link" href="/docs/sign-in" aria-current='{{ state.nav_current("sign-in") }}'>Sign In</a>
+<a class="docs-nav-link" href="/docs/data-table" aria-current='{{ state.nav_current("data-table") }}'>Data Table</a>
+<a class="docs-nav-link" href="/docs/settings" aria-current='{{ state.nav_current("settings") }}'>Settings</a>
 </nav>
 </div>
 <!-- /docs:nav -->
@@ -1556,7 +1560,7 @@ history-fallback = ["/projects", "/profile"]</pre>
   <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
 </button>
 </div>
-<p>Prints the components in the registry.</p>
+<p>Prints the components and the <a href="/docs/components#components-screens">screens</a> in the registry, and what each one needs.</p>
 <h2 id="cli-flags">Flags</h2>
 <div class="docs-table">
 <table>
@@ -1732,6 +1736,8 @@ tailwind = "web/app.css"</pre>
 <thead><tr><th>Screen</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><a href="/docs/sign-in">Sign In</a></td><td>An email, a password, and what your server says about them</td></tr>
+<tr><td><a href="/docs/data-table">Data Table</a></td><td>A list people can search, filter, sort, select, and page through</td></tr>
+<tr><td><a href="/docs/settings">Settings</a></td><td>A profile and preferences, with a bar that saves or discards changes</td></tr>
 </tbody>
 </table>
 </div>
@@ -1886,6 +1892,7 @@ tailwind = "web/app.css"</pre>
 <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>label</code></td><td><code>&amp;'static str</code></td><td>required</td><td>The button's text, and the name of the menu</td></tr>
+<tr><td><code>live_label</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>Replaces <code>label</code> while it is not empty. Use it where each menu needs its own name, such as one in every row of a table</td></tr>
 <tr><td><code>trigger</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Shows this on the button instead, such as <code>⋯</code>. Screen readers still read <code>label</code></td></tr>
 <tr><td><code>variant</code></td><td><code>&amp;'static str</code></td><td><code>"secondary"</code></td><td>The button's look: <code>primary</code>, <code>secondary</code>, or <code>quiet</code></td></tr>
 <tr><td><code>size</code></td><td><code>&amp;'static str</code></td><td><code>"md"</code></td><td>The button's size: <code>sm</code>, <code>md</code>, or <code>lg</code></td></tr>
@@ -4349,6 +4356,163 @@ let sign_in: Rc&lt;dyn Fn(Credentials)&gt; = {
 <p>On a wide screen, a pattern in your <code>--primary</code> color fills the other half. Put a picture there, or delete <code>tesso-sign-in-art</code> from the template and the page has one column.</p>
 <h2 id="sign-in-notes">Notes</h2>
 <p>It marks nothing wrong until someone tries to sign in. Then it puts the focus on the first field that needs care.</p>
+</section>
+
+<section data-page="data-table">
+<div class="docs-header">
+<h1 class="docs-title">Data Table</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/data-table.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A whole page for a list: tabs for each status, search, sorting, selecting, actions for each row, and pages. The list here is invoices. Change it to what your app has.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add data-table</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage docs-demo-screen">
+  <DataTable invoices="{{ state.bills.clone().into() }}" on_mark_paid="{{ state.pay_bills.clone() }}" on_delete="{{ state.delete_bills.clone() }}">
+    <template slot="actions"><Button><Icon name="plus"></Icon>New invoice</Button></template>
+  </DataTable>
+</div>
+<div class="code-wrap">
+<pre>&lt;DataTable invoices="&#123;&#123; state.invoices.clone().into() }}" on_mark_paid="&#123;&#123; state.mark_paid.clone() }}" on_delete="&#123;&#123; state.delete.clone() }}"&gt;
+  &lt;template slot="actions"&gt;&lt;Button&gt;&lt;Icon name="plus"&gt;&lt;/Icon&gt;New invoice&lt;/Button&gt;&lt;/template&gt;
+&lt;/DataTable&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="data-table-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>invoices</code></td><td><code>Live&lt;Vec&lt;Invoice&gt;&gt;</code></td><td>required</td><td>The whole list, in any order</td></tr>
+<tr><td><code>loading</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Shows a spinner while there is nothing in the list yet</td></tr>
+<tr><td><code>on_mark_paid</code></td><td><code>OnInvoices</code></td><td>required</td><td>Runs with the ids to mark as paid</td></tr>
+<tr><td><code>on_delete</code></td><td><code>OnInvoices</code></td><td>required</td><td>Runs with the ids to delete, after people confirm</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>OnInvoices</code> is <code>Rc&lt;dyn Fn(Vec&lt;String&gt;)&gt;</code>. What you put in the <code>actions</code> slot goes beside the title.</p>
+<h2 id="data-table-connect-it-to-your-data">Connect it to your data</h2>
+<p>The page does not change the list itself. It calls you with the ids, and shows the list again when your signal changes:</p>
+<div class="code-wrap">
+<pre>use crate::data_table::{DataTable, Invoice, OnInvoices, Status};
+
+let invoices = signal(Vec::&lt;Invoice&gt;::new());
+let mark_paid: OnInvoices = {
+    let invoices = invoices.clone();
+    Rc::new(move |ids| {
+        invoices.update(|invoices| {
+            for invoice in invoices.iter_mut().filter(|invoice| ids.contains(&amp;invoice.id)) {
+                invoice.status = Status::Paid;
+            }
+        });
+    })
+};</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<h2 id="data-table-make-it-yours">Make it yours</h2>
+<p>1. Change <code>Invoice</code> and <code>Status</code> in <code>src/data_table.rs</code> to your own data. 2. Change <code>find_invoices</code> in the same file. It decides what a tab and a search show, and how each column sorts. 3. Change the tabs and the columns in <code>web/components/screens/data_table.html</code>.</p>
+<p>Columns with the class <code>tesso-data-table-wide</code> hide where there is little room. The due date then shows under the customer.</p>
+<p>It searches and sorts in the browser, which is fine for some thousand rows. For more, ask your server for one page at a time.</p>
+<h2 id="data-table-notes">Notes</h2>
+<p>The box in the first column selects the page you see. The selection stays when you go to another page, and clears when you change tabs, so nobody deletes rows they can no longer see.</p>
+<p>It goes well inside an <a href="/docs/app-shell">App Shell</a>.</p>
+</section>
+
+<section data-page="settings">
+<div class="docs-header">
+<h1 class="docs-title">Settings</h1>
+<a class="docs-md-view tesso-button tesso-button-secondary tesso-button-sm" href="/docs/settings.md">
+  <span class="copy-icon copy-icon-markdown" aria-hidden="true"></span>
+  View Markdown
+</a>
+</div>
+<p>A whole settings page: a profile, language and dates, emails, and a way to delete the account. A bar with Save and Discard shows when something changed.</p>
+<div class="code-wrap">
+<pre>npx tesso-ui add settings</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<div class="docs-demo">
+<div class="docs-demo-stage docs-demo-screen">
+  <Settings saved="{{ state.profile.clone().into() }}" on_save="{{ state.save_profile.clone() }}" pending="{{ state.saving_profile.clone().into() }}" on_delete="{{ state.noop.clone() }}"></Settings>
+</div>
+<div class="code-wrap">
+<pre>&lt;Settings
+  saved="&#123;&#123; state.profile.clone().into() }}"
+  on_save="&#123;&#123; state.save_profile.clone() }}"
+  pending="&#123;&#123; state.saving.clone().into() }}"
+  error="&#123;&#123; state.save_error.clone().into() }}"
+  on_delete="&#123;&#123; state.delete_account.clone() }}"
+&gt;&lt;/Settings&gt;</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+</div>
+<h2 id="settings-inputs">Inputs</h2>
+<div class="docs-table">
+<table>
+<thead><tr><th>Input</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>saved</code></td><td><code>Live&lt;Profile&gt;</code></td><td>required</td><td>The settings as they are on your server</td></tr>
+<tr><td><code>on_save</code></td><td><code>Rc&lt;dyn Fn(Profile)&gt;</code></td><td>required</td><td>Runs with the new settings when they are valid</td></tr>
+<tr><td><code>pending</code></td><td><code>Live&lt;bool&gt;</code></td><td><code>false.into()</code></td><td>Set it while you wait for the server. The button shows a spinner and the form cannot be sent twice</td></tr>
+<tr><td><code>error</code></td><td><code>Live&lt;String&gt;</code></td><td><code>String::new().into()</code></td><td>What went wrong, above the buttons</td></tr>
+<tr><td><code>on_delete</code></td><td><code>Rc&lt;dyn Fn()&gt;</code></td><td>required</td><td>Runs after people confirm that they want to delete the account</td></tr>
+<tr><td><code>class</code></td><td><code>&amp;'static str</code></td><td><code>""</code></td><td>Extra classes added to the root element</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="settings-connect-it-to-your-server">Connect it to your server</h2>
+<p>People edit a draft, and <code>saved</code> stays as it was until you change it. Set it when your server has the new settings, and the bar goes away:</p>
+<div class="code-wrap">
+<pre>use crate::settings::{Profile, Settings};
+
+let save_profile: Rc&lt;dyn Fn(Profile)&gt; = {
+    let (profile, saving, save_error) = (profile.clone(), saving.clone(), save_error.clone());
+    Rc::new(move |new| {
+        saving.set(true);
+        save_error.set(String::new());
+        let (profile, saving, save_error) = (profile.clone(), saving.clone(), save_error.clone());
+        wasm_bindgen_futures::spawn_local(async move {
+            match api::save_profile(&amp;new).await {
+                Ok(()) =&gt; profile.set(new),
+                Err(message) =&gt; save_error.set(message),
+            }
+            saving.set(false);
+        });
+    })
+};</pre>
+<button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
+  <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
+  <span class="copy-icon copy-icon-check" aria-hidden="true" hidden data-copy-done></span>
+</button>
+</div>
+<p><code>api::save_profile</code> is your own function. You can set <code>saved</code> late, when the settings arrive. It fills the form, but does not replace what someone typed.</p>
+<h2 id="settings-make-it-yours">Make it yours</h2>
+<p>To add a setting, put it in <code>Profile</code> and <code>Draft</code> in <code>src/settings.rs</code>, and give it a control in <code>web/components/screens/settings.html</code>. The languages and time zones are in the same template.</p>
+<h2 id="settings-notes">Notes</h2>
+<p>It marks nothing wrong until someone tries to save. Then it puts the focus on the first field that needs care.</p>
+<p>It goes well inside an <a href="/docs/app-shell">App Shell</a>.</p>
 </section>
 <!-- /docs:pages -->
             </div>

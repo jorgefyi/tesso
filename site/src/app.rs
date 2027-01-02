@@ -49,6 +49,8 @@ use crate::pagination::{Pagination, page_range};
 use crate::accordion::Accordion;
 use crate::accordion_item::AccordionItem;
 use crate::sign_in::{Credentials, SignIn};
+use crate::data_table::{self, DataTable, Status};
+use crate::settings::{Profile, Settings};
 
 #[derive(Clone, PartialEq)]
 struct Invoice {
@@ -124,6 +126,12 @@ struct App {
     signing_in: Signal<bool>,
     sign_in_error: Signal<String>,
     sign_in: Rc<dyn Fn(Credentials)>,
+    bills: Signal<Vec<data_table::Invoice>>,
+    pay_bills: data_table::OnInvoices,
+    delete_bills: data_table::OnInvoices,
+    profile: Signal<Profile>,
+    saving_profile: Signal<bool>,
+    save_profile: Rc<dyn Fn(Profile)>,
     close_dialog: Rc<dyn Fn()>,
     noop: Rc<dyn Fn()>,
     email: Signal<String>,
@@ -181,6 +189,45 @@ impl App {
                 });
             }) as Rc<dyn Fn(Credentials)>
         };
+        let bills = signal(bills());
+        let pay_bills = {
+            let bills = bills.clone();
+            Rc::new(move |ids: Vec<String>| {
+                bills.update(|bills| {
+                    for bill in bills.iter_mut().filter(|bill| ids.contains(&bill.id)) {
+                        bill.status = Status::Paid;
+                    }
+                });
+            }) as data_table::OnInvoices
+        };
+        let delete_bills = {
+            let bills = bills.clone();
+            Rc::new(move |ids: Vec<String>| bills.update(|bills| bills.retain(|bill| !ids.contains(&bill.id)))) as data_table::OnInvoices
+        };
+        let profile = signal(Profile {
+            name: "Ines Moreau".into(),
+            email: "ines@example.com".into(),
+            about: "I keep the books at a small studio.".into(),
+            language: "en".into(),
+            time_zone: "Europe/Paris".into(),
+            week_start: "monday".into(),
+            mentions: true,
+            comments: true,
+            summary: false,
+        });
+        let saving_profile = signal(false);
+        // Pretends to ask a server that says yes.
+        let save_profile = {
+            let (saved, pending) = (profile.clone(), saving_profile.clone());
+            Rc::new(move |new: Profile| {
+                pending.set(true);
+                let (saved, pending) = (saved.clone(), pending.clone());
+                after(700, move || {
+                    saved.set(new);
+                    pending.set(false);
+                });
+            }) as Rc<dyn Fn(Profile)>
+        };
         let noop = Rc::new(|| {}) as Rc<dyn Fn()>;
         let toast_open = signal(false);
         let show_toast = {
@@ -219,6 +266,12 @@ impl App {
             signing_in,
             sign_in_error,
             sign_in,
+            bills,
+            pay_bills,
+            delete_bills,
+            profile,
+            saving_profile,
+            save_profile,
             close_dialog,
             noop,
             email: signal(String::new()),
@@ -350,6 +403,34 @@ impl App {
     fn nav_current(&self, page: &str) -> Option<&'static str> {
         (self.route.strip_prefix("/docs/") == Some(page)).then_some("page")
     }
+}
+
+/// What the Data Table demo starts with.
+fn bills() -> Vec<data_table::Invoice> {
+    use Status::{Draft, Overdue, Paid, Sent};
+    [
+        ("INV-1048", "Atlas Cycles", "2026-12-30", "2027-01-29", 184_000, Sent),
+        ("INV-1047", "Copper & Pine", "2026-12-28", "2027-01-27", 47_500, Draft),
+        ("INV-1046", "Juniper Books", "2026-12-22", "2027-01-21", 92_000, Paid),
+        ("INV-1045", "Harbor Ceramics", "2026-12-18", "2027-01-17", 326_000, Sent),
+        ("INV-1044", "Morrow Coffee", "2026-12-15", "2027-01-14", 91_025, Paid),
+        ("INV-1043", "Field Notes Press", "2026-12-11", "2027-01-10", 158_000, Sent),
+        ("INV-1042", "Lantern Theatre", "2026-12-04", "2026-12-28", 240_000, Overdue),
+        ("INV-1041", "Atlas Cycles", "2026-12-02", "2027-01-01", 64_000, Overdue),
+        ("INV-1040", "Oak Street Clinic", "2026-11-30", "2026-12-30", 412_000, Paid),
+        ("INV-1039", "Tidewater Supply", "2026-11-24", "2026-12-24", 78_050, Overdue),
+        ("INV-1038", "Juniper Books", "2026-11-20", "2026-12-20", 92_000, Paid),
+        ("INV-1037", "Copper & Pine", "2026-11-17", "2026-12-17", 130_500, Paid),
+    ]
+    .map(|(id, customer, issued, due, cents, status)| data_table::Invoice {
+        id: id.into(),
+        customer: customer.into(),
+        issued: issued.into(),
+        due: due.into(),
+        cents,
+        status,
+    })
+    .into()
 }
 
 fn after(delay: i32, action: impl FnOnce() + 'static) {

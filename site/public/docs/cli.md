@@ -119,7 +119,7 @@ To compare with another registry, pass `--registry` with a URL or a local folder
 npx tesso-ui list
 ```
 
-Prints the components in the registry.
+Prints the components and the [screens](/docs/components#components-screens) in the registry, and what each one needs.
 
 ## Flags
 

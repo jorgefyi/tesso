@@ -16,7 +16,7 @@ export const GROUPS = {
   Feedback: ["alert", "toast", "tooltip", "progress", "spinner", "skeleton", "empty-state"],
   Structure: ["card", "dialog", "tabs", "table", "accordion", "pagination", "separator", "badge", "avatar", "icon"],
   Layout: ["app-shell", "sheet", "popover"],
-  Screens: ["sign-in"],
+  Screens: ["sign-in", "data-table", "settings"],
 };
 const COMPONENTS = Object.values(GROUPS).flat();
 export const PAGES = [...GUIDE, "components", ...COMPONENTS];
