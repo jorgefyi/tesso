@@ -38,19 +38,22 @@ test("theme-color is the starter background in each theme", () => {
   assert.ok(read("src/theme.rs").includes(`if theme == "dark" { "${dark}" } else { "${light}" }`));
 });
 
+/** The ring follows `--primary`. */
+const color = (colors, id) => parseOklch(colors[/^var\(--(.+)\)$/.exec(colors[id])?.[1] ?? id]);
+
 test("starter control outlines and the focus ring have 3:1 contrast on every surface", () => {
   for (const colors of [LIGHT_COLORS, DARK_COLORS]) {
     for (const line of ["input", "ring"]) {
       for (const surface of ["background", "card", "popover", "muted"]) {
-        const ratio = contrastRatio(parseOklch(colors[line]), parseOklch(colors[surface]));
+        const ratio = contrastRatio(color(colors, line), color(colors, surface));
         assert.ok(ratio >= 3, `--${line} ${colors[line]} on --${surface} is ${ratio.toFixed(2)}:1`);
       }
     }
   }
 });
 
-test("starter status colors have 4.5:1 contrast with their text", () => {
-  assert.deepEqual(STATUS_CONTRAST_PAIRS.map(([, id]) => id), ["success", "warning", "info"]);
+test("starter status colors have 4.5:1 contrast as text on a card", () => {
+  assert.deepEqual(STATUS_CONTRAST_PAIRS.map(([id]) => id), ["success", "warning", "info", "destructive"]);
   for (const [theme, colors] of Object.entries({ light: LIGHT_COLORS, dark: DARK_COLORS })) {
     for (const [text, id] of STATUS_CONTRAST_PAIRS) {
       const ratio = contrastRatio(parseOklch(colors[text]), parseOklch(colors[id]));

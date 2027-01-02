@@ -83,14 +83,15 @@ Component styles are in `@layer components`, so any rule outside a layer wins ov
 
 `add` does this for the button rule that `fusor new` writes, and tells you about any others. [doctor](/docs/cli#cli-doctor) finds them later.
 
-## Use the page colors
+## Use the page colors and font
 
-Components read the tokens on their own. Your page needs to ask for them:
+Components read the color tokens on their own, and take the font of the page. Your page needs to ask for both:
 
 ```
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--type-family);
 }
 ```
 

@@ -237,14 +237,14 @@ test("check reads valid CSS around the theme blocks", () => {
   ]) {
     assert.deepEqual(errors(css), []);
   }
-  assert.equal(rootCustomProperties(`@charset "utf-8";\n${starter}`).length, 44);
+  assert.equal(rootCustomProperties(`@charset "utf-8";\n${starter}`).length, 52);
 });
 
 test("check warns about faint outlines without failing", async () => {
   const warnings = (css) => checkTokensCss(css, { outFile: "tokens.css", prefix: "" }).warnings;
   assert.deepEqual(warnings(starter), []);
-  assert.deepEqual(warnings(root("input", "oklch(88% 0 0)")), ["--input on --background in :root is 1.22:1. Use at least 3:1 so people can see control outlines."]);
-  assert.match(warnings(dark("--ring: oklch(30% 0 0);").replace("--ring: oklch(55.6% 0 0);\n  --secondary: oklch(26.9%", "--secondary: oklch(26.9%"))[0], /^--ring on --card in \.dark/);
+  assert.deepEqual(warnings(root("input", "oklch(88% 0 0)")), ["--input on --background in :root is 1.40:1. Use at least 3:1 so people can see control outlines."]);
+  assert.match(warnings(starter.replace(/(\.dark \{[\s\S]*--ring: )[^;]+/, "$1oklch(30% 0 0)"))[0], /^--ring on --popover in \.dark/);
   const app = project({ "public/tokens.css": root("input", "oklch(88% 0 0)") });
   const { code, out } = await tesso(app.cwd, "check");
   assert.equal(code, 0);

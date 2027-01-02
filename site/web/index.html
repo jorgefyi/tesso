@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="oklch(94.5% 0 0)" />
+    <meta name="theme-color" content="oklch(99.2% 0.002 262)" />
     <meta
       name="description"
       content="Tesso copies accessible components and plain CSS design tokens into your Fusor app. You own the code and edit it."
@@ -27,8 +27,8 @@
           meta.setAttribute(
             "content",
             document.documentElement.classList.contains("dark")
-              ? "oklch(14.5% 0 0)"
-              : "oklch(94.5% 0 0)"
+              ? "oklch(16.5% 0.012 262)"
+              : "oklch(99.2% 0.002 262)"
           );
         }
       })();
@@ -252,7 +252,7 @@ fusor::template!("web/components/button.html");</pre>
     gap: var(--space-1);
     padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: var(--corner-wide);
+    border-radius: var(--radius);
     background-color: var(--background);
     color: var(--foreground);
     box-shadow: inset 0 0 0 1px var(--border);
@@ -390,7 +390,7 @@ fusor::template!("web/components/button.html");</pre>
   .tesso-button-lg {
     gap: calc(var(--space-1) * 1.5);
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--corner-wider);
+    border-radius: var(--radius);
     font-size: var(--type-lg);
     line-height: calc(var(--type-lg) * var(--lead-tight));
   }
@@ -439,7 +439,7 @@ fusor::template!("web/components/button.html");</pre>
               <div class="step-copy">
                 <h2>Change a token and every component follows.</h2>
                 <p>
-                  <code>public/tokens.css</code> holds 44 CSS variables. This page reads the same
+                  <code>public/tokens.css</code> holds 52 CSS variables. This page reads the same
                   file your app gets, so these sliders restyle the page too.
                 </p>
               </div>
@@ -454,13 +454,13 @@ fusor::template!("web/components/button.html");</pre>
               <div class="panel editor" data-token-editor>
                 <div class="editor-controls">
                   <div class="editor-fields">
-                    <label class="slider"><span>Lightness</span><input type="range" min="0" max="100" step="0.5" value="20.5" data-edit="l" /></label>
-                    <label class="slider"><span>Chroma</span><input type="range" min="0" max="0.3" step="0.005" value="0" data-edit="c" /></label>
-                    <label class="slider"><span>Hue</span><input type="range" min="0" max="360" step="1" value="0" data-edit="h" /></label>
+                    <label class="slider"><span>Lightness</span><input type="range" min="0" max="100" step="0.5" value="24" data-edit="l" /></label>
+                    <label class="slider"><span>Chroma</span><input type="range" min="0" max="0.3" step="0.005" value="0.015" data-edit="c" /></label>
+                    <label class="slider"><span>Hue</span><input type="range" min="0" max="360" step="1" value="262" data-edit="h" /></label>
                     <label class="slider"><span>Radius</span><input type="range" min="0.125" max="1.5" step="0.0625" value="0.625" data-edit="radius" /></label>
                   </div>
                   <div class="code-wrap">
-                    <pre data-edit-css>--primary: oklch(20.5% 0 0);
+                    <pre data-edit-css>--primary: oklch(24% 0.015 262);
 --radius: 0.625rem;</pre>
                     <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
                       <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
@@ -509,8 +509,8 @@ fusor::template!("web/components/button.html");</pre>
                     <code>npx tesso-ui check</code>
                     <span class="check-result" role="status" data-check-result>Pass</span>
                   </div>
-                  <p class="check-sample"><span>Text on primary</span> <output data-check-ratio>17.16:1</output></p>
-                  <pre data-check-output>ok: public/tokens.css has 44 tokens; foreground and background pairs meet WCAG AA 4.5:1 on :root and .dark</pre>
+                  <p class="check-sample"><span>Text on primary</span> <output data-check-ratio>15.99:1</output></p>
+                  <pre data-check-output>ok: public/tokens.css has 52 tokens; foreground and background pairs meet WCAG AA 4.5:1 on :root and .dark</pre>
                 </div>
               </div>
             </div>
@@ -819,12 +819,13 @@ fusor::template!("web/index.html");</pre>
 </button>
 </div>
 <p><code>add</code> does this for the button rule that <code>fusor new</code> writes, and tells you about any others. <a href="/docs/cli#cli-doctor">doctor</a> finds them later.</p>
-<h2 id="start-use-the-page-colors">Use the page colors</h2>
-<p>Components read the tokens on their own. Your page needs to ask for them:</p>
+<h2 id="start-use-the-page-colors-and-font">Use the page colors and font</h2>
+<p>Components read the color tokens on their own, and take the font of the page. Your page needs to ask for both:</p>
 <div class="code-wrap">
 <pre>body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--type-family);
 }</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
   <span class="copy-icon copy-icon-copy" aria-hidden="true" data-copy-idle></span>
@@ -871,7 +872,7 @@ fusor::template!("web/index.html");</pre>
   View Markdown
 </a>
 </div>
-<p>Tokens are 44 CSS variables in <code>public/tokens.css</code>. Components read them, so one edit changes every component that uses it. There is no build step: edit the file, run <code>check</code>, and commit it.</p>
+<p>Tokens are 52 CSS variables in <code>public/tokens.css</code>. Components read them, so one edit changes every component that uses it. There is no build step: edit the file, run <code>check</code>, and commit it.</p>
 <div class="code-wrap">
 <pre>npx tesso-ui check</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>
@@ -885,27 +886,28 @@ fusor::template!("web/index.html");</pre>
 <table>
 <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead>
 <tbody>
-<tr><td><code>--background</code></td><td><span class="swatch" style="background:oklch(94.5% 0 0)" aria-hidden="true"></span><code>oklch(94.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(14.5% 0 0)" aria-hidden="true"></span><code>oklch(14.5% 0 0)</code></td><td>Page</td></tr>
-<tr><td><code>--foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Body text</td></tr>
-<tr><td><code>--card</code></td><td><span class="swatch" style="background:oklch(99% 0 0)" aria-hidden="true"></span><code>oklch(99% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Cards and panels</td></tr>
-<tr><td><code>--card-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on cards</td></tr>
-<tr><td><code>--popover</code></td><td><span class="swatch" style="background:oklch(100% 0 0)" aria-hidden="true"></span><code>oklch(100% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Dialogs and toasts</td></tr>
-<tr><td><code>--popover-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on popovers</td></tr>
-<tr><td><code>--primary</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Main action</td></tr>
-<tr><td><code>--primary-foreground</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td>Text on primary, destructive, and the status colors</td></tr>
-<tr><td><code>--secondary</code></td><td><span class="swatch" style="background:oklch(96% 0 0)" aria-hidden="true"></span><code>oklch(96% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Secondary action</td></tr>
-<tr><td><code>--secondary-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on secondary</td></tr>
-<tr><td><code>--muted</code></td><td><span class="swatch" style="background:oklch(96% 0 0)" aria-hidden="true"></span><code>oklch(96% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Quiet surfaces</td></tr>
-<tr><td><code>--muted-foreground</code></td><td><span class="swatch" style="background:oklch(43.9% 0 0)" aria-hidden="true"></span><code>oklch(43.9% 0 0)</code></td><td><span class="swatch" style="background:oklch(70.8% 0 0)" aria-hidden="true"></span><code>oklch(70.8% 0 0)</code></td><td>Captions and metadata</td></tr>
-<tr><td><code>--accent</code></td><td><span class="swatch" style="background:oklch(96% 0 0)" aria-hidden="true"></span><code>oklch(96% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Hover surface for your own UI</td></tr>
-<tr><td><code>--accent-foreground</code></td><td><span class="swatch" style="background:oklch(20.5% 0 0)" aria-hidden="true"></span><code>oklch(20.5% 0 0)</code></td><td><span class="swatch" style="background:oklch(98.5% 0 0)" aria-hidden="true"></span><code>oklch(98.5% 0 0)</code></td><td>Text on accent</td></tr>
-<tr><td><code>--destructive</code></td><td><span class="swatch" style="background:oklch(57.7% 0.245 27.325)" aria-hidden="true"></span><code>oklch(57.7% 0.245 27.325)</code></td><td><span class="swatch" style="background:oklch(70.4% 0.191 22.216)" aria-hidden="true"></span><code>oklch(70.4% 0.191 22.216)</code></td><td>Danger action</td></tr>
-<tr><td><code>--border</code></td><td><span class="swatch" style="background:oklch(88% 0 0)" aria-hidden="true"></span><code>oklch(88% 0 0)</code></td><td><span class="swatch" style="background:oklch(26.9% 0 0)" aria-hidden="true"></span><code>oklch(26.9% 0 0)</code></td><td>Lines and outlines</td></tr>
-<tr><td><code>--input</code></td><td><span class="swatch" style="background:oklch(62% 0 0)" aria-hidden="true"></span><code>oklch(62% 0 0)</code></td><td><span class="swatch" style="background:oklch(55% 0 0)" aria-hidden="true"></span><code>oklch(55% 0 0)</code></td><td>Outlines of Input, Textarea, Select, and Switch. At least 3:1 on every surface</td></tr>
-<tr><td><code>--ring</code></td><td><span class="swatch" style="background:oklch(55.6% 0 0)" aria-hidden="true"></span><code>oklch(55.6% 0 0)</code></td><td><span class="swatch" style="background:oklch(55.6% 0 0)" aria-hidden="true"></span><code>oklch(55.6% 0 0)</code></td><td>Focus ring</td></tr>
-<tr><td><code>--success</code></td><td><span class="swatch" style="background:oklch(50.8% 0.118 165.612)" aria-hidden="true"></span><code>oklch(50.8% 0.118 165.612)</code></td><td><span class="swatch" style="background:oklch(76.5% 0.177 163.223)" aria-hidden="true"></span><code>oklch(76.5% 0.177 163.223)</code></td><td>Something worked</td></tr>
-<tr><td><code>--warning</code></td><td><span class="swatch" style="background:oklch(55.5% 0.163 48.998)" aria-hidden="true"></span><code>oklch(55.5% 0.163 48.998)</code></td><td><span class="swatch" style="background:oklch(82.8% 0.189 84.429)" aria-hidden="true"></span><code>oklch(82.8% 0.189 84.429)</code></td><td>Something needs care</td></tr>
-<tr><td><code>--info</code></td><td><span class="swatch" style="background:oklch(54.6% 0.245 262.881)" aria-hidden="true"></span><code>oklch(54.6% 0.245 262.881)</code></td><td><span class="swatch" style="background:oklch(70.7% 0.165 254.624)" aria-hidden="true"></span><code>oklch(70.7% 0.165 254.624)</code></td><td>Neutral notice</td></tr>
+<tr><td><code>--background</code></td><td><span class="swatch" style="background:oklch(99.2% 0.002 262)" aria-hidden="true"></span><code>oklch(99.2% 0.002 262)</code></td><td><span class="swatch" style="background:oklch(16.5% 0.012 262)" aria-hidden="true"></span><code>oklch(16.5% 0.012 262)</code></td><td>Page</td></tr>
+<tr><td><code>--foreground</code></td><td><span class="swatch" style="background:oklch(22% 0.015 262)" aria-hidden="true"></span><code>oklch(22% 0.015 262)</code></td><td><span class="swatch" style="background:oklch(95% 0.005 262)" aria-hidden="true"></span><code>oklch(95% 0.005 262)</code></td><td>Body text</td></tr>
+<tr><td><code>--card</code></td><td><span class="swatch" style="background:oklch(100% 0 0)" aria-hidden="true"></span><code>oklch(100% 0 0)</code></td><td><span class="swatch" style="background:oklch(19.5% 0.013 262)" aria-hidden="true"></span><code>oklch(19.5% 0.013 262)</code></td><td>Cards and panels</td></tr>
+<tr><td><code>--card-foreground</code></td><td><span class="swatch" style="background:oklch(22% 0.015 262)" aria-hidden="true"></span><code>oklch(22% 0.015 262)</code></td><td><span class="swatch" style="background:oklch(95% 0.005 262)" aria-hidden="true"></span><code>oklch(95% 0.005 262)</code></td><td>Text on cards</td></tr>
+<tr><td><code>--popover</code></td><td><span class="swatch" style="background:oklch(100% 0 0)" aria-hidden="true"></span><code>oklch(100% 0 0)</code></td><td><span class="swatch" style="background:oklch(22.5% 0.015 262)" aria-hidden="true"></span><code>oklch(22.5% 0.015 262)</code></td><td>Menus, dialogs, and toasts</td></tr>
+<tr><td><code>--popover-foreground</code></td><td><span class="swatch" style="background:oklch(22% 0.015 262)" aria-hidden="true"></span><code>oklch(22% 0.015 262)</code></td><td><span class="swatch" style="background:oklch(95% 0.005 262)" aria-hidden="true"></span><code>oklch(95% 0.005 262)</code></td><td>Text on popovers</td></tr>
+<tr><td><code>--primary</code></td><td><span class="swatch" style="background:oklch(24% 0.015 262)" aria-hidden="true"></span><code>oklch(24% 0.015 262)</code></td><td><span class="swatch" style="background:oklch(95% 0.005 262)" aria-hidden="true"></span><code>oklch(95% 0.005 262)</code></td><td>Main action, and whatever is current</td></tr>
+<tr><td><code>--primary-foreground</code></td><td><span class="swatch" style="background:oklch(99% 0.005 262)" aria-hidden="true"></span><code>oklch(99% 0.005 262)</code></td><td><span class="swatch" style="background:oklch(17% 0.03 262)" aria-hidden="true"></span><code>oklch(17% 0.03 262)</code></td><td>Text on primary</td></tr>
+<tr><td><code>--secondary</code></td><td><span class="swatch" style="background:oklch(100% 0 0)" aria-hidden="true"></span><code>oklch(100% 0 0)</code></td><td><span class="swatch" style="background:oklch(22.5% 0.015 262)" aria-hidden="true"></span><code>oklch(22.5% 0.015 262)</code></td><td>Secondary action, with a <code>--border</code> outline</td></tr>
+<tr><td><code>--secondary-foreground</code></td><td><span class="swatch" style="background:oklch(22% 0.015 262)" aria-hidden="true"></span><code>oklch(22% 0.015 262)</code></td><td><span class="swatch" style="background:oklch(95% 0.005 262)" aria-hidden="true"></span><code>oklch(95% 0.005 262)</code></td><td>Text on secondary</td></tr>
+<tr><td><code>--muted</code></td><td><span class="swatch" style="background:oklch(97% 0.004 262)" aria-hidden="true"></span><code>oklch(97% 0.004 262)</code></td><td><span class="swatch" style="background:oklch(21.5% 0.014 262)" aria-hidden="true"></span><code>oklch(21.5% 0.014 262)</code></td><td>Quiet surfaces</td></tr>
+<tr><td><code>--muted-foreground</code></td><td><span class="swatch" style="background:oklch(47% 0.018 262)" aria-hidden="true"></span><code>oklch(47% 0.018 262)</code></td><td><span class="swatch" style="background:oklch(73% 0.016 262)" aria-hidden="true"></span><code>oklch(73% 0.016 262)</code></td><td>Captions and metadata</td></tr>
+<tr><td><code>--accent</code></td><td><span class="swatch" style="background:oklch(95% 0.006 262)" aria-hidden="true"></span><code>oklch(95% 0.006 262)</code></td><td><span class="swatch" style="background:oklch(26% 0.017 262)" aria-hidden="true"></span><code>oklch(26% 0.017 262)</code></td><td>Hover surface</td></tr>
+<tr><td><code>--accent-foreground</code></td><td><span class="swatch" style="background:oklch(22% 0.015 262)" aria-hidden="true"></span><code>oklch(22% 0.015 262)</code></td><td><span class="swatch" style="background:oklch(95% 0.005 262)" aria-hidden="true"></span><code>oklch(95% 0.005 262)</code></td><td>Text on accent</td></tr>
+<tr><td><code>--destructive</code></td><td><span class="swatch" style="background:oklch(51% 0.19 27)" aria-hidden="true"></span><code>oklch(51% 0.19 27)</code></td><td><span class="swatch" style="background:oklch(72% 0.16 24)" aria-hidden="true"></span><code>oklch(72% 0.16 24)</code></td><td>Danger action, and error text</td></tr>
+<tr><td><code>--destructive-foreground</code></td><td><span class="swatch" style="background:oklch(99% 0.005 27)" aria-hidden="true"></span><code>oklch(99% 0.005 27)</code></td><td><span class="swatch" style="background:oklch(17% 0.03 27)" aria-hidden="true"></span><code>oklch(17% 0.03 27)</code></td><td>Text on destructive</td></tr>
+<tr><td><code>--border</code></td><td><span class="swatch" style="background:oklch(90.5% 0.008 262)" aria-hidden="true"></span><code>oklch(90.5% 0.008 262)</code></td><td><span class="swatch" style="background:oklch(30% 0.018 262)" aria-hidden="true"></span><code>oklch(30% 0.018 262)</code></td><td>Lines and outlines</td></tr>
+<tr><td><code>--input</code></td><td><span class="swatch" style="background:oklch(64% 0.016 262)" aria-hidden="true"></span><code>oklch(64% 0.016 262)</code></td><td><span class="swatch" style="background:oklch(56% 0.02 262)" aria-hidden="true"></span><code>oklch(56% 0.02 262)</code></td><td>Outlines of form controls. At least 3:1 on every surface</td></tr>
+<tr><td><code>--ring</code></td><td><code>var(--primary)</code></td><td><code>var(--primary)</code></td><td>Focus ring</td></tr>
+<tr><td><code>--success</code></td><td><span class="swatch" style="background:oklch(44% 0.1 158)" aria-hidden="true"></span><code>oklch(44% 0.1 158)</code></td><td><span class="swatch" style="background:oklch(78% 0.13 158)" aria-hidden="true"></span><code>oklch(78% 0.13 158)</code></td><td>Something worked</td></tr>
+<tr><td><code>--warning</code></td><td><span class="swatch" style="background:oklch(50% 0.12 68)" aria-hidden="true"></span><code>oklch(50% 0.12 68)</code></td><td><span class="swatch" style="background:oklch(82% 0.13 78)" aria-hidden="true"></span><code>oklch(82% 0.13 78)</code></td><td>Something needs care</td></tr>
+<tr><td><code>--info</code></td><td><span class="swatch" style="background:oklch(45% 0.09 232)" aria-hidden="true"></span><code>oklch(45% 0.09 232)</code></td><td><span class="swatch" style="background:oklch(78% 0.09 232)" aria-hidden="true"></span><code>oklch(78% 0.09 232)</code></td><td>Neutral notice</td></tr>
 </tbody>
 </table>
 </div>
@@ -915,25 +917,26 @@ fusor::template!("web/index.html");</pre>
 <table>
 <thead><tr><th>Text</th><th>Surface</th><th>Light</th><th>Dark</th></tr></thead>
 <tbody>
-<tr><td><code>--foreground</code></td><td><code>--background</code></td><td>15.25:1</td><td>18.96:1</td></tr>
-<tr><td><code>--card-foreground</code></td><td><code>--card</code></td><td>17.41:1</td><td>17.16:1</td></tr>
-<tr><td><code>--popover-foreground</code></td><td><code>--popover</code></td><td>17.91:1</td><td>17.16:1</td></tr>
-<tr><td><code>--primary-foreground</code></td><td><code>--primary</code></td><td>17.16:1</td><td>17.16:1</td></tr>
-<tr><td><code>--secondary-foreground</code></td><td><code>--secondary</code></td><td>15.95:1</td><td>14.48:1</td></tr>
-<tr><td><code>--muted-foreground</code></td><td><code>--muted</code></td><td>6.94:1</td><td>5.83:1</td></tr>
-<tr><td><code>--accent-foreground</code></td><td><code>--accent</code></td><td>15.95:1</td><td>14.48:1</td></tr>
-<tr><td><code>--primary-foreground</code></td><td><code>--destructive</code></td><td>4.56:1</td><td>6.19:1</td></tr>
+<tr><td><code>--foreground</code></td><td><code>--background</code></td><td>16.92:1</td><td>16.65:1</td></tr>
+<tr><td><code>--card-foreground</code></td><td><code>--card</code></td><td>17.31:1</td><td>15.81:1</td></tr>
+<tr><td><code>--popover-foreground</code></td><td><code>--popover</code></td><td>17.31:1</td><td>14.78:1</td></tr>
+<tr><td><code>--primary-foreground</code></td><td><code>--primary</code></td><td>15.99:1</td><td>16.54:1</td></tr>
+<tr><td><code>--secondary-foreground</code></td><td><code>--secondary</code></td><td>17.31:1</td><td>14.78:1</td></tr>
+<tr><td><code>--muted-foreground</code></td><td><code>--muted</code></td><td>6.26:1</td><td>7.33:1</td></tr>
+<tr><td><code>--accent-foreground</code></td><td><code>--accent</code></td><td>14.96:1</td><td>13.43:1</td></tr>
+<tr><td><code>--destructive-foreground</code></td><td><code>--destructive</code></td><td>6.15:1</td><td>7.23:1</td></tr>
 </tbody>
 </table>
 </div>
-<p>For the status colors, <code>check</code> warns instead of failing. It also warns when your file does not have them, because they are new in 0.9.0.</p>
+<p>Alerts, badges, and error messages use the status colors as text. For these pairs, <code>check</code> warns instead of failing.</p>
 <div class="docs-table">
 <table>
 <thead><tr><th>Text</th><th>Surface</th><th>Light</th><th>Dark</th></tr></thead>
 <tbody>
-<tr><td><code>--primary-foreground</code></td><td><code>--success</code></td><td>5.14:1</td><td>9.27:1</td></tr>
-<tr><td><code>--primary-foreground</code></td><td><code>--warning</code></td><td>4.84:1</td><td>10.43:1</td></tr>
-<tr><td><code>--primary-foreground</code></td><td><code>--info</code></td><td>5.03:1</td><td>6.79:1</td></tr>
+<tr><td><code>--success</code></td><td><code>--card</code></td><td>7.38:1</td><td>9.64:1</td></tr>
+<tr><td><code>--warning</code></td><td><code>--card</code></td><td>6.16:1</td><td>10.33:1</td></tr>
+<tr><td><code>--info</code></td><td><code>--card</code></td><td>7.29:1</td><td>9.31:1</td></tr>
+<tr><td><code>--destructive</code></td><td><code>--card</code></td><td>6.34:1</td><td>6.87:1</td></tr>
 </tbody>
 </table>
 </div>
@@ -949,26 +952,40 @@ fusor::template!("web/index.html");</pre>
 <tr><td><code>--space-4</code></td><td><code>1rem</code></td><td>Gaps and padding</td></tr>
 <tr><td><code>--space-5</code></td><td><code>1.25rem</code></td><td>Gaps and padding</td></tr>
 <tr><td><code>--space-6</code></td><td><code>1.5rem</code></td><td>Gaps and padding</td></tr>
-<tr><td><code>--type-xs</code></td><td><code>0.75rem</code></td><td>Text size</td></tr>
+<tr><td><code>--space-8</code></td><td><code>2rem</code></td><td>Gaps and padding</td></tr>
+<tr><td><code>--type-family</code></td><td><code>system-ui, sans-serif</code></td><td>The font. Put yours first</td></tr>
+<tr><td><code>--type-xs</code></td><td><code>0.8125rem</code></td><td>Text size</td></tr>
 <tr><td><code>--type-sm</code></td><td><code>0.875rem</code></td><td>Text size</td></tr>
 <tr><td><code>--type-base</code></td><td><code>1rem</code></td><td>Text size</td></tr>
 <tr><td><code>--type-lg</code></td><td><code>1.125rem</code></td><td>Text size</td></tr>
-<tr><td><code>--type-xl</code></td><td><code>1.25rem</code></td><td>Text size</td></tr>
+<tr><td><code>--type-xl</code></td><td><code>1.375rem</code></td><td>Text size</td></tr>
+<tr><td><code>--type-2xl</code></td><td><code>1.75rem</code></td><td>Text size</td></tr>
+<tr><td><code>--type-3xl</code></td><td><code>2.25rem</code></td><td>Text size</td></tr>
 <tr><td><code>--lead-tight</code></td><td><code>1.25</code></td><td>Line height for titles and controls</td></tr>
 <tr><td><code>--lead-normal</code></td><td><code>1.5</code></td><td>Line height for body text</td></tr>
-<tr><td><code>--track-tight</code></td><td><code>-0.005em</code></td><td>Letter spacing</td></tr>
-<tr><td><code>--radius</code></td><td><code>0.625rem</code></td><td>Cards, alerts, and dialogs. The other corners follow it</td></tr>
-<tr><td><code>--corner-tight</code></td><td><code>calc(var(--radius) - 2px)</code></td><td>Fields, badges, and small buttons</td></tr>
-<tr><td><code>--corner-wide</code></td><td><code>calc(var(--radius) + 2px)</code></td><td>Medium buttons and tab lists</td></tr>
-<tr><td><code>--corner-wider</code></td><td><code>calc(var(--radius) + 6px)</code></td><td>Large buttons</td></tr>
-<tr><td><code>--duration</code></td><td><code>150ms</code></td><td>Transition time</td></tr>
-<tr><td><code>--ease</code></td><td><code>ease-out</code></td><td>Transition easing</td></tr>
-<tr><td><code>--disabled-opacity</code></td><td><code>0.55</code></td><td>Disabled controls</td></tr>
+<tr><td><code>--track-tight</code></td><td><code>-0.01em</code></td><td>Letter spacing of titles</td></tr>
+<tr><td><code>--control-sm</code></td><td><code>1.75rem</code></td><td>Height of small buttons</td></tr>
+<tr><td><code>--control-md</code></td><td><code>2.25rem</code></td><td>Height of buttons and fields</td></tr>
+<tr><td><code>--control-lg</code></td><td><code>2.75rem</code></td><td>Height of large buttons and fields</td></tr>
+<tr><td><code>--radius</code></td><td><code>0.625rem</code></td><td>Cards, alerts, menus, and dialogs. The other corners follow it</td></tr>
+<tr><td><code>--corner-tight</code></td><td><code>calc(var(--radius) - 4px)</code></td><td>Buttons and fields</td></tr>
+<tr><td><code>--corner-tightest</code></td><td><code>calc(var(--radius) - 7px)</code></td><td>Checkboxes and badges</td></tr>
+<tr><td><code>--thread</code></td><td><code>2px</code></td><td>Thickness of the line that marks the current tab, page, or row</td></tr>
+<tr><td><code>--duration</code></td><td><code>130ms</code></td><td>Transition time</td></tr>
+<tr><td><code>--ease</code></td><td><code>cubic-bezier(0.2, 0, 0, 1)</code></td><td>Transition easing</td></tr>
+<tr><td><code>--disabled-opacity</code></td><td><code>0.5</code></td><td>Disabled controls</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="tokens-elevation">Elevation</h2>
-<p><code>--elevation</code> is the shadow on controls and cards. <code>--elevation-lg</code> is for dialogs and toasts. Both have their own <code>.dark</code> value, because a shadow does not show on a dark page.</p>
+<p>Only things that float have a shadow. <code>--elevation</code> is a slight one, and <code>--elevation-lg</code> is for menus, dialogs, and toasts. Both have their own <code>.dark</code> value, because a shadow does not show on a dark page.</p>
+<h2 id="tokens-older-token-files">Older token files</h2>
+<p>Your token file is yours, so a new version of Tesso never changes it. <code>check</code> warns about these tokens when a file does not have them, and components use a built-in value instead.</p>
+<ul>
+<li>New in 0.10.0: <code>--destructive-foreground</code>, <code>--space-8</code>, <code>--type-family</code>, <code>--type-2xl</code>, <code>--type-3xl</code>, <code>--control-sm</code>, <code>--control-md</code>, <code>--control-lg</code>, <code>--corner-tightest</code>, and <code>--thread</code></li>
+<li>New in 0.9.0: <code>--success</code>, <code>--warning</code>, and <code>--info</code></li>
+</ul>
+<p>Components no longer use <code>--corner-wide</code> and <code>--corner-wider</code>. Remove them if your own styles do not use them.</p>
 </section>
 
 <section data-page="forms">
@@ -1397,7 +1414,7 @@ history-fallback = ["/projects", "/profile"]</pre>
 <p>Sets up a project. It writes these, and keeps any that already exist:</p>
 <ul>
 <li><code>tesso.config.json</code></li>
-<li><code>public/tokens.css</code>, with the 44 starter <a href="/docs/tokens">tokens</a></li>
+<li><code>public/tokens.css</code>, with the 52 starter <a href="/docs/tokens">tokens</a></li>
 <li>the <code>assets</code> key in <code>Cargo.toml</code></li>
 <li>the <a href="/docs/tailwind">Tailwind</a> bridge, when your app uses Tailwind</li>
 </ul>
@@ -1478,12 +1495,12 @@ history-fallback = ["/projects", "/profile"]</pre>
 </div>
 <p>Reads your token file and exits non-zero if something is wrong. It never changes the file, so it is safe to run in CI. It requires:</p>
 <ul>
-<li>every token on <code>:root</code>, and every color and elevation on <code>.dark</code>, except the status colors <code>--success</code>, <code>--warning</code>, and <code>--info</code></li>
+<li>every token on <code>:root</code>, and every color and elevation on <code>.dark</code>, except the <a href="/docs/tokens#tokens-older-token-files">newer ones</a></li>
 <li><code>oklch()</code> colors, or a <code>var()</code> that resolves to one</li>
 <li>valid lengths, numbers, times, easings, and shadows</li>
 <li>4.5:1 contrast (WCAG AA) for every <a href="/docs/tokens">text pair</a>, in both themes</li>
 </ul>
-<p>It also warns, without failing, when <code>--input</code> or <code>--ring</code> has less than 3:1 contrast with the page, cards, or popovers. Below that, control outlines and the focus ring are hard to see. It warns the same way when a status color is missing, is not <code>oklch()</code>, or has less than 4.5:1 contrast with <code>--primary-foreground</code>.</p>
+<p>It also warns, without failing, when <code>--input</code> or <code>--ring</code> has less than 3:1 contrast with the page, cards, or popovers. Below that, control outlines and the focus ring are hard to see. It warns the same way when a status color is missing, is not <code>oklch()</code>, or is hard to read on a card, and when your file does not have the newer tokens.</p>
 <h2 id="cli-doctor">doctor</h2>
 <div class="code-wrap">
 <pre>npx tesso-ui doctor</pre>
@@ -1565,7 +1582,7 @@ tailwind = "web/app.css"</pre>
 @theme inline {
   --color-primary: var(--primary);
   --spacing-4: var(--space-4);
-  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
   --shadow-sm: var(--elevation);
 }</pre>
 <button type="button" class="snippet-copy tesso-button tesso-button-secondary tesso-button-sm" aria-label="Copy code" data-snippet-copy>

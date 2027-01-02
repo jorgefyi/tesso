@@ -6,13 +6,11 @@ import { blank, editLines } from "./text.js";
  * The token file uses plain names (`--background`, `--radius`). Tailwind's
  * theme namespaces (`--color-*`, `--radius-*`, `--font-*`, `--shadow-*`,
  * `--spacing`, …) stay out of that file. `tesso init` writes the `@theme inline`
- * bridge into the app's Tailwind stylesheet, where those namespaces belong.
+ * bridge into the app's Tailwind stylesheet, where those namespaces belong. Names
+ * the starter added in 0.10.0 have a fallback there, for older token files.
  */
 
-/**
- * Semantic colors every theme defines. The CSS name is the id.
- * There is no `--destructive-foreground`.
- */
+/** Semantic colors every theme defines. The CSS name is the id. */
 export const BASE_COLOR_IDS = [
   "background",
   "foreground",
@@ -37,8 +35,11 @@ export const BASE_COLOR_IDS = [
 /** Status colors the starter has since 0.9.0. Older token files can leave them out. */
 export const STATUS_COLOR_IDS = ["success", "warning", "info"];
 
+/** Colors the starter has since 0.10.0. Without `--destructive-foreground`, components use `--primary-foreground`. */
+export const ADDED_COLOR_IDS = ["destructive-foreground"];
+
 /** Every starter color. */
-export const SEMANTIC_COLOR_IDS = [...BASE_COLOR_IDS, ...STATUS_COLOR_IDS];
+export const SEMANTIC_COLOR_IDS = [...BASE_COLOR_IDS, ...ADDED_COLOR_IDS, ...STATUS_COLOR_IDS];
 
 /**
  * Old fusor-tokens ids that still have a kept token.
@@ -86,23 +87,29 @@ const THEME_MARKER = "/* tesso:theme */";
 function renderThemeInline() {
   const lines = [THEME_MARKER, "@theme inline {"];
   for (const name of SEMANTIC_COLOR_IDS) {
-    lines.push(`  --color-${name}: var(--${name});`);
+    const fallback = name === "destructive-foreground" ? ", var(--primary-foreground)" : "";
+    lines.push(`  --color-${name}: var(--${name}${fallback});`);
   }
   for (const step of [1, 2, 3, 4, 5, 6]) {
     lines.push(`  --spacing-${step}: var(--space-${step});`);
   }
+  lines.push("  --spacing-8: var(--space-8, 2rem);");
+  lines.push("  --font-sans: var(--type-family, system-ui, sans-serif);");
   lines.push("  --text-xs: var(--type-xs);");
   lines.push("  --text-sm: var(--type-sm);");
   lines.push("  --text-base: var(--type-base);");
   lines.push("  --text-lg: var(--type-lg);");
   lines.push("  --text-xl: var(--type-xl);");
+  lines.push("  --text-2xl: var(--type-2xl, 1.75rem);");
+  lines.push("  --text-3xl: var(--type-3xl, 2.25rem);");
   lines.push("  --leading-tight: var(--lead-tight);");
   lines.push("  --leading-normal: var(--lead-normal);");
   lines.push("  --tracking-tight: var(--track-tight);");
+  lines.push("  --radius-xs: var(--corner-tightest, 3px);");
   lines.push("  --radius-sm: var(--corner-tight);");
-  lines.push("  --radius-md: var(--radius);");
+  lines.push("  --radius-md: var(--corner-tight);");
   lines.push("  --radius-lg: var(--radius);");
-  lines.push("  --radius-xl: var(--corner-wide);");
+  lines.push("  --radius-xl: calc(var(--radius) + 4px);");
   lines.push("  --shadow-sm: var(--elevation);");
   lines.push("  --shadow-md: var(--elevation-lg);");
   lines.push("}");

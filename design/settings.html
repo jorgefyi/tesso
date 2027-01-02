@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesso prototype: settings</title>
+<link rel="stylesheet" href="../site/public/tokens.css">
+<link rel="stylesheet" href="tesso-next.css">
+<link rel="stylesheet" href="icons.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span data-mark></span>Selvedge</div>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-icon" aria-label="Open menu" data-opens="mobile-nav"><span class="tesso-icon tesso-icon-menu" aria-hidden="true"></span></button>
+</header>
+<dialog class="tesso-dialog mobile-nav" id="mobile-nav" aria-label="Menu">
+  <nav class="tesso-nav" aria-label="Main, small screen">
+      <a class="tesso-nav-link" href="#"><span class="tesso-icon tesso-icon-layout-grid" aria-hidden="true"></span>Overview</a>
+      <a class="tesso-nav-link" href="invoices.html"><span class="tesso-icon tesso-icon-file-text" aria-hidden="true"></span>Invoices</a>
+      <a class="tesso-nav-link" href="#"><span class="tesso-icon tesso-icon-users" aria-hidden="true"></span>Customers</a>
+      <a class="tesso-nav-link" href="settings.html" aria-current="page"><span class="tesso-icon tesso-icon-settings" aria-hidden="true"></span>Settings</a>
+  </nav>
+  <div class="tesso-dialog-footer"><button type="button" class="tesso-button tesso-button-secondary" data-closes>Close</button></div>
+</dialog>
+<div class="tesso-shell">
+  <aside class="tesso-sidebar">
+    <div class="brand"><span data-mark></span>Selvedge</div>
+    <nav class="tesso-nav" aria-label="Main">
+      <a class="tesso-nav-link" href="#"><span class="tesso-icon tesso-icon-layout-grid" aria-hidden="true"></span>Overview</a>
+      <a class="tesso-nav-link" href="invoices.html"><span class="tesso-icon tesso-icon-file-text" aria-hidden="true"></span>Invoices</a>
+      <a class="tesso-nav-link" href="#"><span class="tesso-icon tesso-icon-users" aria-hidden="true"></span>Customers</a>
+      <a class="tesso-nav-link" href="settings.html" aria-current="page"><span class="tesso-icon tesso-icon-settings" aria-hidden="true"></span>Settings</a>
+    </nav>
+    <div class="sidebar-foot"><span class="tesso-avatar" aria-hidden="true">IM</span><p>Ines Moreau<br><span class="soft">Morrow Studio</span></p></div>
+  </aside>
+  <main class="page settings">
+    <div class="page-head"><div><h1>Settings</h1><p>How Morrow Studio appears on invoices, and who hears about them.</p></div></div>
+    <form id="settings" novalidate>
+      <section class="group">
+        <div><h2>Business</h2><p>Printed at the top of every invoice.</p></div>
+        <div class="fields">
+          <div class="pair">
+            <div class="tesso-field"><label class="tesso-field-label" for="business">Business name</label><input class="tesso-input" id="business" value="Morrow Studio" autocomplete="organization"></div>
+            <div class="tesso-field"><label class="tesso-field-label" for="tax">Tax ID</label><input class="tesso-input" id="tax" value="84-2210937"></div>
+          </div>
+          <div class="tesso-field"><label class="tesso-field-label" for="reply">Reply-to email</label><input class="tesso-input" id="reply" type="email" value="billing@morrow" aria-invalid="true" aria-describedby="reply-help reply-error"><p class="tesso-field-help" id="reply-help">Customers who answer an invoice reach this inbox.</p><p class="tesso-field-error" id="reply-error"><span class="tesso-icon tesso-icon-circle-alert" aria-hidden="true"></span>Add the rest of the address, such as .com</p></div>
+          <div class="tesso-field"><label class="tesso-field-label" for="note">Note to customers</label><textarea class="tesso-textarea" id="note">Thank you for your business. Bank details are on the second page.</textarea></div>
+        </div>
+      </section>
+      <section class="group">
+        <div><h2>New invoices</h2><p>You can change these on any single invoice.</p></div>
+        <div class="fields">
+          <div class="pair">
+            <div class="tesso-field"><label class="tesso-field-label" for="terms">Payment terms</label><span class="tesso-select"><select class="tesso-select-control" id="terms"><option>Due on receipt</option><option>14 days</option><option selected>30 days</option></select><span class="tesso-icon tesso-icon-chevron-down" aria-hidden="true"></span></span></div>
+            <div class="tesso-field"><label class="tesso-field-label" for="currency">Currency</label><span class="tesso-select"><select class="tesso-select-control" id="currency"><option selected>US dollar</option><option>Euro</option><option>British pound</option></select><span class="tesso-icon tesso-icon-chevron-down" aria-hidden="true"></span></span></div>
+          </div>
+          <fieldset class="tesso-radio-group"><legend class="tesso-radio-group-legend">Numbering</legend><div class="tesso-radio-group-items">
+            <label class="tesso-radio"><input type="radio" class="tesso-radio-input" name="numbering" value="run" checked><span>Keep counting<span class="tesso-choice-help">INV-1048, INV-1049, INV-1050</span></span></label>
+            <label class="tesso-radio"><input type="radio" class="tesso-radio-input" name="numbering" value="year"><span>Restart each year<span class="tesso-choice-help">2027-001, 2027-002, 2027-003</span></span></label>
+          </div></fieldset>
+          <label class="tesso-checkbox"><input type="checkbox" class="tesso-checkbox-input" checked><span>Attach a PDF<span class="tesso-choice-help">Customers can always open the invoice online.</span></span></label>
+        </div>
+      </section>
+      <section class="group">
+        <div><h2>Notifications</h2><p>Sent to you, not to customers.</p></div>
+        <div class="tesso-card switches">
+          <label class="tesso-switch"><span class="tesso-switch-label">Invoice paid<span class="tesso-choice-help">As soon as a payment arrives</span></span><button type="button" class="tesso-switch-control" role="switch" aria-checked="true" id="paid"><span class="tesso-switch-thumb" aria-hidden="true"></span></button></label>
+          <label class="tesso-switch"><span class="tesso-switch-label">Invoice overdue<span class="tesso-choice-help">The morning after the due date</span></span><button type="button" class="tesso-switch-control" role="switch" aria-checked="true" id="overdue"><span class="tesso-switch-thumb" aria-hidden="true"></span></button></label>
+          <label class="tesso-switch"><span class="tesso-switch-label">Weekly summary<span class="tesso-choice-help">Every Monday at 9:00</span></span><button type="button" class="tesso-switch-control" role="switch" aria-checked="false" id="weekly"><span class="tesso-switch-thumb" aria-hidden="true"></span></button></label>
+        </div>
+      </section>
+      <section class="group">
+        <div><h2>Close account</h2><p>Download what you need first.</p></div>
+        <div class="fields">
+          <div class="tesso-alert tesso-alert-warning"><span class="tesso-icon tesso-icon-triangle-alert" aria-hidden="true"></span><div><p class="tesso-alert-title">6 invoices are still unpaid</p><p>Customers can't pay them after you close the account.</p></div></div>
+          <div class="tesso-card danger"><p>Closing deletes every invoice and customer.</p><button type="button" class="tesso-button tesso-button-danger" data-opens="close-account">Close account</button></div>
+        </div>
+      </section>
+      <div class="save"><p>You have unsaved changes</p><div><button type="button" class="tesso-button tesso-button-secondary" id="discard">Discard</button><button type="submit" class="tesso-button tesso-button-primary" id="save">Save changes</button></div></div>
+    </form>
+  </main>
+</div>
+<dialog class="tesso-dialog" id="close-account" aria-labelledby="close-title" aria-describedby="close-text">
+  <h2 class="tesso-dialog-title" id="close-title">Close Morrow Studio?</h2>
+  <p class="tesso-dialog-description" id="close-text">This deletes 15 invoices and all customers. You can't undo it.</p>
+  <div class="tesso-dialog-footer"><button type="button" class="tesso-button tesso-button-secondary" data-closes>Keep account</button><button type="button" class="tesso-button tesso-button-danger" data-closes>Close account</button></div>
+</dialog>
+<div class="tesso-toaster" role="status"></div>
+<script src="prototype.js"></script>
+</body>
+</html>

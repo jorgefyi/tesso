@@ -44,7 +44,7 @@ pub fn set_theme(theme: &str) {
         if let Ok(Some(meta)) = document.query_selector("meta[name=\"theme-color\"]") {
             let _ = meta.set_attribute(
                 "content",
-                if theme == "dark" { "oklch(14.5% 0 0)" } else { "oklch(94.5% 0 0)" },
+                if theme == "dark" { "oklch(16.5% 0.012 262)" } else { "oklch(99.2% 0.002 262)" },
             );
         }
     }

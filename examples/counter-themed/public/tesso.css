@@ -10,7 +10,7 @@
     gap: var(--space-1);
     padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: var(--corner-wide);
+    border-radius: var(--radius);
     background-color: var(--background);
     color: var(--foreground);
     box-shadow: inset 0 0 0 1px var(--border);
@@ -148,7 +148,7 @@
   .tesso-button-lg {
     gap: calc(var(--space-1) * 1.5);
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--corner-wider);
+    border-radius: var(--radius);
     font-size: var(--type-lg);
     line-height: calc(var(--type-lg) * var(--lead-tight));
   }

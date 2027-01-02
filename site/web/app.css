@@ -38,6 +38,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-destructive-foreground: var(--destructive-foreground, var(--primary-foreground));
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
@@ -47,18 +48,23 @@
   --spacing-4: var(--space-4);
   --spacing-5: var(--space-5);
   --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8, 2rem);
+  --font-sans: var(--type-family, system-ui, sans-serif);
   --text-xs: var(--type-xs);
   --text-sm: var(--type-sm);
   --text-base: var(--type-base);
   --text-lg: var(--type-lg);
   --text-xl: var(--type-xl);
+  --text-2xl: var(--type-2xl, 1.75rem);
+  --text-3xl: var(--type-3xl, 2.25rem);
   --leading-tight: var(--lead-tight);
   --leading-normal: var(--lead-normal);
   --tracking-tight: var(--track-tight);
+  --radius-xs: var(--corner-tightest, 3px);
   --radius-sm: var(--corner-tight);
-  --radius-md: var(--radius);
+  --radius-md: var(--corner-tight);
   --radius-lg: var(--radius);
-  --radius-xl: var(--corner-wide);
+  --radius-xl: calc(var(--radius) + 4px);
   --shadow-sm: var(--elevation);
   --shadow-md: var(--elevation-lg);
 }
@@ -585,7 +591,7 @@ code {
   padding-inline: --spacing(2);
   background: var(--border);
   border: theme(spacing.px) solid var(--border);
-  border-radius: var(--corner-wider);
+  border-radius: var(--radius);
 }
 
 .command code {

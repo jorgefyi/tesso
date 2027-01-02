@@ -16,7 +16,7 @@ tailwind = "web/app.css"
 @theme inline {
   --color-primary: var(--primary);
   --spacing-4: var(--space-4);
-  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
   --shadow-sm: var(--elevation);
 }
 ```

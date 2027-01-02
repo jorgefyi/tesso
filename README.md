@@ -36,7 +36,7 @@ Each one is an HTML file, a Rust file, and a block of CSS. `npx tesso-ui update`
 
 ## Tokens
 
-`public/tokens.css` holds 44 CSS variables for color, space, type, corners, elevation, and motion, with light and dark values. The colors include `--success`, `--warning`, and `--info` for status. There is no build step, and Tailwind is optional.
+`public/tokens.css` holds 52 CSS variables for color, space, type, corners, elevation, and motion, with light and dark values. The colors include `--success`, `--warning`, and `--info` for status. There is no build step, and Tailwind is optional.
 
 `npx tesso-ui check` fails if a token is missing or invalid, or if a text pair has less than 4.5:1 contrast (WCAG AA) in either theme. It warns when control outlines or the focus ring are hard to see, or a status color is missing or hard to read. It never changes the file, so you can run it in CI.
 

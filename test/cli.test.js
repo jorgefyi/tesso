@@ -5,7 +5,7 @@ import test from "node:test";
 import { run } from "../src/cli.js";
 import { capture, tempDir } from "../test-support/helpers.js";
 import { PACKAGE_VERSION } from "../src/constants.js";
-import { renderTokensCss } from "../src/tokens-css.js";
+import { ADDED_TOKEN_IDS, renderTokensCss } from "../src/tokens-css.js";
 
 const repo = path.resolve(import.meta.dirname, "..");
 
@@ -26,7 +26,7 @@ test("init writes tokens.css once, config, and Cargo assets", async () => {
 
   const edited = fs
     .readFileSync(cssPath, "utf8")
-    .replace("--background: oklch(94.5% 0 0)", "--background: oklch(98% 0 0)");
+    .replace("--background: oklch(99.2% 0.002 262)", "--background: oklch(98% 0 0)");
   fs.writeFileSync(cssPath, edited);
   const again = capture();
   assert.equal(await run(["init", "--no-install", "--cwd", cwd], again), 0);
@@ -52,23 +52,23 @@ test("check accepts the starter and rejects a broken tokens file", async () => {
   const checkIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], checkIo), 0, checkIo.error());
   assert.match(checkIo.text(), /WCAG AA 4\.5:1/);
-  assert.match(checkIo.text(), /has 44 tokens;/);
+  assert.match(checkIo.text(), /has 52 tokens;/);
   assert.equal(fs.readFileSync(cssPath, "utf8"), css);
 
-  const missing = css.replace("  --ring: oklch(55.6% 0 0);\n", "");
+  const missing = css.replace("  --ring: var(--primary);\n", "");
   fs.writeFileSync(cssPath, missing);
   const missingIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], missingIo), 1);
   assert.match(missingIo.error(), /missing --ring on :root/);
 
-  const bad = css.replace("--primary: oklch(20.5% 0 0);", "--primary: red;");
+  const bad = css.replace("--primary: oklch(24% 0.015 262);", "--primary: red;");
   fs.writeFileSync(cssPath, bad);
   const badIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], badIo), 1);
   assert.match(badIo.error(), /--primary on :root is "red"/);
   assert.match(badIo.error(), /oklch\(\)/);
 
-  const low = css.replace("--foreground: oklch(20.5% 0 0);", "--foreground: oklch(98.5% 0 0);");
+  const low = css.replace("--foreground: oklch(22% 0.015 262);", "--foreground: oklch(98.5% 0 0);");
   fs.writeFileSync(cssPath, low);
   const lowIo = capture();
   assert.equal(await run(["check", "--cwd", cwd], lowIo), 1);
@@ -91,7 +91,7 @@ test("check passes token files without valid status colors, with warnings", asyn
   const without = (css) => css.replace(/^  --(?:success|warning|info): .*\n/gm, "");
 
   const old = await check(without(starter));
-  assert.match(old.text, /has 41 tokens;/);
+  assert.match(old.text, /has 49 tokens;/);
   assert.equal(old.warnings.length, 3);
   for (const [i, name] of ["success", "warning", "info"].entries()) {
     assert.ok(old.warnings[i].includes(`missing --${name} on :root and .dark.`), old.warnings[i]);
@@ -105,7 +105,7 @@ test("check passes token files without valid status colors, with warnings", asyn
   for (const [value, expected] of [
     ["#16a34a", /--success on :root is "#16a34a", which must be oklch\(\)/],
     ["oklch(50.8% 0.118 165.612 / 0.5)", /--success on :root must be an opaque/],
-    ["oklch(90% 0.1 165)", /--primary-foreground on --success in :root is .* below WCAG AA/],
+    ["oklch(90% 0.1 165)", /--success on --card in :root is .* below WCAG AA/],
     ["var(--brand)", /--success on :root is "var\(--brand\)", which does not resolve/],
     ["var(--success)", /--success on :root is "var\(--success\)", which does not resolve/],
   ]) {
@@ -113,6 +113,23 @@ test("check passes token files without valid status colors, with warnings", asyn
     assert.equal(warnings.length, 1, warnings.join("\n"));
     assert.match(warnings[0], expected);
   }
+});
+
+test("check passes a 0.9 token file, and names the newer tokens once", async () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, "public"));
+  const added = ADDED_TOKEN_IDS.map((id) => `--${id}`);
+  const old = renderTokensCss()
+    .split("\n")
+    .filter((line) => !added.some((name) => line.startsWith(`  ${name}:`)))
+    .join("\n");
+  fs.writeFileSync(path.join(cwd, "public/tokens.css"), old);
+  fs.writeFileSync(path.join(cwd, "tesso.config.json"), JSON.stringify({ outFile: "public/tokens.css", prefix: "" }));
+  const io = capture();
+  assert.equal(await run(["check", "--cwd", cwd], io), 0, io.error());
+  const warnings = io.text().split("\n").filter((line) => line.startsWith("warning: "));
+  assert.equal(warnings.length, 1, warnings.join("\n"));
+  for (const name of added) assert.ok(warnings[0].includes(name), name);
 });
 
 test("unknown config keys are rejected", async () => {
@@ -168,9 +185,9 @@ test("init writes the Tailwind bridge when Fusor sets tailwind", async () => {
   assert.match(css, /--spacing-1: var\(--space-1\);/);
   assert.match(css, /--text-sm: var\(--type-sm\);/);
   assert.match(css, /--radius-sm: var\(--corner-tight\);/);
-  assert.match(css, /--radius-md: var\(--radius\);/);
+  assert.match(css, /--radius-md: var\(--corner-tight\);/);
   assert.match(css, /--radius-lg: var\(--radius\);/);
-  assert.match(css, /--radius-xl: var\(--corner-wide\);/);
+  assert.match(css, /--radius-xl: calc\(var\(--radius\) \+ 4px\);/);
   assert.match(css, /--shadow-sm: var\(--elevation\);/);
   assert.match(css, /--shadow-md: var\(--elevation-lg\);/);
   assert.match(css, /body \{ margin: 0; \}/);

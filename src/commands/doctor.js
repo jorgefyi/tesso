@@ -6,7 +6,7 @@ import { ASSETS_TOML, CONFIG_FILENAME } from "../constants.js";
 import { checkTokensCss } from "../css-tokens.js";
 import { inspectHead } from "../head.js";
 import { SHARED_TARGETS, cssState, fileState, installedComponents, readWebSys } from "../install.js";
-import { STATUS_COLOR_IDS } from "../names.js";
+import { ADDED_COLOR_IDS, STATUS_COLOR_IDS } from "../names.js";
 import { describeOverride, findOverrides } from "../overrides.js";
 import { assertInstallable, listComponents, loadComponents, resolveRegistry } from "../registry.js";
 
@@ -147,7 +147,7 @@ function checkTailwind(cwd, { warnings, ok }) {
     warnings.push(`${label} has no Tesso theme bridge, so Tailwind does not know the tokens. Run tesso init.`);
     return;
   }
-  const missing = STATUS_COLOR_IDS.map((id) => `--color-${id}`).filter((name) => !bridge.includes(`${name}:`));
+  const missing = [...STATUS_COLOR_IDS, ...ADDED_COLOR_IDS].map((id) => `--color-${id}`).filter((name) => !bridge.includes(`${name}:`));
   if (missing.length) warnings.push(`The Tesso theme bridge in ${label} is from an older version, without ${missing.join(", ")}. Run tesso init to update it.`);
   else ok.push(`${label} has the Tailwind bridge`);
 }

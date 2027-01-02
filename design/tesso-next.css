@@ -1,0 +1,233 @@
+/*
+ * Draft of the Tesso 0.10 look, under the class names the components have today.
+ * Prototype only. Nothing in the package, the registry, or the site reads this file.
+ */
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/InstrumentSans-Variable.woff2") format("woff2");
+}
+
+@layer base, components;
+
+/* The tokens are the real ones, from site/public/tokens.css. This is what the screens change. */
+:root { color-scheme: light; --type-family: "Instrument Sans", system-ui, sans-serif; }
+.dark { color-scheme: dark; }
+[data-brand="woad"] { --primary: oklch(47% 0.19 262); }
+[data-brand="plum"] { --primary: oklch(43% 0.15 335); }
+.dark[data-brand="woad"] { --primary: oklch(72% 0.14 262); }
+.dark[data-brand="plum"] { --primary: oklch(76% 0.13 335); }
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font: 400 var(--type-sm) / var(--lead-normal) var(--type-family);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p, dl, dd, ul, fieldset { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  :is(.tesso-button, .tesso-input, .tesso-textarea, .tesso-select-control, .tesso-checkbox-input, .tesso-radio-input,
+    .tesso-switch-control, .tesso-tab, .tesso-sort, .tesso-menu-item, .tesso-link, .tesso-nav-link):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tesso-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Icon: a mask, so it takes the text color. */
+  .tesso-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  /* Button */
+  .tesso-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--control-md);
+    padding: 0 var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--corner-tight);
+    background: transparent;
+    color: var(--foreground);
+    font-weight: 550;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+  }
+  .tesso-button-sm { height: var(--control-sm); padding: 0 var(--space-2); font-size: var(--type-xs); }
+  .tesso-button-lg { height: var(--control-lg); padding: 0 var(--space-5); font-size: var(--type-base); }
+  .tesso-button-icon { width: var(--control-md); padding: 0; }
+  .tesso-button-icon.tesso-button-sm { width: var(--control-sm); }
+  .tesso-button-primary { background: var(--primary); color: var(--primary-foreground); }
+  .tesso-button-primary:hover { background: color-mix(in oklab, var(--primary) 86%, var(--foreground)); }
+  .tesso-button-secondary { border-color: var(--border); background: var(--card); }
+  .tesso-button-secondary:hover { border-color: var(--input); background: var(--muted); }
+  .tesso-button-quiet:hover, .tesso-button-quiet[aria-expanded="true"] { background: var(--accent); }
+  .tesso-button-danger { background: var(--destructive); color: var(--destructive-foreground); }
+  .tesso-button-danger:hover { background: color-mix(in oklab, var(--destructive) 86%, var(--foreground)); }
+  .tesso-button:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
+  .tesso-button[aria-busy="true"]::before {
+    content: "";
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: tesso-spin 0.7s linear infinite;
+  }
+
+  /* Field and text controls */
+  .tesso-field { display: grid; gap: 0.375rem; }
+  .tesso-field-label, .tesso-radio-group-legend { font-weight: 550; }
+  .tesso-field-help { color: var(--muted-foreground); font-size: var(--type-xs); }
+  .tesso-field-error { display: flex; align-items: center; gap: 0.375rem; color: var(--destructive); font-size: var(--type-xs); font-weight: 500; }
+  .tesso-field-error .tesso-icon { width: 0.875rem; height: 0.875rem; }
+  .tesso-input, .tesso-textarea, .tesso-select-control {
+    width: 100%;
+    height: var(--control-md);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--corner-tight);
+    background: var(--card);
+    transition: border-color var(--duration) var(--ease);
+  }
+  .tesso-input-lg { height: var(--control-lg); font-size: var(--type-base); }
+  .tesso-textarea { height: auto; min-height: 5.5rem; padding: var(--space-2) var(--space-3); resize: vertical; }
+  :is(.tesso-input, .tesso-textarea)::placeholder { color: var(--muted-foreground); opacity: 1; }
+  :is(.tesso-input, .tesso-textarea, .tesso-select-control):hover { border-color: var(--foreground); }
+  :is(.tesso-input, .tesso-textarea, .tesso-select-control):focus-visible { border-color: var(--ring); outline-offset: -1px; }
+  [aria-invalid="true"]:is(.tesso-input, .tesso-textarea, .tesso-select-control) { border-color: var(--destructive); }
+  .tesso-select { position: relative; display: block; }
+  .tesso-select-control { appearance: none; padding-right: var(--space-8); cursor: pointer; }
+  .tesso-select .tesso-icon { position: absolute; top: 50%; right: var(--space-2); translate: 0 -50%; color: var(--muted-foreground); pointer-events: none; }
+  .tesso-input-group { position: relative; }
+  .tesso-input-group > .tesso-icon { position: absolute; top: 50%; left: var(--space-3); translate: 0 -50%; color: var(--muted-foreground); pointer-events: none; }
+  .tesso-input-group > .tesso-input { padding-left: var(--space-8); }
+
+  /* Checkbox, radio, switch */
+  .tesso-checkbox, .tesso-radio { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-2); align-items: start; cursor: pointer; }
+  .tesso-checkbox-input, .tesso-radio-input {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    width: 1rem;
+    height: 1rem;
+    margin: 0.15rem 0 0;
+    border: 1px solid var(--input);
+    border-radius: var(--corner-tightest);
+    background: var(--card);
+    color: var(--primary-foreground);
+    cursor: pointer;
+  }
+  .tesso-radio-input { border-radius: 50%; }
+  :is(.tesso-checkbox-input, .tesso-radio-input):hover { border-color: var(--foreground); }
+  :is(.tesso-checkbox-input, .tesso-radio-input):is(:checked, :indeterminate) { border-color: var(--primary); background: var(--primary); }
+  .tesso-checkbox-input:checked::before { content: ""; width: 0.75rem; height: 0.75rem; background: currentColor; mask: var(--icon-check) center / contain no-repeat; }
+  .tesso-checkbox-input:indeterminate::before { content: ""; width: 0.5rem; height: 2px; background: currentColor; }
+  .tesso-radio-input:checked::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: currentColor; }
+  .tesso-choice-help { display: block; color: var(--muted-foreground); font-size: var(--type-xs); }
+  .tesso-radio-group { min-width: 0; border: 0; }
+  .tesso-radio-group-legend { padding: 0; }
+  .tesso-radio-group-items { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+  .tesso-switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; cursor: pointer; }
+  .tesso-switch-control { width: 2.25rem; height: 1.25rem; padding: 2px; border: 1px solid var(--input); border-radius: 999px; background: color-mix(in oklab, var(--foreground) 10%, var(--card)); cursor: pointer; transition: background-color var(--duration) var(--ease); }
+  .tesso-switch-thumb { display: block; width: 0.875rem; height: 0.875rem; border-radius: 50%; background: var(--muted-foreground); transition: translate var(--duration) var(--ease); }
+  .tesso-switch-control[aria-checked="true"] { border-color: var(--primary); background: var(--primary); }
+  .tesso-switch-control[aria-checked="true"] .tesso-switch-thumb { translate: 1rem; background: var(--primary-foreground); }
+
+  /* Card */
+  .tesso-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+
+  /* Tabs: the selected one sits on a brand thread, like every current item. */
+  .tesso-tab-list { display: flex; gap: var(--space-5); border-bottom: 1px solid var(--border); }
+  .tesso-tab { position: relative; display: inline-flex; align-items: center; gap: 0.375rem; height: 2.5rem; padding: 0; border: 0; border-radius: var(--corner-tightest); background: none; color: var(--muted-foreground); font-weight: 550; white-space: nowrap; cursor: pointer; }
+  .tesso-tab:hover, .tesso-tab[aria-selected="true"] { color: var(--foreground); }
+  .tesso-tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: var(--thread); background: var(--primary); }
+  .tesso-tab-count { color: var(--muted-foreground); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  /* Badge: tinted, with the status in words. */
+  .tesso-badge { --tone: var(--muted-foreground); display: inline-flex; align-items: center; height: 1.375rem; padding: 0 0.4375rem; border-radius: var(--corner-tightest); background: color-mix(in oklab, var(--tone) 12%, var(--card)); color: color-mix(in oklab, var(--tone) 88%, var(--foreground)); font-size: var(--type-xs); font-weight: 550; white-space: nowrap; }
+  .tesso-badge-success { --tone: var(--success); }
+  .tesso-badge-warning { --tone: var(--warning); }
+  .tesso-badge-danger { --tone: var(--destructive); }
+  .tesso-badge-info { --tone: var(--info); }
+
+  /* Table */
+  .tesso-table table { width: 100%; border-collapse: collapse; }
+  .tesso-table :is(th, td) { height: 2.875rem; padding: 0 var(--space-3); border-bottom: 1px solid var(--border); font-weight: 400; text-align: start; }
+  .tesso-table thead th { height: 2.25rem; background: var(--muted); color: var(--muted-foreground); font-size: var(--type-xs); font-weight: 550; white-space: nowrap; }
+  .tesso-table tbody tr:hover > * { background: var(--muted); }
+  .tesso-table tbody tr[aria-selected="true"] > * { background: color-mix(in oklab, var(--primary) 4%, var(--card)); }
+  .tesso-table tbody tr[aria-selected="true"] > :first-child { box-shadow: inset var(--thread) 0 var(--primary); }
+  .tesso-table .tesso-table-end { text-align: end; font-variant-numeric: tabular-nums; }
+  .tesso-sort { display: inline-flex; align-items: center; gap: var(--space-1); height: 1.75rem; padding: 0; border: 0; border-radius: var(--corner-tightest); background: none; font-weight: 550; cursor: pointer; }
+  .tesso-sort .tesso-icon { width: 0.875rem; height: 0.875rem; opacity: 0.55; }
+  .tesso-sort:hover, [aria-sort] > .tesso-sort { color: var(--foreground); }
+  [aria-sort] > .tesso-sort .tesso-icon { opacity: 1; }
+
+  /* Menu, dialog, toast, alert */
+  .tesso-menu-list { position: fixed; inset: auto; min-width: 11rem; margin: 0; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius); background: var(--popover); color: var(--foreground); box-shadow: var(--elevation-lg); }
+  .tesso-menu-item { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: 2rem; padding: 0 var(--space-2); border: 0; border-radius: var(--corner-tight); background: none; text-align: start; cursor: pointer; }
+  .tesso-menu-item .tesso-icon { color: var(--muted-foreground); }
+  .tesso-menu-item:is(:hover, :focus-visible) { background: var(--accent); outline-offset: -2px; }
+  .tesso-menu-item-danger, .tesso-menu-item-danger .tesso-icon { color: var(--destructive); }
+  .tesso-dialog { width: min(27rem, calc(100% - 2rem)); padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius); background: var(--popover); color: var(--foreground); box-shadow: var(--elevation-lg); }
+  .tesso-dialog::backdrop { background: oklch(16% 0.02 262 / 0.45); }
+  .tesso-dialog-title { font-size: var(--type-lg); font-weight: 600; line-height: var(--lead-tight); }
+  .tesso-dialog-description { margin-top: var(--space-2); color: var(--muted-foreground); }
+  .tesso-dialog-footer { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
+  .tesso-toaster { position: fixed; right: var(--space-4); bottom: 4.5rem; z-index: 20; display: grid; gap: var(--space-2); width: min(22rem, calc(100% - 2rem)); }
+  .tesso-toast { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: start; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--popover); box-shadow: var(--elevation-lg); }
+  .tesso-toast > .tesso-icon { margin-top: 0.15rem; color: var(--success); }
+  .tesso-toast-title { font-weight: 600; }
+  .tesso-toast-body { color: var(--muted-foreground); }
+  .tesso-alert { --tone: var(--info); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid color-mix(in oklab, var(--tone) 35%, var(--card)); border-radius: var(--radius); background: color-mix(in oklab, var(--tone) 8%, var(--card)); }
+  .tesso-alert > .tesso-icon { margin-top: 0.15rem; color: var(--tone); }
+  .tesso-alert-title { font-weight: 600; }
+  .tesso-alert-danger { --tone: var(--destructive); }
+  .tesso-alert-warning { --tone: var(--warning); }
+
+  .tesso-link { border-radius: var(--corner-tightest); color: var(--primary); font-weight: 550; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 0.2em; }
+  .tesso-link:hover { text-decoration-color: currentColor; }
+
+  /* New in 0.11: app shell, avatar, empty state, pagination */
+  .tesso-shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; }
+  .tesso-sidebar { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-6); height: 100vh; padding: var(--space-4) var(--space-3) 4rem; border-right: 1px solid var(--border); background: var(--muted); }
+  .tesso-nav { display: grid; gap: 2px; }
+  .tesso-nav-link { position: relative; display: flex; align-items: center; gap: var(--space-3); height: var(--control-md); padding: 0 var(--space-3); border-radius: var(--corner-tight); color: var(--muted-foreground); font-weight: 500; text-decoration: none; }
+  .tesso-nav-link:hover { background: var(--accent); color: var(--foreground); }
+  .tesso-nav-link[aria-current="page"] { background: var(--card); color: var(--foreground); font-weight: 600; box-shadow: 0 0 0 1px var(--border); }
+  .tesso-nav-link[aria-current="page"]::before { content: ""; position: absolute; inset: 0.5rem auto 0.5rem -1px; width: var(--thread); background: var(--primary); }
+  .tesso-avatar { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: var(--corner-tight); background: color-mix(in oklab, var(--primary) 14%, var(--card)); color: color-mix(in oklab, var(--primary) 80%, var(--foreground)); font-size: var(--type-xs); font-weight: 600; }
+  .tesso-empty { display: grid; justify-items: center; gap: var(--space-1); padding: calc(var(--space-5) * 2) var(--space-4); text-align: center; }
+  .tesso-empty-title { margin-top: var(--space-3); font-size: var(--type-base); font-weight: 600; }
+  .tesso-empty p { color: var(--muted-foreground); }
+  .tesso-empty .tesso-button { margin-top: var(--space-4); }
+  .tesso-pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .tesso-pagination > div { display: flex; gap: var(--space-2); }
+
+  @keyframes tesso-spin { to { rotate: 1turn; } }
+  @media (pointer: coarse) { .tesso-input, .tesso-textarea, .tesso-select-control { font-size: var(--type-base); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { transition: none !important; }
+    .tesso-button[aria-busy="true"]::before { animation-duration: 2s; }
+  }
+}

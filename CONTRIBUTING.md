@@ -53,9 +53,25 @@ node scripts/pack.mjs
 
 That fills in the file contents and CSS, and adds a fingerprint of each new version to `history`. `tesso update` uses it to tell an old copy from an edited one, so never remove entries. Edit the other JSON fields, such as the description and minimum versions, by hand. If you changed an input, update its table in `site/public/docs/`. The tests compare the two.
 
+Then copy the result into the site and the examples. From the repo root, with the full path to `registry/`:
+
+```bash
+node bin/tesso.js update --cwd site --registry "$PWD/registry"
+```
+
+Tokens listed in `ADDED_TOKEN_IDS` are not in older token files, so give them a fallback: `var(--control-md, 2.25rem)`. Without one, `tesso add` refuses to install the component there.
+
 Mix two colors with `color-mix(in oklab, …)`. In `oklch`, a gray counts as hue 0 and turns the result pink.
 
 Component templates do not contain inline SVG, because [Fusor #38](https://github.com/fusor-rs/fusor/issues/38) can fail the build.
+
+### The look
+
+- `--primary` is for the main action and for whatever is current.
+- The current tab, page, or row sits on a line as thick as `--thread`, in `--primary`.
+- Controls are `--control-sm`, `--control-md`, or `--control-lg` tall, with `--corner-tight` corners. Containers use `--radius`.
+- Borders separate things. Only what floats has a shadow: menus, dialogs, toasts.
+- No gradients.
 
 ## Change the site
 
