@@ -1,5 +1,59 @@
 # Changelog
 
+## 0.10.0
+
+A new look, 11 new things to add, and whole pages you can start from.
+
+Your app keeps its colors: `update` never touches `public/tokens.css`. To move an app over:
+
+1. Run `npx tesso-ui@latest update --diff` to see what would change in your copies, then `npx tesso-ui@latest update`.
+2. If you use Tailwind, run `npx tesso-ui@latest init` to update the theme bridge.
+3. For the new colors and sizes too, run `npx tesso-ui@latest init --force`. This replaces `public/tokens.css`, so save your own values first.
+
+Update the components you have before you add a screen. Screens use inputs that are new in this version.
+
+### Added
+
+- Screens, which are whole pages made of components. `npx tesso-ui add` copies the page and every component it uses:
+  - `sign-in`, with an email, a password, and what your server says about them.
+  - `data-table`, a list people can search, filter, sort, select, and page through, with actions for each row.
+  - `settings`, with a bar that saves or discards changes.
+- `app-shell`, a sidebar that becomes a menu on small screens. It comes with NavLink and NavGroup.
+- `popover`, a button that opens a panel with any content.
+- `sheet`, a modal panel from the side or the bottom of the window.
+- `icon`, 50 icons from Lucide that take the color of the text. Add your own with one CSS rule.
+- `avatar`, a picture of a person or team, or their initials.
+- `empty-state`, for a list or page with nothing in it.
+- `pagination`, for a list of known length.
+- `accordion`, sections that open and close on native `<details>`. `single` keeps one open at a time.
+- Inputs for content that changes while the app runs: `live_title` and `live_description` on Card, `live_title` and `live_variant` on Alert, `live_variant` on Badge, and `live_label` on Menu.
+- `label` on Button, for a button that shows only an icon.
+- `indeterminate` on Checkbox, for a "select all" box.
+- `autocomplete` on Input, so browsers can fill in names, emails, and passwords.
+- A selected look for table rows with `aria-selected="true"`, and the class `tesso-tab-count` for a count in a tab.
+- Ten starter tokens: `--control-sm`, `--control-md`, `--control-lg`, `--type-family`, `--type-2xl`, `--type-3xl`, `--space-8`, `--corner-tightest`, `--thread`, and `--destructive-foreground`. Components work without them, and `tesso check` names the ones you do not have in one warning.
+
+### Changed
+
+- Every component has a new flat look, with no gradients. Buttons and form controls are 28, 36, or 44px tall.
+- The starter tokens are new. The brand color is a near-black that turns near-white in dark mode.
+- The `quiet` button has no background until you point at it.
+- Badges are tinted instead of solid. Tabs are an underlined list as wide as their container.
+- Alert and Toast show an icon for their variant. Field shows one beside its error.
+- Dialog lines up its footer buttons at the end.
+- `tesso check` tests status colors as text on a card, not as a background.
+- The Tailwind bridge maps `rounded-md` to `--corner-tight`, and adds `font-sans`, `text-2xl`, `text-3xl`, `rounded-xs`, and `destructive-foreground`.
+- `tesso list` shows screens apart from components.
+
+### Removed
+
+- `--corner-wide` and `--corner-wider` from the starter tokens. Keep them in your file if you use them yourself, or if you keep an older copy of Button or Tabs.
+
+### Fixed
+
+- A Card with no title and no description no longer leaves a gap at the top.
+- A Field no longer stretches when the one beside it shows an error.
+
 ## 0.9.2
 
 Fixes for setting up a new app.
