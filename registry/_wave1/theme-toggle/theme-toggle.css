@@ -1,32 +1,24 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* Icon-only padding — matches .tesso-button:has(> svg:only-child) sizes. */
   .tesso-theme-toggle {
-    padding: var(--space-2);
+    width: var(--control-md, 2.25rem);
+    padding: 0;
   }
 
   .tesso-button-sm.tesso-theme-toggle {
-    padding: var(--space-1);
+    width: var(--control-sm, 1.75rem);
   }
 
   .tesso-button-lg.tesso-theme-toggle {
-    padding: var(--space-3);
+    width: var(--control-lg, 2.75rem);
   }
 
   .tesso-theme-toggle-icon {
-    display: block;
     flex: none;
-    width: var(--space-5);
-    height: var(--space-5);
+    width: var(--space-4);
+    height: var(--space-4);
     background-color: currentColor;
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
-    mask-mode: alpha;
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    -webkit-mask-size: contain;
     pointer-events: none;
   }
 
@@ -35,18 +27,18 @@
   }
 
   .tesso-button-lg .tesso-theme-toggle-icon {
-    width: var(--space-6);
-    height: var(--space-6);
+    width: var(--space-5);
+    height: var(--space-5);
   }
 
   .tesso-theme-toggle-icon-sun {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.05 4.05l1.06 1.06M14.89 14.89l1.06 1.06M4.05 15.95l1.06-1.06M14.89 5.11l1.06-1.06' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='3.5' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.05 4.05l1.06 1.06M14.89 14.89l1.06 1.06M4.05 15.95l1.06-1.06M14.89 5.11l1.06-1.06' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
   .tesso-theme-toggle-icon-moon {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M17.25 11.2A7.25 7.25 0 0 1 8.8 2.75 7.25 7.25 0 1 0 17.25 11.2z' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
   @media (forced-colors: active) {

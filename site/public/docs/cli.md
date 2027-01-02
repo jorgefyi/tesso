@@ -11,7 +11,7 @@ npx tesso-ui init
 Sets up a project. It writes these, and keeps any that already exist:
 
 - `tesso.config.json`
-- `public/tokens.css`, with the 44 starter [tokens](/docs/tokens)
+- `public/tokens.css`, with the 52 starter [tokens](/docs/tokens)
 - the `assets` key in `Cargo.toml`
 - the [Tailwind](/docs/tailwind) bridge, when your app uses Tailwind
 
@@ -89,12 +89,12 @@ npx tesso-ui check
 
 Reads your token file and exits non-zero if something is wrong. It never changes the file, so it is safe to run in CI. It requires:
 
-- every token on `:root`, and every color and elevation on `.dark`, except the status colors `--success`, `--warning`, and `--info`
+- every token on `:root`, and every color and elevation on `.dark`, except the [newer ones](/docs/tokens#tokens-older-token-files)
 - `oklch()` colors, or a `var()` that resolves to one
 - valid lengths, numbers, times, easings, and shadows
 - 4.5:1 contrast (WCAG AA) for every [text pair](/docs/tokens), in both themes
 
-It also warns, without failing, when `--input` or `--ring` has less than 3:1 contrast with the page, cards, or popovers. Below that, control outlines and the focus ring are hard to see. It warns the same way when a status color is missing, is not `oklch()`, or has less than 4.5:1 contrast with `--primary-foreground`.
+It also warns, without failing, when `--input` or `--ring` has less than 3:1 contrast with the page, cards, or popovers. Below that, control outlines and the focus ring are hard to see. It warns the same way when a status color is missing, is not `oklch()`, or is hard to read on a card, and when your file does not have the newer tokens.
 
 ## doctor
 

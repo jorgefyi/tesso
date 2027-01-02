@@ -4,23 +4,19 @@
   "description": "On/off switch with role=switch and a label slot. Controlled via a Signal<bool>.",
   "dependencies": [],
   "cssVariables": [
-    "--background",
+    "--card",
     "--destructive",
     "--disabled-opacity",
     "--duration",
     "--ease",
-    "--elevation",
     "--foreground",
     "--input",
     "--lead-normal",
+    "--muted-foreground",
     "--primary",
     "--primary-foreground",
     "--ring",
-    "--space-1",
     "--space-3",
-    "--space-4",
-    "--space-5",
-    "--space-6",
     "--type-sm"
   ],
   "tessoUi": "0.5.0",
@@ -46,7 +42,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "switch",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-switch {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-3);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n    cursor: pointer;\n  }\n\n  .tesso-switch-control {\n    appearance: none;\n    position: relative;\n    flex: none;\n    width: calc(var(--space-5) + var(--space-6));\n    height: var(--space-6);\n    padding: 0;\n    border: 1px solid var(--input);\n    border-radius: 999px;\n    background: var(--background);\n    cursor: pointer;\n  }\n\n  .tesso-switch-checked {\n    background: var(--primary);\n    border-color: transparent;\n  }\n\n  .tesso-switch-invalid .tesso-switch-control {\n    border-color: var(--destructive);\n  }\n\n  .tesso-switch-thumb {\n    position: absolute;\n    top: calc(var(--space-1) / 2);\n    left: calc(var(--space-1) / 2);\n    width: calc(var(--space-4) + var(--space-1) / 2);\n    height: calc(var(--space-4) + var(--space-1) / 2);\n    border-radius: 999px;\n    background: var(--foreground);\n    box-shadow: var(--elevation);\n    transition: transform var(--duration) var(--ease);\n  }\n\n  .tesso-switch-checked .tesso-switch-thumb {\n    transform: translateX(var(--space-5));\n    background: var(--primary-foreground);\n  }\n\n  .tesso-switch-control:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-switch-control:disabled {\n    cursor: not-allowed;\n  }\n\n  .tesso-switch:has(.tesso-switch-control:disabled) {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .tesso-switch-thumb {\n      transition: none;\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-switch {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--space-3);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n    cursor: pointer;\n  }\n\n  .tesso-switch-control {\n    appearance: none;\n    box-sizing: border-box;\n    flex: none;\n    width: 2.25rem;\n    height: 1.25rem;\n    padding: 2px;\n    border: 1px solid var(--input);\n    border-radius: 999px;\n    background: color-mix(in oklab, var(--foreground) 10%, var(--card));\n    cursor: pointer;\n    transition:\n      background-color var(--duration) var(--ease),\n      border-color var(--duration) var(--ease);\n  }\n\n  .tesso-switch-control:hover:not(:disabled) {\n    border-color: var(--foreground);\n  }\n\n  .tesso-switch-checked,\n  .tesso-switch-checked:hover:not(:disabled) {\n    border-color: var(--primary);\n    background: var(--primary);\n  }\n\n  .tesso-switch-invalid .tesso-switch-control {\n    border-color: var(--destructive);\n  }\n\n  .tesso-switch-thumb {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n    border-radius: 50%;\n    background: var(--muted-foreground);\n    transition: transform var(--duration) var(--ease);\n  }\n\n  .tesso-switch-checked .tesso-switch-thumb {\n    transform: translateX(1rem);\n    background: var(--primary-foreground);\n  }\n\n  .tesso-switch-checked:dir(rtl) .tesso-switch-thumb {\n    transform: translateX(-1rem);\n  }\n\n  .tesso-switch-control:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-switch-control:disabled {\n    cursor: not-allowed;\n  }\n\n  .tesso-switch:has(.tesso-switch-control:disabled) {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .tesso-switch-control,\n    .tesso-switch-thumb {\n      transition: none;\n    }\n  }\n\n  @media (forced-colors: active) {\n    .tesso-switch-thumb {\n      background: ButtonText;\n    }\n\n    .tesso-switch-checked {\n      background: Highlight;\n    }\n\n    .tesso-switch-checked .tesso-switch-thumb {\n      background: HighlightText;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -87,7 +83,8 @@
       "8cd71dac1fda",
       "2ba46fc5fbfe",
       "8cf230e98ad6",
-      "242aa1434589"
+      "242aa1434589",
+      "6812374db449"
     ]
   }
 }

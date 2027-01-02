@@ -4,21 +4,24 @@
   "description": "Native single-choice select with sm/md/lg sizes, invalid state, and a focus ring. Options are children.",
   "dependencies": [],
   "cssVariables": [
-    "--background",
+    "--card",
+    "--card-foreground",
     "--corner-tight",
     "--destructive",
     "--disabled-opacity",
+    "--duration",
+    "--ease",
     "--foreground",
     "--input",
+    "--lead-normal",
     "--muted-foreground",
+    "--popover",
+    "--popover-foreground",
     "--ring",
-    "--space-1",
     "--space-2",
     "--space-3",
-    "--space-4",
-    "--space-5",
-    "--space-6",
     "--type-base",
+    "--type-sm",
     "--type-xs"
   ],
   "tessoUi": "0.5.0",
@@ -44,7 +47,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "select",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-select {\n    position: relative;\n    display: block;\n    width: 100%;\n  }\n\n  .tesso-select::after {\n    content: \"\";\n    position: absolute;\n    top: 50%;\n    right: var(--space-3);\n    width: calc(var(--space-2) - 2px);\n    height: calc(var(--space-2) - 2px);\n    border-right: 1.5px solid var(--muted-foreground);\n    border-bottom: 1.5px solid var(--muted-foreground);\n    transform: translateY(-75%) rotate(45deg);\n    pointer-events: none;\n  }\n\n  .tesso-select-control {\n    box-sizing: border-box;\n    display: block;\n    width: 100%;\n    min-height: calc(var(--space-5) * 2);\n    padding: var(--space-2) calc(var(--space-3) * 2 + var(--space-2)) var(--space-2) var(--space-3);\n    border: 1px solid var(--input);\n    border-radius: var(--corner-tight);\n    background: var(--background);\n    color: var(--foreground);\n    font: inherit;\n    appearance: none;\n    cursor: pointer;\n  }\n\n  .tesso-select-control option {\n    background: var(--background);\n    color: var(--foreground);\n  }\n\n  .tesso-select-control:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-select-control:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-select:has(.tesso-select-control:disabled)::after {\n    opacity: var(--disabled-opacity);\n  }\n\n  .tesso-select-invalid .tesso-select-control {\n    border-color: var(--destructive);\n  }\n\n  .tesso-select-sm .tesso-select-control {\n    min-height: calc(var(--space-4) * 2);\n    padding: var(--space-1) calc(var(--space-6) + var(--space-2)) var(--space-1) calc(var(--space-2) + var(--space-1) / 2);\n    font-size: var(--type-xs);\n  }\n\n  .tesso-select-sm::after {\n    right: calc(var(--space-2) + var(--space-1) / 2);\n  }\n\n  .tesso-select-lg .tesso-select-control {\n    min-height: calc(var(--space-6) * 2);\n    padding: var(--space-3) calc(var(--space-4) * 2 + var(--space-2)) var(--space-3) var(--space-4);\n    font-size: var(--type-base);\n  }\n\n  .tesso-select-lg::after {\n    right: var(--space-4);\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-select {\n    position: relative;\n    display: block;\n    width: 100%;\n  }\n\n  .tesso-select::after {\n    content: \"\";\n    position: absolute;\n    inset-block: 0;\n    inset-inline-end: var(--space-2);\n    width: 1rem;\n    background: var(--muted-foreground);\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")\n      center / contain no-repeat;\n    pointer-events: none;\n  }\n\n  .tesso-select-control {\n    box-sizing: border-box;\n    display: block;\n    width: 100%;\n    min-height: var(--control-md, 2.25rem);\n    padding-block: 0;\n    padding-inline: var(--space-3) calc(var(--space-2) * 2 + 1rem);\n    border: 1px solid var(--input);\n    border-radius: var(--corner-tight);\n    background: var(--card);\n    color: var(--card-foreground);\n    font: inherit;\n    font-size: var(--type-sm);\n    line-height: var(--lead-normal);\n    appearance: none;\n    cursor: pointer;\n    transition: border-color var(--duration) var(--ease);\n  }\n\n  .tesso-select-control:hover:not(:disabled) {\n    border-color: var(--foreground);\n  }\n\n  .tesso-select-control:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: -1px;\n  }\n\n  .tesso-select-control:disabled {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-select-invalid .tesso-select-control,\n  .tesso-select-invalid .tesso-select-control:hover:not(:disabled) {\n    border-color: var(--destructive);\n  }\n\n  .tesso-select-control option {\n    background: var(--popover);\n    color: var(--popover-foreground);\n  }\n\n  .tesso-select:has(.tesso-select-control:disabled)::after {\n    opacity: var(--disabled-opacity);\n  }\n\n  .tesso-select-sm .tesso-select-control {\n    min-height: var(--control-sm, 1.75rem);\n    padding-inline-start: var(--space-2);\n    font-size: var(--type-xs);\n  }\n\n  .tesso-select-lg .tesso-select-control {\n    min-height: var(--control-lg, 2.75rem);\n    font-size: var(--type-base);\n  }\n\n  @media (forced-colors: active) {\n    .tesso-select::after {\n      background: CanvasText;\n    }\n  }\n\n  /* iOS zooms in on a field with text under 16px. */\n  @media (pointer: coarse) {\n    .tesso-select .tesso-select-control {\n      font-size: max(1rem, var(--type-sm));\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -79,7 +82,8 @@
     ],
     "css": [
       "7f0c1449509d",
-      "81908339448a"
+      "81908339448a",
+      "f520015d26d1"
     ]
   }
 }

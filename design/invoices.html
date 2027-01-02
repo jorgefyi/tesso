@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesso prototype: invoices</title>
+<link rel="stylesheet" href="../site/public/tokens.css">
+<link rel="stylesheet" href="tesso-next.css">
+<link rel="stylesheet" href="icons.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span data-mark></span>Selvedge</div>
+  <button type="button" class="tesso-button tesso-button-secondary tesso-button-icon" aria-label="Open menu" data-opens="mobile-nav"><span class="tesso-icon tesso-icon-menu" aria-hidden="true"></span></button>
+</header>
+<dialog class="tesso-dialog mobile-nav" id="mobile-nav" aria-label="Menu">
+  <nav class="tesso-nav" aria-label="Main, small screen">
+      <a class="tesso-nav-link" href="#"><span class="tesso-icon tesso-icon-layout-grid" aria-hidden="true"></span>Overview</a>
+      <a class="tesso-nav-link" href="invoices.html" aria-current="page"><span class="tesso-icon tesso-icon-file-text" aria-hidden="true"></span>Invoices</a>
+      <a class="tesso-nav-link" href="#"><span class="tesso-icon tesso-icon-users" aria-hidden="true"></span>Customers</a>
+      <a class="tesso-nav-link" href="settings.html"><span class="tesso-icon tesso-icon-settings" aria-hidden="true"></span>Settings</a>
+  </nav>
+  <div class="tesso-dialog-footer"><button type="button" class="tesso-button tesso-button-secondary" data-closes>Close</button></div>
+</dialog>
+<div class="tesso-shell">
+  <aside class="tesso-sidebar">
+    <div class="brand"><span data-mark></span>Selvedge</div>
+    <nav class="tesso-nav" aria-label="Main">
+      <a class="tesso-nav-link" href="#"><span class="tesso-icon tesso-icon-layout-grid" aria-hidden="true"></span>Overview</a>
+      <a class="tesso-nav-link" href="invoices.html" aria-current="page"><span class="tesso-icon tesso-icon-file-text" aria-hidden="true"></span>Invoices</a>
+      <a class="tesso-nav-link" href="#"><span class="tesso-icon tesso-icon-users" aria-hidden="true"></span>Customers</a>
+      <a class="tesso-nav-link" href="settings.html"><span class="tesso-icon tesso-icon-settings" aria-hidden="true"></span>Settings</a>
+    </nav>
+    <div class="sidebar-foot"><span class="tesso-avatar" aria-hidden="true">IM</span><p>Ines Moreau<br><span class="soft">Morrow Studio</span></p></div>
+  </aside>
+  <main class="page">
+    <div class="page-head">
+      <div><h1>Invoices</h1><p id="summary"></p></div>
+      <button type="button" class="tesso-button tesso-button-primary"><span class="tesso-icon tesso-icon-plus" aria-hidden="true"></span>New invoice</button>
+    </div>
+    <div class="tabs"><div class="tesso-tab-list" role="tablist" aria-label="Status">
+      <button type="button" class="tesso-tab" role="tab" data-tab="All" aria-controls="panel">All<span class="tesso-tab-count"></span></button>
+      <button type="button" class="tesso-tab" role="tab" data-tab="Draft" aria-controls="panel">Draft<span class="tesso-tab-count"></span></button>
+      <button type="button" class="tesso-tab" role="tab" data-tab="Sent" aria-controls="panel">Sent<span class="tesso-tab-count"></span></button>
+      <button type="button" class="tesso-tab" role="tab" data-tab="Overdue" aria-controls="panel">Overdue<span class="tesso-tab-count"></span></button>
+      <button type="button" class="tesso-tab" role="tab" data-tab="Paid" aria-controls="panel">Paid<span class="tesso-tab-count"></span></button>
+    </div></div>
+    <div id="panel" role="tabpanel" aria-label="Invoices">
+      <div class="toolbar" id="filters">
+        <div class="tesso-input-group"><span class="tesso-icon tesso-icon-search" aria-hidden="true"></span><input class="tesso-input" id="search" type="search" placeholder="Search customer or number" aria-label="Search invoices"></div>
+        <span class="tesso-select"><select class="tesso-select-control" id="customer" aria-label="Customer"><option value="">All customers</option></select><span class="tesso-icon tesso-icon-chevron-down" aria-hidden="true"></span></span>
+        <button type="button" class="tesso-button tesso-button-secondary push"><span class="tesso-icon tesso-icon-download" aria-hidden="true"></span>Export</button>
+      </div>
+      <div class="toolbar" id="bulk" hidden>
+        <strong id="chosen" aria-live="polite"></strong>
+        <button type="button" class="tesso-button tesso-button-secondary" id="bulk-paid"><span class="tesso-icon tesso-icon-check" aria-hidden="true"></span>Mark as paid</button>
+        <button type="button" class="tesso-button tesso-button-quiet" id="deselect">Clear selection</button>
+      </div>
+      <div class="tesso-card list">
+        <div class="tesso-table" id="table">
+          <table aria-label="Invoices">
+            <thead><tr>
+              <th scope="col" class="check"><input type="checkbox" class="tesso-checkbox-input" id="all" aria-label="Select all on this page"></th>
+              <th scope="col" data-sort="customer"><button type="button" class="tesso-sort">Customer<span class="tesso-icon tesso-icon-chevrons-up-down" aria-hidden="true"></span></button></th>
+              <th scope="col" class="opt" data-sort="id"><button type="button" class="tesso-sort">Number<span class="tesso-icon tesso-icon-chevrons-up-down" aria-hidden="true"></span></button></th>
+              <th scope="col" class="opt" data-sort="issued"><button type="button" class="tesso-sort">Issued<span class="tesso-icon tesso-icon-chevrons-up-down" aria-hidden="true"></span></button></th>
+              <th scope="col" class="opt" data-sort="due"><button type="button" class="tesso-sort">Due<span class="tesso-icon tesso-icon-chevrons-up-down" aria-hidden="true"></span></button></th>
+              <th scope="col">Status</th>
+              <th scope="col" class="tesso-table-end" data-sort="cents"><button type="button" class="tesso-sort">Amount<span class="tesso-icon tesso-icon-chevrons-up-down" aria-hidden="true"></span></button></th>
+              <th scope="col" class="more"><span class="tesso-sr-only">Actions</span></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="tesso-empty" id="empty" hidden>
+          <span class="empty-art" data-empty></span>
+          <p class="tesso-empty-title">No invoices match</p>
+          <p>Try another customer, status, or search.</p>
+          <button type="button" class="tesso-button tesso-button-secondary" id="clear">Clear filters</button>
+        </div>
+        <div class="tesso-pagination" id="pages"><span id="range" aria-live="polite"></span><div>
+          <button type="button" class="tesso-button tesso-button-secondary tesso-button-sm" id="prev"><span class="tesso-icon tesso-icon-chevron-left" aria-hidden="true"></span>Previous</button>
+          <button type="button" class="tesso-button tesso-button-secondary tesso-button-sm" id="next">Next<span class="tesso-icon tesso-icon-chevron-right" aria-hidden="true"></span></button>
+        </div></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="tesso-menu-list" id="row-menu" popover role="menu" aria-label="Invoice actions">
+  <button type="button" class="tesso-menu-item" role="menuitem" data-action="paid"><span class="tesso-icon tesso-icon-check" aria-hidden="true"></span>Mark as paid</button>
+  <button type="button" class="tesso-menu-item" role="menuitem" data-action="remind"><span class="tesso-icon tesso-icon-send" aria-hidden="true"></span>Send reminder</button>
+  <button type="button" class="tesso-menu-item tesso-menu-item-danger" role="menuitem" data-action="delete"><span class="tesso-icon tesso-icon-trash-2" aria-hidden="true"></span>Delete</button>
+</div>
+<dialog class="tesso-dialog" id="delete" aria-labelledby="delete-title" aria-describedby="delete-text">
+  <h2 class="tesso-dialog-title" id="delete-title"></h2>
+  <p class="tesso-dialog-description" id="delete-text"></p>
+  <div class="tesso-dialog-footer"><button type="button" class="tesso-button tesso-button-secondary" data-closes>Keep it</button><button type="button" class="tesso-button tesso-button-danger" id="confirm-delete">Delete invoice</button></div>
+</dialog>
+<div class="tesso-toaster" role="status"></div>
+<script src="prototype.js"></script>
+</body>
+</html>

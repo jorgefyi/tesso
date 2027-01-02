@@ -6,7 +6,7 @@
     align-items: center;
     gap: var(--space-1);
     padding: var(--space-1);
-    border-radius: var(--corner-wide);
+    border-radius: var(--radius);
     background: var(--muted);
   }
 

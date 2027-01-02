@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesso prototype: sign in</title>
+<link rel="stylesheet" href="../site/public/tokens.css">
+<link rel="stylesheet" href="tesso-next.css">
+<link rel="stylesheet" href="icons.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<main class="signin">
+  <div class="signin-form">
+    <div class="brand"><span data-mark></span>Selvedge</div>
+    <form class="signin-body" id="signin" novalidate>
+      <div><h1>Welcome back</h1><p class="soft">Sign in to see who has paid.</p></div>
+      <div class="tesso-field"><label class="tesso-field-label" for="email">Email</label><input class="tesso-input tesso-input-lg" id="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-error"><p class="tesso-field-error" id="email-error" hidden><span class="tesso-icon tesso-icon-circle-alert" aria-hidden="true"></span>Enter your email address</p></div>
+      <div class="tesso-field"><div class="split"><label class="tesso-field-label" for="password">Password</label><a class="tesso-link" href="#">Forgot it?</a></div><input class="tesso-input tesso-input-lg" id="password" type="password" autocomplete="current-password" aria-describedby="password-error"><p class="tesso-field-error" id="password-error" hidden><span class="tesso-icon tesso-icon-circle-alert" aria-hidden="true"></span>Enter your password</p></div>
+      <label class="tesso-checkbox"><input type="checkbox" class="tesso-checkbox-input" checked><span>Keep me signed in on this device</span></label>
+      <button type="submit" class="tesso-button tesso-button-primary tesso-button-lg wide" id="go">Sign in</button>
+      <p class="or">or</p>
+      <button type="button" class="tesso-button tesso-button-secondary tesso-button-lg wide"><span class="tesso-icon tesso-icon-mail" aria-hidden="true"></span>Email me a link</button>
+      <p class="soft">New here? <a class="tesso-link" href="#">Create an account</a></p>
+    </form>
+  </div>
+  <div class="loom" data-loom></div>
+</main>
+<div class="tesso-toaster" role="status"></div>
+<script src="prototype.js"></script>
+</body>
+</html>

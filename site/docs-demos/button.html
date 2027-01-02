@@ -1,4 +1,11 @@
 <div class="docs-demo-stage row">
+  <Button on_press="{{ state.noop.clone() }}">Primary</Button>
+  <Button variant="secondary" on_press="{{ state.noop.clone() }}">Secondary</Button>
+  <Button variant="quiet" on_press="{{ state.noop.clone() }}">Quiet</Button>
+  <Button variant="danger" on_press="{{ state.noop.clone() }}">Danger</Button>
+  <Button variant="secondary" label="Close" on_press="{{ state.noop.clone() }}"><span aria-hidden="true">×</span></Button>
+</div>
+<div class="docs-demo-stage row">
   <Button variant="primary" size="sm" on_press="{{ state.noop.clone() }}">Small</Button>
   <Button variant="primary" size="md" on_press="{{ state.noop.clone() }}">Medium</Button>
   <Button variant="primary" size="lg" on_press="{{ state.noop.clone() }}">Large</Button>

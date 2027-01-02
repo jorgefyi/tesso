@@ -5,6 +5,7 @@
     name="{{ state.attrs.name() }}"
     type="{{ state.type_name }}"
     inputmode="{{ filled(state.input_mode) }}"
+    autocomplete="{{ filled(state.autocomplete) }}"
     placeholder="{{ filled(state.placeholder) }}"
     value="{{ state.text() }}"
     disabled="{{ state.disabled.get() }}"

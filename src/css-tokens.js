@@ -1,7 +1,7 @@
-import { BASE_COLOR_IDS, STATUS_COLOR_IDS } from "./names.js";
-import { BASE_TOKEN_IDS, STRUCTURAL_DARK_IDS, STRUCTURAL_IDS, TOKEN_IDS } from "./tokens-css.js";
+import { ADDED_COLOR_IDS, BASE_COLOR_IDS, STATUS_COLOR_IDS } from "./names.js";
+import { ADDED_TOKEN_IDS, BASE_TOKEN_IDS, STRUCTURAL_DARK_IDS, STRUCTURAL_IDS, TOKEN_IDS } from "./tokens-css.js";
 
-/** Text on a surface. The last pair is the danger button: it has no destructive-foreground. */
+/** Text on a surface. */
 export const CONTRAST_PAIRS = [
   ["foreground", "background"],
   ["card-foreground", "card"],
@@ -10,11 +10,11 @@ export const CONTRAST_PAIRS = [
   ["secondary-foreground", "secondary"],
   ["muted-foreground", "muted"],
   ["accent-foreground", "accent"],
-  ["primary-foreground", "destructive"],
+  ["destructive-foreground", "destructive"],
 ];
 
-/** Text on a status color. `check` only warns about these. */
-export const STATUS_CONTRAST_PAIRS = STATUS_COLOR_IDS.map((id) => ["primary-foreground", id]);
+/** Status colors as text. `check` only warns about these. */
+export const STATUS_CONTRAST_PAIRS = [...STATUS_COLOR_IDS, "destructive"].map((id) => [id, "card"]);
 
 /** Lines a person has to see: control outlines and the focus ring (WCAG 1.4.11). */
 const LINES = { input: "control outlines", ring: "the focus ring" };
@@ -39,14 +39,14 @@ const STEPS = /^steps\(\s*[1-9]\d*\s*(?:,\s*(?:jump-start|jump-end|jump-none|jum
 
 const LINEAR = new RegExp(`^linear\\(\\s*${NUMBER}(?:\\s+${NUMBER}%){0,2}(?:\\s*,\\s*${NUMBER}(?:\\s+${NUMBER}%){0,2})+\\s*\\)$`);
 
-const LENGTH_IDS = ["radius", ...STRUCTURAL_IDS.filter((id) => /^(?:space|type|track|corner)-/.test(id))];
+const LENGTH_IDS = ["radius", ...STRUCTURAL_IDS.filter((id) => id !== "type-family" && /^(?:space|type|track|corner|control)-|^thread$/.test(id))];
 
 const UNITLESS_IDS = ["lead-tight", "lead-normal", "disabled-opacity"];
 
 /**
  * Read `:root` and `.dark`, require every base token, valid oklch (or a length for
- * radius), structural values, and WCAG AA contrast. Problems with
- * status colors are warnings, so older token files still pass. Returns errors and warnings; does not throw.
+ * radius), structural values, and WCAG AA contrast. Problems with status colors and
+ * missing newer tokens are warnings, so older token files still pass. Returns errors and warnings; does not throw.
  */
 export function checkTokensCss(css, config) {
   const errors = [];
@@ -77,10 +77,12 @@ export function checkTokensCss(css, config) {
   const darkResolved = resolveTheme(dark, ".dark", label, errors);
   if (errors.length) return { errors };
 
+  // A color that is only var(--other) is reported once, on the other.
+  const follows = (theme, name) => BASE_COLOR_IDS.includes(parseVar(theme.get(name))?.name.slice(2));
   for (const id of BASE_COLOR_IDS) {
     const name = `--${id}`;
-    assertColor(rootResolved.get(name), name, ":root", label, errors);
-    assertColor(darkResolved.get(name), name, ".dark", label, errors);
+    if (!follows(root, name)) assertColor(rootResolved.get(name), name, ":root", label, errors);
+    if (!follows(dark, name)) assertColor(darkResolved.get(name), name, ".dark", label, errors);
   }
 
   // .dark inherits structure from :root, so only its own overrides are checked there.
@@ -92,6 +94,7 @@ export function checkTokensCss(css, config) {
       const name = `--${id}`;
       if (declared.has(name)) assert(resolved.get(name), name, selector, label, errors);
     };
+    for (const id of ADDED_COLOR_IDS) check(id, assertColor);
     for (const id of LENGTH_IDS) check(id, assertLength);
     for (const id of UNITLESS_IDS) check(id, assertUnitless);
     check("duration", assertTime);
@@ -108,7 +111,8 @@ export function checkTokensCss(css, config) {
   for (const selector of [":root", ".dark"]) {
     const theme = selector === ":root" ? rootResolved : darkResolved;
     for (const [fgId, bgId] of CONTRAST_PAIRS) {
-      const fgName = `--${fgId}`;
+      // Components use --primary-foreground when a newer text color is not in the file.
+      const fgName = theme.has(`--${fgId}`) ? `--${fgId}` : "--primary-foreground";
       const bgName = `--${bgId}`;
       const ratio = contrastRatio(parseOklch(theme.get(fgName)), parseOklch(theme.get(bgName)));
       if (ratio + 1e-9 < AA) {
@@ -123,11 +127,19 @@ export function checkTokensCss(css, config) {
   return {
     errors,
     warnings: [
+      ...addedWarnings(root, label),
       ...lineWarnings({ ":root": rootResolved, ".dark": darkResolved }),
       ...statusWarnings(root, darkOnly, rootResolved, darkResolved, label),
     ],
     summary: `ok: ${label} has ${presentCount} tokens; foreground and background pairs meet WCAG AA ${AA}:1 on :root and .dark`,
   };
+}
+
+/** Tokens newer than the file. Components have a fallback for each, so one line is enough. */
+function addedWarnings(root, label) {
+  const missing = ADDED_TOKEN_IDS.map((id) => `--${id}`).filter((name) => !root.has(name));
+  if (missing.length === 0) return [];
+  return [`${label} does not have ${missing.join(", ")}. Components use their own values instead. Starter values: https://tesso.fyi/docs/tokens`];
 }
 
 /** Warnings, not errors: a token file that passed before still passes. */
@@ -146,8 +158,8 @@ function lineWarnings(themes) {
 }
 
 /**
- * Warnings for status colors that are missing, not opaque oklch(), or hard to read under
- * `--primary-foreground`. Reads what each selector declares: a light value that `.dark`
+ * Warnings for status colors that are missing, not opaque oklch(), or hard to read as
+ * text on a card. Reads what each selector declares: a light value that `.dark`
  * inherits is reported as missing there, not as low contrast.
  */
 function statusWarnings(root, darkOnly, rootResolved, darkResolved, label) {
@@ -156,7 +168,7 @@ function statusWarnings(root, darkOnly, rootResolved, darkResolved, label) {
     [":root", root, rootResolved],
     [".dark", darkOnly, darkResolved],
   ];
-  for (const [text, id] of STATUS_CONTRAST_PAIRS) {
+  for (const [id, surface] of STATUS_CONTRAST_PAIRS) {
     const name = `--${id}`;
     const missing = themes.filter(([, declared]) => !declared.has(name)).map(([selector]) => selector);
     if (missing.length) {
@@ -175,9 +187,9 @@ function statusWarnings(root, darkOnly, rootResolved, darkResolved, label) {
         warnings.push(...invalid);
         continue;
       }
-      const ratio = contrastRatio(parseOklch(resolved.get(`--${text}`)), parseOklch(value));
+      const ratio = contrastRatio(parseOklch(value), parseOklch(resolved.get(`--${surface}`)));
       if (ratio + 1e-9 < AA) {
-        warnings.push(`--${text} on ${name} in ${selector} is ${formatRatio(ratio)}:1, below WCAG AA ${AA}:1.`);
+        warnings.push(`${name} on --${surface} in ${selector} is ${formatRatio(ratio)}:1, below WCAG AA ${AA}:1.`);
       }
     }
   }

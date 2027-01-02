@@ -4,19 +4,16 @@
   "description": "Styled checkbox with a label slot. Controlled via a Signal<bool>.",
   "dependencies": [],
   "cssVariables": [
-    "--background",
-    "--corner-tight",
+    "--card",
     "--destructive",
     "--disabled-opacity",
     "--foreground",
+    "--input",
     "--lead-normal",
-    "--muted-foreground",
     "--primary",
     "--primary-foreground",
     "--ring",
     "--space-2",
-    "--space-3",
-    "--space-4",
     "--type-sm"
   ],
   "tessoUi": "0.5.0",
@@ -24,11 +21,11 @@
   "files": [
     {
       "target": "web/components/checkbox.html",
-      "content": "<template rust:component=\"Checkbox\">\n  <label class=\"{{ state.classes() }}\">\n    <input\n      type=\"checkbox\"\n      class=\"tesso-checkbox-input\"\n      id=\"{{ state.attrs.id() }}\"\n      name=\"{{ state.attrs.name() }}\"\n      checked=\"{{ state.checked.get() }}\"\n      disabled=\"{{ state.disabled.get() }}\"\n      aria-invalid=\"{{ state.attrs.aria_invalid() }}\"\n      aria-required=\"{{ state.attrs.aria_required() }}\"\n      aria-describedby=\"{{ state.attrs.described_by() }}\"\n      on:change=\"state.on_change(&event)\"\n    />\n    <span class=\"tesso-checkbox-label\">\n      <Children></Children>\n      <span class=\"tesso-field-required\" aria-hidden=\"true\" hidden=\"{{ state.attrs.aria_required().is_none() }}\">*</span>\n    </span>\n  </label>\n</template>\n"
+      "content": "<template rust:component=\"Checkbox\">\n  <label class=\"{{ state.classes() }}\">\n    <input\n      type=\"checkbox\"\n      class=\"tesso-checkbox-input\"\n      data-tesso-checkbox=\"{{ state.mark.as_str() }}\"\n      id=\"{{ state.attrs.id() }}\"\n      name=\"{{ state.attrs.name() }}\"\n      checked=\"{{ state.checked.get() }}\"\n      disabled=\"{{ state.disabled.get() }}\"\n      aria-invalid=\"{{ state.attrs.aria_invalid() }}\"\n      aria-required=\"{{ state.attrs.aria_required() }}\"\n      aria-describedby=\"{{ state.attrs.described_by() }}\"\n      on:change=\"state.on_change(&event)\"\n    />\n    <span class=\"tesso-checkbox-label\">\n      <Children></Children>\n      <span class=\"tesso-field-required\" aria-hidden=\"true\" hidden=\"{{ state.attrs.aria_required().is_none() }}\">*</span>\n    </span>\n  </label>\n</template>\n"
     },
     {
       "target": "src/checkbox.rs",
-      "content": "//! Checkbox copied by `tesso add checkbox`.\n//!\n//! Native checkbox with a label slot. The page owns a `Signal<bool>` as\n//! `checked`; change events write back into that signal. Indeterminate state\n//! is out of scope (needs an element ref). Put it in a Field for help text and an\n//! error message.\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\n\nuse crate::control::ControlAttrs;\nuse crate::live::Live;\n\n#[derive(fusor::Inputs)]\npub struct CheckboxInputs {\n    #[input(default = \"\")]\n    pub id: &'static str,\n    #[input(default = \"\")]\n    pub name: &'static str,\n    pub checked: Signal<bool>,\n    #[input(default = false.into())]\n    pub disabled: Live<bool>,\n    #[input(default = false.into())]\n    pub invalid: Live<bool>,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    pub class: &'static str,\n}\n\npub struct Checkbox {\n    attrs: ControlAttrs,\n    checked: Signal<bool>,\n    disabled: Live<bool>,\n    class: &'static str,\n}\n\nimpl fusor::FromInputs for Checkbox {\n    type Inputs = CheckboxInputs;\n    type Error = std::convert::Infallible;\n\n    fn from_inputs(inputs: CheckboxInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {\n        Ok(Self {\n            class: inputs.class,\n            attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),\n            checked: inputs.checked,\n            disabled: inputs.disabled,\n        })\n    }\n}\n\nimpl Checkbox {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-checkbox\");\n        if self.attrs.invalid() {\n            out.push_str(\" tesso-checkbox-invalid\");\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn on_change(&self, event: &web_sys::Event) {\n        let Some(target) = event.target() else {\n            return;\n        };\n        let Ok(input) = target.dyn_into::<web_sys::HtmlInputElement>() else {\n            return;\n        };\n        self.checked.set(input.checked());\n    }\n}\n\nfusor::template!(\"web/components/checkbox.html\");\n"
+      "content": "//! Checkbox copied by `tesso add checkbox`.\n//!\n//! Native checkbox with a label slot. The page owns a `Signal<bool>` as\n//! `checked`; change events write back into that signal. While `indeterminate`\n//! is true it shows a dash, for a box that stands for several others. Put it in a\n//! Field for help text and an error message.\n//!\n//! HTML has no attribute for the dash, and Fusor has no element ref, so the box is\n//! found by `data-tesso-checkbox`.\n\nuse std::cell::Cell;\n\nuse fusor::prelude::*;\nuse wasm_bindgen::JsCast;\nuse wasm_bindgen::closure::Closure;\n\nuse crate::control::ControlAttrs;\nuse crate::live::Live;\n\n#[derive(fusor::Inputs)]\npub struct CheckboxInputs {\n    #[input(default = \"\")]\n    pub id: &'static str,\n    #[input(default = \"\")]\n    pub name: &'static str,\n    pub checked: Signal<bool>,\n    /// Some of the boxes this one stands for are checked, but not all.\n    #[input(default = false.into())]\n    pub indeterminate: Live<bool>,\n    #[input(default = false.into())]\n    pub disabled: Live<bool>,\n    #[input(default = false.into())]\n    pub invalid: Live<bool>,\n    /// Extra classes for the root element.\n    #[input(default = \"\")]\n    pub class: &'static str,\n}\n\npub struct Checkbox {\n    attrs: ControlAttrs,\n    checked: Signal<bool>,\n    disabled: Live<bool>,\n    class: &'static str,\n    mark: String,\n    _dash: Effect,\n}\n\nimpl fusor::FromInputs for Checkbox {\n    type Inputs = CheckboxInputs;\n    type Error = std::convert::Infallible;\n\n    fn from_inputs(inputs: CheckboxInputs, owner: OwnerHandle) -> Result<Self, Self::Error> {\n        let mark = next_mark();\n        let dash = effect({\n            let mark = mark.clone();\n            let checked = inputs.checked.clone();\n            move || {\n                let indeterminate = inputs.indeterminate.get();\n                // A press takes the dash away, so put it back when that changes `checked`.\n                checked.get();\n                let mark = mark.clone();\n                // The box is on the page by the next turn.\n                next_turn(move || {\n                    if let Some(input) = find(&mark) {\n                        input.set_indeterminate(indeterminate);\n                    }\n                });\n            }\n        });\n        Ok(Self {\n            class: inputs.class,\n            attrs: ControlAttrs::new(&owner, inputs.id, inputs.name, inputs.invalid),\n            checked: inputs.checked,\n            disabled: inputs.disabled,\n            mark,\n            _dash: dash,\n        })\n    }\n}\n\nimpl Checkbox {\n    fn classes(&self) -> String {\n        let mut out = String::from(\"tesso-checkbox\");\n        if self.attrs.invalid() {\n            out.push_str(\" tesso-checkbox-invalid\");\n        }\n        if !self.class.is_empty() {\n            out.push(' ');\n            out.push_str(self.class);\n        }\n        out\n    }\n\n    fn on_change(&self, event: &web_sys::Event) {\n        let Some(target) = event.target() else {\n            return;\n        };\n        let Ok(input) = target.dyn_into::<web_sys::HtmlInputElement>() else {\n            return;\n        };\n        self.checked.set(input.checked());\n    }\n}\n\n/// `None` outside a browser, where `web_sys::window` panics.\nfn browser_window() -> Option<web_sys::Window> {\n    if cfg!(target_arch = \"wasm32\") { web_sys::window() } else { None }\n}\n\nfn find(mark: &str) -> Option<web_sys::HtmlInputElement> {\n    let selector = format!(\"[data-tesso-checkbox=\\\"{mark}\\\"]\");\n    browser_window()?.document()?.query_selector(&selector).ok()??.dyn_into().ok()\n}\n\nfn next_turn(action: impl FnOnce() + 'static) {\n    if let Some(window) = browser_window() {\n        let callback = Closure::once_into_js(action);\n        let _ = window.set_timeout_with_callback(callback.unchecked_ref());\n    }\n}\n\nfn next_mark() -> String {\n    thread_local! {\n        static NEXT: Cell<u32> = const { Cell::new(1) };\n    }\n    NEXT.with(|next| next.replace(next.get() + 1)).to_string()\n}\n\nfusor::template!(\"web/components/checkbox.html\");\n"
     },
     {
       "target": "src/live.rs",
@@ -42,7 +39,7 @@
   "css": {
     "target": "public/tesso.css",
     "marker": "checkbox",
-    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-checkbox {\n    display: inline-grid;\n    grid-template-columns: auto minmax(0, 1fr);\n    align-items: center;\n    column-gap: var(--space-2);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n    cursor: pointer;\n  }\n\n  .tesso-checkbox-input {\n    appearance: none;\n    box-sizing: border-box;\n    display: inline-grid;\n    place-content: center;\n    width: var(--space-4);\n    height: var(--space-4);\n    margin: 0;\n    border: 1px solid var(--muted-foreground);\n    border-radius: calc(var(--corner-tight) - 2px);\n    background: var(--background);\n    color: var(--primary-foreground);\n    cursor: pointer;\n  }\n\n  .tesso-checkbox-input::before {\n    content: none;\n    width: var(--space-3);\n    height: var(--space-3);\n    background-color: currentColor;\n    -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6.1 11.6 2.8 8.3l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z'/%3E%3C/svg%3E\")\n      center / contain no-repeat;\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6.1 11.6 2.8 8.3l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z'/%3E%3C/svg%3E\")\n      center / contain no-repeat;\n  }\n\n  .tesso-checkbox-input:checked {\n    border-color: var(--primary);\n    background: var(--primary);\n  }\n\n  .tesso-checkbox-input:checked::before {\n    content: \"\";\n  }\n\n  .tesso-checkbox-invalid .tesso-checkbox-input {\n    border-color: var(--destructive);\n  }\n\n  .tesso-checkbox-input:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-checkbox-input:disabled {\n    cursor: not-allowed;\n  }\n\n  .tesso-checkbox:has(.tesso-checkbox-input:disabled) {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-checkbox-label {\n    min-width: 0;\n  }\n\n  @media (forced-colors: active) {\n    .tesso-checkbox-input {\n      border-color: ButtonText;\n      background: Canvas;\n      color: CanvasText;\n    }\n\n    .tesso-checkbox-input:checked {\n      border-color: Highlight;\n      background: Highlight;\n      color: HighlightText;\n    }\n  }\n}\n"
+    "content": "@layer properties, theme, base, components, utilities;\n\n@layer components {\n  .tesso-checkbox {\n    display: inline-grid;\n    grid-template-columns: auto minmax(0, 1fr);\n    align-items: start;\n    column-gap: var(--space-2);\n    color: var(--foreground);\n    font-size: var(--type-sm);\n    font-weight: 400;\n    line-height: var(--lead-normal);\n    cursor: pointer;\n  }\n\n  /* The margin centers the box on the first line of the label. */\n  .tesso-checkbox-input {\n    appearance: none;\n    box-sizing: border-box;\n    display: inline-grid;\n    place-content: center;\n    width: 1rem;\n    height: 1rem;\n    margin: calc((1lh - 1rem) / 2) 0 0;\n    border: 1px solid var(--input);\n    border-radius: var(--corner-tightest, 3px);\n    background: var(--card);\n    color: var(--primary-foreground);\n    font: inherit;\n    cursor: pointer;\n  }\n\n  .tesso-checkbox-input::before {\n    content: none;\n    background-color: currentColor;\n  }\n\n  .tesso-checkbox-input:checked::before {\n    content: \"\";\n    width: 0.75rem;\n    height: 0.75rem;\n    mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E\")\n      center / contain no-repeat;\n  }\n\n  .tesso-checkbox-input:indeterminate::before {\n    content: \"\";\n    width: 0.5rem;\n    height: 2px;\n    mask: none;\n  }\n\n  .tesso-checkbox-input:hover:not(:disabled) {\n    border-color: var(--foreground);\n  }\n\n  .tesso-checkbox-input:is(:checked, :indeterminate),\n  .tesso-checkbox-input:is(:checked, :indeterminate):hover:not(:disabled) {\n    border-color: var(--primary);\n    background: var(--primary);\n  }\n\n  .tesso-checkbox-invalid .tesso-checkbox-input {\n    border-color: var(--destructive);\n  }\n\n  .tesso-checkbox-input:focus-visible {\n    outline: 2px solid var(--ring);\n    outline-offset: 2px;\n  }\n\n  .tesso-checkbox-input:disabled {\n    cursor: not-allowed;\n  }\n\n  .tesso-checkbox:has(.tesso-checkbox-input:disabled) {\n    opacity: var(--disabled-opacity);\n    cursor: not-allowed;\n  }\n\n  .tesso-checkbox-label {\n    min-width: 0;\n  }\n\n  @media (forced-colors: active) {\n    .tesso-checkbox-input {\n      border-color: ButtonText;\n      background: Canvas;\n      color: CanvasText;\n    }\n\n    .tesso-checkbox-input:is(:checked, :indeterminate) {\n      border-color: Highlight;\n      background: Highlight;\n      color: HighlightText;\n    }\n\n    .tesso-checkbox-input::before {\n      forced-color-adjust: none;\n    }\n  }\n}\n"
   },
   "rustModules": [
     {
@@ -58,9 +55,12 @@
   ],
   "cargo": {
     "webSysFeatures": [
+      "Document",
+      "Element",
       "Event",
       "EventTarget",
-      "HtmlInputElement"
+      "HtmlInputElement",
+      "Window"
     ]
   },
   "history": {
@@ -69,13 +69,15 @@
       "fa44f7083e1f",
       "f4cb5a949a3c",
       "b25ddb8ff91a",
-      "d8a71b11cee5"
+      "d8a71b11cee5",
+      "961b2fdd919e"
     ],
     "src/checkbox.rs": [
       "9a49d6603aa9",
       "1a9edde3aab7",
       "b29fdb3b827d",
-      "5f0f5c30e3d2"
+      "5f0f5c30e3d2",
+      "cb1f4ab8f558"
     ],
     "src/live.rs": [
       "589738a8ad3a",
@@ -91,7 +93,8 @@
       "b3bed819c981",
       "c05a0e67db5d",
       "adc740754dd4",
-      "b64b4c2de2c1"
+      "b64b4c2de2c1",
+      "203dec2c075d"
     ]
   }
 }
