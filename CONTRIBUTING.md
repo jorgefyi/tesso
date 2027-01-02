@@ -34,6 +34,7 @@ The pictures in `e2e/screenshots/` show how each component looks in both themes.
 If you change how a component looks, or add one, that test fails. CI then takes new pictures and keeps them with the run. Put them in place with the GitHub CLI, look at each change, and commit the ones you meant:
 
 ```bash
+rm -r e2e/screenshots
 gh run download <run id> --name screenshots --dir e2e/screenshots
 ```
 
