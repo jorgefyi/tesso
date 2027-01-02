@@ -1,0 +1,5 @@
+<div class="docs-demo-stage docs-demo-screen">
+  <SignIn on_submit="{{ state.sign_in.clone() }}" pending="{{ state.signing_in.clone().into() }}" error="{{ state.sign_in_error.clone().into() }}" forgot_href="/docs/sign-in" sign_up_href="/docs/sign-in">
+    <template slot="brand">Acme</template>
+  </SignIn>
+</div>

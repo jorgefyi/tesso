@@ -898,6 +898,20 @@ a.docs-nav-link[aria-current="page"] {
   max-width: --spacing(96);
 }
 
+/* A whole page, at the width of the docs. */
+.docs-demo-stage.docs-demo-screen {
+  display: block;
+  padding: 0;
+}
+
+.docs-demo-screen > :is(.tesso-data-table, .tesso-settings) {
+  padding: --spacing(6);
+}
+
+.docs-demo-screen .tesso-sign-in-layout {
+  min-height: 0;
+}
+
 .docs-demo-stage .tesso-card {
   width: min(100%, --spacing(96));
 }
@@ -966,10 +980,12 @@ a.docs-nav-link[aria-current="page"] {
   padding-top: --spacing(8);
 }
 
-h1 {
-  font-size: var(--text-2xl);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+@layer base {
+  h1 {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+  }
 }
 
 .row {

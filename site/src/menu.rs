@@ -3,7 +3,9 @@
 //! A button that opens a list of MenuItem children. `label` is the button's
 //! text and the name of the menu. For a button that shows a symbol, set
 //! `trigger` to the symbol; `label` then stays as the accessible name.
-//! `class` adds your own classes to the element around the button and the list.
+//! Use `live_label` for a name that changes, or that only the code knows, such as
+//! "Actions for INV-1048"; it wins unless empty. `class` adds your own classes to
+//! the element around the button and the list.
 //!
 //! The list is a native popover, so the browser puts it above the page, closes
 //! it on Escape or a press outside, and gives focus back to the button. This
@@ -23,6 +25,9 @@ use crate::live::Live;
 pub struct Menu {
     #[input]
     label: &'static str,
+    /// Replaces `label` while it is not empty.
+    #[input(default = String::new().into())]
+    live_label: Live<String>,
     #[input(default = "")]
     trigger: &'static str,
     #[input(default = "secondary")]
@@ -54,8 +59,13 @@ impl Menu {
         out
     }
 
-    fn trigger_text(&self) -> &'static str {
-        if self.trigger.is_empty() { self.label } else { self.trigger }
+    fn shown_label(&self) -> String {
+        let live = self.live_label.get();
+        if live.is_empty() { self.label.to_owned() } else { live }
+    }
+
+    fn trigger_text(&self) -> String {
+        if self.trigger.is_empty() { self.shown_label() } else { self.trigger.to_owned() }
     }
 
     fn trigger_id(&self) -> String {

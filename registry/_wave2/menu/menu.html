@@ -14,7 +14,7 @@
       popovertarget="{{ state.id.as_str() }}"
       aria-haspopup="menu"
       aria-expanded="{{ state.aria_expanded() }}"
-      aria-label="{{ state.label }}"
+      aria-label="{{ state.shown_label() }}"
       disabled="{{ state.disabled.get() }}"
       style="{{ state.anchor() }}"
       on:click="state.on_click()"

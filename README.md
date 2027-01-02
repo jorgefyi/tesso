@@ -29,8 +29,10 @@ The [Start guide](https://tesso.fyi/docs/start) has the full example, including 
 | --- | --- |
 | Actions | Button, Menu, Link, Theme Toggle |
 | Forms | Field, Input, Textarea, Select, Combobox, Checkbox, Radio Group, Switch, Label |
-| Feedback | Alert, Toast, Tooltip, Progress, Spinner, Skeleton |
-| Structure | Card, Dialog, Tabs, Table, Separator, Badge |
+| Feedback | Alert, Toast, Tooltip, Progress, Spinner, Skeleton, Empty State |
+| Structure | Card, Dialog, Tabs, Table, Accordion, Pagination, Separator, Badge, Avatar, Icon |
+| Layout | App Shell, Sheet, Popover |
+| Screens | Sign In, Data Table, Settings |
 
 Each one is an HTML file, a Rust file, and a block of CSS. `npx tesso-ui update` brings them up to date and keeps the files you edited. `npx tesso-ui remove` deletes the ones you no longer need, and `npx tesso-ui doctor` checks the whole setup.
 

@@ -77,3 +77,13 @@ For text and looks that change, some components have a second input that starts 
 | [App Shell](/docs/app-shell) | The frame of an app, with a sidebar and the page |
 | [Sheet](/docs/sheet) | A modal panel from the side of the window |
 | [Popover](/docs/popover) | A button that opens a small panel with any content |
+
+## Screens
+
+Whole pages made of these components. `add` copies the page and every component it uses, and the page is yours to change.
+
+| Screen | What it is |
+| --- | --- |
+| [Sign In](/docs/sign-in) | An email, a password, and what your server says about them |
+| [Data Table](/docs/data-table) | A list people can search, filter, sort, select, and page through |
+| [Settings](/docs/settings) | A profile and preferences, with a bar that saves or discards changes |

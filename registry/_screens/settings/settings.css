@@ -1,0 +1,137 @@
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .tesso-settings {
+    container-type: inline-size;
+    color: var(--foreground);
+    font-size: var(--type-sm);
+    line-height: var(--lead-normal);
+  }
+
+  .tesso-settings [hidden] {
+    display: none;
+  }
+
+  .tesso-settings-title {
+    margin: 0;
+    font-size: var(--type-2xl, 1.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .tesso-settings-title:focus {
+    outline: none;
+  }
+
+  .tesso-settings-group {
+    display: grid;
+    gap: var(--space-4) calc(var(--space-5) * 2);
+    padding-block: var(--space-8, 2rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tesso-settings-group:last-of-type {
+    border-bottom: 0;
+  }
+
+  .tesso-settings-group h2 {
+    margin: 0;
+    font-size: var(--type-base);
+    font-weight: 600;
+    line-height: var(--lead-normal);
+    letter-spacing: normal;
+  }
+
+  .tesso-settings-group h2 + p {
+    margin: var(--space-1) 0 0;
+    color: var(--muted-foreground);
+  }
+
+  .tesso-settings-fields,
+  .tesso-settings-pair {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5) var(--space-4);
+  }
+
+  .tesso-settings-switches,
+  .tesso-settings-danger {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+
+  .tesso-settings-switches > .tesso-field {
+    gap: 0;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .tesso-settings-switches > .tesso-field:not(:last-child) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* The control goes to the end of the row. */
+  .tesso-settings-switches .tesso-switch {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    font-weight: 550;
+  }
+
+  .tesso-settings-danger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .tesso-settings-danger > p {
+    margin: 0;
+  }
+
+  .tesso-settings-save-open {
+    position: sticky;
+    bottom: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--elevation-lg);
+  }
+
+  .tesso-settings-save > p {
+    margin: 0;
+  }
+
+  .tesso-settings-error {
+    flex-basis: 100%;
+  }
+
+  .tesso-settings-save-buttons {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  @container (width >= 36rem) {
+    .tesso-settings-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (width >= 48rem) {
+    .tesso-settings-group {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+}

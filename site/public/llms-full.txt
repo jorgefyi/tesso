@@ -736,7 +736,7 @@ To compare with another registry, pass `--registry` with a URL or a local folder
 npx tesso-ui list
 ```
 
-Prints the components in the registry.
+Prints the components and the [screens](/docs/components#components-screens) in the registry, and what each one needs.
 
 ## Flags
 
@@ -875,6 +875,16 @@ For text and looks that change, some components have a second input that starts 
 | [Sheet](/docs/sheet) | A modal panel from the side of the window |
 | [Popover](/docs/popover) | A button that opens a small panel with any content |
 
+## Screens
+
+Whole pages made of these components. `add` copies the page and every component it uses, and the page is yours to change.
+
+| Screen | What it is |
+| --- | --- |
+| [Sign In](/docs/sign-in) | An email, a password, and what your server says about them |
+| [Data Table](/docs/data-table) | A list people can search, filter, sort, select, and page through |
+| [Settings](/docs/settings) | A profile and preferences, with a bar that saves or discards changes |
+
 ---
 
 # Button
@@ -969,6 +979,7 @@ npx tesso-ui add menu
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `label` | `&'static str` | required | The button's text, and the name of the menu |
+| `live_label` | `Live<String>` | `String::new().into()` | Replaces `label` while it is not empty. Use it where each menu needs its own name, such as one in every row of a table |
 | `trigger` | `&'static str` | `""` | Shows this on the button instead, such as `⋯`. Screen readers still read `label` |
 | `variant` | `&'static str` | `"secondary"` | The button's look: `primary`, `secondary`, or `quiet` |
 | `size` | `&'static str` | `"md"` | The button's size: `sm`, `md`, or `lg` |
@@ -2518,3 +2529,196 @@ The page stays in use while a popover is open. To make people answer first, use 
 The panel is a native popover, so nothing on the page can cut it off. It follows the button with CSS anchor positioning, and moves to another side when there is no room. In a browser without that, it opens in the middle of the window.
 
 Adding it also adds [Button](/docs/button), for its styles.
+
+---
+
+# Sign In
+
+A whole sign-in page. Adding it copies the page and the components it uses: Alert, Button, Checkbox, Field, Input, and Link.
+
+```
+npx tesso-ui add sign-in
+```
+
+```
+<SignIn on_submit="{{ state.sign_in.clone() }}" pending="{{ state.signing_in.clone().into() }}" error="{{ state.sign_in_error.clone().into() }}">
+  <template slot="brand">Acme</template>
+</SignIn>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `on_submit` | `Rc<dyn Fn(Credentials)>` | `no_submit()` | Runs when both fields are filled in |
+| `pending` | `Live<bool>` | `false.into()` | Set it while you wait for the server. The button shows a spinner and the form cannot be sent twice |
+| `error` | `Live<String>` | `String::new().into()` | What went wrong, above the fields |
+| `forgot_href` | `&'static str` | `"/forgot-password"` | Where "Forgot your password?" goes |
+| `sign_up_href` | `&'static str` | `"/sign-up"` | Where "Create an account" goes |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Connect it to your server
+
+The page does not send anything itself. `on_submit` gets the `Credentials`, and your app makes the request:
+
+```
+use crate::sign_in::{Credentials, SignIn};
+
+let sign_in: Rc<dyn Fn(Credentials)> = {
+    let (pending, error) = (signing_in.clone(), sign_in_error.clone());
+    Rc::new(move |credentials| {
+        pending.set(true);
+        error.set(String::new());
+        let (pending, error) = (pending.clone(), error.clone());
+        wasm_bindgen_futures::spawn_local(async move {
+            if let Err(message) = api::sign_in(&credentials).await {
+                error.set(message);
+                pending.set(false);
+            }
+        });
+    })
+};
+```
+
+`api::sign_in` is your own function. Send the password over HTTPS only, and do not say which of the two was wrong.
+
+## Make it yours
+
+The words, the links, and the order of the fields are in `web/components/screens/sign_in.html`. The checks are in `src/sign_in.rs`.
+
+On a wide screen, a pattern in your `--primary` color fills the other half. Put a picture there, or delete `tesso-sign-in-art` from the template and the page has one column.
+
+## Notes
+
+It marks nothing wrong until someone tries to sign in. Then it puts the focus on the first field that needs care.
+
+---
+
+# Data Table
+
+A whole page for a list: tabs for each status, search, sorting, selecting, actions for each row, and pages. The list here is invoices. Change it to what your app has.
+
+```
+npx tesso-ui add data-table
+```
+
+```
+<DataTable invoices="{{ state.invoices.clone().into() }}" on_mark_paid="{{ state.mark_paid.clone() }}" on_delete="{{ state.delete.clone() }}">
+  <template slot="actions"><Button><Icon name="plus"></Icon>New invoice</Button></template>
+</DataTable>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `invoices` | `Live<Vec<Invoice>>` | required | The whole list, in any order |
+| `loading` | `Live<bool>` | `false.into()` | Shows a spinner while there is nothing in the list yet |
+| `on_mark_paid` | `OnInvoices` | required | Runs with the ids to mark as paid |
+| `on_delete` | `OnInvoices` | required | Runs with the ids to delete, after people confirm |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+`OnInvoices` is `Rc<dyn Fn(Vec<String>)>`. What you put in the `actions` slot goes beside the title.
+
+## Connect it to your data
+
+The page does not change the list itself. It calls you with the ids, and shows the list again when your signal changes:
+
+```
+use crate::data_table::{DataTable, Invoice, OnInvoices, Status};
+
+let invoices = signal(Vec::<Invoice>::new());
+let mark_paid: OnInvoices = {
+    let invoices = invoices.clone();
+    Rc::new(move |ids| {
+        invoices.update(|invoices| {
+            for invoice in invoices.iter_mut().filter(|invoice| ids.contains(&invoice.id)) {
+                invoice.status = Status::Paid;
+            }
+        });
+    })
+};
+```
+
+## Make it yours
+
+1. Change `Invoice` and `Status` in `src/data_table.rs` to your own data.
+2. Change `find_invoices` in the same file. It decides what a tab and a search show, and how each column sorts.
+3. Change the tabs and the columns in `web/components/screens/data_table.html`.
+
+Columns with the class `tesso-data-table-wide` hide where there is little room. The due date then shows under the customer.
+
+It searches and sorts in the browser, which is fine for some thousand rows. For more, ask your server for one page at a time.
+
+## Notes
+
+The box in the first column selects the page you see. The selection stays when you go to another page, and clears when you change tabs, so nobody deletes rows they can no longer see.
+
+It goes well inside an [App Shell](/docs/app-shell).
+
+---
+
+# Settings
+
+A whole settings page: a profile, language and dates, emails, and a way to delete the account. A bar with Save and Discard shows when something changed.
+
+```
+npx tesso-ui add settings
+```
+
+```
+<Settings
+  saved="{{ state.profile.clone().into() }}"
+  on_save="{{ state.save_profile.clone() }}"
+  pending="{{ state.saving.clone().into() }}"
+  error="{{ state.save_error.clone().into() }}"
+  on_delete="{{ state.delete_account.clone() }}"
+></Settings>
+```
+
+## Inputs
+
+| Input | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `saved` | `Live<Profile>` | required | The settings as they are on your server |
+| `on_save` | `Rc<dyn Fn(Profile)>` | required | Runs with the new settings when they are valid |
+| `pending` | `Live<bool>` | `false.into()` | Set it while you wait for the server. The button shows a spinner and the form cannot be sent twice |
+| `error` | `Live<String>` | `String::new().into()` | What went wrong, above the buttons |
+| `on_delete` | `Rc<dyn Fn()>` | required | Runs after people confirm that they want to delete the account |
+| `class` | `&'static str` | `""` | Extra classes added to the root element |
+
+## Connect it to your server
+
+People edit a draft, and `saved` stays as it was until you change it. Set it when your server has the new settings, and the bar goes away:
+
+```
+use crate::settings::{Profile, Settings};
+
+let save_profile: Rc<dyn Fn(Profile)> = {
+    let (profile, saving, save_error) = (profile.clone(), saving.clone(), save_error.clone());
+    Rc::new(move |new| {
+        saving.set(true);
+        save_error.set(String::new());
+        let (profile, saving, save_error) = (profile.clone(), saving.clone(), save_error.clone());
+        wasm_bindgen_futures::spawn_local(async move {
+            match api::save_profile(&new).await {
+                Ok(()) => profile.set(new),
+                Err(message) => save_error.set(message),
+            }
+            saving.set(false);
+        });
+    })
+};
+```
+
+`api::save_profile` is your own function. You can set `saved` late, when the settings arrive. It fills the form, but does not replace what someone typed.
+
+## Make it yours
+
+To add a setting, put it in `Profile` and `Draft` in `src/settings.rs`, and give it a control in `web/components/screens/settings.html`. The languages and time zones are in the same template.
+
+## Notes
+
+It marks nothing wrong until someone tries to save. Then it puts the focus on the first field that needs care.
+
+It goes well inside an [App Shell](/docs/app-shell).

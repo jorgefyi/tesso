@@ -1,0 +1,31 @@
+<template rust:component="SignIn">
+  <div class="{{ state.classes() }}">
+    <div class="tesso-sign-in-layout">
+      <div class="tesso-sign-in-main">
+        <div class="tesso-sign-in-brand"><Children name="brand"></Children></div>
+        <form class="tesso-sign-in-form" novalidate on:submit="state.submit(&event)">
+          <div>
+            <h1 class="tesso-sign-in-title">Welcome back</h1>
+            <p class="tesso-sign-in-lede">Sign in to pick up where you left off.</p>
+          </div>
+          <div hidden="{{ state.error.get().is_empty() }}">
+            <Alert variant="danger"><span>{{ state.error.get() }}</span></Alert>
+          </div>
+          <Field label="Email" error="{{ state.email_error().into() }}">
+            <Input name="email" type_name="email" autocomplete="email" size="lg" value="{{ state.email.clone().into() }}"></Input>
+          </Field>
+          <Field label="Password" error="{{ state.password_error().into() }}">
+            <Input name="password" type_name="password" autocomplete="current-password" size="lg" value="{{ state.password.clone().into() }}"></Input>
+          </Field>
+          <div class="tesso-sign-in-row">
+            <Checkbox name="remember" checked="{{ state.remember.clone() }}">Keep me signed in</Checkbox>
+            <Link href="{{ state.forgot_href }}">Forgot your password?</Link>
+          </div>
+          <Button type_name="submit" size="lg" loading="{{ state.pending.clone() }}">Sign in</Button>
+          <p class="tesso-sign-in-more">New here? <Link href="{{ state.sign_up_href }}">Create an account</Link></p>
+        </form>
+      </div>
+      <div class="tesso-sign-in-art" aria-hidden="true"></div>
+    </div>
+  </div>
+</template>

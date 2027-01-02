@@ -20,7 +20,7 @@ const registry = path.join(root, "registry");
 const WASM = "wasm32-unknown-unknown";
 /** An app in this repo whose Cargo.lock already resolves each supported Fusor version. */
 const LOCKS = { "0.1.7": "examples/counter-themed/Cargo.lock", "0.1.11": "site/Cargo.lock" };
-const REMOVED = ["badge", "separator"];
+const REMOVED = ["progress", "separator"];
 
 const cargoToml = (fusor) => `[package]
 name = "tesso-smoke"

@@ -62,6 +62,12 @@
 - [Sheet](https://tesso.fyi/docs/sheet.md): A modal panel from the side or the bottom of the window, with a title and a footer slot. Depends on dialog for its behavior. (Registry: https://tesso.fyi/r/sheet.json)
 - [Popover](https://tesso.fyi/docs/popover.md): A button that opens a small panel with any content, such as filters, on a native popover. Escape or a press outside closes it. Depends on button styles. (Registry: https://tesso.fyi/r/popover.json)
 
+### Screens
+
+- [Sign In](https://tesso.fyi/docs/sign-in.md): A sign-in page with an email and a password. It checks both, and shows what your server says. (Registry: https://tesso.fyi/r/sign-in.json)
+- [Data Table](https://tesso.fyi/docs/data-table.md): A list people can search, filter, sort, select, and go through page by page, with actions for each row. (Registry: https://tesso.fyi/r/data-table.json)
+- [Settings](https://tesso.fyi/docs/settings.md): A settings page with a profile, preferences, and a bar that saves or discards changes. (Registry: https://tesso.fyi/r/settings.json)
+
 ## Registry
 
 - [Component index](https://tesso.fyi/r/index.json)

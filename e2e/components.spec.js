@@ -82,7 +82,7 @@ test.describe("Dialog", () => {
   test("opens as a modal, and Escape closes it and returns focus", async ({ page }) => {
     const docs = await openDocs(page, "dialog");
     const trigger = docs.getByRole("button", { name: "Open dialog" });
-    const dialog = page.locator("dialog[data-tesso-dialog]").first();
+    const dialog = page.locator("dialog[data-tesso-dialog]").filter({ has: page.getByRole("heading", { name: "Dialog", exact: true, includeHidden: true }) });
     await expect(dialog).not.toHaveAttribute("open");
 
     await trigger.click();
@@ -102,7 +102,7 @@ test.describe("Dialog", () => {
   test("closes from the backdrop and from its Close button, and opens again", async ({ page }) => {
     const docs = await openDocs(page, "dialog");
     const trigger = docs.getByRole("button", { name: "Open dialog" });
-    const dialog = page.locator("dialog[data-tesso-dialog]").first();
+    const dialog = page.locator("dialog[data-tesso-dialog]").filter({ has: page.getByRole("heading", { name: "Dialog", exact: true, includeHidden: true }) });
 
     await trigger.click();
     await expect(dialog).toHaveAttribute("open");

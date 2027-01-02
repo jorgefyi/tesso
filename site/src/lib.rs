@@ -46,3 +46,6 @@ mod nav_link;
 mod nav_group;
 mod sheet;
 mod popover;
+mod sign_in;
+mod data_table;
+mod settings;
